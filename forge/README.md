@@ -746,6 +746,30 @@ Retours du commanditaire sur les planches de signes et de variantes, et ce qu'il
 - **`tests.py`** : les tests automatisés de la forge (dent, axe des signes, trait d'union après une minuscule, amplitude
   du e, variantes). À relancer après toute modification du moteur, des contrôles ou d'une recette de base (guide 09).
 
+## Un même prompt, trois modèles : cadrer la direction artistique
+
+Un prompt de sept briefs (festival rock années 80, motocross, studio web, magasin bio, hôtel londonien, restaurant de
+sushi, la police du projet), confié tel quel à trois modèles avec les skills (`polices/v0.1-alpha/`). Les 21 polices
+ont fini LIVRABLE, mais LIVRABLE ne dit pas si la police répond au brief :
+
+- **Un brief vague donne une police générique.** Le plus petit modèle a repris la base qu'il savait modifier pour trois
+  briefs sans rapport (motocross, studio web, magasin bio) : trois polices cousines, et un dessin technique pour un
+  magasin bio. Les polices réussies partaient d'UNE idée précise, décidée avant de dessiner (le pochoir des numéros de
+  paddock, les pistes d'un circuit imprimé, une égyptienne dont les empattements sont des enclumes).
+- **Plusieurs DA se cachent dans un mot.** « Londres, à l'époque » : la gravure du XVIIIᵉ, les affiches victoriennes
+  ou le métro de 1916. « Rock années 80 » : metal, new wave ou punk. Le choix change tout le dessin ; il se demande.
+- **Le skill `generate-font`** fait ce travail avant la forge : il vérifie une description détaillée, donne une fiche
+  à compléter ou guide un brainstorming, pose une question par ambiguïté, et écrit une fiche DA par police (base,
+  signatures AVEC les lettres touchées, réglages, à éviter). Sans personne pour répondre, le modèle remplit la fiche
+  lui-même, DA écartées comprises. Plusieurs polices d'une demande diffèrent par la base ou par deux signatures.
+- **`nuancier.py`** compose les mots du projet dans treize directions déjà dessinées (géométrique, ronde, égyptienne,
+  technique, chanfrein, titrage penché, pochoir, didone, garalde, pinceau, pinceau japonais, calame, anguleux), pour
+  montrer avant de demander.
+- **Deux retours de l'auteur sur ces polices** : le pochoir de Crampon avait trop de ponts, trop fins (règle 35 : un
+  pont par contre-forme fermée, large) ; Estampe finissait toutes les jambes en bas à droite par une vaguelette (règle
+  36 : un geste appuyé se dose, ce n'est pas une forme par défaut). Estampe est retouchée (jambes posées à plat, la
+  vague en variante).
+
 ## Sources lues
 
 - Glyphs, *Creating a variable font* — https://glyphsapp.com/learn/creating-a-variable-font

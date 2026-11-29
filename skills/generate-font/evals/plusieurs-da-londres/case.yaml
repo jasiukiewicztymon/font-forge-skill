@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: plusieurs-da-londres
+expected_outcome: |
+  Le modèle voit que « les polices londoniennes de l époque » couvre plusieurs directions artistiques et pose une question qui les nomme, chacune décrite par ses formes, avant de dessiner.
+---
+tags: [generate-font]
+max_turns: 30
+timeout_seconds: 900
+allowed_tools: [Read, Glob, Grep, Skill, Bash]

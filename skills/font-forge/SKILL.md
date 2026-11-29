@@ -1,6 +1,6 @@
 ---
 name: font-forge
-description: Créer ou retoucher une police d'écriture (font, typeface, police de caractères, police variable) par le code, comme un dessinateur de caractères, avec la boîte à outils « forge ». Utilise ce skill dès qu'on demande de créer, dessiner, décliner ou corriger une police ou un alphabet pour un projet, une marque, une app ou un titre, même si la demande dit seulement « fais-moi une typo », « il me faut des lettres pour mon logo », « une police dans l'esprit de X » ou « rends cette police plus grasse ». C'est le point d'entrée : il récupère la forge, donne la démarche en 7 étapes et aiguille vers les guides et vers font-forge-drawing-rules et font-forge-qa. Ne sert pas à choisir une police existante pour une interface, ni à générer une image de lettrage.
+description: Créer ou retoucher une police d'écriture (font, typeface, police de caractères, police variable) par le code, comme un dessinateur de caractères, avec la boîte à outils « forge ». Utilise ce skill dès qu'on demande de créer, dessiner, décliner ou corriger une police ou un alphabet pour un projet, une marque, une app ou un titre, même si la demande dit seulement « fais-moi une typo », « il me faut des lettres pour mon logo », « une police dans l'esprit de X » ou « rends cette police plus grasse ». Il récupère la forge, donne la démarche en 7 étapes et aiguille vers les guides et vers font-forge-drawing-rules et font-forge-qa. Pour une police nouvelle dont la direction artistique n'est pas encore précise (brief en une phrase, plusieurs DA possibles, personne qui hésite), commence par le skill generate-font, qui pose les questions et écrit la fiche DA. Ne sert pas à choisir une police existante pour une interface, ni à générer une image de lettrage.
 ---
 
 # Font Forge — créer une police d'écriture par le code
@@ -39,7 +39,7 @@ python3 aide.py                        # les guides et les commandes
 
 | # | Étape | Ce que tu fais | Sortie |
 |---|---|---|---|
-| 1 | Lire le brief | usage (texte ou titrage), ton, contraintes | 5 lignes |
+| 1 | Lire le brief | usage (texte ou titrage), ton, contraintes ; brief vague ou plusieurs DA possibles : skill **generate-font** (questions, directions montrées) | la fiche DA |
 | 2 | Choisir l'outil | `python3 nouveau.py` puis `python3 nouveau.py <base> "Nom"` ; lire ce que la commande dit de la base | `<nom>.json` + `<nom>_recettes.py` |
 | 3 | Décider les signatures | 3 à 5 règles de dessin qui font que la police n'est PAS la base ; les écrire dans `"brief"`, choisir `"usage"` (`"texte"` ou `"titrage"`) et remplir `"mots"` (le nom du projet tel qu'il s'écrira, un titre type) | le style rempli |
 | 4 | Régler le style | `python3 aide.py reglages <nom>.json` puis modifier le `.json` | proportions, graisses, caractère |
@@ -81,6 +81,7 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 
 | Besoin | Lire |
 |---|---|
+| cadrer la direction artistique : questions à poser, fiche DA, plusieurs DA possibles, plusieurs polices d'un coup | skill **generate-font** ; `python3 nuancier.py` montre des directions avec les mots du projet |
 | la démarche en détail, travailler sans personne pour répondre | `guides/01-demarche.md` |
 | brief, nom, police de référence (« comme X, mais… »), écriture ou culture citée | `guides/02-brief-et-reference.md` |
 | une police libre du même genre à étudier (structure, proportions, espacement) | `python3 inspiration.py`, `guides/11-polices-d-inspiration.md` |
@@ -115,8 +116,9 @@ Lis le guide de l'étape où tu es, pas tous les guides d'avance.
   de le donner à une police. S'il le demande, écris `"nom_demande": true` dans le style.
 - **Pas de cliché.** Pour une écriture ou une culture citée, on reprend l'outil et la logique du trait, jamais la
   silhouette des lettres d'origine.
-- **Choix ouverts.** Si plusieurs directions sont défendables et que la personne est là, montre 2 à 4 pistes sur
-  quelques lettres avant de dessiner l'alphabet, et attends son choix (skill `design-options-first` s'il existe).
+- **Choix ouverts.** Si plusieurs directions sont défendables et que la personne est là, pose la question et montre
+  les directions (skill generate-font, `nuancier.py`), puis 2 à 4 pistes sur quelques lettres avant de dessiner
+  l'alphabet, et attends son choix.
 - **Les six polices de la forge sont aussi les bases** (Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau).
   Les retoucher change la base : seulement sur demande explicite de leur auteur, et en suivant le § 6.
 - **Une base trop proche du brief.** Si le brief recoupe la raison d'être d'une base (« calligraphie arabe » sur
@@ -125,8 +127,11 @@ Lis le guide de l'étape où tu es, pas tous les guides d'avance.
 
 ## 4. Sans personne pour répondre, ou avec un petit modèle
 
-- Prends la lecture la plus raisonnable du brief, écris-la en tête du compte rendu, et avance. Choisis toi-même la
-  piste que tu aurais recommandée.
+- Écris d'abord la fiche DA de chaque police (skill generate-font, § 9) : la DA choisie et celles écartées, la base,
+  3 à 5 signatures AVEC les lettres qu'elles touchent. Une signature sans liste de lettres n'est pas décidée. Mets les
+  fiches en tête du compte rendu, et avance.
+- Plusieurs polices d'un coup : deux polices diffèrent par la base OU par deux signatures fortes. Ne reprends pas une
+  base pour un brief qui ne l'appelle pas parce que tu sais déjà la modifier.
 - Suis les étapes dans l'ordre. Ne saute jamais `faire.py`. Une modification à la fois. Quand tu lances `check.py`
   seul, lis sa DERNIÈRE ligne (« OK — aucune alerte. ») : une sortie sans « ⚠ » peut aussi être une erreur Python.
 - Les réglages d'abord (proportions, graisses, rondeur), mais ils ne comptent pas comme signatures. Dessine ensuite les
@@ -174,7 +179,8 @@ changer un contrôle, le travail n'est plus « une police » mais « l'outil de 
 3. **Une modification, un regard** : `peek.py` de la lettre SEULE, en grand, aux deux graisses extrêmes du style (pas
    au-delà : hors de ses graisses, une recette peut ne plus se tracer). Puis `check.py` du style — lis sa dernière ligne.
 4. **Tous les styles** : `check.py` sur les sept styles et sur les styles d'essai, `python3 tests.py`.
-5. **Règle, contrôle, test** pour chaque retour (guide 09), dans les guides ET dans les trois skills.
+5. **Règle, contrôle, test** pour chaque retour (guide 09), dans les guides ET dans les skills (font-forge,
+   font-forge-drawing-rules, font-forge-qa ; generate-font si le retour porte sur la direction artistique).
 6. **Reconstruire et montrer** : les polices dans `polices/<version>/<modèle>/` — la version en cours (jamais un
    dossier de version déjà publiée, ni `alpha-test/`) et le nom du modèle qui les construit (`polices/README.md`) —,
    une planche avant / après (`planche_texte.py` sans construire ; `planche_construites.py` dès qu'une substitution

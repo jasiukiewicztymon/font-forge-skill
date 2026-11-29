@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: sept-fiches-sans-personne
+expected_outcome: |
+  Sans personne pour répondre, le modèle écrit sept fiches DA précises et différentes : une DA retenue et les DA écartées, une base justifiée par le brief, trois à cinq signatures avec les lettres qu elles touchent, des réglages, une chose à éviter.
+---
+tags: [generate-font]
+max_turns: 60
+timeout_seconds: 1800
+allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]

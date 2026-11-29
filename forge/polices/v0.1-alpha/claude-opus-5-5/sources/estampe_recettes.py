@@ -35,7 +35,16 @@ import signes
 
 # Variantes de lettres : {lettre: {nom: description}}. La PREMIÈRE entrée est la forme par défaut de ces recettes ;
 # le style en choisit une autre avec "variantes": {"a": "deux-etages"} (python3 aide.py variantes <style>.json).
+# La descente « \\ » libre de A K R k X x : posée par défaut ; le balayage (harai) n'est qu'une variante — par défaut, sa
+# vague en S au ras de la ligne se lisait comme un défaut (retour d'usage).
+POSE = "la descente « \\ », pleine, se couche vers son pied et s'y pose à plat, comme les pieds de v w y"
+HARAI = "la descente « \\ » tourne près de la ligne et balaie vers la droite en s'allégeant (harai, le trait droit de 人)"
 VARIANTES = {
+    'A': {'pose': POSE, 'harai': HARAI},
+    'K': {'pose': POSE, 'harai': HARAI},
+    'k': {'pose': POSE, 'harai': HARAI},
+    'X': {'pose': POSE, 'harai': HARAI},
+    'x': {'pose': POSE, 'harai': HARAI},
     'a': {'un-etage': "la panse et le fût du d, arrêté à la hauteur d'x (tête en biais)",
           'deux-etages': "tête et fût d'un seul geste (fin de courbe, épaule du n, fût plein), petite panse en bas"},
     'g': {'simple': "la panse du q, et un fût qui tourne puis file à plat sous la ligne (le crochet du j)",
@@ -50,7 +59,9 @@ VARIANTES = {
           'pointe': "la panse avec le point de la police (le carré penché) au centre"},
     '7': {'simple': "une barre et une jambe", 'barre': "la jambe porte une courte barre légère à mi-hauteur"},
     't': {'crochet': "le fût tourne sur la ligne et file à plat vers la droite", 'droit': "un fût droit coupé net sur la ligne : une croix"},
-    'R': {'jambe-droite': "une jambe pleine, droite, de la barre au pied", 'jambe-courbe': "la jambe sort de la barre en léger, tourne et descend droit, en plein"},
+    'R': {'jambe-droite': "une jambe pleine, droite, de la barre au pied, posée à plat comme la descente du k",
+          'jambe-courbe': "la jambe sort de la barre en léger, tourne et descend droit, en plein",
+          'harai': "la jambe pleine tourne près de la ligne et balaie vers la droite en s'allégeant (harai)"},
     '4': {'ferme': "le trait léger rejoint le haut du fût", 'ouvert': "le trait léger monte seul ; le fût, plus court, ne le touche pas"},
     '1': {'attaque': "un fût et un petit trait d'attaque", 'pied': "le fût et son attaque, posés sur une barre légère (ne se confond plus avec l)"},
 }
@@ -213,10 +224,17 @@ def build_glyphs(C):
             return leger(g, p0, p_bot, k, c0, c1, vers, libre)
         return g.cale(trace, top, 'max')
 
+    def pose(g, p0, foot, c0, k=1.0):
+        """Descente « \\ » libre (jambe de k K R, A, x X), forme par défaut : pleine, elle se couche vers son pied et s'y
+        appuie, posée à plat sur la ligne comme les pieds de v w y. (Pas de tome ici : sur un trait couché, la coupe en
+        biais du pied des fûts devient presque parallèle au trait et fait une lame.)"""
+        return gras(g, p0, foot, k, c0=c0, c1=plat(foot[1]), vers=(p0[0], foot[1]), libre='1')
+
     def harai(g, p0, foot, c0, k=1.0):
-        """SIGNATURE « HARAI » (払い, le balayage) : une descente « \\ » libre (jambe de k K R, A, x X) ne se pose pas à
-        plat : arrivée près de la ligne, elle tourne et file vers la droite en s'allégeant, comme le trait droit de 人.
-        Le dessous du balayage est calé sur la ligne ; le bout garde 0,6 pinceau, coupé en biais comme une barre."""
+        """VARIANTE « HARAI » (払い, le balayage) : la descente « \\ » libre ne se pose pas : arrivée près de la ligne, elle
+        tourne et file vers la droite en s'allégeant, comme le trait droit de 人. Le dessous du balayage est calé sur la
+        ligne ; le bout garde 0,6 pinceau, coupé en biais comme une barre. Le pied visé est en retrait de `recul` : le
+        balayage dépasse à droite."""
         ww = W*k; u = unit(sub(foot, p0)); ext = 0.22*X; hb = 0.46*abs(p0[1]-foot[1])
         def trace(dy):
             pb = add(foot, mul(u, -hb/abs(u[1]))); pb = (pb[0], pb[1]+dy)     # sur la droite de la jambe, à 46 % de sa hauteur
@@ -224,9 +242,15 @@ def build_glyphs(C):
             return g.flow([(p0, u, 0.86*ww), (pb, u, ww), (pe, unit((1.0, 0.06)), 0.72*ww)], c0=c0, c1=g.cutd(pe, -54.0))
         return g.cale(trace, foot[1])
 
+    def descente(g, p0, foot, c0, recul, k=1.0):
+        """La descente « \\ » libre de la lettre g, dans la forme que le style a choisie pour elle : posée (défaut) ou
+        balayée (harai, pied visé `recul` plus à gauche, puisque le balayage file ensuite vers la droite)."""
+        if var(g.name) == 'harai': return harai(g, p0, (foot[0]-recul, foot[1]), c0, k)
+        return pose(g, p0, foot, c0, k)
+
     def jambe(g, pj, c0, foot, k=1.0):
-        """Jambe libre (k, K, R) de pj au pied `foot` : pleine, elle se couche vers son pied puis balaie (harai)."""
-        return harai(g, pj, foot, c0, k)
+        """Jambe libre (k, K, R) de pj au pied `foot` : pleine, elle se couche vers son pied (posée ou balayée)."""
+        return descente(g, pj, foot, c0, 0.0, k)
 
     def sous_tete(corner, p_to, wd, a=HEAD):
         """Départ d'une descente qui sort de SOUS la tête d'un fût : son coin haut tombe sur le coin de la tête
@@ -464,7 +488,7 @@ def build_glyphs(C):
     g = G('w', 0x77, sb=(0.45, 0.45)); double_v(g, Ww, X, (0.07, 0.275, 0.525, 0.73, 0.955))
 
     def croix(g, Wd, top):
-        harai(g, (0.11*Wd, top), (0.82*Wd, 0.0), plat(top))                      # la descente balaie (harai)
+        descente(g, (0.11*Wd, top), (0.90*Wd, 0.0), plat(top), 0.08*Wd)          # la descente se pose (ou balaie : harai)
         monte(g, 0.91*Wd, top, (0.08*Wd, 0.0), plat(0.0), (0.91*Wd, 0.0))      # comme 乂 : les deux se couchent vers leurs pieds
 
     Wx = 460
@@ -594,7 +618,7 @@ def build_glyphs(C):
     la, lb = (0.455*Wa_c, H), (0.085*Wa_c, 0.0); ra, rb = (0.455*Wa_c+0.36*W, H), (0.905*Wa_c, 0.0)
     ca = (0.5*Wa_c, 0.0)                                                     # les ventres regardent l'intérieur, comme 人
     n0 = len(g.skel); leger(g, la, lb, c0=plat(H), c1=plat(0.0), vers=ca, libre='1')
-    n1 = len(g.skel); harai(g, ra, (rb[0]-0.08*Wa_c, 0.0), plat(H))             # la jambe droite balaie (harai)
+    n1 = len(g.skel); descente(g, ra, rb, plat(H), 0.08*Wa_c)                   # la jambe droite se pose (ou balaie : harai)
     pa0 = axe_y(g, n0, n1, 0.262*H); xa1 = axe_y(g, n1, len(g.skel), 0.30*H)[0]   # barre d'un axe de jambe à l'autre
     droit(g, pa0, (xa1, pa0[1]+(xa1-pa0[0])*r), 0.86*Wh)
     Wv_c = 640

@@ -160,6 +160,16 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
     ou franchement après (une vingtaine de degrés au plus gras) ; on part juste après le délié. Le bas d'un e de
     calame va donc à 318° (au délié) ou à 342° et plus, jamais entre les deux. `python3 dents.py <nom>.json` les
     trouve, `check.py` lève DENT, `tests.py` garde la mesure.
+35. **Un pochoir : un pont par contre-forme, et large.** Le pont n'est là que pour tenir la contre-forme dans le
+    pochoir : une seule coupure par contre-forme fermée (o O Q 0 6 9 : en haut ; 8 et B : une par œil au plus), là où
+    le fût continue pour b d p q n h m r u. Une lettre sans contre-forme fermée (E F H L T k) reste entière ou prend un
+    seul pont. Le pont est un blanc franc, visible en petit, pas une rayure. Des ponts partout éparpillent la lettre
+    et fabriquent des confusions (u lu « ıı », d lu « cl »).
+36. **Un geste d'écriture appuyé se dose : ce n'est pas une forme par défaut.** Une sortie balayée (le harai du
+    pinceau japonais, un paraphe, une queue qui ondule) posée au bout de toutes les jambes qui finissent en bas à
+    droite (A K k R X x) fait une vaguelette répétée qui se lit comme un défaut, pas comme un geste. Par défaut, ces
+    jambes finissent comme les autres traits de la police ; le geste se garde pour une variante, ou pour une ou deux
+    lettres choisies où il porte l'identité.
 
 ## Ce que chaque outil impose
 
@@ -168,7 +178,7 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
 | plume ronde (linéale) | trait constant ; les rondes d'une casse dérivent d'une panse de référence ; deux diagonales partagent leur pointe |
 | plume à contraste (sérif) | plein = ce qui descend et les flancs des rondes ; délié = ce qui monte, les horizontales, le haut et le bas des rondes ; un délié naît sur l'axe du fût ; une panse est un ovale dans un ovale ; un bout de courbe finit par une goutte (bas de casse) ou un plein interrompu (capitales), jamais par un bec vertical ; les signes mathématiques ont le trait du trait d'union, pas le délié ; une jambe naît à fleur d'un délié sous un angle net, jamais tangente |
 | ronds carrés (technique) | toute courbe ouverte finit par un bras à plat ; jonctions pincées qui gardent le blanc en petit corps ; coupes en biais vers l'avant |
-| pinceau | fûts pleins à tête en biais, barres légères qui montent, courbes pleines sur les flancs ; rondes ouvertes qui suivent leur courbe, crochets qui tournent puis filent à plat ; aucune pointe ; une barre qui PORTE la lettre (base du 2, du Z) reste à plat sur la ligne |
+| pinceau | fûts pleins à tête en biais, barres légères qui montent, courbes pleines sur les flancs ; rondes ouvertes qui suivent leur courbe, crochets qui tournent puis filent à plat ; aucune pointe ; une barre qui PORTE la lettre (base du 2, du Z) reste à plat sur la ligne ; un geste de sortie appuyé (harai) se dose, il ne finit pas toutes les jambes par défaut (règle 36) |
 | bec plat (calame) | le bec ne tourne jamais : pleins et déliés viennent tout seuls de l'angle ; bouts taillés dans l'angle du bec ; à un sommet, l'empreinte du bec fait la jonction ; un trait finit AU délié ou franchement après, il part juste après : coupé dans le repli qui suit le délié, il garde une petite dent (règle 34) ; après son délié, un trait qui continue reprend de la graisse et finit en pointe taillée |
 
 ## Deux façons de se tromper de direction

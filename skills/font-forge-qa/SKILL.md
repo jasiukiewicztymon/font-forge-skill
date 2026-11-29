@@ -125,6 +125,10 @@ Retours déjà reçus, et où était la cause (règles du skill font-forge-drawi
 - « une petite imperfection vers la fin, en gras » → un trait coupé dans son repli (règle 34, alerte DENT) ; cherche-la
   toi-même sur toute la police avec `python3 dents.py <nom>.json` : celle qu'on te montre en cache souvent d'autres ;
 - « cette variante est un flop » → elle ne faisait qu'enlever un morceau (règle 33) ; retire-la partout ;
+- « les trous doivent être plus larges, et moins nombreux » sur un pochoir → un pont par contre-forme fermée, large,
+  aucun pont décoratif en plus (règle 35) ; regarde u, d, a, e en petit : un pont mal placé y crée une confusion ;
+- « une vaguelette moche en bas à droite » (A k R) → un geste de sortie appuyé appliqué à toutes les jambes par défaut
+  (règle 36) : finis ces jambes comme les autres traits, garde le geste pour une variante ;
 - une loi coudée (`min`, `max`) pour borner un réglage lève FIDÉLITÉ : écrire une droite qui passe par les deux
   valeurs voulues, et gagner le blanc ailleurs.
 

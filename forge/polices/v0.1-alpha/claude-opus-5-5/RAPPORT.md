@@ -223,3 +223,12 @@ Limites : pas d'italique, pas de chiffres à chasse fixe (le code des exemples d
   latin de base et français, & @ % # × €.
 ```
 Fichier : `forge/out_enclume/Enclume[wght].ttf`
+
+## Retouches après le retour de l'auteur
+
+- **Estampe** — « le A, k, R etc. ont la terminaison en bas à droite très bizarre avec une vaguelette moche qui ne
+  devrait pas être un default ». La sortie balayée (harai) finissait toutes les jambes qui descendent vers la droite
+  (A K k R X x) : ces jambes se posent maintenant à plat sur la ligne, comme les pieds du v et du w. La vague reste
+  une variante non par défaut (`"variantes": {"k": "harai"}`, de même pour A, K, X, x, R), montrée par
+  `sources/essai-estampe-harai.json`. Seuls A (et ses accents), K, R, X, k, x ont changé (empreinte). LIVRABLE,
+  33 lettres redessinées. Règle 36 des règles de dessin.

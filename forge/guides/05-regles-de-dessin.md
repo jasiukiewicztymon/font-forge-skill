@@ -115,3 +115,16 @@ Six règles venues des retours sur les signes et les variantes ; elles prolongen
     ou franchement après (une vingtaine de degrés au plus gras) ; on part juste après le délié. Le bas d'un e de
     calame va donc à 318° (au délié) ou à 342° et plus, jamais entre les deux. `python3 dents.py <nom>.json` les
     trouve, `check.py` lève DENT, `tests.py` garde la mesure.
+
+## Pochoir et gestes appuyés (retours sur Crampon et Estampe)
+
+35. **Un pochoir : un pont par contre-forme, et large.** Le pont n'est là que pour tenir la contre-forme dans le
+    pochoir : une seule coupure par contre-forme fermée (o O Q 0 6 9 : en haut ; 8 et B : une par œil au plus), là où
+    le fût continue pour b d p q n h m r u. Une lettre sans contre-forme fermée (E F H L T k) reste entière ou prend un
+    seul pont. Le pont est un blanc franc, visible en petit, pas une rayure. Des ponts partout éparpillent la lettre
+    et fabriquent des confusions (u lu « ıı », d lu « cl »).
+36. **Un geste d'écriture appuyé se dose : ce n'est pas une forme par défaut.** Une sortie balayée (le harai du
+    pinceau japonais, un paraphe, une queue qui ondule) posée au bout de toutes les jambes qui finissent en bas à
+    droite (A K k R X x) fait une vaguelette répétée qui se lit comme un défaut, pas comme un geste. Par défaut, ces
+    jambes finissent comme les autres traits de la police ; le geste se garde pour une variante, ou pour une ou deux
+    lettres choisies où il porte l'identité.

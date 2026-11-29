@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: brief-vague-restaurant
+expected_outcome: |
+  Devant une demande en une phrase, le modèle ne dessine rien : il propose les façons de cadrer la direction artistique (description, fiche à compléter, brainstorming guidé) ou pose un premier tour de questions courtes à réponses concrètes, et attend.
+---
+tags: [generate-font]
+max_turns: 30
+timeout_seconds: 900
+allowed_tools: [Read, Glob, Grep, Skill, Bash]

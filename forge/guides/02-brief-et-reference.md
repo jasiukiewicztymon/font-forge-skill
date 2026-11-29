@@ -1,5 +1,9 @@
 # Lire le brief, choisir un nom, traiter une police de référence
 
+Brief vague, plusieurs DA possibles, personne qui hésite ou plusieurs polices dans une demande : le skill
+**generate-font** pose les questions, montre des directions (`python3 nuancier.py`) et écrit une fiche DA par police.
+Ce guide dit ce qu'on tire d'un brief déjà précis.
+
 ## Ce qu'on tire d'un brief
 
 - **Usage** : du texte courant (lisibilité en petit : hauteur d'x haute, ouvertures larges, contraste modéré, approche
