@@ -28,7 +28,8 @@ Corrige dans cet ordre : ce qui plante → STRUCTURE et FIDÉLITÉ → le dessin
 |---|---|---|---|
 | erreur Python | la recette ne se trace pas | variable utilisée avant sa définition, mauvais nombre d'arguments | lire la dernière ligne de l'erreur ; comparer à la recette d'une lettre voisine |
 | STRUCTURE | les masters n'ont pas les mêmes points | un trait ou un point qui n'existe qu'à certaines graisses | la même recette partout ; aucune condition sur l'épaisseur |
-| STYLE (faire.py) | le fichier de style est incomplet ou incohérent | `"usage"` non décidé ; `default_wght` absent de `weights` ; repères dans le désordre | corriger le `.json` (`aide.py reglages`) |
+| STYLE (faire.py) | le fichier de style est incomplet ou incohérent | `"usage"` non décidé ; `"mots"` vide ; `default_wght` absent de `weights` ; repères dans le désordre | corriger le `.json` (`aide.py reglages`) |
+| MOTS (faire.py) | la police ne sait pas écrire un mot du projet, ou elle porte le nom du projet | un caractère absent du jeu (souvent `&`) ; police baptisée du nom du client | dessiner le signe (guide 04, « Ajouter un signe ») ou dire clairement qu'il manque ; donner à la police un nom à elle |
 | FIDÉLITÉ | une graisse intermédiaire n'est pas le dessin direct (seuil 2,5 u) | `min`, `max`, `abs`, `round`, un seuil ; un calage (`g.cale`) qui rattrape trop ; pente forte sur trait épais | formule linéaire ; forme qui bouge moins vite ; `"slant_mid": true` ; un master de plus seulement en dernier recours |
 | BOUT CACHÉ | un bout déclaré caché sort de l'encre | le trait part du bord de l'autre au lieu de son axe | partir de l'axe ; couper le long du bord de l'autre trait |
 | POINTE | le bord d'une courbe se replie | virage plus serré que la plume en gras | rayon qui grandit avec la graisse |

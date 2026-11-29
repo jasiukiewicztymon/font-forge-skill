@@ -121,8 +121,9 @@ Lis le guide de l'étape où tu es, pas tous les guides d'avance.
 - Les réglages d'abord (proportions, graisses, rondeur), mais ils ne comptent pas comme signatures. Dessine ensuite les
   signatures les plus simples : le point et la ponctuation (une fonction, toute la famille), puis une signature à fort
   rendement — la fin des courbes ouvertes ou la tête des fûts, une dizaine de lettres d'un coup (tableau du guide 03) —,
-  puis les lettres repensées. Vise 15 à 20 lettres redessinées, capitales et chiffres compris, pas 12 tout juste. Le guide 04 contient trois exemples écrits et vérifiés (point en losange,
-  l à pied, zéro barré) : pars d'eux. Garde les changements de structure d'une lettre pour la fin.
+  puis les lettres repensées. Vise 15 à 20 lettres redessinées, capitales et chiffres compris, pas 12 tout juste.
+- Le guide 04 contient des exemples écrits et vérifiés (point en losange, l à pied, zéro barré, ajouter un signe) :
+  pars d'eux. Garde les changements de structure d'une lettre pour la fin.
 - Calcule chaque cote depuis la géométrie voisine (l'axe d'un fût, le rayon d'une panse), jamais « à l'œil » : une cote
   à l'œil marche à une graisse et casse aux autres.
 - Trois essais sans progrès sur la même alerte : reviens à la recette de la base pour cette lettre et applique la
