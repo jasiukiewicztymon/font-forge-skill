@@ -1,0 +1,733 @@
+"""pen.py — le moteur de TRAITS.
+
+Principe (celui d'un dessinateur de polices variables) :
+  * une lettre = une liste de TRAITS ; un trait = un SQUELETTE (ligne de construction) épaissi par une
+    PLUME d'épaisseur constante (ou variable le long du tracé, pour plus tard) ;
+  * on ne fusionne JAMAIS des courbes entre elles : les traits se chevauchent (comme dans Glyphs).
+    La structure de points ne dépend que du squelette -> elle est identique à toutes les graisses et
+    à toutes les pentes : l'interpolation est exacte, il n'y a rien à « rendre compatible » après coup ;
+  * les traits DROITS d'une même lettre sont soudés en un seul polygone (fonction weld) : la topologie de
+    la soudure est apprise UNE fois, puis rejouée à l'identique sur chaque master ;
+  * la PENTE s'applique au squelette, AVANT d'épaissir : les traits gardent leur épaisseur, les
+    horizontales restent horizontales, les coupes sur la ligne de base restent sur la ligne de base.
+
+Vocabulaire : espace « droit » = coordonnées de dessin ; espace « final » = après la pente.
+Contour : (point de départ, [('l', p) | ('c', c1, c2, p), ...]) fermé, sens anti-horaire = encre.
+"""
+import math
+
+KC = 0.5523          # tension d'un vrai cercle
+
+
+# ----------------------------------------------------------------------------- vecteurs
+def add(a, b): return (a[0]+b[0], a[1]+b[1])
+def sub(a, b): return (a[0]-b[0], a[1]-b[1])
+def mul(a, k): return (a[0]*k, a[1]*k)
+def cross(a, b): return a[0]*b[1]-a[1]*b[0]
+def dot(a, b): return a[0]*b[0]+a[1]*b[1]
+def norm(a): return math.hypot(a[0], a[1])
+def dist(a, b): return math.hypot(a[0]-b[0], a[1]-b[1])
+def left(a): return (-a[1], a[0])
+
+
+def unit(a):
+    n = norm(a)
+    return (a[0]/n, a[1]/n) if n > 1e-12 else (0.0, 0.0)
+
+
+def line_x(p, d, q, e):
+    """Intersection des droites (p + s·d) et (q + t·e). None si parallèles."""
+    den = cross(d, e)
+    if abs(den) < 1e-9: return None
+    s = cross(sub(q, p), e)/den
+    return (p[0]+d[0]*s, p[1]+d[1]*s)
+
+
+class F(tuple):
+    """Point déjà exprimé dans l'espace final (après pente)."""
+    __slots__ = ()
+
+
+# ----------------------------------------------------------------------------- cubiques
+def bez(P, t):
+    u = 1-t
+    return (u**3*P[0][0]+3*u*u*t*P[1][0]+3*u*t*t*P[2][0]+t**3*P[3][0],
+            u**3*P[0][1]+3*u*u*t*P[1][1]+3*u*t*t*P[2][1]+t**3*P[3][1])
+
+
+def dbez(P, t):
+    u = 1-t
+    return (3*u*u*(P[1][0]-P[0][0])+6*u*t*(P[2][0]-P[1][0])+3*t*t*(P[3][0]-P[2][0]),
+            3*u*u*(P[1][1]-P[0][1])+6*u*t*(P[2][1]-P[1][1])+3*t*t*(P[3][1]-P[2][1]))
+
+
+def split(P, t):
+    L = lambda a, b: (a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t)
+    a, b, c = L(P[0], P[1]), L(P[1], P[2]), L(P[2], P[3]); d, e = L(a, b), L(b, c); f = L(d, e)
+    return (P[0], a, d, f), (f, e, c, P[3])
+
+
+def _quadrant(cx, cy, rx, ry, k, q):
+    """Quart de super-ellipse n° q (sens trigo, de 90q° à 90(q+1)°). k = tension (0.5523 cercle -> 0.7 carré-rond)."""
+    E = lambda j: (rx*round(math.cos(math.radians(90*j))), ry*round(math.sin(math.radians(90*j))))
+    e0, e1 = E(q), E(q+1)
+    return ((cx+e0[0], cy+e0[1]), (cx+e0[0]+k*e1[0], cy+e0[1]+k*e1[1]),
+            (cx+e1[0]+k*e0[0], cy+e1[1]+k*e0[1]), (cx+e1[0], cy+e1[1]))
+
+
+def super_arc(cx, cy, rx, ry, k, a0, a1):
+    """Arc de super-ellipse de a0 à a1 (degrés, sens quelconque) : liste de cubiques (espace droit).
+    L'angle est « paramétrique » : direction (rx·cos a, ry·sin a) depuis le centre."""
+    lo, hi = (a0, a1) if a1 >= a0 else (a1, a0)
+    out = []
+    q = math.floor(lo/90+1e-12)
+    while q*90 < hi-1e-9:
+        s, e = max(lo, q*90), min(hi, (q+1)*90)
+        if e-s > 1e-9:
+            P = _quadrant(cx, cy, rx, ry, k, q)
+            c0, s0 = math.cos(math.radians(90*q)), math.sin(math.radians(90*q))
+
+            def t_at(local):
+                a, b = 0.0, 1.0
+                for _ in range(50):
+                    m = (a+b)/2; x, y = bez(P, m)
+                    u, v = (x-cx)/rx, (y-cy)/ry
+                    ang = math.degrees(math.atan2(-u*s0+v*c0, u*c0+v*s0))
+                    if ang < local: a = m
+                    else: b = m
+                return (a+b)/2
+            t0 = 0.0 if abs(s-q*90) < 1e-9 else t_at(s-q*90)
+            t1 = 1.0 if abs(e-(q+1)*90) < 1e-9 else t_at(e-q*90)
+            piece = P
+            if t1 < 1: piece = split(piece, t1)[0]
+            if t0 > 0: piece = split(piece, t0/t1)[1]
+            out.append(piece)
+        q += 1
+    if a1 < a0:
+        out = [tuple(reversed(P)) for P in reversed(out)]
+    return out
+
+
+# ----------------------------------------------------------------------------- squelette
+def width_law(a, wq, p=2.0):
+    """Largeur du trait à l'angle a (degrés) d'un ovale dont on donne la largeur aux 4 points cardinaux
+    wq = {0: droite, 90: haut, 180: gauche, 270: bas}. Entre deux cardinaux, le trait reste fin près du
+    délié et gonfle vers le plein : fin + (plein - fin)·sin(u·90°)^p. p = 1 doux, 2 classique, 3 abrupt."""
+    a = a % 360.0
+    q = int(math.floor(a/90.0+1e-9)) % 4
+    w0, w1 = wq[90*q], wq[(90*(q+1)) % 360]
+    t = min(1.0, max(0.0, (a-90*q)/90.0))
+    if w0 <= w1: return w0+(w1-w0)*math.sin(t*math.pi/2)**p
+    return w1+(w0-w1)*math.sin((1-t)*math.pi/2)**p
+
+
+class Sk:
+    """Squelette d'un trait, tracé comme un geste : move -> line -> arc -> line...
+    Les coordonnées sont données dans l'espace droit ; `tf` les envoie dans l'espace final (pente).
+    Si le départ donne une largeur (move(x, y, w)) ou si un arc reçoit wq, chaque nœud porte sa largeur :
+    trait à pleins et déliés."""
+
+    def __init__(self, tf=lambda p: p):
+        self.tf = tf; self.segs = []; self.cur = None; self.closed = False
+        self.ws = None; self.wc = None; self.meta = []
+
+    def _add(self, seg, w=None, meta=None):
+        self.segs.append(seg); self.cur = seg[-1]; self.meta.append(meta)
+        if self.ws is not None:
+            self.wc = self.wc if w is None else float(w); self.ws.append(self.wc)
+
+    def move(self, x, y, w=None):
+        self.cur = self.tf((x, y))
+        if w is not None: self.ws = [float(w)]; self.wc = float(w)
+        return self
+
+    def moveF(self, p): self.cur = (p[0], p[1]); return self
+
+    def line(self, x, y, w=None): return self.lineF(self.tf((x, y)), w)
+
+    def lineF(self, p, w=None):
+        self._add(('L', self.cur, (p[0], p[1])), w)
+        return self
+
+    def curve(self, c1, c2, p, w=None):
+        """Courbe libre (cubique) jusqu'à p, poignées c1 et c2 — le geste d'un pinceau : la largeur passe en douceur
+        de celle du nœud précédent à w."""
+        self._add(('C', self.cur, self.tf(c1), self.tf(c2), self.tf(p)), w)
+        return self
+
+    def arc(self, cx, cy, rx, ry, a0, a1, k=KC, wq=None, p=2.0, w1=None, oval=True, k_in=None, wf=None):
+        """Arc d'ovale de a0 à a1 (degrés, sens quelconque).
+        wq = largeurs du trait aux 4 cardinaux {0, 90, 180, 270} -> trait à pleins et déliés :
+          oval=True  : les deux bords sont eux-mêmes des ovales (extérieur et intérieur) — la panse classique ;
+          oval=False : le bord est décalé du squelette selon width_law (pour les traits à épine : S, 2).
+        wf = fonction angle -> largeur, à la place de wq : une plume tenue de biais (pleins et déliés tournés)."""
+        sg = 1 if a1 >= a0 else -1
+        if wf is not None:
+            oval = False; law = wf
+        else:
+            law = lambda a_: width_law(a_, wq, p)
+        if wq is None and wf is None:
+            pieces = [(P, None, None) for P in super_arc(cx, cy, rx, ry, k, a0, a1)]
+        else:
+            step = 90 if oval else 45
+            stops = [a0]
+            m = (math.floor(a0/step+1e-9)+1)*step if sg > 0 else (math.ceil(a0/step-1e-9)-1)*step
+            while (m < a1-1e-9) if sg > 0 else (m > a1+1e-9):
+                card = abs(m/90-round(m/90)) < 1e-9
+                if card or (abs(m-a0) > 14 and abs(a1-m) > 14): stops.append(m)
+                m += step*sg
+            stops.append(a1)
+            pieces = []
+            for s_, e_ in zip(stops, stops[1:]):
+                Q = super_arc(cx, cy, rx, ry, k, s_, e_)
+                assert len(Q) == 1
+                if oval:
+                    geo = dict(c=(cx, cy), r=(rx, ry), k=k, k_in=k if k_in is None else k_in, s=s_, e=e_, wq=wq)
+                    pieces.append((Q[0], oval_width(geo, e_), ('oval', geo)))
+                else:
+                    pieces.append((Q[0], law(e_), ('off', law((s_+e_)/2))))
+            if w1 is not None and not oval: pieces[-1] = (pieces[-1][0], float(w1), pieces[-1][2])
+            if self.ws is None and self.cur is None:
+                w_start = oval_width(pieces[0][2][1], a0) if oval else law(a0)
+                self.ws = [w_start]; self.wc = w_start
+        for P, w, meta in pieces:
+            Q = [self.tf(q) for q in P]
+            if self.cur is None: self.cur = Q[0]
+            elif dist(Q[0], self.cur) > 1.0:                  # raccord droit voulu (ex. épine du S)
+                self._add(('L', self.cur, Q[0]), None if (wq is None and wf is None) else law(a0))
+            else: Q[0] = self.cur
+            self._add(('C', Q[0], Q[1], Q[2], Q[3]), w, meta)
+        return self
+
+    def close(self):
+        self.closed = True
+        a = self.segs[0][1]
+        s = self.segs[-1]
+        self.segs[-1] = s[:-1]+(a,)
+        if self.ws is not None: self.ws = self.ws[:len(self.segs)]
+        return self
+
+
+def _oval_radii(geo, a_mid):
+    """Rayons de l'ovale extérieur et de l'ovale intérieur dans le quart qui contient l'angle a_mid."""
+    q = int(math.floor((a_mid % 360.0)/90.0)) % 4
+    wh = geo['wq'][0 if q in (0, 3) else 180]; wv = geo['wq'][90 if q in (0, 1) else 270]
+    rx, ry = geo['r']
+    return (rx+wh/2, ry+wv/2), (rx-wh/2, ry-wv/2)
+
+
+def oval_width(geo, a):
+    """Largeur du trait (distance entre les deux ovales) à l'angle a."""
+    s_, e_ = geo['s'], geo['e']
+    (ox, oy), (ix, iy) = _oval_radii(geo, (s_+e_)/2)
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+    if abs(c) < 1e-9: return oy-iy
+    if abs(s) < 1e-9: return ox-ix
+    po = super_arc(0, 0, ox, oy, geo['k'], s_, e_)[0]; pi = super_arc(0, 0, ix, iy, geo['k_in'], s_, e_)[0]
+    j = 0 if abs(a-s_) < abs(a-e_) else 3
+    return dist(po[j], pi[j])
+
+
+def oval_rails(geo, tf):
+    """Les deux bords d'un arc de panse : un arc de l'ovale extérieur, un arc de l'ovale intérieur."""
+    s_, e_ = geo['s'], geo['e']; cx, cy = geo['c']
+    (ox, oy), (ix, iy) = _oval_radii(geo, (s_+e_)/2)
+    if ix <= 1 or iy <= 1: raise ValueError('panse trop grasse : il ne reste plus de contre-forme')
+    out = ('C',)+tuple(tf(q) for q in super_arc(cx, cy, ox, oy, geo['k'], s_, e_)[0])
+    inn = ('C',)+tuple(tf(q) for q in super_arc(cx, cy, ix, iy, geo['k_in'], s_, e_)[0])
+    return (out, inn) if e_ > s_ else (inn, out)             # (bord droit, bord gauche) dans le sens du tracé
+
+
+# ----------------------------------------------------------------------------- la plume
+def _frame(seg, end):
+    """(point, tangente unitaire, courbure signée, vitesse) à une extrémité d'un segment."""
+    if seg[0] == 'L':
+        d = sub(seg[2], seg[1]); L = norm(d)
+        return (seg[1] if end == 0 else seg[2]), (d[0]/L, d[1]/L), 0.0, L
+    p0, c1, c2, p3 = seg[1:]
+    if end == 0:
+        d1 = mul(sub(c1, p0), 3)
+        if norm(d1) < 1e-6: d1 = mul(sub(c2, p0), 3)
+        d2 = mul(add(sub(p0, mul(c1, 2)), c2), 6); P = p0
+    else:
+        d1 = mul(sub(p3, c2), 3)
+        if norm(d1) < 1e-6: d1 = mul(sub(p3, c1), 3)
+        d2 = mul(add(sub(c1, mul(c2, 2)), p3), 6); P = p3
+    v = norm(d1)
+    return P, (d1[0]/v, d1[1]/v), cross(d1, d2)/v**3, v
+
+
+# Traits effilés (pinceau) : le long d'une pointe, les deux tangentes du bord sont presque parallèles et l'ajustement
+# « par le milieu » bascule d'une solution à l'autre selon la graisse — un point de contrôle saute de 60 unités entre
+# deux masters et l'interpolation ne retombe plus sur le dessin. Avec _SMOOTH, on prend toujours la dérivée exacte du
+# bord aux deux bouts (interpolation d'Hermite) : un peu moins précis au milieu d'un virage serré, mais continu.
+_SMOOTH = False
+
+
+def _handles(Q0, Q3, D0, D3, M, fa, fb):
+    """Longueurs des deux poignées d'une cubique Q0 -> Q3 de tangentes D0, D3 qui passe par M en son milieu.
+    Borne : une poignée ne dépasse jamais le point où les deux tangentes se croisent. Sans elle, dans un virage
+    plus serré que la plume, la poignée file au-delà du coin et dessine une petite pointe dans la contre-forme."""
+    if _SMOOTH: return fa, fb                                # pinceau : poignées d'Hermite, sans seuil (voir _SMOOTH)
+    R = mul(sub(M, mul(add(Q0, Q3), 0.5)), 8/3)
+    den = cross(D0, D3)
+    a = b = -1.0
+    if abs(den) > 0.08:
+        a = cross(R, D3)/den; b = cross(R, D0)/den
+    if a <= 0 or b <= 0:
+        a, b = fa, fb
+    if abs(den) > 1e-6:
+        ch = sub(Q3, Q0); la = cross(ch, D3)/den; lb = cross(D0, ch)/den
+        if la > 0 and lb > 0: a = min(a, la); b = min(b, lb)
+    return a, b
+
+
+def offset_seg(seg, da, db):
+    """Segment PARALLÈLE à `seg`, décalé vers la gauche de da (au début) à db (à la fin).
+    Une cubique du squelette donne exactement UNE cubique : mêmes tangentes aux bouts, et passage par le
+    vrai point décalé au milieu. C'est ce qui garde la structure fixe et l'épaisseur constante."""
+    P0, T0, k0, v0 = _frame(seg, 0); P1, T1, k1, v1 = _frame(seg, 1)
+    n0, n1 = left(T0), left(T1)
+    Q0 = add(P0, mul(n0, da)); Q3 = add(P1, mul(n1, db))
+    if seg[0] == 'L': return ('L', Q0, Q3)
+    D0v = add(mul(T0, v0*max(0.05, 1-k0*da)), mul(n0, db-da))
+    D1v = add(mul(T1, v1*max(0.05, 1-k1*db)), mul(n1, db-da))
+    D0, D3 = unit(D0v), unit(D1v)
+    P = seg[1:]
+    M = add(bez(P, 0.5), mul(left(unit(dbez(P, 0.5))), (da+db)/2))
+    a, b = _handles(Q0, Q3, D0, D3, M, norm(D0v)/3, norm(D1v)/3)
+    return ('C', Q0, add(Q0, mul(D0, a)), sub(Q3, mul(D3, b)), Q3)
+
+
+def seg_len(seg, n=12):
+    if seg[0] == 'L': return dist(seg[1], seg[2])
+    P = seg[1:]; pts = [bez(P, i/n) for i in range(n+1)]
+    return sum(dist(a, b) for a, b in zip(pts, pts[1:]))
+
+
+def offset_var(seg, da, db, sa, sb, dm=None):
+    """Comme offset_seg, pour un trait dont la largeur CHANGE le long du tracé : le bord est à da au début,
+    db à la fin, et s'écarte du squelette au rythme sa / sb (unités par unité de longueur) aux deux bouts.
+    Deux segments voisins partagent le même rythme à leur nœud commun : le bord reste lisse."""
+    P0, T0, k0, v0 = _frame(seg, 0); P1, T1, k1, v1 = _frame(seg, 1)
+    n0, n1 = left(T0), left(T1)
+    Q0 = add(P0, mul(n0, da)); Q3 = add(P1, mul(n1, db))
+    if seg[0] == 'L': return ('L', Q0, Q3)
+    D0v = mul(add(mul(T0, max(0.05, 1-k0*da)), mul(n0, sa)), v0)
+    D1v = mul(add(mul(T1, max(0.05, 1-k1*db)), mul(n1, sb)), v1)
+    D0, D3 = unit(D0v), unit(D1v)
+    P = seg[1:]; L = seg_len(seg)
+    if dm is None: dm = (da+db)/2+L*(sa-sb)/8                  # largeur au milieu (interpolation de Hermite)
+    M = add(bez(P, 0.5), mul(left(unit(dbez(P, 0.5))), dm))
+    a, b = _handles(Q0, Q3, D0, D3, M, norm(D0v)/3, norm(D1v)/3)
+    return ('C', Q0, add(Q0, mul(D0, a)), sub(Q3, mul(D3, b)), Q3)
+
+
+def node_slopes(segs, W, closed, meta=None):
+    """Rythme de variation de la largeur à chaque nœud. Nul à un plein ou à un délié (extremum) et au
+    raccord avec une panse ovale ; égal à l'effilement d'un segment droit voisin ; sinon estimé sur la loi
+    (parabole par le début, le milieu et la fin de chaque segment) et moyenné entre les deux côtés."""
+    n = len(segs); Ls = [seg_len(s_) for s_ in segs]; m = len(W); out = [0.0]*m
+    meta = meta or [None]*n
+    kind = lambda i: 'L' if segs[i][0] == 'L' else (meta[i][0] if meta[i] else 'off')
+
+    def est(i, end):                                          # pente au bout `end` du segment i
+        w0, w1 = W[i], W[(i+1) % m]
+        wm = meta[i][1] if meta[i] and meta[i][0] == 'off' else (w0+w1)/2
+        return ((-3*w0+4*wm-w1) if end == 0 else (w0-4*wm+3*w1))/Ls[i]
+    for i in range(m):
+        ip, inx = (i-1, i) if not closed else ((i-1) % n, i % n)
+        has_p = closed or i > 0; has_n = closed or i < m-1
+        kp = kind(ip) if has_p else None; kn = kind(inx) if has_n else None
+        if kp == 'L': out[i] = (W[i]-W[(i-1) % m])/Ls[ip]
+        elif kn == 'L': out[i] = (W[(i+1) % m]-W[i])/Ls[inx]
+        elif 'oval' in (kp, kn) or kp is None or kn is None: out[i] = 0.0
+        elif (W[i]-W[(i-1) % m])*(W[(i+1) % m]-W[i]) <= 0: out[i] = 0.0
+        else: out[i] = (est(ip, 1)+est(inx, 0))/2
+    return out
+
+
+def _rev(seg):
+    return ('L', seg[2], seg[1]) if seg[0] == 'L' else ('C', seg[4], seg[3], seg[2], seg[1])
+
+
+def _contour(segs):
+    """Chaîne de segments -> contour fermé. Les raccords (bouts de trait) sont des lignes."""
+    start = segs[0][1]; out = []; cur = start
+    for s in segs:
+        if dist(s[1], cur) > 1e-7: out.append(('l', s[1]))
+        if s[0] == 'L': out.append(('l', s[2])); cur = s[2]
+        else: out.append(('c', s[2], s[3], s[4])); cur = s[4]
+    if dist(cur, start) > 1e-7: out.append(('l', start))
+    return (start, out)
+
+
+def _check_smooth(segs, closed):
+    n = len(segs)
+    for i in range(n if closed else n-1):
+        _, T0, _, _ = _frame(segs[i], 1); _, T1, _, _ = _frame(segs[(i+1) % n], 0)
+        if abs(cross(T0, T1)) > 0.035 or dot(T0, T1) < 0:
+            raise ValueError('squelette anguleux : un trait courbe doit être lisse (sinon : deux traits)')
+
+
+# ----------------------------------------------------------------------------- coin intérieur d'un trait épais
+# Quand la plume est plus épaisse que le rayon d'un virage, le bord intérieur « mathématique » se replie sur
+# lui-même (une boucle en queue d'aronde) : dessiné tel quel, ça donne une petite pointe dans la contre-forme.
+# Une vraie plume, elle, laisse un COIN NET à l'endroit où les deux pans du bord se croisent. C'est ce coin
+# qu'on calcule ici : même nombre de points qu'avant (le nœud du virage devient le coin), donc la structure
+# reste identique d'une graisse à l'autre.
+NS = 48
+
+
+def _dist_fn(spec, seg):
+    """Distance (signée, vers la gauche) du bord au squelette le long d'un segment : fonction de t."""
+    if spec[0] == 'lin':
+        _, da, db = spec
+        return lambda t: da+(db-da)*t
+    _, da, db, sa, sb, dm = spec
+    L = seg_len(seg); bump = 0.0 if dm is None else dm-((da+db)/2+L*(sa-sb)/8)
+
+    def d(u):
+        return ((2*u**3-3*u*u+1)*da+(u**3-2*u*u+u)*L*sa+(-2*u**3+3*u*u)*db+(u**3-u*u)*L*sb
+                +bump*16*u*u*(1-u)*(1-u))
+    return d
+
+
+def _tan(P, t):
+    d = dbez(P, t)
+    if norm(d) < 1e-9: d = sub(P[3], P[0])
+    return unit(d)
+
+
+def _seg_x(a0, a1, b0, b1):
+    """Croisement de deux petits segments : (fraction sur a, fraction sur b, point) ou None."""
+    da, db = sub(a1, a0), sub(b1, b0); den = cross(da, db)
+    if abs(den) < 1e-12: return None
+    w = sub(b0, a0); s = cross(w, db)/den; u = cross(w, da)/den
+    if -1e-9 <= s <= 1+1e-9 and -1e-9 <= u <= 1+1e-9: return s, u, add(a0, mul(da, s))
+    return None
+
+
+def repair_rail(rail, segs, specs, closed):
+    """Remplace les replis du bord `rail` (un segment de bord par segment de squelette) par des coins nets.
+    specs[i] décrit la distance du bord au squelette (voir _dist_fn) ; None = bord exact (panse ovale)."""
+    n = len(segs); O = [None]*n; pts = [None]*n; bad = False
+    for i, s in enumerate(segs):
+        if specs[i] is None: continue
+        if s[0] == 'L':
+            pts[i] = [rail[i][1], rail[i][2]]; continue
+        if callable(specs[i]): O[i] = specs[i]                 # bord donné directement (plume plate : gestes.NibStroke)
+        else:
+            d = _dist_fn(specs[i], s); P = s[1:]
+            O[i] = (lambda P, d: lambda t: add(bez(P, t), mul(left(_tan(P, t)), d(t))))(P, d)
+        pts[i] = [O[i](j/NS) for j in range(NS+1)]
+    E = []                                                    # arêtes du bord échantillonné : (segment, n°, avance ?)
+    for i in range(n):
+        if pts[i] is None: E.append((i, -1, None)); continue   # barrière : on ne traverse pas une panse ovale
+        m = len(pts[i])-1
+        for j in range(m):
+            if segs[i][0] == 'L': fw = True
+            else: fw = dot(sub(pts[i][j+1], pts[i][j]), _tan(segs[i][1:], (j+0.5)/m)) > 0
+            bad = bad or not fw
+            E.append((i, j, fw))
+    if not bad: return rail
+    N = len(E); rail = list(rail)
+    tpar = lambda e, f: (e[1]+f)/(len(pts[e[0]])-1)
+    edge = lambda e: (pts[e[0]][e[1]], pts[e[0]][e[1]+1])
+    runs = []; k = 0; seen = set()
+    while k < N:
+        if E[k][2] is False and k not in seen:
+            a = k
+            while E[(a-1) % N][2] is False and (closed or a > 0) and (a-1) % N != k: a -= 1
+            b = k
+            while E[(b+1) % N][2] is False and (closed or b < N-1) and (b+1) % N != k: b += 1
+            for q in range(a, b+1): seen.add(q % N)
+            runs.append((a, b))
+        k += 1
+    cuts = {}                                                 # segment -> {'t0':, 't1':, 'p0':, 'p1':, 'mid':}
+    for a, b in runs:
+        before = []; q = a-1
+        while len(before) < 2*NS and (closed or q >= 0) and E[q % N][2] is True: before.append(E[q % N]); q -= 1
+        after = []; q = b+1
+        while len(after) < 2*NS and (closed or q < N) and E[q % N][2] is True: after.append(E[q % N]); q += 1
+        hit = None
+        for ea in before:
+            A0, A1 = edge(ea)
+            for eb in after:
+                if eb == ea: continue
+                x = _seg_x(A0, A1, *edge(eb))
+                if x: hit = (ea, x[0], eb, x[1], x[2]); break
+            if hit: break
+        if not hit: continue                                  # repli plus petit qu'un pas : rien à voir
+        ea, fa, eb, fb, X = hit; ia, ib = ea[0], eb[0]; ta, tb = tpar(ea, fa), tpar(eb, fb)
+        if ia == ib and ta < tb:                              # repli à l'intérieur d'un seul segment
+            cuts.setdefault(ia, {})['mid'] = (ta, tb, X); continue
+        cuts.setdefault(ia, {}).update(t1=ta, p1=X); cuts.setdefault(ib, {}).update(t0=tb, p0=X)
+        q = (ia+1) % n
+        while q != ib: cuts[q] = {'dead': X}; q = (q+1) % n   # segment entièrement avalé par le coin
+    for i, c in cuts.items():
+        r = rail[i]
+        if 'dead' in c: rail[i] = ('C', c['dead'], c['dead'], c['dead'], c['dead']); continue
+        if segs[i][0] == 'L':
+            rail[i] = ('L', c.get('p0', r[1]), c.get('p1', r[2])); continue
+        t0, t1 = c.get('t0', 0.0), c.get('t1', 1.0); f = O[i]
+        Q0, Q3 = c.get('p0', r[1]), c.get('p1', r[4])
+
+        def direction(t, old):
+            if old is not None and norm(old) > 1e-6: return unit(old)
+            h = 1e-3; v = sub(f(min(1.0, t+h)), f(max(0.0, t-h)))
+            return unit(v) if norm(v) > 1e-9 else _tan(segs[i][1:], t)
+        D0 = direction(t0, sub(r[2], r[1]) if 'p0' not in c else None)
+        D3 = direction(t1, sub(r[4], r[3]) if 'p1' not in c else None)
+        if 'mid' in c and 'p0' not in c and 'p1' not in c:
+            ta, tb, X = c['mid']
+            if not ta < 0.5 < tb: continue                    # le milieu du segment est intact : rien à refaire
+            M = X
+        else: M = f((t0+t1)/2)
+        a, b = _handles(Q0, Q3, D0, D3, M, dist(Q0, Q3)/3, dist(Q0, Q3)/3)
+        rail[i] = ('C', Q0, add(Q0, mul(D0, a)), sub(Q3, mul(D3, b)), Q3)
+    return rail
+
+
+class Stroke:
+    """Trait courbe épaissi. .R / .L = bords droit et gauche (dans le sens du tracé), .contours = contours."""
+
+    def __init__(self, sk, widths, cut0=None, cut1=None):
+        _check_smooth(sk.segs, sk.closed)
+        # chaque courbe du squelette est coupée en deux avant d'être épaissie : avec un point au milieu de
+        # chaque quart d'ovale, l'épaisseur est constante à 0,3 unité près (sinon jusqu'à 4 unités en gras penché)
+        if getattr(sk, 'ws', None) is not None:
+            self._variable(sk, cut0, cut1); return
+        segs = []
+        for s_ in sk.segs:
+            if s_[0] == 'C':
+                A, B_ = split(s_[1:], 0.5); segs += [('C',)+A, ('C',)+B_]
+            else: segs.append(s_)
+        if not isinstance(widths, (list, tuple)): pass
+        n = len(segs)
+        if sk.closed:
+            W = list(widths) if isinstance(widths, (list, tuple)) else [widths]*n
+            self.R = [offset_seg(s, -W[i]/2, -W[(i+1) % n]/2) for i, s in enumerate(segs)]
+            self.L = [offset_seg(s, +W[i]/2, +W[(i+1) % n]/2) for i, s in enumerate(segs)]
+            self.R = repair_rail(self.R, segs, [('lin', -W[i]/2, -W[(i+1) % n]/2) for i in range(n)], True)
+            self.L = repair_rail(self.L, segs, [('lin', +W[i]/2, +W[(i+1) % n]/2) for i in range(n)], True)
+            # squelette anti-horaire : bord droit = extérieur (encre), bord gauche = intérieur (contre-forme)
+            self.contours = [_contour(self.R), _contour([_rev(s) for s in reversed(self.L)])]
+            self.ends = []
+            return
+        W = list(widths) if isinstance(widths, (list, tuple)) else [widths]*(n+1)
+        self.R = [offset_seg(s, -W[i]/2, -W[i+1]/2) for i, s in enumerate(segs)]
+        self.L = [offset_seg(s, +W[i]/2, +W[i+1]/2) for i, s in enumerate(segs)]
+        self.R = repair_rail(self.R, segs, [('lin', -W[i]/2, -W[i+1]/2) for i in range(n)], False)
+        self.L = repair_rail(self.L, segs, [('lin', +W[i]/2, +W[i+1]/2) for i in range(n)], False)
+        for cut, idx, end in ((cut0, 0, 0), (cut1, n-1, 1)):
+            if cut is None: continue
+            if segs[idx][0] != 'L':
+                raise ValueError('coupe sur repère : le trait doit finir par un segment droit (sinon coupe perpendiculaire)')
+            for side in (self.R, self.L):
+                s = side[idx]; d = sub(s[2], s[1])
+                x = line_x(s[1], d, cut[0], cut[1])
+                if x is not None:
+                    side[idx] = ('L', x, s[2]) if end == 0 else ('L', s[1], x)
+        self.contours = [_contour(self.R+[_rev(s) for s in reversed(self.L)])]
+        # bouts de trait : (coin droit, coin gauche) au début et à la fin
+        self.ends = [(self.R[0][1], self.L[0][1]), (self.R[-1][-1], self.L[-1][-1])]
+        self.w0, self.w1 = W[0], W[-1]
+
+
+def _stroke_variable(self, sk, cut0, cut1):
+    global _SMOOTH
+    old = _SMOOTH; _SMOOTH = bool(getattr(sk, 'smooth', False))
+    try: _stroke_variable_(self, sk, cut0, cut1)
+    finally: _SMOOTH = old
+
+
+def _stroke_variable_(self, sk, cut0, cut1):
+    segs = list(sk.segs); n = len(segs); W = list(sk.ws); closed = sk.closed; meta = sk.meta
+    S = node_slopes(segs, W, closed, meta); nx = (lambda i: (i+1) % n) if closed else (lambda i: i+1)
+    self.R, self.L = [], []; sR, sL = [], []
+    for i, s_ in enumerate(segs):
+        mt = meta[i]
+        if mt and mt[0] == 'oval':
+            r_, l_ = oval_rails(mt[1], sk.tf); sR.append(None); sL.append(None)
+        else:
+            dm = mt[1]/2 if mt else None
+            r_ = offset_var(s_, -W[i]/2, -W[nx(i)]/2, -S[i]/2, -S[nx(i)]/2, None if dm is None else -dm)
+            l_ = offset_var(s_, +W[i]/2, +W[nx(i)]/2, +S[i]/2, +S[nx(i)]/2, dm)
+            sR.append(('var', -W[i]/2, -W[nx(i)]/2, -S[i]/2, -S[nx(i)]/2, None if dm is None else -dm))
+            sL.append(('var', +W[i]/2, +W[nx(i)]/2, +S[i]/2, +S[nx(i)]/2, dm))
+        self.R.append(r_); self.L.append(l_)
+    self.R = repair_rail(self.R, segs, sR, closed); self.L = repair_rail(self.L, segs, sL, closed)
+    for side in (self.R, self.L):                             # les bords se suivent exactement d'un segment au suivant
+        for i in range(n if closed else n-1):
+            j = (i+1) % n; a_ = side[i]; b_ = side[j]
+            gap = dist(a_[-1], b_[1])                           # toujours recoller : sinon un point de plus apparaît à
+            self.gap = max(getattr(self, 'gap', 0.0), gap)      # certaines graisses et la structure change
+            side[j] = (b_[0], a_[-1])+tuple(b_[2:])
+    if closed:
+        self.contours = [_contour(self.R), _contour([_rev(s_) for s_ in reversed(self.L)])]
+        self.ends = []; return
+    for cut, idx, end in ((cut0, 0, 0), (cut1, n-1, 1)):
+        if cut is None: continue
+        if segs[idx][0] != 'L':
+            raise ValueError('coupe sur repère : le trait doit finir par un segment droit (sinon coupe perpendiculaire)')
+        for side in (self.R, self.L):
+            s_ = side[idx]; d = sub(s_[2], s_[1])
+            x = line_x(s_[1], d, cut[0], cut[1])
+            if x is not None:
+                side[idx] = ('L', x, s_[2]) if end == 0 else ('L', s_[1], x)
+    self.contours = [_contour(self.R+[_rev(s_) for s_ in reversed(self.L)])]
+    self.ends = [(self.R[0][1], self.L[0][1]), (self.R[-1][-1], self.L[-1][-1])]
+    self.w0, self.w1 = W[0], W[-1]
+
+
+Stroke._variable = _stroke_variable
+
+
+class Line:
+    """Trait DROIT : un quadrilatère. corners = [R0, R1, L1, L0] (anti-horaire)."""
+
+    def __init__(self, a, b, w0, w1=None, cut0=None, cut1=None):
+        w1 = w0 if w1 is None else w1
+        d = unit(sub(b, a)); n = left(d)
+        r0, r1 = sub(a, mul(n, w0/2)), sub(b, mul(n, w1/2))
+        l0, l1 = add(a, mul(n, w0/2)), add(b, mul(n, w1/2))
+        dr, dl = sub(r1, r0), sub(l1, l0)
+        self.a, self.b, self.d, self.n, self.w = a, b, d, n, w0
+        self.rline, self.lline, self.cline = (r0, unit(dr)), (l0, unit(dl)), (a, d)
+        R0 = line_x(r0, dr, cut0[0], cut0[1]) if cut0 else r0
+        L0 = line_x(l0, dl, cut0[0], cut0[1]) if cut0 else l0
+        R1 = line_x(r0, dr, cut1[0], cut1[1]) if cut1 else r1
+        L1 = line_x(l0, dl, cut1[0], cut1[1]) if cut1 else l1
+        self.corners = [R0, R1, L1, L0]
+
+    def xat(self, y, which='c'):
+        """x du bord gauche ('w'est), droit ('e'st) ou de l'axe ('c') à la hauteur y (espace final)."""
+        xs = []
+        for p, d in (self.rline, self.lline, self.cline):
+            xs.append(p[0]+(y-p[1])*d[0]/d[1])
+        return min(xs[:2]) if which == 'w' else max(xs[:2]) if which == 'e' else xs[2]
+
+    def side(self, which):
+        """Bord du trait côté ouest/est ('w','e') ou nord/sud ('n','s') : (point, direction), espace final."""
+        m = mul(add(self.a, self.b), 0.5)
+        def pos(L):
+            p, d = L
+            if which in 'we':
+                return p[0]+(m[1]-p[1])*d[0]/d[1]
+            return p[1]+(m[0]-p[0])*d[1]/d[0]
+        pick = min if which in 'ws' else max
+        return pick((self.rline, self.lline), key=pos)
+
+
+def oval_contour(c, r, k=KC):
+    """Point rond (non penché) autour du centre final c."""
+    cx, cy = c
+    q = [_quadrant(cx, cy, r, r, k, i) for i in range(4)]
+    return _contour([('C',)+p for p in q])
+
+
+# ----------------------------------------------------------------------------- soudure des traits droits
+def area(pts):
+    return sum(pts[i][0]*pts[(i+1) % len(pts)][1]-pts[(i+1) % len(pts)][0]*pts[i][1] for i in range(len(pts)))/2
+
+
+def _union(polys):
+    """Union de polygones (pathops), pour APPRENDRE une topologie ou VÉRIFIER une surface. Jamais pour dessiner."""
+    import pathops
+    from fontTools.pens.recordingPen import RecordingPen
+    path = pathops.Path()
+    for pts in polys:
+        if area(pts) < 0: pts = pts[::-1]
+        path.moveTo(*pts[0])
+        for p in pts[1:]: path.lineTo(*p)
+        path.close()
+    path.fillType = pathops.FillType.WINDING
+    res = pathops.simplify(path, fix_winding=True)
+    rec = RecordingPen(); res.draw(rec)
+    out, cur = [], []
+    for op, args in rec.value:
+        if op in ('moveTo', 'lineTo'): cur.append(args[0])
+        elif op in ('closePath', 'endPath'):
+            if len(cur) > 2 and dist(cur[0], cur[-1]) < 1e-6: cur = cur[:-1]
+            if len(cur) > 2: out.append(cur)
+            cur = []
+        else: return None
+    if not out: return None
+    if area(max(out, key=lambda c: abs(area(c)))) < 0:
+        out = [c[::-1] for c in out]
+    return out
+
+
+def weld_learn(polys):
+    """Soude des polygones et renvoie la RECETTE de chaque sommet du résultat :
+    ('v', i, j) = sommet j du polygone i ; ('x', i, a, k, b) = croisement des arêtes a de i et b de k."""
+    res = _union(polys)
+    if res is None: return None
+    edges = [(i, a, pts[a], pts[(a+1) % len(pts)]) for i, pts in enumerate(polys) for a in range(len(pts))]
+    topo = []
+    for cont in res:
+        m = len(cont); labels = []
+        for j, p in enumerate(cont):
+            a, b = cont[j-1], cont[(j+1) % m]
+            if abs(cross(sub(p, a), sub(b, p))) < 1e-3*max(1.0, dist(a, p)*dist(p, b)): continue   # point aligné : inutile
+            lab = None
+            for i, pts in enumerate(polys):
+                for v, q in enumerate(pts):
+                    if dist(p, q) < 0.03: lab = ('v', i, v); break
+                if lab: break
+            if lab is None:
+                for e1 in range(len(edges)):
+                    i, ea, p1, p2 = edges[e1]
+                    for e2 in range(e1+1, len(edges)):
+                        k, eb, q1, q2 = edges[e2]
+                        if k == i: continue
+                        x = line_x(p1, sub(p2, p1), q1, sub(q2, q1))
+                        if x is not None and dist(x, p) < 0.03: lab = ('x', i, ea, k, eb); break
+                    if lab: break
+            if lab is None: return None
+            labels.append(lab)
+        if len(labels) < 3: return None
+        topo.append(labels)
+    return topo
+
+
+def weld_apply(topo, polys):
+    out = []
+    for labels in topo:
+        pts = []
+        for lab in labels:
+            if lab[0] == 'v': pts.append(polys[lab[1]][lab[2]])
+            else:
+                _, i, a, k, b = lab
+                A, B = polys[i], polys[k]
+                x = line_x(A[a], sub(A[(a+1) % len(A)], A[a]), B[b], sub(B[(b+1) % len(B)], B[b]))
+                if x is None: return None
+                pts.append(x)
+        out.append(pts)
+    return out
+
+
+def weld_ok(welded, polys, tol=0.004):
+    """La soudure rejouée a-t-elle la même surface que la vraie union ? (sinon la topologie a changé)"""
+    ref = _union(polys)
+    if ref is None or welded is None: return False
+    a, b = sum(area(c) for c in ref), sum(area(c) for c in welded)
+    return abs(a-b) <= tol*abs(a)+2 and len(ref) == len(welded)
+
+
+def poly_contour(pts):
+    return (pts[0], [('l', p) for p in pts[1:]]+[('l', pts[0])])
+
+
+def flat(contour, n=8):
+    """Contour -> liste de points (courbes échantillonnées)."""
+    s, segs = contour; pts = [s]; cur = s
+    for g in segs:
+        if g[0] == 'l': pts.append(g[1]); cur = g[1]
+        else:
+            P = (cur, g[1], g[2], g[3])
+            for i in range(1, n+1): pts.append(bez(P, i/n))
+            cur = g[3]
+    if dist(pts[0], pts[-1]) < 1e-7: pts = pts[:-1]
+    return pts

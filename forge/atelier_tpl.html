@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banc d'essai des polices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Idée de mise en page : un banc d'essai. En haut, un poste où l'on choisit UNE police et où l'on tape ; dessous, la
+   même phrase dans toutes les polices, pour comparer ; puis les graisses et le jeu de caractères de la police choisie. */
+__FONT_FACES__
+:root{
+  --paper:#f2f3f0; --card:#fafaf8; --ink:#14161a; --muted:#5a616b; --line:#d3d7d0; --accent:#2c44b4;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --paper:#111315; --card:#171a1d; --ink:#eceee8; --muted:#9aa2aa; --line:#2d3237; --accent:#93a6ff; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --paper:#111315; --card:#171a1d; --ink:#eceee8; --muted:#9aa2aa; --line:#2d3237; --accent:#93a6ff; color-scheme:dark; }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 20px 64px;display:flex;flex-direction:column;gap:32px}
+header{display:flex;flex-direction:column;gap:12px;max-width:66ch}
+.eyebrow,h2{font:500 12.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font:600 clamp(28px,4.2vw,40px)/1.12 var(--body);letter-spacing:-.015em;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--muted);font-size:17px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.group{display:flex;flex-direction:column;gap:8px}
+.group > span{font:500 12.5px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+button{font:500 13.5px/1 var(--body);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,.try:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.pick button{font-size:22px;line-height:1;padding:10px 16px 9px;font-weight:400}
+
+.about{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:baseline}
+.about b{font:600 17px/1.3 var(--body)}
+.about span{color:var(--muted);max-width:70ch}
+
+.controls{display:flex;gap:14px 28px;flex-wrap:wrap;align-items:center}
+.ctl{display:flex;align-items:center;gap:10px;font:500 12.5px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ctl output{color:var(--ink);min-width:4.5ch;text-align:right;font-variant-numeric:tabular-nums}
+.ctl[hidden]{display:none}
+input[type=range]{accent-color:var(--accent);width:170px;max-width:44vw}
+input[type=text]{font:400 16px/1.3 var(--body);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input[type=text]:hover,.try:hover{border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}
+
+.try{font-size:72px;line-height:1.18;border:1px solid var(--line);border-radius:10px;background:transparent;padding:18px 20px;
+  min-height:2.4em;overflow-wrap:anywhere;white-space:pre-wrap}
+
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 18px;align-items:baseline;padding:14px 0;border-top:1px solid var(--line);
+  background:transparent;border-left:0;border-right:0;border-bottom:0;border-radius:0;text-align:left;width:100%;color:var(--ink);cursor:pointer}
+.row:first-child{border-top:0}
+.row:hover{border-color:var(--line)}
+.row .lab{font:500 12.5px/1.3 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.row[aria-pressed="true"]{color:var(--ink);border-color:var(--line)}
+.row[aria-pressed="true"] .lab{color:var(--accent)}
+.row .txt{font-size:44px;line-height:1.15;overflow-wrap:anywhere;min-width:0}
+.row.essai .lab::after{content:" · essai";text-transform:none;letter-spacing:0}
+
+.fall{display:flex;flex-direction:column;gap:6px}
+.fall div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:baseline}
+.fall i{font:500 12.5px/1 var(--mono);font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+.fall span{font-size:38px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set{font-size:30px;line-height:1.5;overflow-wrap:anywhere}
+
+@media (max-width:760px){
+  .card{padding:18px} .try{font-size:42px} .row{grid-template-columns:minmax(0,1fr)} .row .txt{font-size:32px} .fall span{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">__COUNT__ polices variables · dessinées par le code</div>
+  <h1>Banc d'essai des polices</h1>
+  <p class="lede">Choisis une police, tape ton texte, bouge la graisse. Plus bas, la même phrase dans toutes les polices, pour les comparer d'un coup d'œil.</p>
+</header>
+
+<section class="card" aria-label="Poste d'essai">
+  <div class="group"><span>Police</span><div class="chips pick" id="pick"></div></div>
+  <div class="about"><b id="aname"></b><span id="adesc"></span></div>
+  <div class="controls">
+    <label class="ctl" for="wght">Graisse <input type="range" id="wght" step="1"><output id="wghtOut"></output></label>
+    <label class="ctl" for="slnt" id="slntCtl">Pente <input type="range" id="slnt" step="0.5"><output id="slntOut"></output></label>
+    <label class="ctl" for="size">Taille <input type="range" id="size" min="14" max="180" step="1" value="72"><output id="sizeOut"></output></label>
+  </div>
+  <div class="group"><span>Texte d'exemple</span><div class="chips" id="samples"></div></div>
+  <div class="try" id="try" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Zone d'essai : tape ton texte ici"></div>
+</section>
+
+<section class="card" aria-label="Toutes les polices côte à côte">
+  <h2>La même phrase dans toutes les polices</h2>
+  <input type="text" id="cmp" aria-label="Phrase à comparer" value="Voyez ce jeu exquis : wallon, théâtre, où ?">
+  <div class="controls">
+    <label class="ctl" for="cmpW">Graisse <input type="range" id="cmpW" min="100" max="800" step="10" value="400"><output id="cmpWOut"></output></label>
+    <span style="color:var(--muted);font-size:14.5px">Chaque police prend la graisse la plus proche de celle demandée dans sa propre plage.</span>
+  </div>
+  <div class="rows" id="rows"></div>
+</section>
+
+<section class="card" aria-label="Graisses de la police choisie">
+  <h2 id="fallTitle">Les graisses</h2>
+  <div class="fall" id="fall"></div>
+</section>
+
+<section class="card" aria-label="Jeu de caractères de la police choisie">
+  <h2 id="setTitle">Tous les caractères</h2>
+  <div class="set" id="set"></div>
+</section>
+
+</div>
+<script>
+const FONTS = __FONTS_JSON__;
+const SAMPLES = [
+  ["Titre", "Le vif zéphyr jubile"],
+  ["Paragraphe", "Une lettre est une liste de traits. Un trait est un squelette épaissi par une plume, et la graisse de la famille n'est que la largeur de cette plume. Voilà pourquoi une graisse intermédiaire ressemble exactement au dessin direct."],
+  ["Alphabet", "ABCDEFGHIJKLM\nNOPQRSTUVWXYZ\nabcdefghijklm\nnopqrstuvwxyz"],
+  ["Chiffres et signes", "0123456789\n14,50 € ; 3 + 7 = 10 ; 28°\n« Où ? » (ici) – là !"],
+  ["Accents", "Élève zélé, déjà fêté à Noël : çà et là, l'aïeul rêve près du château."]
+];
+const $ = id => document.getElementById(id);
+const store = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} } };
+let cur = FONTS.find(f => f.id === store.get("banc-police")) || FONTS[0];
+
+function style(el, f, w, s){
+  el.style.fontFamily = '"' + f.css + '", var(--body)';
+  el.style.fontWeight = w;
+  el.style.fontVariationSettings = f.slnt ? '"slnt" ' + s : "normal";
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+function paintTry(){
+  const w = +$("wght").value, s = +$("slnt").value, z = +$("size").value;
+  style($("try"), cur, w, s); $("try").style.fontSize = z + "px";
+  $("wghtOut").textContent = w; $("slntOut").textContent = Math.abs(s).toLocaleString("fr-FR") + "°"; $("sizeOut").textContent = z + " px";
+}
+function paintRows(){
+  const w = +$("cmpW").value, t = $("cmp").value || " ";
+  $("cmpWOut").textContent = w;
+  document.querySelectorAll("#rows .row").forEach((r, i) => {
+    const f = FONTS[i], x = r.querySelector(".txt");
+    style(x, f, clamp(w, f.min, f.max), 0); x.textContent = t;
+    r.setAttribute("aria-pressed", f === cur);
+  });
+}
+function select(f){
+  cur = f; store.set("banc-police", f.id);
+  document.querySelectorAll("#pick button").forEach((b, i) => b.setAttribute("aria-pressed", FONTS[i] === f));
+  $("aname").textContent = f.name; $("adesc").textContent = f.desc;
+  const w = $("wght"); w.min = f.min; w.max = f.max; w.value = f.def;
+  const sc = $("slntCtl"); sc.hidden = !f.slnt;
+  if (f.slnt){ const s = $("slnt"); s.min = f.slnt[0]; s.max = f.slnt[1]; s.value = 0; s.style.direction = "rtl"; }
+  else $("slnt").value = 0;
+  $("fallTitle").textContent = "Les graisses de " + f.name;
+  $("fall").replaceChildren(...f.steps.map(v => {
+    const d = document.createElement("div"), i = document.createElement("i"), s = document.createElement("span");
+    i.textContent = v; s.textContent = "Hamburgefonstiv 0123"; style(s, f, v, 0); d.append(i, s); return d;
+  }));
+  $("setTitle").textContent = "Tous les caractères de " + f.name + " (" + [...f.chars].length + ")";
+  $("set").textContent = [...f.chars].join(" "); style($("set"), f, f.def, 0);
+  paintTry(); paintRows();
+}
+
+$("pick").append(...FONTS.map(f => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = f.name; style(b, f, f.def, 0);
+  b.title = f.group; b.addEventListener("click", () => select(f)); return b;
+}));
+$("samples").append(...SAMPLES.map(([lab, txt], i) => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = lab;
+  b.addEventListener("click", () => { $("try").textContent = txt; $("size").value = i === 1 || i === 4 ? 30 : 72; paintTry(); });
+  return b;
+}));
+$("rows").append(...FONTS.map(f => {
+  const r = document.createElement("button"); r.type = "button"; r.className = "row" + (f.group === "Essais" ? " essai" : "");
+  const l = document.createElement("span"); l.className = "lab"; l.textContent = f.name;
+  const x = document.createElement("span"); x.className = "txt";
+  r.append(l, x); r.addEventListener("click", () => { select(f); $("pick").scrollIntoView({behavior: "smooth", block: "start"}); });
+  return r;
+}));
+["wght", "slnt", "size"].forEach(id => $(id).addEventListener("input", paintTry));
+["cmp", "cmpW"].forEach(id => $(id).addEventListener("input", paintRows));
+$("try").textContent = SAMPLES[0][1];
+select(cur);
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+# Graisses, masters, pente, approche et crénage
+
+## Les graisses
+
+`"weights": {"300": 54, "400": 76, "500": 92, "600": 107, "700": 122}` : à gauche la valeur de l'axe `wght`, à droite
+l'épaisseur du fût en unités (sur 1000). Chaque entrée devient un master : la police interpole entre eux.
+
+- **Cinq masters** conviennent presque toujours. Trois ne suffisent pas dès qu'une forme bouge avec la graisse.
+- **La graisse maximale se mesure** : `python3 check.py <nom>.json --limite` épaissit le plus gras jusqu'à ce qu'une
+  contre-forme cède, et nomme la lettre qui cède. Règle le gras quelques unités en dessous. Elle dépend du dessin :
+  une police large supporte plus qu'une étroite ; un contraste fort supporte plus qu'un trait constant.
+- **Pour aller plus gras** que la limite, c'est le DESSIN qu'on change (lettres plus larges en gras, horizontales plus
+  fines que les verticales), pas le réglage.
+- Repères d'épaisseur pour une hauteur d'x de 500 : maigre 40-55, normal 70-90, gras 110-125.
+
+## La pente
+
+`"slant_max": 12` ajoute un axe `slnt` (bases `sans` et `course-titre`). La pente s'applique au squelette, avant la
+plume : les traits gardent leur épaisseur. Avec un trait épais, ajoute `"slant_mid": true` (un master à mi-pente).
+Un sérif ou un pinceau penché n'est pas une italique : n'ajoute pas de pente à ces bases sans demande explicite.
+
+## L'approche (le blanc entre les lettres)
+
+Le mode `"spacing_mode": "optique"` fait le travail : approche d'un côté = approche d'un fût − blanc que ce côté porte
+déjà. Tu ne règles que l'approche d'un fût, et sa variation avec la graisse.
+
+| Réglage | Effet | Repères |
+|---|---|---|
+| `sb_stem` [maigre, gras] | approche d'un fût aux deux graisses extrêmes | texte 75-85 → 58-62 ; titrage 55-60 → 38-45 |
+| `spacing` | facteur global | 1.0 ; < 1 pour serrer un titrage |
+| `sb_depth` | jusqu'où compte le blanc d'un côté ouvert (r, c, T, L) | 0.14-0.20 de la hauteur d'x |
+| `kern_strength` | part du blanc en trop retirée par le crénage (T V Y A + minuscule) | 0.6 texte, 0.85 titrage |
+| `kern_floor` | distance minimale entre deux lettres, en traits | 0.25-0.36 |
+
+`check.py` affiche la ligne « approche — blanc entre deux fûts de n » à chaque graisse : elle doit DÉCROÎTRE.
+`python3 rythme.py <nom>.json 700` liste les côtés et les paires les plus lâches et les plus serrés ;
+`python3 rythme.py <nom>.json 700 /tmp/r.png "minimum"` dessine les blancs chiffrés.
+Une lettre qui reste trop lâche ou trop serrée après cela : `g.sb_adj = (gauche, droite)` dans sa recette, en parts
+d'approche de fût (ex. `(0, -0.2)`).
+
+Trois bases fixent elles-mêmes leurs unités d'approche dans leurs recettes, par une formule linéaire de l'épaisseur :
+pinceau et calame (`C.sb = dict(lc_S=…, lc_R=…, uc_S=…, uc_R=…)` au début de `build_glyphs`), sérif (`C.sb_n`).
+Pour elles, `sb_stem` est sans effet : change la formule (cherche `C.sb` dans `<nom>_recettes.py`), ou règle `spacing`.

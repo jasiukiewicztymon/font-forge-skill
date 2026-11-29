@@ -1,0 +1,98 @@
+---
+name: font-forge-drawing-rules
+description: Les règles de dessin d'une police d'écriture (font, typeface) – équilibre du trait, cohérence des terminaisons, lisibilité, accents, point et ponctuation, espacement, graisses – tirées de cinq polices dessinées par le code et des retours de leur commanditaire. Utilise ce skill chaque fois que tu décides ou juges la FORME de lettres – choisir les signatures d'une police, dessiner ou modifier une lettre, une terminaison, un accent, un chiffre, régler le contraste ou l'approche, ou dire pourquoi une lettre « cloche » – même si personne ne prononce le mot règle. À lire avant de modifier une recette de la forge (skill font-forge) et quand on te montre une police à critiquer.
+---
+
+# Règles de dessin d'une police
+
+Ces règles viennent toutes d'une erreur réellement faite sur une police, signalée par la personne qui la commandait,
+puis corrigée. Elles s'appliquent par défaut. Une demande explicite du brief passe avant elles, pour cette police.
+
+## L'idée qui porte tout
+
+Une police n'est pas une collection de 100 dessins : c'est **un outil** (une plume, un pinceau, un bec plat) et
+**quelques règles** appliquées à toutes les lettres. Le lecteur ne voit pas les lettres une à une ; il voit si elles
+obéissent à la même main. D'où la question à se poser devant chaque décision : *est-ce que cette règle vaut pour toute
+la famille de lettres, en haut comme en bas, en maigre comme en gras ?*
+
+Une **signature** est une telle règle, propre à la police : « toutes les rondes ouvertes finissent par une coupe
+verticale », « le point est un losange », « a et g à un étage ». Trois à cinq signatures font une police. Une
+fantaisie sur une seule lettre n'en est pas une.
+
+## Le trait
+
+1. **Uniforme sauf demande contraire.** Sans indication, la même épaisseur partout.
+2. **Un outil a une largeur maximale.** Rien n'est plus large que sa pleine pression : ni un pied, ni un point, ni une
+   goutte. Un point plus gros que le fût fait tache dans le gris du texte.
+3. **Un trait droit garde sa graisse.** Jamais une moitié grosse et l'autre fine le long d'un même axe : l'œil lit un
+   déséquilibre. La variation vient du RÔLE du trait (fût plein, barre légère, montée légère) ou se fait dans un virage.
+   Une petite variation locale est admise (25 % au plus).
+4. **Ni pointe ni cheveu.** Aucun trait ne finit en pointe ni ne descend sous 30 % de l'outil : les allongements très
+   fins, très différents du reste, déséquilibrent la police et disparaissent en petit corps.
+5. **Ni ondulation ni petite imperfection.** Un trait droit est droit. Une courbe tourne dans un seul sens. Une fin de
+   trait ne repart pas dans l'autre sens. Une fin de courbe reste sur son arc : sa tangente fait deux fois l'angle de
+   la corde depuis le sommet voisin — écrite « à l'œil », elle donne un plat suivi d'un coude.
+6. **Mais le geste reste.** Enlever un défaut ne doit pas enlever le caractère. Des diagonales toutes droites, de
+   graisse constante, coupées à plat ont rendu k, v, A, K, R « trop géométriques ». Le remède n'est pas de remettre des
+   pointes : une cambrure douce (un seul arc par diagonale) et un léger appui à un bout redonnent la vie.
+
+## La cohérence
+
+7. **La même fin partout, ou nulle part.** Si les rondes ouvertes (c e s r 2 3 5 6 9) suivent leur courbe en haut,
+   elles la suivent en bas. Si un crochet tourne puis file à plat sur le j, il le fait sur f, g, t, J. Une barre qui
+   dépasse d'un côté dépasse autant de l'autre. L'incohérence haut/bas se remarque avant tout autre défaut.
+8. **Une famille, une fonction.** n h m u r ; o c e ; b d p q ; v w y ; les chiffres ronds ; point du i, ponctuation et
+   tréma. Chaque famille sort du même geste : on corrige la fonction commune, jamais une lettre seule.
+9. **Le point suit la direction artistique.** Rond pour une plume ronde. Pour un pinceau ou un outil plat : un carré
+   un peu penché ou un losange, large comme un fût. La virgule part du point. Jamais plus fin que le fût.
+10. **Des diagonales tenues aux deux bouts restent droites** (N, M, Z, 4) : ce sont des liaisons. Celles qui ont un
+    bout libre (A, K, R, k, v, w, x, y, 7) portent le geste.
+
+## La lisibilité
+
+11. **Un fût porteur ne s'effile pas.** Le fût de p et de q garde sous la ligne l'épaisseur de celui de b et de d.
+12. **Les accents ont la graisse du texte.** Leur épaisseur se mesure en travers du trait (un parallélogramme couché
+    est plus fin que sa largeur) et ne se réduit pas sur les capitales : seule leur hauteur se réduit. Repères : aigu
+    et grave 0,78 fût ; bras du circonflexe 0,6 à 0,7 fût ; points du tréma un peu plus petits que celui du i.
+13. **Les contre-formes restent ouvertes en gras.** Une contre-forme devenue fente est un défaut même si son aire
+    suffit. La géométrie a le droit de bouger avec la graisse : une lettre s'élargit, une panse descend, une bouche s'ouvre.
+14. **M : jambes presque droites, jamais rentrantes.** Ses deux blancs, comme ceux du W, du m et du w, ont la même
+    largeur : la pointe du milieu se centre entre les bords intérieurs, pas au milieu de la lettre.
+15. **Rien ne dépasse, tout est vraiment joint**, à toutes les graisses. Un trait qui en rejoint un autre part de l'AXE
+    de l'autre et finit caché dans son encre. Une goutte est tangente au bord de sa courbe, pas posée à côté.
+16. **Une barre et la courbe qui la rejoint font un seul bord** (le e) : pas de marche là où la panse arrive sur la barre.
+17. **Texte courant : l ≠ I ≠ 1** (pied au l, drapeau au 1), ouvertures larges, hauteur d'x haute, contraste modéré.
+
+## L'espacement
+
+18. **L'approche est adaptative** : un côté rond ou ouvert (o, c, r, T, L) reçoit moins de blanc qu'un fût, parce
+    qu'il en porte déjà.
+19. **Le gras est plus serré** : le blanc entre deux fûts ne grandit jamais avec la graisse, sinon les gras paraissent
+    étirés. Un titrage se serre plus qu'un texte.
+20. **Aucune paire ne se touche** : bras du f et point du i, accents larges, crochet du j.
+
+## Les graisses
+
+21. **Chaque dessin a sa graisse maximale**, celle où la première contre-forme cède. Elle se mesure, elle ne se devine
+    pas. Pour aller plus gras, on change le dessin (lettres plus larges, horizontales plus fines), pas le réglage.
+22. **Tout est fonction linéaire de l'épaisseur du trait** : c'est ce qui rend une graisse intermédiaire identique au
+    dessin direct. Pas de seuil, pas de `min`, pas de trait qui n'existe qu'en gras.
+
+## Ce que chaque outil impose
+
+| Outil | Ce qui en découle |
+|---|---|
+| plume ronde (linéale) | trait constant ; les rondes d'une casse dérivent d'une panse de référence ; deux diagonales partagent leur pointe |
+| plume à contraste (sérif) | plein = ce qui descend et les flancs des rondes ; délié = ce qui monte, les horizontales, le haut et le bas des rondes ; un délié naît sur l'axe du fût ; une panse est un ovale dans un ovale ; un bout de courbe finit par une goutte (bas de casse) ou un plein interrompu (capitales), jamais par un bec vertical |
+| ronds carrés (technique) | toute courbe ouverte finit par un bras à plat ; jonctions pincées qui gardent le blanc en petit corps ; coupes en biais vers l'avant |
+| pinceau | fûts pleins à tête en biais, barres légères qui montent, courbes pleines sur les flancs ; rondes ouvertes qui suivent leur courbe, crochets qui tournent puis filent à plat ; aucune pointe |
+| bec plat (calame) | le bec ne tourne jamais : pleins et déliés viennent tout seuls de l'angle ; bouts taillés dans l'angle du bec ; à un sommet, l'empreinte du bec fait la jonction |
+
+## Deux façons de se tromper de direction
+
+- **Copier la surface.** Pour « comme X », on garde la charpente de X (étages du a et du g, jambe du R, largeurs
+  relatives) et on change la plume. Pour une écriture d'une autre culture, on reprend son outil et sa logique de trait,
+  jamais la silhouette de ses caractères : des lettres latines déguisées sont un cliché.
+- **Décider seul quand il y a plusieurs bonnes réponses.** Devant un choix de direction (forme du point, caractère des
+  diagonales, fins de traits), dessine 2 à 4 pistes sur quelques lettres, montre-les côte à côte, laisse choisir, puis
+  jette les pistes écartées. Si personne n'est là, prends celle que tu recommanderais et dis laquelle.

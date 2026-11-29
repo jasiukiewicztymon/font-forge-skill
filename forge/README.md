@@ -1,0 +1,453 @@
+# forge — dessiner une police variable par le code, comme un dessinateur
+
+## Démarrer (pour une personne ou pour n'importe quel modèle)
+
+    pip install -r requirements.txt            # fontTools, fontmake, ufoLib2, skia-pathops, numpy, Pillow
+    python3 aide.py                            # les guides et les commandes
+    python3 nouveau.py                         # les bases (un outil d'écriture + un alphabet complet qui passe les contrôles)
+    python3 nouveau.py pinceau "Ma Police"     # crée ma-police.json et ma_police_recettes.py
+    python3 faire.py ma-police.json            # contrôle + identité + construction + épreuve + page d'essai
+
+On ne repart jamais d'une page blanche : on choisit une base par son OUTIL, on décide 3 à 5 signatures, on règle le
+style, on dessine les signatures dans la copie des recettes, on contrôle, on regarde. Les guides (`guides/01` à `09`)
+tiennent chacun sur une page ; la suite de ce fichier est le journal de ce qui a été appris, police après police.
+Les six polices déjà faites sont dans `polices/` ; `python3 mk_atelier.py` fabrique la page qui les fait essayer.
+
+---
+
+Sortie : une police variable à deux axes, **graisse** (`wght`) et **pente** (`slnt`), sans empattement,
+à trait constant. Exemple fourni : *Arpent* (139 glyphes, latin de base + français).
+
+    python3 build.py arpent.json out/        # construit out/Arpent[slnt,wght].ttf et .woff2
+    python3 check.py arpent.json             # contrôles automatiques (ajouter --limite : graisse maximale)
+    python3 proof.py "out/Arpent[slnt,wght].ttf" epreuve.png "Texte|2e ligne" 120 100,400,700 0,-12
+    python3 sheet.py arpent.json planche.svg n,a,e,s,R,K,two,y
+
+Dépendances : fontTools, fontmake, ufoLib2, skia-pathops, numpy, Pillow.
+
+## Le principe, en une phrase
+
+Une lettre est une liste de **traits** ; un trait est un **squelette** épaissi par une **plume** ; les traits
+se **chevauchent** au lieu d'être fusionnés ; les points sont **les mêmes** à toutes les graisses et à
+toutes les pentes.
+
+C'est la pratique des dessinateurs de polices variables : une police variable garde ses chevauchements,
+parce que les supprimer casserait la compatibilité entre masters. La fusion (« pathfinder ») ne sert que
+pour exporter une police statique.
+
+## Pourquoi l'ancienne méthode échouait
+
+L'ancien moteur fabriquait chaque graisse en découpant et fusionnant des formes (anneau − secteur + barre),
+puis un second programme tentait de faire correspondre les points des différents masters. Trois familles
+d'erreurs en découlaient, toutes structurelles :
+
+| Symptôme | Cause |
+|---|---|
+| lettre cassée aux graisses intermédiaires (e, bouts du S) | deux masters avec des points différents, appariés de force |
+| trait « pas vraiment rattaché », petit carré qui dépasse (R, K, 2) | fusion ratée, ou bout de trait posé à côté de l'encre |
+| épaisseur irrégulière (N, arrondis, terminaisons) | chaque trait avait sa recette ; deux ovales décalés ne sont pas parallèles |
+
+Ici, aucune de ces erreurs ne peut exister : il n'y a ni fusion de courbes, ni appariement, ni recette
+d'épaisseur par trait.
+
+## Le processus de création (à suivre pour chaque lettre)
+
+1. **Repères.** Ligne de base, hauteur d'x, capitales, ascendantes, descendantes, dépassement des rondes,
+   naissance des arches, ligne des barres. Tout bout de trait se pose sur un repère ou dans un autre trait.
+2. **Squelette.** Écrire la lettre comme un geste : `move → line → arc → line`. Primitives partagées :
+   fût, barre, diagonale, panse, arche (demi-panse), crochet (quart de panse). Toutes les rondes d'une
+   casse dérivent d'une panse de référence (le o, le O). Un trait courbe est toujours **lisse** ; un angle
+   = deux traits.
+3. **Plume.** `stroke(squelette, épaisseur)`. L'épaisseur est la même partout (`"taper": 0`). La graisse
+   de la famille n'est que cette valeur. Les **contre-formes** (le blanc) fixent où va le squelette :
+   `cnt(c0, k)` rétrécit linéairement quand le trait grossit.
+4. **Jonctions.** Un trait qui en rejoint un autre finit **caché** dans l'encre de l'autre, coupé le long
+   d'un repère (`'h'`, `'v'`) ou du bord de l'autre trait. Deux diagonales qui se rejoignent **partagent
+   leur pointe** (`zig`) : la pointe est un plat de la largeur du trait le plus large, donc aucun coin ne
+   dépasse, même penché. Les traits droits d'une lettre sont soudés en un seul polygone (`weld`).
+5. **Pente.** Elle s'applique au squelette, avant la plume. Les traits gardent leur épaisseur, les
+   horizontales restent horizontales, les coupes restent sur leurs repères. (Incliner l'image finie
+   amincit les fûts et épaissit certaines diagonales : c'est le défaut classique des faux italiques.)
+6. **Contrôler, puis regarder.** `check.py`, puis des épreuves à plusieurs graisses et pentes, en grand.
+
+Règle d'or : toute position est une fonction **linéaire** (ou presque) de l'épaisseur du trait. C'est ce
+qui rend une graisse intermédiaire identique au dessin direct. Quand une forme doit bouger avec la
+graisse (la bouche du e s'ouvre, l'épaule du a s'enroule moins), on le dit par une formule linéaire.
+
+## Les fichiers
+
+(`serif.py`, `faste.json`, `peek.py`, `mk_tester.py` : voir « Deuxième style » plus bas ;
+`course.py`, `sillage-texte.json`, `sillage-titre.json`, `base_titillium.json`, `mk_sillage.py` : voir « Troisième style ».)
+
+| Fichier | Rôle |
+|---|---|
+| `pen.py` | le moteur : squelette (`Sk`), plume (`Stroke`, `Line`), courbe parallèle, soudure (`weld_*`) |
+| `glyphs.py` | les lettres, écrites comme des gestes ; `Ctx` = un master (trait, pente, repères) |
+| `build.py` | masters → approche → crénage → accents → UFO → designspace → fontmake → drapeaux |
+| `check.py` | contrôles : fidélité, structure, bouts cachés, pointes, gouttes, blancs jumeaux, contact, approche, morceaux, contre-formes et fentes, repères, épaisseur, équilibre, référence |
+| `proof.py`, `sheet.py` | épreuves et planche de construction |
+| `rythme.py` | le rythme des blancs : côtés de lettres et paires trop lâches ou trop serrés |
+| `arpent.json` | le style : repères, tension des panses, graisses (`wght` → épaisseur du trait), pente maximale |
+
+- `gestes.py` : deux outils d'écriture en plus de la plume ronde, la plume plate (calame) et le pinceau.
+- `encre.py`, `encre.json`, `roseau.py`, `roseau.json` : recettes et réglages des deux styles « écritures ».
+- `pistes.py`, `mk_pistes.py`, `pistes_tpl.html` : esquisses de pistes et page de choix (avant de dessiner).
+- `mk_duo.py`, `duo_tpl.html` : page d'essai commune d'Encre et de Roseau.
+
+## Détails techniques qui comptent
+
+- **Courbe parallèle.** Chaque cubique du squelette donne une cubique de chaque côté : mêmes tangentes
+  aux extrémités, passage par le vrai point décalé au milieu. Chaque courbe est d'abord coupée en deux :
+  l'épaisseur est alors constante à 0,3 unité près (jusqu'à 4 unités d'erreur sinon, en gras penché).
+- **Soudure rejouée.** L'union des traits droits est calculée une fois (pathops) sur un master quelconque ;
+  on en retient la *recette* de chaque sommet (« coin n° j du trait i » ou « croisement de deux bords »),
+  puis on rejoue la recette sur chaque master. Si la recette ne redonne pas la vraie union sur un master,
+  la soudure est abandonnée et les traits restent superposés (toujours valide).
+- **Masters.** Le code est la source de vérité, les masters n'en sont que des échantillons. On en met
+  autant qu'il faut pour que l'écart entre police et dessin direct reste sous 2,5 unités (ici 5 graisses
+  × 2 pentes). Ajouter un master ne coûte rien : il sort du même code.
+- **Chevauchements.** Le drapeau `OVERLAP_SIMPLE` est posé sur chaque glyphe pour que tous les moteurs
+  de rendu remplissent en « non nul ».
+- **Axe de pente.** `slnt` est en degrés anti-horaires : une police penchée à droite de 12° a `slnt = −12`.
+- **Graisse maximale.** `check.py --limite` épaissit le master le plus gras jusqu'à ce qu'une contre-forme
+  devienne trop petite. Pour Arpent : trait de 126 unités (le triangle du 4 cède en premier) ; le Bold
+  est réglé à 120.
+
+## Pour aller plus loin (prévu dans le moteur, réglé à zéro)
+
+- **Largeur variable le long du tracé** : `Stroke(sk, [w0, w1, ...])` accepte une épaisseur par nœud.
+- **Pièges à encre** : amincir un trait là où il entre dans un autre (`"taper"` du style) ; à brancher
+  dans `arch()` et les panses de b d p q. Peut devenir un troisième axe.
+- **Empattements** : un empattement est un trait de plus (une barre courte posée sur le repère), avec son
+  propre paramètre de longueur et d'épaisseur.
+- **Polices statiques** : instancier la police variable puis fusionner les chevauchements
+  (`fontTools.ttLib.removeOverlaps`).
+
+## Quand le brief nomme une police : relever sa structure AVANT de dessiner (`analyse.py`)
+
+« Fais-moi X, mais en… » veut dire : garder la CHARPENTE de X, changer la plume. On ne copie aucun contour ;
+on relève comment chaque lettre est bâtie, et on vérifie ensuite que les nôtres sont bâties pareil.
+
+1. `python3 analyse.py REF.ttf "S s 5 M 2"` : la fiche de structure de la référence — un dessin en caractères,
+   les traits traversés ligne par ligne (en % du cadre), les ouvertures. On y lit : où naît chaque trait, où il
+   finit, jusqu'où reviennent les bouts, où sont les jonctions, quelle lettre est plus large que quelle autre.
+2. Écrire la recette DEPUIS cette fiche (jamais depuis les recettes d'un style précédent), puis l'habiller.
+3. `python3 analyse.py REF.ttf --compare style.json` : nos lettres ont-elles la structure de la référence ?
+   La comparaison se fait à plume égale (la lettre la plus fine est épaissie) et sans nos ornements.
+   `python3 analyse.py REF.ttf --cote style.json out.png "S s 5"` : les deux côte à côte, pour l'œil.
+4. Mettre `"reference_ttf"` dans le style : `check.py` lève alors une alerte RÉFÉRENCE pour toute lettre qui
+   s'écarte. Un écart voulu se déclare, avec sa raison, dans `"reference_ecarts"`.
+5. La rondeur des panses se mesure aussi (`roundness`, `roundness_uc`) : sur la référence d'ici, les rondes sont
+   nettement plus carrées qu'une ellipse — c'est une grande part de son caractère.
+
+Ce que cette étape a trouvé sur la première version du sérif (10 lettres sur 89) : le 5 était un rond posé sous
+un fût (dans la référence, la panse naît au pied du fût, part à plat et n'a pas de côté gauche) ; les bouts du S
+et du s s'arrêtaient trop tôt et finissaient par un bec posé à côté de la courbe ; le 3 n'avait pas de barre de
+taille ; la barre du f et du t était plus courte que le crochet ; le crochet du g ne revenait pas assez ;
+le bras du milieu du F était trop court ; le fût du ? était décalé. Cause : les proportions venaient bien de la
+référence, mais les recettes avaient été reprises du style précédent.
+
+Limite : ici la référence est Liberation Sans (mêmes chasses qu'Arial, fichier libre). Elle s'en écarte sur le 1
+(pied), le J (barre en haut) et le Q (queue courbe) : ces trois écarts sont déclarés. Avec le vrai fichier de la
+police, on remplace simplement le chemin.
+
+## Deuxième style : un sérif à fort contraste (`serif.py`, `faste.json`)
+
+Brief : « une linéale grotesque, mais en sérif de luxe ». On garde le SQUELETTE et les PROPORTIONS de la
+linéale (hauteurs 519 / 716 / −210, largeurs de lettres, a à deux étages, g simple, R à jambe droite, G à barre,
+1 à drapeau) et on change la PLUME. Rien n'est copié d'un contour existant : seules des proportions servent de repère.
+
+**La plume a deux largeurs.** `S` = plein (ce qui descend, les côtés des rondes), `H` = délié (ce qui monte,
+les horizontales, le haut et le bas des rondes). Une recette dit seulement où est le plein et où est le délié.
+
+| Primitive | Ce que c'est | Dans le code |
+|---|---|---|
+| fût / délié droit | trait droit de largeur S ou H | `vstem`, `bar`, `diag`, `zigw` (pointes partagées, largeurs différentes) |
+| trait effilé | trait droit qui passe d'une largeur à l'autre (7, !, accents, queue du Q) | `taper` |
+| panse | **un ovale dans un ovale** : on donne la largeur aux 4 points cardinaux, les deux bords sont des ovales exacts | `sk.arc(..., wq={0:…,90:…,180:…,270:…})` |
+| trait à épine | squelette + largeur par nœud, bord décalé (S, s, descente du 2) | `sk.arc(..., wq, oval=False)` |
+| empattement | un délié posé sur le repère, au bout du fût ; d'un seul côté, il part de l'axe du fût | `serif`, `dserif` |
+| goutte | cercle tangent au bord extérieur du trait, qui avale son bout | `ball` |
+| bec | petit trait vertical au bout d'un délié DROIT (E F L T Z, base du 2, drapeau du 5 et du 7) | `abeak` |
+| plein interrompu | bout d'un délié COURBE de capitale (C G S €) : le trait s'épaissit vers l'intérieur et s'arrête net ; le bord extérieur reste l'ovale, donc le bout est aligné sur la courbe | `sk.arc(..., wq={0: épaisseur, ...})` arrêté avant le cardinal |
+
+**Règles de jonction propres au contraste**
+- Un délié naît sur l'AXE du fût (arche du n, panse du b) : son bout est caché, il sort du fût en biais.
+- Deux traits de largeurs différentes qui se rejoignent en pointe partagent un plat large comme le plus épais (`zigw`).
+- Un trait épais ne peut pas se cacher dans un délié : on le coupe LE LONG de l'axe du délié (jambe du k, du R)
+  ou le long du bord de l'autre trait (Y, 4, base du 2, barre du 7) — jamais d'angle qui dépasse.
+- Graisse : seul S change (H presque pas). Les contre-formes cèdent 45 % de ce que le plein gagne ; le reste
+  élargit la lettre. Les rayons des gouttes et les débords d'empattement sont des fonctions linéaires de S.
+
+**Ce qui a été appris en route (erreurs et corrections)**
+- Un style ne se déduit pas d'un autre : repartir des recettes de la linéale a donné un sérif « générique ».
+  Chaque recette part de la fiche de structure de la référence.
+- Un bec vertical au bout d'une courbe n'est pas « sur » la courbe : il crée une marche. Soit la courbe finit
+  par un plein interrompu (capitales), soit par une goutte (bas de casse, chiffres).
+- Le s n'est pas un S réduit : goutte aux deux bouts, épine moins couchée.
+- M à fûts verticaux + contraste = un N suivi d'un fût. Jambes légèrement ouvertes : un V entre deux jambes.
+- Les bords d'un trait doivent TOUJOURS être recollés d'une pièce à la suivante : un seuil (« recoller si
+  l'écart < 0,5 ») fait apparaître un point de plus à certaines graisses, et la police ne s'interpole plus.
+- Décaler un squelette ovale avec une loi de largeur donne un contour extérieur en losange dès que le contraste
+  est fort : pour une panse, il faut poser les DEUX bords comme des ovales (d'où `oval=True`).
+- `min(a, b)` dans une recette crée un coude entre deux masters (écart police / dessin de 8 u sur le c) :
+  n'écrire que des fonctions linéaires de S.
+- Goutte du r collée au fût en gras, gorge du a fermée, triangle du k bouché : trouvés par `check.py`,
+  réglés en laissant la géométrie bouger avec la graisse (bras du r plus long, panse du a plus basse, k plus large).
+- f + i, f + l, ( + j se touchent : le crénage peut maintenant ÉCARTER une paire (`"kern_open": true`).
+- Approche : un fût à empattements se mesure au fût, pas au bout de l'empattement (`C.sb_n`, `C.serif_out`).
+
+**Outils** : `python3 analyse.py REF.ttf --compare faste.json` (structure comparée à la référence),
+`python3 peek.py faste.json apercu.png "n a e s" 62,172 0.5 --raw` (aperçu direct, sans compiler),
+`python3 check.py faste.json --limite`, `python3 build.py faste.json out/`, `python3 mk_tester.py` (page de test).
+
+**Limites de cette première version** : pas d'italique ni de pente (un sérif penché n'est pas une italique) ;
+empattements sans congé (raccord à angle droit) ; pas de `&` ; pas de taille optique (les déliés de 16 u
+disparaissent sous ~20 px : c'est une police de titrage).
+
+## Troisième style : une famille « course », un style de texte + un style de titrage (`course.py`)
+
+Brief : « une police inspirée d'un logo de course automobile, adaptée au texte courant, avec une version de
+titrage, sur la base d'une police existante ». Un logo n'est pas un alphabet et il appartient à sa marque : on ne
+le redessine pas, on n'en reprend ni les lettres ni le nom. On en garde l'ESPRIT (vitesse, technique) et on le
+traduit en règles de dessin qui valent pour toutes les lettres.
+
+**1. Choisir la base et la relever.** Base : Titillium Web (licence OFL), une linéale à ronds carrés lisible en
+texte. `python3 analyse.py REF.ttf --proportions base_titillium.json` relève : hauteurs, épaisseur de la plume
+(horizontale et verticale), rondeur des panses (`k_o`), et pour chaque lettre sa largeur d'encre et ses approches.
+Les recettes lisent ce fichier (`"base"` dans le style) : `C.wid('n', 2)` = largeur du n de la base, corrigée de
+la graisse et du facteur `width` du style. Puis `"reference_ttf"` : `check.py` vérifie la structure lettre par lettre.
+
+**2. Le vocabulaire (ce qui fait que ce n'est PAS la base).**
+- ronds carrés (`roundness` 0,72 texte / 0,76 titrage) ;
+- toute courbe ouverte finit par un BRAS À PLAT (c, e, s, a, 2, 3, 5, 6, 9, G, S, J…), jamais par un crochet ;
+- « coupe de vitesse » : le bout libre d'un trait horizontal est coupé en biais vers l'avant (`cut_angle`) ;
+- jonctions pincées : là où une courbe rejoint un fût, le trait s'amincit (`joint`) — une entaille nette ;
+- points en parallélogramme (`spot`), u = n retourné, 6 = 9 retourné, 4 ouvert, S / s / 2 / Z à pans droits.
+
+**3. Deux styles, les mêmes recettes.** Seuls les réglages changent :
+
+| | `sillage-texte.json` | `sillage-titre.json` |
+|---|---|---|
+| usage | paragraphe (dès 11 px) | titres |
+| largeur (`width`) | 1,03 | 1,26 |
+| rondeur | 0,72 | 0,76 (plus carré) |
+| coupe de vitesse | 9° | 14° |
+| pincement (`joint`) | 0,40 (entaille marquée : garde le blanc en petit) | 0,62 |
+| approche d'un fût (`sb_stem`, maigre → gras) | 79 → 60 u | 58 → 40 u |
+| graisses (trait) | 300–700 (54–122 u) | 400–800 (84–134 u) |
+| pente | — | 0–12°, avec un master à mi-pente (`slant_mid`) |
+| pied du l | oui (l ≠ I ≠ 1 en texte) | non |
+
+**Ce qui a été appris en route**
+- *Fente ≠ trou bouché.* En gras, une contre-forme peut garder assez d'aire et n'être plus qu'une fente. Trois
+  réglages par style : `hole_min` (épaisseur d'un trou, en traits), `aperture_min` (ouvertures), et dans les
+  recettes `OUVERTURES = {lettre: côtés}` : 'g' / 'd' mesurent l'ouverture près du bord, 'm' au milieu (la fente
+  entre le bras et la ronde du 6 et du 9 n'était visible qu'au milieu : le test au bord ne voyait rien).
+  Correction de dessin : la ronde du 6 / 9 rétrécit quand le trait grossit (`ry9 = 0,37·CAP − 0,61·W`).
+- *Coin intérieur d'un trait très épais.* Quand la plume est plus épaisse que le rayon d'un virage, le bord
+  intérieur « mathématique » se replie : petite pointe dans la contre-forme (8, B, a, ? en gras penché). Une vraie
+  plume laisse un coin net. Dans `pen.py` : (a) une poignée ne dépasse jamais le point où les deux tangentes se
+  croisent (`_handles`) ; (b) si le bord se replie vraiment, le nœud du virage devient le coin, à l'endroit où
+  les deux pans se croisent (`repair_rail`). Même nombre de points à toutes les graisses. Test : POINTE.
+- *Mesurer la forme, pas le rang des points.* Près d'un coin intérieur, un point glisse le long de sa courbe
+  d'une graisse à l'autre sans la déformer : FIDÉLITÉ mesure alors la distance réelle entre les deux tracés.
+- *Pente + trait épais = interpolation moins droite* : un master à mi-pente (`"slant_mid": true`) et cinq
+  graisses ; `check.py` teste au milieu de chaque intervalle de pente.
+- *La graisse maximale dépend du style* : 124 u pour le texte, 136 u pour le titrage (plus large, donc plus de
+  blanc à remplir) — donnée par `python3 check.py style.json --limite`. Pour un vrai « Black », il faudrait des
+  horizontales plus fines que les verticales (la base le fait) : c'est une décision de dessin, pas un réglage.
+- Un 4 fermé donne un triangle minuscule en gras : 4 ouvert (comme la base). Le bras du k part du bord du fût.
+
+**Outils** : `python3 check.py sillage-titre.json`, `python3 build.py sillage-texte.json out_sillage`,
+`python3 mk_sillage.py` (page de test : un titre en Sillage Titre, un paragraphe en Sillage Texte).
+Le chemin `"reference_ttf"` des deux styles pointe vers `ref/titillium/TitilliumWeb-Regular.ttf` (joint, avec sa
+licence OFL) ; sans ce fichier, le test RÉFÉRENCE est simplement sauté.
+
+**Limites** : pas de `&`, `@`, `%`, `#` ; pas de vraie italique pour le texte (la pente n'existe que dans le
+titrage) ; pas de chiffres tabulaires ; crénage calculé, non relu paire par paire.
+
+## L'approche (l'espacement) : une règle optique, relevée sur la base
+
+Retour d'usage sur la famille « course » : « les espacements sont trop larges, surtout en gras ; ça dépend des
+lettres, surtout autour des i ». Quatre causes, quatre corrections.
+
+1. **Le blanc d'un fût ne bougeait pas avec la graisse.** Le trait doublait, le blanc entre deux fûts restait de
+   146 u : en gras, les lettres paraissent étirées. Le relevé de la base le dit : elle passe de 75 u (Regular) à
+   65 u (Bold). → `"sb_stem": [maigre, gras]` dans le style : l'approche d'un fût, donnée aux deux graisses
+   extrêmes, linéaire entre les deux. Texte : 79 → 60. Titrage : 58 → 40 (un titre se serre plus qu'un texte).
+2. **L'approche se mesurait au bord de la boîte de la lettre**, pas au fût : le point du i (plus large que son
+   fût) écartait le i de ses voisines. → la mesure se fait dans la BANDE de la lettre (ligne de base → hauteur d'x
+   ou de capitale).
+3. **Des facteurs fixes par lettre (r : 0,2 ; c : 0,35 ; T : 0,3…) ne suivent pas la graisse** : quand le fût se
+   serre, le blanc que portent déjà un r ou un T ne change pas, et ces lettres deviennent les plus lâches.
+   → règle optique (`"spacing_mode": "optique"`) : **approche d'un côté = approche d'un fût − blanc moyen que ce côté
+   porte déjà**, compté dans la bande jusqu'à une profondeur limite (`"sb_depth"`, en part de la hauteur d'x).
+   Cette règle n'est pas inventée : `python3 analyse.py REF.ttf --proportions base.json` la relève sur la police de
+   base (clé `approche`). Sur Titillium Web : profondeur 0,14 ; elle retrouve les approches réelles à 3 u près en
+   médiane (9 u pour 90 % des côtés), en Regular comme en Bold. Une retouche voulue reste possible : `g.sb_adj`.
+4. **Le crénage ne regardait que certaines paires, rang par rang.** En serré, tout peut se toucher : bras du f et
+   point du i, accents larges, crochet du j ; et un point glissé sous la diagonale d'un 4 « ne se voit pas » rang par
+   rang. → `"kern_open": true` + `"kern_floor"` (distance minimale, en part du trait) : TOUTES les paires sont
+   mesurées, y compris en biais (`build.near_all`), et écartées de ce qui manque. `"kern_strength"` : part du blanc
+   en trop que le crénage retire (0,6 par défaut ; 0,85 pour un titrage).
+
+**Tests ajoutés** : APPROCHE (le blanc entre deux fûts ne grandit pas avec la graisse), CONTACT (aucune paire ne se
+touche). `check.py` affiche le rythme à chaque graisse. **Outil** : `python3 rythme.py style.json 800` (côtés de
+lettres et paires les plus lâches / serrés) ; `python3 rythme.py style.json 800 image.png "mots"` (les blancs chiffrés).
+
+Ces deux tests lèvent maintenant des alertes sur le PREMIER style (`arpent.json`) : son blanc de fût grandit avec la
+graisse et quelques paires rares se touchent (î î, j j, q j). Non corrigé ici — même remède : `sb_stem`, mode optique.
+
+**La même règle sur le sérif** (`faste.json` : `"spacing_mode": "optique"`). Rien à écrire pour les empattements : dans
+la bande, le bout de l'empattement est le bord extrême, et le blanc entre ce bout et le fût est compté — le fût
+retrouve donc son approche pleine. Profondeur relevée sur la référence du sérif : 0,15. Trois réglages en plus :
+- `"sb_overhang"` — débord HORS bande : le crochet du j ou du y sous la ligne de base, la goutte du f au-dessus de la
+  hauteur d'x avancent chez la voisine sans être vus par la bande ; l'œil les compte (« au juge » paraissait collé).
+  Leur surface, ramenée à la hauteur de la bande, s'ajoute à l'approche (1,0 = toute la surface).
+- `"sb_depth_fig"` — les chiffres comptent moins profond (0,55 × la profondeur) : dates et prix gardent un rythme
+  régulier, et un 1 en début de nombre ne colle pas au mot précédent.
+- `"kern_strength": 0.8` — T, V, Y, A suivis d'une minuscule étaient trop lâches à 0,6.
+Effet mesuré (400) : chiffres 73/73 partout → 1 : 63/63, 4 : 63/63, 7 : 72/66 ; f à droite 8 → −26 (sa goutte passe
+au-dessus de la voisine, le crénage écarte f + l, f + b) ; j à gauche +35 ; v, w, y, x, z, t resserrés de 10 à 17 u.
+
+## Retouches du sérif après usage : gouttes, M, W
+
+- **Goutte posée « à côté » de la courbe** (r, c, f, s…). Le centre de la goutte était sur la COUPE du bout du trait ;
+  au bout d'un arc d'ovale, cette coupe n'est pas d'équerre avec le bord (20° sur le r, 12° sur le c, 5 à 6° sur
+  f, s, a). → le centre se place sur la perpendiculaire au BORD lui-même : le bord de la courbe devient le bord de
+  la goutte, sans cassure. Test GOUTTE (angle < 2°, bout du trait entièrement dans la goutte).
+- **M déséquilibré en gras.** Les jambes sortaient d'un calcul de pointes partagées : leur inclinaison changeait avec
+  la graisse et s'inversait (pieds rentrants), et la pointe du V restait au milieu de la lettre — la contre-forme de
+  droite, bordée par le plein, disparaissait. → quatre traits posés explicitement : jambes presque droites
+  (ouverture 1,7°, la même partout), pointe du V centrée entre les BORDS INTÉRIEURS des deux jambes.
+- **W, w : même défaut**, trouvé par le test et non à l'œil : la pointe du milieu était au milieu de la lettre, le
+  blanc de droite plus large de « plein − délié » (270 / 347 u). → pointe décalée (`w_points`).
+- Test BLANCS : M, W, m, w — deux contre-formes sœurs à ±20 % ; jambes du M stables, pieds jamais rentrants.
+
+## Quatrième et cinquième styles : deux écritures, deux OUTILS (`gestes.py`, `encre.py`, `roseau.py`)
+
+Brief : une police inspirée de l'écriture chinoise et japonaise, une autre inspirée de l'écriture arabe. Le piège est
+le cliché (des lettres latines déguisées en caractères). La règle suivie : **on reprend l'outil et la logique du trait,
+jamais la silhouette des lettres d'origine**. Une écriture, c'est d'abord un outil tenu d'une certaine façon.
+
+**Choisir avant de dessiner.** Chaque écriture se traduit de plusieurs façons (pinceau ou caractères d'imprimerie ;
+calame ou koufique géométrique). `pistes.py` esquisse quelques lettres par piste, `mk_pistes.py` les compose en mots et
+fabrique une page de choix. On ne dessine l'alphabet qu'une fois la piste choisie ; les pistes écartées sont jetées.
+
+**Le calame (Roseau) : `gestes.Nib` + `gestes.NibStroke`.** Le bec est une ellipse très aplatie (demi-largeur a,
+demi-épaisseur b, angle 58°) qui glisse le long du squelette **sans jamais tourner**. Le bord du trait est la trace
+exacte du bec : point du squelette ± point du bec le plus avancé dans la direction normale. Conséquences, toutes
+gratuites : pleins quand le geste traverse le bec (horizontales, « \ »), déliés quand il file le long du bec (« / »),
+bouts taillés dans l'angle du bec, contre-formes en amande avec un angle net au délié.
+- Un bord par segment du squelette (chaque courbe coupée en 4) : la structure est la même à toutes les graisses.
+- Première tentative, abandonnée : un bec rectangulaire découpé aux « retournements » du geste. Juste, mais le nombre de
+  morceaux dépend de la géométrie (donc de la graisse) et le bord garde des facettes. L'ellipse donne des courbes lisses.
+- **Règle de jonction** : un trait qui naît d'un autre part d'un nœud posé sur l'AXE de cet autre trait (sa taille en
+  biais est alors contenue dans l'encre). À un sommet où deux traits se rejoignent sans que l'un contienne l'autre
+  (V, A, N, M, Y), on pose l'empreinte du bec (`g.pose`) : elle contient les deux tailles.
+- Les cotes sont données par les bords VISIBLES ; les fonctions (`fut`, `barre`, `bowl`, `libre`) retirent ce que le bec
+  ajoute (`vx, vy` pour un fût, `hx, hy` pour une horizontale).
+- La liaison couchée sur la ligne de base a une avancée fixe (`reach`) : si elle suivait la largeur du bec, le blanc
+  entre deux fûts grandirait avec la graisse.
+
+**Le pinceau (Encre) : `flow`, `geste`, `cale`.** Un geste dont chaque nœud porte sa largeur. Les traits de base de
+l'écriture régulière deviennent des fonctions : `heng` (horizontale légère qui monte de 6°, bouts coupés en biais),
+`shu` (fût plein, tête en biais, pied net), `gras` (descente « \ » pleine), `leger` et `monte` (montée « / »
+légère), `diag` (le geste commun des diagonales), `crochet` (un fût qui fait un quart de tour puis file à plat),
+`ouvert` (une ronde ouverte), `point` (un carré penché).
+
+Les quatre premières versions suivaient le pinceau à la lettre : traits qui s'effilent en pointe, pieds qui gonflent,
+gouttes. Retour d'usage, net : ça déséquilibre la police. D'où **les règles d'équilibre du trait**, à appliquer à tout
+style sauf demande contraire (`"trait_rules": true`, contrôle `TRAIT`) :
+
+1. **Un outil a une largeur** (`brush_max`). La pleine pression la donne, rien ne la dépasse : `gestes.path` rabote
+   toute largeur demandée au-delà, `gestes.largeur` mesure la largeur RÉELLE en travers du geste. Contrôle `PINCEAU`.
+2. **Un trait droit garde sa graisse.** Pas de moitié grosse et de moitié fine le long d'un même axe. La variation vient
+   du RÔLE du trait (fût plein, barre légère, descente pleine, montée légère) ; elle ne change en cours de trait que
+   DANS un virage (flancs pleins, haut et bas légers). `TRAIT` refuse plus de 30 % d'écart sur un trait droit.
+3. **Rien ne finit en pointe, rien ne devient un cheveu.** Jamais moins de 30 % de l'outil. Les accents sont de petits
+   parallélogrammes, la cédille un petit crochet de graisse constante, les parenthèses varient de 0,50 à 0,66.
+4. **Pas d'ondulation.** La fin d'un trait tourne dans le même sens que le virage qui précède (`TRAIT` cherche une
+   inversion de courbure dans le dernier segment). Un S voulu se déclare : `flow(..., ondule=True)` (le « ? »).
+5. **La même fin partout.** « Soit tu suis la courbe partout, soit nulle part. » Deux familles, chacune tenue en haut
+   COMME en bas : une ronde ouverte (c, e, s, r, 2, 3, 5, 6, 9) suit sa courbe jusqu'au bout, avec la même graisse de
+   fin en haut et en bas ; un crochet au bout d'un fût (f en haut ; g, j, t, J en bas) fait un quart de tour puis file
+   à plat. Une barre qui dépasse la montée d'un côté (Z, z, 2, 4, 7) la dépasse autant de l'autre.
+6. **Un fût porteur ne s'effile pas** (lisibilité). Le fût de p et de q garde sous la ligne l'épaisseur de celui de b
+   et de d. Contrôle `FÛT` : au milieu de la descendante, au moins 85 % du fût de b et d.
+
+**Les diagonales portent le caractère** (`diag_bow`, `diag_appui`). La v5 appliquait les règles ci-dessus jusqu'au
+bout : diagonales droites, de graisse constante, coupées à plat. Retour d'usage : k, v, A, K, R « perdent de la
+personnalité, ça devient trop géométrique ». Leçon : **enlever un défaut (les pointes) ne doit pas enlever le geste**.
+Quatre pistes ont été esquissées sur k v w y A K R V et montrées côte à côte (crochets, gestes courbes, appuis, les
+deux derniers ensemble) ; la piste retenue est « gestes courbes + appuis », les autres sont sorties du code.
+- **Chaque diagonale est UN arc** : `diag` trace deux nœuds, tangentes tournées de ± 4 × cambrure. Avec un nœud au
+  milieu (l'ancien `geste(..., bow=)`) et des bouts coupés, le trait ondulait en S.
+- **Où regarde le ventre** (`vers`) se décide lettre par lettre, vers le blanc que le trait enferme : le A s'ouvre vers
+  ses pieds comme 人, le x comme 乂, les V (v, w, y, V, W, Y) s'évasent vers le haut, les jambes de k, K, R et la queue
+  du Q se couchent vers leur pied, la jambe du 7 se redresse vers son pied. Une diagonale tenue aux deux bouts entre
+  deux fûts ou deux barres (N, M, Z, z, 4) reste droite : c'est une liaison, pas un geste.
+- **L'appui** (`libre`) : le pinceau s'appuie à UN bout (plein), l'autre est plus léger de 20 à 25 %. Descente « \ » :
+  appuyée à son pied s'il est libre (A, k, K, R, x, Q), sinon à sa tête (v, w, y, V, W, Y). Montée « / » : tête
+  appuyée (`monte`), sauf la jambe gauche du A, appuyée à son pied. Les jonctions s'en trouvent allégées.
+- **Tête de pinceau sur les montées** (`monte`) : coupe dans le biais de la tête des fûts, presque en travers du trait,
+  donc sans pointe. Une descente « \ » part à plat : le pinceau y entre dans le sens du trait, la même coupe y ferait
+  une pointe de 35°. Le coin de la tête est calé sur le repère (`g.cale`), le trait ne partant plus dans l'axe de sa corde.
+- **Une jonction sur une diagonale cambrée se LIT sur le tracé** (`axe_y` : barre du A, jambe du k, descente du y). Le
+  point n'est plus sur la corde. La lecture se fait par dichotomie, pas par échantillons : au plus proche échantillon,
+  le point sautait d'une graisse à l'autre (écart police / dessin de 4,3 u sur le A).
+
+**Les accents ont la graisse du texte.** Retour d'usage : « les accents ne correspondent pas à la graisse du texte, ils
+sont trop fins ». Deux causes, à ne pas refaire : (1) l'épaisseur d'un accent se mesure EN TRAVERS du trait, pas à
+l'horizontale — un parallélogramme couché large de 0,66 w ne fait que 0,57 w en travers, et les bras d'un circonflexe
+de 0,62 w de large n'en faisaient que 0,36 ; (2) elle ne se réduit pas sur les capitales, seule la hauteur se réduit.
+Valeurs retenues, en travers : aigu et grave 0,78 w ; bras du circonflexe 0,60 w + 9 u (il s'élargit et monte quand
+il s'engraisse, sinon son creux se bouche) ; points du tréma 0,82 du point du i ; cédille 0,60 w.
+
+**Le e.** Retour d'usage : « la barre monte puis redescend bizarrement » et « la courbe en bas n'est pas fluide ».
+- La barre monte de 6° comme toutes les barres ; la panse la rejoignait par un bout coupé à l'horizontale, d'où une
+  marche sous la barre. La panse part maintenant du bord BAS de la barre, en travers d'elle (direction `(-r, 1)`) : le
+  dessous de la barre et le bout de la panse ne font qu'une seule droite jusqu'à la pointe.
+- La fin du bas était écrite à l'œil (72° pour une corde à 27°) : un plat suivi d'un coude. **Une fin de courbe ne
+  s'écrit plus, elle se calcule** : `sur_arc` donne la direction de l'arc qui part du nœud voisin (la corde fait le
+  même angle avec les deux tangentes) ; `ouvert` l'applique à toutes les rondes ouvertes, `depart` aux fins du haut
+  (c, s, C, G, S, 2, 3, 6, ?). Contrôle `TRAIT` : une fin de courbe visible dont les deux angles diffèrent de plus de
+  15° lève une alerte (un quart d'ovale passe). Un bout qui est une jonction se déclare : `flow(..., lie='0')`.
+
+**Le point** : un carré un peu penché (`point`). Flancs verticaux écartés de la largeur du pinceau, haut et bas dans le
+biais de la tête des fûts (`head`, 22°) : le i est un fût dans lequel on a taillé un blanc. Essais écartés : le rond
+(ne se fait pas d'un geste au pinceau), le carré droit (cassait la direction artistique), le parallélogramme couché
+(trop fin). La virgule part de ce point : une queue courte (`g.forme`) prolonge son flanc droit, se courbe vers la
+gauche et finit par une petite coupe, pas par une pointe. Les guillemets ’ ‘ ” “ sont la même forme, retournée.
+
+Pièges rencontrés, à ne pas refaire :
+- **`flow` avec une coupe (`c0`/`c1`)** : la partie droite avant la coupe (0,9 × la largeur) est prise SUR la courbe.
+  Le nœud de fin doit donc être posé sur la coupe elle-même, sinon le virage est écrasé aux graisses fortes (le bas du
+  G ondulait, le « ? » faisait un coude).
+- **Une fin de courbe reste sur son arc** : sa tangente fait deux fois l'angle de la corde depuis le sommet
+  (`a = 2·atan2(dy, dx)`). Une direction écrite « à l'œil » donne un plat suivi d'un coude (le bras du r).
+- **Un trait qui naît d'un fût naît DANS le fût** (5, arches) : son bout serait sinon visible sous le pied.
+- **L'arrivée d'une diagonale contre un fût** tombe dans le coin du pied (`au_pied`), elle ne déborde pas (N).
+- **`g.cale(fn, repère)`** : le point bas d'une courbe ou le coin d'une barre coupée en biais ne se calculent pas de
+  tête. On trace, on mesure, on retrace décalé pour tomber pile sur le repère.
+- **`smooth_handles`** : poignées d'Hermite (dérivée exacte du bord aux deux bouts) pour les traits dont la largeur
+  varie ; sans elles un point de contrôle sautait entre deux masters (écart police / dessin jusqu'à 28 u, puis 0,8 u).
+
+**Contrôles adaptés** (`check.py`) : `PLUME` (à toute graisse, le plein du o vaut la largeur du bec et le délié son
+épaisseur), `ÉQUILIBRE` (l'axe d'un o à la plume penche de ce que le bec impose, pas plus), `CONTRASTE` pour tout
+style qui déclare `"contrast": true`, `POINTE` version pinceau (on cherche un vrai demi-tour du bord, pas une poignée
+qui dépasse le croisement de deux tangentes presque parallèles), jambes du M mesurées hors des tailles en biais.
+
+Résultats : Roseau, 5 masters, écart ≤ 2,4 u, graisse maximale 88 u de fût (au-delà le y se bouche) ; Encre, 5 masters,
+écart ≤ 0,4 u, graisse maximale 148 u de fût mesurée sur la v5 (la police s'arrête à 122). Page d'essai commune : `mk_duo.py`.
+
+## Sources lues
+
+- Glyphs, *Creating a variable font* — https://glyphsapp.com/learn/creating-a-variable-font
+- Glyphs, *Easy oblique* — https://glyphsapp.com/learn/easy-oblique
+- Glyphs, *Drawing good paths* — https://glyphsapp.com/learn/drawing-good-paths/
+- Microsoft, *OpenType : axe « slnt »* — https://learn.microsoft.com/de-de/typography/opentype/spec/dvaraxistag_slnt
+- Google Fonts, *Slant axis* — https://fonts.google.com/knowledge/glossary/slant_axis
+- Liste MPEG-OTSPEC, *glyf overlap flags* — https://lists.aau.at/pipermail/mpeg-otspec/2018-April/000019.html
+- Google Fonts Discuss, *Are overlaps ok in VF fonts ?* — https://groups.google.com/g/googlefonts-discuss/c/GFeqmTWKez8

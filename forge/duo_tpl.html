@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encre et Roseau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Idée de mise en page : un banc d'essai. Une police par panneau ; son nom écrit avec elle-même, une zone où taper,
+   deux curseurs, puis les traits qu'elle reprend de son écriture d'origine, montrés sur ses propres lettres. */
+@font-face{font-family:"Encre";src:url(data:font/woff2;base64,__WOFF2_ENCRE__) format("woff2");font-weight:__ENCRE_MIN__ __ENCRE_MAX__}
+@font-face{font-family:"Roseau";src:url(data:font/woff2;base64,__WOFF2_ROSEAU__) format("woff2");font-weight:__ROSEAU_MIN__ __ROSEAU_MAX__}
+:root{
+  --paper:#f2f3f0; --card:#fafaf8; --ink:#14161a; --muted:#5a616b; --line:#d3d7d0; --accent:#2c44b4;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --paper:#111315; --card:#171a1d; --ink:#eceee8; --muted:#9aa2aa; --line:#2d3237; --accent:#93a6ff; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --paper:#111315; --card:#171a1d; --ink:#eceee8; --muted:#9aa2aa; --line:#2d3237; --accent:#93a6ff; color-scheme:dark; }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 20px 64px;display:flex;flex-direction:column;gap:36px}
+header{display:flex;flex-direction:column;gap:12px;max-width:66ch}
+.eyebrow{font:500 12.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font:600 clamp(28px,4.2vw,40px)/1.12 var(--body);letter-spacing:-.015em;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--muted);font-size:17px}
+
+.font{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:22px}
+.font[data-f="Encre"]{--ff:"Encre"} .font[data-f="Roseau"]{--ff:"Roseau"}
+.head{display:flex;align-items:flex-end;gap:10px 24px;flex-wrap:wrap}
+.name{font-family:var(--ff),var(--body);font-weight:400;font-size:clamp(56px,9vw,104px);line-height:.95;margin:0}
+.tag{color:var(--muted);max-width:52ch;margin:0 0 8px}
+
+.controls{display:flex;gap:14px 28px;flex-wrap:wrap;align-items:center}
+.ctl{display:flex;align-items:center;gap:10px;font:500 12.5px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ctl output{color:var(--ink);min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--accent);width:180px;max-width:46vw}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+button{font:500 13.5px/1 var(--body);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,.try:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+
+.try{font-family:var(--ff),var(--body);font-size:72px;line-height:1.16;font-weight:400;border:1px solid var(--line);border-radius:10px;
+  background:transparent;padding:18px 20px;min-height:2.6em;overflow-wrap:anywhere;white-space:pre-wrap}
+.try:hover{border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}
+
+.traits{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.trait{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.trait .g{font-family:var(--ff),var(--body);font-size:50px;line-height:1.1;font-weight:400;letter-spacing:.04em}
+.trait b{font:500 12.5px/1.3 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.trait span{color:var(--muted);font-size:14.5px}
+
+.set{font-family:var(--ff),var(--body);font-size:30px;line-height:1.5;font-weight:400;overflow-wrap:anywhere;color:var(--ink)}
+h3{font:500 12.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 -8px}
+
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:760px){ .notes{grid-template-columns:minmax(0,1fr)} .font{padding:18px} .try{font-size:44px} }
+.note{border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.note h2{font:600 16px/1.3 var(--body);margin:0}
+.note p,.note ul{margin:0;color:var(--muted);font-size:15px}
+.note ul{padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.note b{color:var(--ink);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Deux polices variables · dessinées par le code</div>
+  <h1>Encre et Roseau</h1>
+  <p class="lede">Encre reprend les traits du pinceau de l'écriture chinoise et japonaise. Roseau est écrite au calame, le roseau taillé de l'écriture arabe. Tape ton texte dans les cadres et fais varier la graisse.</p>
+</header>
+
+<section class="font" data-f="Encre" aria-labelledby="n-encre">
+  <div class="head">
+    <h2 class="name" id="n-encre">Encre</h2>
+    <p class="tag">Les gestes du pinceau de l'écriture régulière, sans ses pointes : des fûts pleins, des barres légères qui montent, des diagonales tracées d'un seul geste cambré. Graisse de __ENCRE_MIN__ à __ENCRE_MAX__.</p>
+  </div>
+  <div class="controls">
+    <label class="ctl" for="encre-w">Graisse <input type="range" id="encre-w" min="__ENCRE_MIN__" max="__ENCRE_MAX__" value="400" step="1"> <output id="encre-w-o">400</output></label>
+    <label class="ctl" for="encre-s">Taille <input type="range" id="encre-s" min="18" max="160" value="72" step="1"> <output id="encre-s-o">72</output></label>
+    <div class="chips" role="group" aria-label="Textes d'exemple pour Encre">
+      <button type="button" data-t="La neige tombe sur les pins">Titre</button>
+      <button type="button" data-t="Le maître trempe son pinceau, respire, et trace le trait d'un seul geste. Rien ne se corrige : l'encre garde tout.">Phrase</button>
+      <button type="button" data-t="KYOTO 1974 · 28 °C · 3 650 €">Chiffres</button>
+      <button type="button" data-t="AÉÎÔÙ àçéèêëîïôöùûü « Où ça ? »">Accents</button>
+    </div>
+  </div>
+  <div class="try" id="encre-try" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Texte d'essai en Encre">La neige tombe sur les pins</div>
+  <h3>Ce qu'elle reprend du pinceau</h3>
+  <div class="traits">
+    <div class="trait"><div class="g">E T z</div><b>Héng · l'horizontale</b><span>Légère, elle monte de 6° vers la droite. Ses deux bouts sont coupés en biais.</span></div>
+    <div class="trait"><div class="g">l n h</div><b>Shù · la verticale</b><span>Pleine de haut en bas : une tête posée en biais, un pied coupé net.</span></div>
+    <div class="trait"><div class="g">A K v x</div><b>Piě et nà · les diagonales</b><span>Chacune est un seul geste cambré. Le pinceau s'appuie à un bout, sans jamais finir en pointe. Le A s'ouvre comme 人.</span></div>
+    <div class="trait"><div class="g">c e s</div><b>Les rondes</b><span>Pleines sur les flancs, légères en haut et en bas. Elles suivent leur courbe jusqu'au bout, en haut comme en bas.</span></div>
+    <div class="trait"><div class="g">f t g j</div><b>Le crochet</b><span>Au bout d'un fût, le trait fait un quart de tour puis file à plat.</span></div>
+    <div class="trait"><div class="g">i ; , !</div><b>Le point · un carré penché</b><span>Il reprend le biais de la tête des fûts. La virgule part de ce carré, puis se courbe.</span></div>
+  </div>
+  <h3>Tous les caractères</h3>
+  <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŒ àâäçéèêëîïôöùûüÿœ . , : ; ! ? ' " ’ ‘ “ ” « » ( ) - – — / + = · ° €</div>
+</section>
+
+<section class="font" data-f="Roseau" aria-labelledby="n-roseau">
+  <div class="head">
+    <h2 class="name" id="n-roseau">Roseau</h2>
+    <p class="tag">Un bec plat tenu à 58°, qui ne tourne jamais : c'est lui qui décide des pleins et des déliés. Graisse de __ROSEAU_MIN__ à __ROSEAU_MAX__.</p>
+  </div>
+  <div class="controls">
+    <label class="ctl" for="roseau-w">Graisse <input type="range" id="roseau-w" min="__ROSEAU_MIN__" max="__ROSEAU_MAX__" value="400" step="1"> <output id="roseau-w-o">400</output></label>
+    <label class="ctl" for="roseau-s">Taille <input type="range" id="roseau-s" min="18" max="160" value="72" step="1"> <output id="roseau-s-o">72</output></label>
+    <div class="chips" role="group" aria-label="Textes d'exemple pour Roseau">
+      <button type="button" data-t="Un jardin dans le désert">Titre</button>
+      <button type="button" data-t="Le scribe taille son roseau en biais, le trempe, et laisse la main glisser le long de la ligne jusqu'à la lettre suivante.">Phrase</button>
+      <button type="button" data-t="SAMARCANDE 1974 · 41 °C · 250 €">Chiffres</button>
+      <button type="button" data-t="AÉÎÔÙ àçéèêëîïôöùûü « Où ça ? »">Accents</button>
+    </div>
+  </div>
+  <div class="try" id="roseau-try" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Texte d'essai en Roseau">Un jardin dans le désert</div>
+  <h3>Ce qu'elle reprend du calame</h3>
+  <div class="traits">
+    <div class="trait"><div class="g">e z T</div><b>Le bec à 58°</b><span>Pleins à l'horizontale, fûts plus fins, montées en délié.</span></div>
+    <div class="trait"><div class="g">l n r</div><b>Les tailles en biais</b><span>Chaque trait finit dans l'angle du bec, sans retouche.</span></div>
+    <div class="trait"><div class="g">a d u</div><b>La ligne de base</b><span>Les fûts s'y couchent et filent vers la lettre suivante.</span></div>
+    <div class="trait"><div class="g">g j y</div><b>Les cuvettes</b><span>Profondes, elles repartent vers la gauche sous la ligne.</span></div>
+    <div class="trait"><div class="g">i j : ;</div><b>Nuqta · le point</b><span>Un losange : la marque du bec avancé de sa largeur.</span></div>
+    <div class="trait"><div class="g">o e c</div><b>Les contre-formes</b><span>En amande, avec un angle net là où le trait est le plus fin.</span></div>
+  </div>
+  <h3>Tous les caractères</h3>
+  <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŒ àâäçéèêëîïôöùûüÿœ . , : ; ! ? ' " ’ ‘ “ ” « » ( ) - – — / + = · ° €</div>
+</section>
+
+<div class="notes">
+  <div class="note">
+    <h2>Comment elles sont faites</h2>
+    <p>Chaque lettre est un geste : un squelette tracé sur les repères, puis un outil qui l'épaissit. Pour Encre, un pinceau d'une largeur donnée : fûts et barres gardent leur graisse, les diagonales sont des gestes cambrés où le pinceau s'appuie à un bout. Pour Roseau, un bec plat qui glisse sans tourner.</p>
+    <p>Un script contrôle ensuite chaque lettre à chaque graisse : rien ne dépasse des repères, tout est soudé, les blancs restent ouverts.</p>
+  </div>
+  <div class="note">
+    <h2>Ce qui manque encore</h2>
+    <ul>
+      <li>Pas d'italique, pas de petites capitales, pas de chiffres tabulaires.</li>
+      <li>Pas de <b>&amp; @ % #</b> ni de monnaies autres que l'euro.</li>
+      <li>Le crénage est calculé, pas relu paire par paire à l'œil.</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+<script>
+(function(){
+  ['encre', 'roseau'].forEach(function(id){
+    var box = document.getElementById(id+'-try'), w = document.getElementById(id+'-w'), s = document.getElementById(id+'-s');
+    var panel = box.closest('.font');
+    function apply(){
+      box.style.fontWeight = w.value; box.style.fontSize = s.value+'px';
+      document.getElementById(id+'-w-o').textContent = w.value; document.getElementById(id+'-s-o').textContent = s.value;
+      panel.querySelector('.name').style.fontWeight = w.value;
+      panel.querySelectorAll('.g, .set').forEach(function(e){ e.style.fontWeight = w.value; });
+    }
+    w.addEventListener('input', apply); s.addEventListener('input', apply);
+    panel.querySelectorAll('.chips button').forEach(function(b){
+      b.addEventListener('click', function(){
+        box.textContent = b.getAttribute('data-t');
+        panel.querySelectorAll('.chips button').forEach(function(o){ o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      });
+    });
+    box.addEventListener('paste', function(e){                // coller en texte brut
+      e.preventDefault(); var t = (e.clipboardData || window.clipboardData).getData('text');
+      var sel = window.getSelection(); if (!sel.rangeCount) return;
+      sel.deleteFromDocument(); sel.getRangeAt(0).insertNode(document.createTextNode(t)); sel.collapseToEnd();
+    });
+    if (window.matchMedia('(max-width: 760px)').matches) { s.value = 44; }
+    apply();
+  });
+})();
+</script>
+</body>
+</html>

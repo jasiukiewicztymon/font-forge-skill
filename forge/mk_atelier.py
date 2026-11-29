@@ -1,0 +1,65 @@
+"""mk_atelier.py — le banc d'essai : UNE page pour essayer toutes les polices de la forge.
+
+    python3 mk_atelier.py [sortie.html] [polices_en_plus.json]
+
+Sans argument : les six polices de la forge (dossier polices/), vers atelier/index.html. Le second argument ajoute
+d'autres polices (un tableau JSON de {"name", "woff2", "desc", "group"}), par exemple une police qu'on vient de faire.
+Chaque police est lue avec fontTools : ses axes, ses graisses et son jeu de caractères viennent du fichier lui-même.
+"""
+import base64, json, os, sys
+from fontTools.ttLib import TTFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FORGE = [
+    dict(name='Arpent', woff2='polices/Arpent[slnt,wght].woff2', group='Forge',
+         desc="Linéale géométrique à trait constant. La première police de la forge : graisse et pente variables."),
+    dict(name='Faste', woff2='polices/Faste[wght].woff2', group='Forge',
+         desc="Sérif à fort contraste, bâti sur la charpente d'une grotesque. Une police de titrage."),
+    dict(name='Sillage Texte', woff2='polices/Sillage Texte[wght].woff2', group='Forge',
+         desc="Linéale à ronds carrés, esprit course automobile. La version pour le texte courant."),
+    dict(name='Sillage Titre', woff2='polices/Sillage Titre[slnt,wght].woff2', group='Forge',
+         desc="La version de titrage de Sillage : plus large, plus carrée, avec une pente."),
+    dict(name='Encre', woff2='polices/Encre[wght].woff2', group='Forge',
+         desc="Les gestes du pinceau de l'écriture régulière chinoise et japonaise, sans ses pointes."),
+    dict(name='Roseau', woff2='polices/Roseau[wght].woff2', group='Forge',
+         desc="Le calame de l'écriture arabe : un bec plat tenu à 58°, qui ne tourne jamais."),
+]
+
+
+def fiche(i, f, base):
+    path = f['woff2'] if os.path.isabs(f['woff2']) else os.path.join(base, f['woff2'])
+    tt = TTFont(path); axes = {a.axisTag: a for a in tt['fvar'].axes} if 'fvar' in tt else {}
+    w = axes.get('wght'); s = axes.get('slnt')
+    lo, hi, df = (int(w.minValue), int(w.maxValue), int(w.defaultValue)) if w else (400, 400, 400)
+    n = 5 if hi > lo else 1
+    steps = sorted({int(round((lo+(hi-lo)*k/(n-1))/10.0)*10) for k in range(n)}) if n > 1 else [lo]
+    chars = ''.join(chr(c) for c in sorted(tt.getBestCmap()) if c > 32 and c != 0xA0)
+    data = base64.b64encode(open(path, 'rb').read()).decode()
+    css = f'F{i}'
+    face = (f'@font-face{{font-family:"{css}";src:url(data:font/woff2;base64,{data}) format("woff2");'
+            f'font-weight:{lo} {hi};font-display:block}}')
+    return face, dict(id=css+'-'+f['name'].lower().replace(' ', '-'), css=css, name=f['name'], desc=f.get('desc', ''),
+                      group=f.get('group', 'Forge'), min=lo, max=hi, **{'def': df}, steps=steps,
+                      slnt=[s.minValue, s.maxValue] if s else None, chars=chars)
+
+
+def main(out, extra=None, devant=False):
+    """devant : les polices en plus passent AVANT celles de la forge (la nouvelle police s'ouvre en premier)."""
+    fonts = [(f, HERE) for f in FORGE if os.path.exists(os.path.join(HERE, f['woff2']))]
+    if extra:
+        plus = [(f, os.path.dirname(os.path.abspath(extra))) for f in json.load(open(extra, encoding='utf-8'))]
+        fonts = plus+fonts if devant else fonts+plus
+    faces, data = zip(*(fiche(i, f, base) for i, (f, base) in enumerate(fonts)))
+    tpl = open(os.path.join(HERE, 'atelier_tpl.html'), encoding='utf-8').read()
+    nombres = {1: 'Une', 2: 'Deux', 3: 'Trois', 4: 'Quatre', 5: 'Cinq', 6: 'Six', 7: 'Sept', 8: 'Huit', 9: 'Neuf', 10: 'Dix'}
+    html = (tpl.replace('__FONT_FACES__', '\n'.join(faces))
+               .replace('__FONTS_JSON__', json.dumps(list(data), ensure_ascii=False))
+               .replace('__COUNT__', nombres.get(len(data), str(len(data)))))
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    open(out, 'w', encoding='utf-8').write(html)
+    print(f'{len(html)//1024} ko, {len(data)} polices -> {out}')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'atelier', 'index.html'),
+         sys.argv[2] if len(sys.argv) > 2 else None)

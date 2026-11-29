@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sillage — banc d'essai</title>
+<style>
+@font-face{font-family:"Sillage Texte";src:url(data:font/woff2;base64,__WOFF2_TEXTE__) format("woff2");font-weight:300 700;font-display:block}
+@font-face{font-family:"Sillage Titre";src:url(data:font/woff2;base64,__WOFF2_TITRE__) format("woff2");font-weight:400 800;font-style:oblique 0deg 12deg;font-display:block}
+:root{--bg:#f6f6f3;--ink:#131316;--mute:#6b6b74;--line:#d8d8de;--acc:#d2331f;
+  --tw:800;--tsl:-12;--tsz:84px;--xw:400;--xsz:19px;--xlh:1.55}
+body.dark{--bg:#101012;--ink:#f2f2ee;--mute:#9a9aa3;--line:#34343a;--acc:#ff5a43}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sillage Texte",system-ui,sans-serif;font-variation-settings:"wght" 400;transition:background .2s,color .2s}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 24px 90px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin-bottom:16px}
+h1{margin:0;font:400 46px/1 "Sillage Titre";font-variation-settings:"wght" 800,"slnt" -12;letter-spacing:-.005em}
+.sub{color:var(--mute);font-size:13.5px;line-height:1.45;max-width:720px}
+.panel{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:14px;padding:10px 16px 12px;display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr));gap:8px 22px;align-items:center}
+.grp{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink);font-variation-settings:"wght" 600}
+.opts{grid-column:2/-1}
+.ctl{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ctl label{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.ctl label b{font-weight:400;font-variation-settings:"wght" 600;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--ink);background:transparent}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.lab{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);font-variation-settings:"wght" 600;margin:34px 0 10px;display:flex;justify-content:space-between;gap:12px}
+.lab span:last-child{text-transform:none;letter-spacing:0;font-variation-settings:"wght" 400;font-size:12px;text-align:right}
+.scene{border:1px solid var(--line);border-radius:14px;padding:30px 34px 34px;margin-top:14px}
+.kick{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-variation-settings:"wght" 700;margin-bottom:14px}
+.title{font-family:"Sillage Titre";font-variation-settings:"wght" var(--tw),"slnt" var(--tsl);font-size:var(--tsz);line-height:1.02;margin:0 0 20px;outline:none;
+  word-break:break-word;font-kerning:normal;white-space:pre-wrap;border-radius:6px}
+.title.caps{text-transform:uppercase}
+.lede{font-size:calc(var(--xsz)*1.2);line-height:1.4;font-variation-settings:"wght" 600;max-width:46em;margin:0 0 16px}
+.para{font-size:var(--xsz);line-height:var(--xlh);font-variation-settings:"wght" var(--xw);max-width:46em;margin:0;outline:none;white-space:pre-wrap;border-radius:6px}
+.title:focus-visible,.para:focus-visible{box-shadow:0 0 0 1px var(--line),0 0 0 4px color-mix(in srgb,var(--ink) 6%,transparent)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px;max-width:46em}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-weight:400;font-family:"Sillage Titre";font-variation-settings:"wght" 700,"slnt" -12;font-size:30px;line-height:1.1;white-space:nowrap}
+.stat span{font-size:12px;color:var(--mute)}
+.hint{font-size:12.5px;color:var(--mute);margin-top:8px}
+.cmp{display:grid;gap:2px}
+.cmp div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.22;font-kerning:normal}
+.cmp.t div{font-family:"Sillage Titre";font-size:38px}
+.cmp.x div{font-size:26px}
+.cmp span,.water span{display:inline-block;width:92px;font-family:"Sillage Texte";font-size:11.5px;font-variation-settings:"wght" 400;color:var(--mute);vertical-align:middle}
+.water div{font-variation-settings:"wght" var(--xw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.gridhead{display:flex;gap:6px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.grid button{all:unset;cursor:pointer;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:30px}
+.grid.x button{font-family:"Sillage Texte";font-variation-settings:"wght" var(--xw)}
+.grid.t button{font-family:"Sillage Titre";font-variation-settings:"wght" var(--tw),"slnt" var(--tsl)}
+.grid button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.grid button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.box{border:1px solid var(--line);border-radius:14px;padding:18px;overflow-x:auto}
+.box svg{display:block;width:100%;min-width:640px;max-width:1040px;height:auto;margin:0 auto;color:var(--ink)}
+.box img{display:block;width:100%;min-width:640px;height:auto;mix-blend-mode:multiply}
+body.dark .box img{filter:invert(1);mix-blend-mode:screen}
+.note{font-size:14px;line-height:1.55;color:var(--mute);max-width:62em;margin:10px 0 0}
+.note b{font-weight:400;font-variation-settings:"wght" 600;color:var(--ink)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.feat div{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.feat b{display:block;font-weight:400;font-family:"Sillage Titre";font-variation-settings:"wght" 700,"slnt" -12;font-size:44px;line-height:1.1;margin-bottom:6px}
+.feat span{font-size:13px;line-height:1.45;color:var(--mute);display:block}
+@media(max-width:760px){.panel{grid-template-columns:1fr 1fr;position:static}.grp,.opts{grid-column:1/-1}.grp:not(:first-child){border-top:1px solid var(--line);padding-top:10px}.scene{padding:20px 18px 24px}.stats{grid-template-columns:1fr}:root{--tsz:52px}h1{font-size:36px}}
+@media(prefers-reduced-motion:reduce){html,body{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Sillage</h1>
+  <div class="sub">Une famille dans un esprit course, en deux styles&nbsp;: <b style="font-weight:400;font-variation-settings:'wght' 600;color:var(--ink)">Sillage Titre</b> pour les titres (graisse 400–800, pente 0–12°) et <b style="font-weight:400;font-variation-settings:'wght' 600;color:var(--ink)">Sillage Texte</b> pour la lecture (graisse 300–700). 143 glyphes chacun, latin de base et français.</div>
+</header>
+
+<div class="panel">
+  <div class="grp">Titre</div>
+  <div class="ctl"><label for="tw">Graisse <b id="vtw"></b></label><input id="tw" type="range" min="400" max="800" step="1" value="800"></div>
+  <div class="ctl"><label for="tp">Pente <b id="vtp"></b></label><input id="tp" type="range" min="0" max="12" step="0.5" value="12"></div>
+  <div class="ctl"><label for="ts">Taille <b id="vts"></b></label><input id="ts" type="range" min="24" max="200" step="1" value="84"></div>
+  <div class="grp">Texte</div>
+  <div class="ctl"><label for="xw">Graisse <b id="vxw"></b></label><input id="xw" type="range" min="300" max="700" step="1" value="400"></div>
+  <div class="ctl"><label for="xs">Taille <b id="vxs"></b></label><input id="xs" type="range" min="11" max="40" step="0.5" value="19"></div>
+  <div class="ctl"><label for="xl">Interlignage <b id="vxl"></b></label><input id="xl" type="range" min="1.1" max="2" step="0.01" value="1.55"></div>
+  <div class="grp">Options</div>
+  <div class="row opts">
+    <button class="btn" id="dark" aria-pressed="false">Fond sombre</button>
+    <button class="btn" id="caps" aria-pressed="false">Titre en capitales</button>
+    <button class="btn" id="anim" aria-pressed="false">Animer le titre</button>
+    <span style="flex:1"></span>
+    <span id="presets" class="row"></span>
+  </div>
+</div>
+
+<div class="scene">
+  <div class="kick">Grand Prix · dimanche, 14&nbsp;h&nbsp;00</div>
+  <h2 class="title" id="title" contenteditable="true" spellcheck="false">Dernier tour, tout se joue au freinage</h2>
+  <p class="lede">Vingt monoplaces, cinquante-huit tours, trois dixièmes d’écart&nbsp;: le classement se décide dans le dernier virage.</p>
+  <p class="para" id="para" contenteditable="true" spellcheck="false">À l’extinction des feux, le peloton plonge vers le premier virage. Le pilote de tête garde l’intérieur, retarde son freinage de quelques mètres et ressort devant. Derrière lui, l’écart se compte en dixièmes&nbsp;: 0,348&nbsp;s au premier passage, 1,2&nbsp;s après cinq tours. Les ingénieurs surveillent la température des pneus, la consommation et la fenêtre d’arrêt au stand&nbsp;; rien n’est laissé au hasard. «&nbsp;On reste dehors&nbsp;», annonce la radio. Qui craquera le premier&nbsp;?</p>
+  <div class="stats">
+    <div class="stat"><b>1:10.166</b><span>Meilleur tour</span></div>
+    <div class="stat"><b>+0,348&nbsp;s</b><span>Écart à l’arrivée</span></div>
+    <div class="stat"><b>58/58</b><span>Tours bouclés</span></div>
+  </div>
+</div>
+<div class="hint">Le titre et le paragraphe sont modifiables&nbsp;: clique dedans et écris ce que tu veux. Un clic sur un glyphe, plus bas, l’insère là où tu écrivais.</div>
+
+<div class="lab"><span>Sillage Titre — graisses et pentes</span><span>le texte du titre</span></div>
+<div class="cmp t" id="cmpT"></div>
+
+<div class="lab"><span>Sillage Texte — graisses</span><span>la première phrase du paragraphe</span></div>
+<div class="cmp x" id="cmpX"></div>
+
+<div class="lab"><span>Sillage Texte — cascade de tailles</span><span>graisse courante</span></div>
+<div class="water" id="water"></div>
+
+<div class="lab"><span>Glyphes</span><span id="gc"></span></div>
+<div class="gridhead">
+  <button class="btn" id="gT" aria-pressed="true">Sillage Titre</button>
+  <button class="btn" id="gX" aria-pressed="false">Sillage Texte</button>
+</div>
+<div class="grid t" id="grid"></div>
+
+<div class="lab"><span>Ce qui fait le style</span><span>les mêmes règles dans les deux versions</span></div>
+<div class="feat">
+  <div><b>os</b><span>Des ronds carrés&nbsp;: chaque courbe est un carré aux coins arrondis, plus large que haut dans la version Titre.</span></div>
+  <div><b>ces</b><span>Les courbes ouvertes finissent par un bras à plat, coupé en biais vers l’avant&nbsp;: la «&nbsp;coupe de vitesse&nbsp;».</span></div>
+  <div><b>nbu</b><span>Là où une courbe rejoint un fût, le trait se pince&nbsp;: une petite entaille qui garde le noir net, même en gras.</span></div>
+  <div><b>ij:!</b><span>Les points sont des parallélogrammes, inclinés comme les coupes.</span></div>
+</div>
+
+<!--COTE-->
+<div class="lab"><span>La base et le dessin</span><span>en gris&nbsp;: la police de base · en noir&nbsp;: Sillage Texte</span></div>
+<div class="box"><img alt="Comparaison lettre par lettre entre la police de base, en gris, et Sillage Texte, en noir : a, e, g, s, n, t, R, G, S, 2, 5, 6." src="data:image/png;base64,__COTE__"></div>
+<p class="note">La structure vient d’une police existante, <b>Titillium Web</b> (licence libre OFL)&nbsp;: hauteurs, largeur de chaque lettre, épaisseur de la plume, nombre de traits et endroits où ils se croisent ont été relevés sur elle, lettre par lettre. Le dessin, lui, est propre à Sillage&nbsp;: bras à plat, coupes en biais, jonctions pincées, S et 2 à pans droits, g à un seul étage, points en parallélogramme.</p>
+
+<!--/COTE-->
+<div class="lab"><span>Comment une lettre est construite</span><span>des repères à la lettre finie</span></div>
+<div class="box">__PLANCHE__</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), root=document.documentElement, T=$('title'), X=$('para');
+const NT={400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold'}, NX={300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold'};
+const fr=v=>String(v).replace('.',',');
+function setTW(v){$('tw').value=v;root.style.setProperty('--tw',v);$('vtw').textContent=v+(NT[v]?' · '+NT[v]:'')}
+function setTP(v){$('tp').value=v;root.style.setProperty('--tsl',-v);$('vtp').textContent=fr(+v)+'°'}
+function setTS(v){$('ts').value=v;root.style.setProperty('--tsz',v+'px');$('vts').textContent=v+' px'}
+function setXW(v){$('xw').value=v;root.style.setProperty('--xw',v);$('vxw').textContent=v+(NX[v]?' · '+NX[v]:'')}
+function setXS(v){$('xs').value=v;root.style.setProperty('--xsz',v+'px');$('vxs').textContent=fr(+v)+' px'}
+function setXL(v){$('xl').value=v;root.style.setProperty('--xlh',v);$('vxl').textContent=fr((+v).toFixed(2))}
+$('tw').oninput=e=>setTW(e.target.value);$('tp').oninput=e=>setTP(e.target.value);$('ts').oninput=e=>setTS(e.target.value);
+$('xw').oninput=e=>setXW(e.target.value);$('xs').oninput=e=>setXS(e.target.value);$('xl').oninput=e=>setXL(e.target.value);
+function toggle(id,fn){const b=$(id);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);fn(on)}}
+toggle('dark',on=>document.body.classList.toggle('dark',on));
+toggle('caps',on=>{T.classList.toggle('caps',on);$('cmpT').style.textTransform=on?'uppercase':'none'});
+let raf=null,t0=0;
+toggle('anim',on=>{if(on){t0=performance.now();const f=now=>{setTW(Math.round(600+200*Math.sin((now-t0)/1100)));setTP((6+6*Math.sin((now-t0)/1700)).toFixed(1));raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}else cancelAnimationFrame(raf)});
+const PRESETS={
+ 'Titre':'Dernier tour, tout se joue au freinage',
+ 'Court':'Pole position',
+ 'Capitales':'GRAND PRIX 2026',
+ 'Chiffres':'1:10.166 — 58 tours — 306,1 km',
+ 'Alphabet':'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789',
+ 'Accents':'Été à Zürich\u00a0: ça file, où\u00a0? Là-bas, côté forêt.',
+ 'Crénage':'AVATAR Tour LT Wave Yoga P. r, T. V. «A» L’A'
+};
+Object.entries(PRESETS).forEach(([k,v])=>{const b=document.createElement('button');b.className='btn';b.textContent=k;
+  b.onclick=()=>{T.textContent=v;document.querySelectorAll('#presets .btn').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    setTS(k==='Alphabet'?44:(k==='Court'||k==='Capitales')?128:84);sync()};
+  $('presets').appendChild(b)});
+function line(txt,label,fvs,box){const d=document.createElement('div');d.style.fontVariationSettings=fvs;d.innerHTML='<span>'+label+'</span>';d.appendChild(document.createTextNode(txt));box.appendChild(d)}
+function sync(){
+  const tt=(T.innerText.split('\n')[0]||' ').trim()||' ', px=(X.innerText.split(/(?<=[.!?])\s/)[0]||' ').trim()||' ';
+  const cT=$('cmpT');cT.innerHTML='';
+  [[400,0],[500,0],[600,0],[700,0],[800,0],[400,12],[600,12],[800,12]].forEach(([w,p])=>line(tt,w+(p?' · '+p+'°':''),'"wght" '+w+',"slnt" '+(-p),cT));
+  const cX=$('cmpX');cX.innerHTML='';
+  [300,400,500,600,700].forEach(w=>line(px,w+' · '+NX[w],'"wght" '+w,cX));
+  const wa=$('water');wa.innerHTML='';
+  [32,24,19,16,14,12,11].forEach(s=>{const d=document.createElement('div');d.style.fontSize=s+'px';d.innerHTML='<span>'+s+' px</span>';d.appendChild(document.createTextNode(px));wa.appendChild(d)})}
+T.addEventListener('input',sync);X.addEventListener('input',sync);
+let last=T;[T,X].forEach(el=>el.addEventListener('focus',()=>last=el));
+const G="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789€.,:;!?-–—'\"‘’()/+=«»·°àáâäçèéêëìíîïóôöùúûüÿœıÀÁÂÄÇÈÉÊËÌÍÎÏÓÔÖÙÚÛÜŸŒ";
+const grid=$('grid');[...G].forEach(ch=>{const b=document.createElement('button');b.textContent=ch;b.title='U+'+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0');
+  b.setAttribute('aria-label','Insérer '+ch);
+  b.onmousedown=e=>e.preventDefault();
+  b.onclick=()=>{const s=getSelection();if(!(s.rangeCount&&last.contains(s.anchorNode))){last.focus();s.selectAllChildren(last);s.collapseToEnd()}
+    const r=s.getRangeAt(0);r.deleteContents();const n=document.createTextNode(ch);r.insertNode(n);r.setStartAfter(n);r.collapse(true);s.removeAllRanges();s.addRange(r);sync()};grid.appendChild(b)});
+$('gc').textContent=G.length+' caractères';
+function fam(t){grid.className='grid '+(t?'t':'x');$('gT').setAttribute('aria-pressed',t);$('gX').setAttribute('aria-pressed',!t)}
+$('gT').onclick=()=>fam(true);$('gX').onclick=()=>fam(false);
+setTW(800);setTP(12);setTS(matchMedia('(max-width:760px)').matches?52:84);setXW(400);setXS(19);setXL(1.55);sync();
+</script>
+</body>
+</html>

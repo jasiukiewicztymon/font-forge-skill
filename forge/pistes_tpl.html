@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deux polices, quatre pistes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Idée de mise en page : une planche d'esquisses. Deux décisions empilées, deux pistes côte à côte par décision,
+   les lettres en grand sur leurs repères, la réponse à donner toujours visible en bas. */
+:root{
+  --paper:#f2f3f0; --card:#fafaf8; --ink:#14161a; --muted:#5a616b; --line:#d3d7d0; --accent:#2c44b4;
+  --display:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --paper:#111315; --card:#171a1d; --ink:#eceee8; --muted:#9aa2aa; --line:#2d3237; --accent:#93a6ff; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --paper:#111315; --card:#171a1d; --ink:#eceee8; --muted:#9aa2aa; --line:#2d3237; --accent:#93a6ff; color-scheme:dark; }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 20px 132px;display:flex;flex-direction:column;gap:44px}
+
+header{display:flex;flex-direction:column;gap:14px;max-width:66ch}
+.eyebrow{font:500 12.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font:600 clamp(28px,4.2vw,40px)/1.12 var(--display);letter-spacing:-.015em;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--muted);font-size:17px}
+.lede b{color:var(--ink);font-weight:500}
+
+section{display:flex;flex-direction:column;gap:18px}
+.dec{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.dec .num{font:500 13px/1 var(--mono);color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+h2{font:600 22px/1.2 var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.dec p{margin:0;color:var(--muted);flex-basis:100%;max-width:70ch}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:760px){ .grid{grid-template-columns:minmax(0,1fr)} }
+
+.opt{position:relative;display:flex;flex-direction:column;gap:16px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:20px 20px 18px;cursor:pointer;transition:border-color .15s, box-shadow .15s}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt:hover{border-color:color-mix(in srgb,var(--ink) 45%,var(--line))}
+.opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
+.opt:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.code{font:500 14px/1 var(--mono);border:1px solid var(--ink);border-radius:6px;padding:5px 8px}
+.name{font:600 19px/1.2 var(--display)}
+.tag{font-size:14px;color:var(--muted)}
+.reco{margin-left:auto;font:500 12px/1 var(--mono);color:var(--accent);border:1px dashed var(--accent);border-radius:999px;padding:5px 9px}
+.state{font:500 12px/1 var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 9px}
+.reco + .state{margin-left:0}
+.top .state:not(.reco + .state){margin-left:auto}
+.opt:has(input:checked) .state{color:var(--accent);border-color:var(--accent)}
+.state::before{content:"Choisir"}
+.opt:has(input:checked) .state::before{content:"✓ Choisie"}
+
+.sample{display:flex;flex-direction:column;gap:2px;padding:6px 0 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sample svg{display:block;width:100%;height:auto;color:var(--ink)}
+.sample path{fill:currentColor}
+.sample .guide{stroke:currentColor;stroke-opacity:.16;stroke-width:1;vector-effect:non-scaling-stroke}
+
+dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;font-size:15px}
+dt{font:500 12px/1.9 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+dd{margin:0}
+
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:760px){ .notes{grid-template-columns:minmax(0,1fr)} }
+.note{border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.note h3{font:600 16px/1.3 var(--display);margin:0}
+.note p,.note ul{margin:0;color:var(--muted);font-size:15px}
+.note ul{padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.note b{color:var(--ink);font-weight:500}
+.note .code{font-size:12.5px;padding:3px 6px;color:var(--ink)}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line)}
+.bar .in{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap}
+.bar .lab{font:500 12.5px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ans{font:500 20px/1 var(--mono);letter-spacing:.02em;min-width:9ch}
+.ans .empty{color:var(--muted)}
+.bar .hint{color:var(--muted);font-size:14.5px;flex:1 1 240px}
+button{font:500 14px/1 var(--body);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button:disabled:hover{border-color:var(--line)}
+@media (max-width:560px){ .bar .hint{display:none} .wrap{padding-bottom:96px} }
+@media (prefers-reduced-motion:reduce){ .opt{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Deux polices à dessiner · choix des pistes</div>
+  <h1>Avant de dessiner, quelle interprétation veux-tu ?</h1>
+  <p class="lede">Une écriture peut se traduire en lettres latines de plusieurs façons. Voici <b>deux pistes par écriture</b>, esquissées par le code avec quelques lettres et une seule graisse. Je pars du vrai tracé de ces écritures, c'est-à-dire l'outil et la forme des traits, sans déguiser les lettres en caractères. <b>Choisis une piste par ligne.</b></p>
+</header>
+
+<section aria-labelledby="h-c">
+  <div class="dec">
+    <span class="num">Décision 1</span>
+    <h2 id="h-c">Écriture chinoise et japonaise : le pinceau ou l'imprimerie ?</h2>
+    <p>Les mêmes caractères existent tracés au pinceau et gravés pour l'impression. Ce sont deux logiques de trait très différentes.</p>
+  </div>
+  <div class="grid">
+    <label class="opt">
+      <input type="radio" name="c" id="opt-c1" value="C1">
+      <div class="top"><span class="code">C1</span><span class="name">Pinceau</span><span class="reco">Mon conseil</span><span class="state"></span></div>
+      <div class="sample"><!--SVG:c1_0--><!--SVG:c1_1--></div>
+      <dl>
+        <dt>Reprend</dt><dd>Les traits de base de l'écriture régulière : la barre qui monte un peu vers la droite, le trait qui s'allège jusqu'à la pointe, celui qui gonfle jusqu'au pied, le point en goutte.</dd>
+        <dt>Compromis</dt><dd>Mise tout sur le geste et le caractère. Moins confortable en texte long, et les graisses très grasses lui vont mal.</dd>
+        <dt>Usage</dt><dd>Titres, affiches, logos.</dd>
+      </dl>
+    </label>
+    <label class="opt">
+      <input type="radio" name="c" id="opt-c2" value="C2">
+      <div class="top"><span class="code">C2</span><span class="name">Imprimerie</span><span class="state"></span></div>
+      <div class="sample"><!--SVG:c2_0--><!--SVG:c2_1--></div>
+      <dl>
+        <dt>Reprend</dt><dd>Le style des livres et des journaux, Song en Chine et Minchō au Japon : horizontales très fines terminées par un petit triangle, verticales pleines à tête en biais.</dd>
+        <dt>Compromis</dt><dd>Élégante et lisible, mais la référence se voit moins. Elle occupe aussi un terrain proche de Faste.</dd>
+        <dt>Usage</dt><dd>Titres et textes courts.</dd>
+      </dl>
+    </label>
+  </div>
+</section>
+
+<section aria-labelledby="h-a">
+  <div class="dec">
+    <span class="num">Décision 2</span>
+    <h2 id="h-a">Écriture arabe : la plume ou la géométrie ?</h2>
+    <p>L'arabe s'écrit au calame, un roseau taillé en bec plat. Il a aussi une tradition construite à la règle, le koufique géométrique.</p>
+  </div>
+  <div class="grid">
+    <label class="opt">
+      <input type="radio" name="a" id="opt-a1" value="A1">
+      <div class="top"><span class="code">A1</span><span class="name">Calame</span><span class="reco">Mon conseil</span><span class="state"></span></div>
+      <div class="sample"><!--SVG:a1_0--><!--SVG:a1_1--></div>
+      <dl>
+        <dt>Reprend</dt><dd>Le bec plat tenu sous un angle fixe : horizontales pleines, verticales plus fines, bouts coupés en biais, points en losange. Les lettres finissent couchées sur la ligne, tendues vers la suivante.</dd>
+        <dt>Compromis</dt><dd>Garde le rythme horizontal de l'arabe et reste lisible en texte. C'est une écriture, donc moins rigoureuse qu'une construction.</dd>
+        <dt>Usage</dt><dd>Titres et textes.</dd>
+      </dl>
+    </label>
+    <label class="opt">
+      <input type="radio" name="a" id="opt-a2" value="A2">
+      <div class="top"><span class="code">A2</span><span class="name">Koufique</span><span class="state"></span></div>
+      <div class="sample"><!--SVG:a2_0--><!--SVG:a2_1--></div>
+      <dl>
+        <dt>Reprend</dt><dd>Le koufique des inscriptions et des décors de brique : angles droits, épaisseur constante, une ligne de base continue d'où montent de hautes hampes taillées en biseau.</dd>
+        <dt>Compromis</dt><dd>Très graphique et modulaire. La lecture en souffre : c'est une police de titres, pas de texte.</dd>
+        <dt>Usage</dt><dd>Logos, titres courts.</dd>
+      </dl>
+    </label>
+  </div>
+</section>
+
+<div class="notes">
+  <div class="note">
+    <h3>Pourquoi je conseille <span class="code">C1</span> et <span class="code">A1</span></h3>
+    <p><b>C1</b> : tu as parlé d'une écriture « avec les dessins ». C'est le pinceau qui porte cette idée, et C2 marcherait sur le terrain de Faste.</p>
+    <p><b>A1</b> : son caractère vient de l'outil, donc il tient à toutes les tailles, texte compris. A2 est plus spectaculaire mais ne sert qu'aux titres.</p>
+  </div>
+  <div class="note">
+    <h3>Ce que je prends par défaut</h3>
+    <ul>
+      <li>Le même jeu de caractères que Faste et Sillage : majuscules, minuscules, chiffres, ponctuation, accents.</li>
+      <li>Une graisse variable, jusqu'à la limite que le dessin supporte.</li>
+      <li>Des noms de travail : <b>Encre</b> pour la première, <b>Roseau</b> pour la seconde.</li>
+    </ul>
+    <p>Dis-le moi si tu veux autre chose sur un de ces points.</p>
+  </div>
+</div>
+
+</div>
+
+<div class="bar" role="region" aria-label="Ta réponse">
+  <div class="in">
+    <span class="lab">Ta réponse</span>
+    <span class="ans" id="answer" aria-live="polite"><span class="empty">— · —</span></span>
+    <button type="button" id="copy" disabled>Copier</button>
+    <span class="hint" id="hint">Choisis une piste par ligne, puis envoie-moi les deux codes dans le chat.</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ans = document.getElementById('answer'), btn = document.getElementById('copy'), hint = document.getElementById('hint');
+  function pick(n){ var e = document.querySelector('input[name="'+n+'"]:checked'); return e ? e.value : null; }
+  function text(){ var c = pick('c'), a = pick('a'); return (c && a) ? c+' · '+a : null; }
+  function render(){
+    var c = pick('c'), a = pick('a');
+    ans.innerHTML = '';
+    [c, a].forEach(function(v, i){
+      if (i) ans.appendChild(document.createTextNode(' · '));
+      var s = document.createElement('span'); s.textContent = v || '—'; if (!v) s.className = 'empty'; ans.appendChild(s);
+    });
+    btn.disabled = !(c && a); btn.textContent = 'Copier';
+    hint.textContent = (c && a) ? 'Envoie-moi ces deux codes dans le chat et je dessine les deux polices.'
+                                : 'Choisis une piste par ligne, puis envoie-moi les deux codes dans le chat.';
+    try { localStorage.setItem('pistes-choix', JSON.stringify({c: c, a: a})); } catch (e) {}
+  }
+  try {
+    var s = JSON.parse(localStorage.getItem('pistes-choix') || 'null');
+    if (s) ['c', 'a'].forEach(function(n){ var e = s[n] && document.querySelector('input[name="'+n+'"][value="'+s[n]+'"]'); if (e) e.checked = true; });
+  } catch (e) {}
+  document.querySelectorAll('.opt input').forEach(function(e){ e.addEventListener('change', render); });
+  btn.addEventListener('click', function(){
+    var t = text(); if (!t) return;
+    try { navigator.clipboard.writeText(t).then(function(){ btn.textContent = 'Copié'; }, function(){ btn.textContent = 'Recopie-la à la main'; }); }
+    catch (e) { btn.textContent = 'Recopie-la à la main'; }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+# Les règles de dessin (équilibre, cohérence, lisibilité)
+
+Elles viennent toutes d'une erreur réellement faite, puis corrigée après un retour. Elles valent pour toute police,
+sauf demande contraire explicite du brief.
+
+## Le trait
+
+1. **Uniforme sauf demande contraire.** Sans indication, le trait a la même épaisseur partout.
+2. **Un outil a une largeur maximale.** Rien n'est plus large que la pleine pression : ni un pied, ni un point, ni une goutte.
+3. **Un trait droit garde sa graisse.** Jamais une moitié grosse et une moitié fine le long d'un même axe. La variation
+   vient du RÔLE du trait (fût plein, barre légère) ou se fait DANS un virage. Petite variation locale tolérée (25 % au plus).
+4. **Pas de pointe, pas de cheveu.** Aucun trait ne finit en pointe ni ne tombe sous 30 % de l'outil. Les allongements
+   très fins, très différents du reste, déséquilibrent la police.
+5. **Pas d'ondulation, pas de petite imperfection.** Un trait droit est droit ; une courbe tourne dans un seul sens ;
+   une fin de trait ne repart pas dans l'autre sens. Un S voulu se déclare.
+6. **Mais le geste reste.** Enlever un défaut ne doit pas enlever le caractère : des diagonales toutes droites, de
+   graisse constante, coupées à plat rendent k, v, A, K, R « trop géométriques ». Une cambrure douce (un seul arc) et
+   un léger appui à un bout redonnent la vie sans pointe.
+
+## La cohérence
+
+7. **La même fin partout, ou nulle part.** Si les rondes ouvertes suivent leur courbe en haut, elles la suivent en bas.
+   Si un crochet tourne puis file à plat sur le j, il le fait sur f, g, t, J. Une barre qui dépasse d'un côté dépasse
+   autant de l'autre. L'incohérence haut/bas ou lettre/lettre se voit avant tout le reste.
+8. **Une famille = une fonction.** Point du i, ponctuation, tréma : la même forme. Toutes les rondes d'une casse
+   dérivent de la même panse. u = n retourné quand le style le permet.
+9. **Le point suit la direction artistique.** Rond pour une plume ronde ; pour un outil plat ou un pinceau, un carré
+   un peu penché ou un losange, large comme un fût — jamais plus fin que le fût.
+
+## La lisibilité
+
+10. **Un fût porteur ne s'effile pas.** Le fût de p et de q garde sous la ligne l'épaisseur de celui de b et de d.
+11. **Les accents ont la graisse du texte**, mesurée en travers du trait ; elle ne se réduit pas sur les capitales
+    (seule leur hauteur se réduit). Repères : aigu et grave 0,78 fût ; bras du circonflexe 0,6 à 0,7 fût.
+12. **Les contre-formes restent ouvertes en gras.** Une contre-forme qui devient une fente est un défaut même si son
+    aire est suffisante. La géométrie a le droit de bouger avec la graisse (une lettre s'élargit, une panse descend).
+13. **M : jambes presque droites, jamais rentrantes** ; ses deux blancs, comme ceux du W, du m et du w, ont la même largeur.
+14. **Rien ne dépasse, tout est vraiment joint**, à toutes les graisses : un trait posé à côté de l'encre, un petit
+    carré qui dépasse d'une jonction, une goutte posée à côté de sa courbe sont des erreurs.
+15. **l ≠ I ≠ 1 dans une police de texte** (pied au l, drapeau au 1).
+
+## L'espacement
+
+16. **L'approche est adaptative** : pas le même blanc pour toutes les lettres. Un côté rond ou ouvert reçoit moins qu'un fût.
+17. **Le gras est plus serré** : le blanc entre deux fûts ne grandit jamais avec la graisse. Un titrage se serre plus qu'un texte.
+18. **Aucune paire ne se touche** (bras du f et point du i, accents larges, crochet du j).
+
+## La graisse
+
+19. **Chaque dessin a sa graisse maximale** : celle où la première contre-forme cède. On la mesure (`--limite`), on ne
+    la devine pas, et on règle le gras en dessous.
+20. **Les points sont les mêmes à toutes les graisses** ; les contours se chevauchent (c'est normal dans une police variable).

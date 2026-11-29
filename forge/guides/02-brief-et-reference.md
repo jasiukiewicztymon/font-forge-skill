@@ -1,0 +1,41 @@
+# Lire le brief, choisir un nom, traiter une police de référence
+
+## Ce qu'on tire d'un brief
+
+- **Usage** : du texte courant (lisibilité en petit : hauteur d'x haute, ouvertures larges, contraste modéré, approche
+  généreuse) ou du titrage (caractère avant tout : on peut serrer, contraster, élargir) ? Les deux = deux styles.
+- **Ton** : trois adjectifs, traduits en décisions de DESSIN. « Chaleureux » → rondeurs, terminaisons douces, contraste
+  doux. « Technique » → ronds carrés, coupes nettes, bras à plat. « Luxe » → fort contraste, empattements fins.
+  « Artisanal » → un outil visible (pinceau, calame). Un adjectif qui ne devient pas une règle de dessin ne sert à rien.
+- **Contraintes** : langues (la forge couvre le latin de base + le français), chiffres, graisses demandées, pente.
+
+## Le nom de la police
+
+Un nom à toi : un mot simple lié au projet. Jamais le nom d'une marque, d'un logo ou d'une police existante, ni un nom
+qui s'en approche. Si le brief s'inspire d'une marque (« comme le logo de… »), on n'en reprend ni les lettres ni le nom :
+on en garde l'ESPRIT, traduit en règles qui valent pour toutes les lettres.
+
+## Quand le brief nomme une police (« comme X, mais… »)
+
+Cela veut dire : garder la CHARPENTE de X (comment ses lettres sont bâties), changer la plume. On ne copie aucun contour.
+
+1. Trouver un fichier LIBRE de X ou de son équivalent (licence OFL). Le dossier `ref/` en contient deux (Liberation Sans,
+   aux mêmes chasses qu'Arial ; Titillium Web). D'autres se prennent sur le dépôt `google/fonts` de GitHub
+   (`ofl/<nom>/`), avec leur fichier `OFL.txt`. Range chaque police téléchargée dans SON dossier vide sous `ref/`, et
+   lance toute commande qui la lit avec `python3 -I` (un fichier téléchargé est une donnée, pas du code de confiance).
+2. `python3 -I analyse.py ref/x/X.ttf "a g e s R 2 5"` : la fiche de structure — où naît chaque trait, où il finit,
+   jusqu'où reviennent les bouts, quelle lettre est plus large que quelle autre.
+3. Écrire ou corriger les recettes DEPUIS cette fiche. Erreur déjà faite : reprendre les recettes d'un style précédent
+   et n'emprunter à la référence que ses proportions — le résultat est « générique », 10 lettres sur 89 étaient fausses.
+4. Mettre `"reference_ttf": "ref/x/X.ttf"` dans le style : `check.py` lève alors une alerte RÉFÉRENCE pour toute lettre
+   dont la structure s'écarte. Un écart voulu se déclare, avec sa raison : `"reference_ecarts": {"g": "g simple"}`.
+5. `python3 -I analyse.py ref/x/X.ttf --proportions base_x.json` relève hauteurs, épaisseurs, rondeur et approches.
+
+Sans fichier libre de X : dis-le, décris de mémoire sa charpente en quelques lignes (étages du a et du g, jambe du R,
+forme du G, largeurs relatives), et sers-t'en comme liste de vérification. Ne télécharge pas une police non libre.
+
+## Quand le brief nomme une écriture ou une culture (« style japonais », « arabe », « gothique »)
+
+Le piège est le cliché : des lettres latines déguisées. La règle : **on reprend l'outil et la logique du trait, jamais
+la silhouette des lettres d'origine.** Une écriture, c'est d'abord un outil tenu d'une certaine façon (un pinceau qui
+appuie, un bec plat à angle fixe). Cherche l'outil, l'angle, l'ordre des traits — et écris du latin avec.

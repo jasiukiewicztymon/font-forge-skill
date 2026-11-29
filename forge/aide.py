@@ -1,0 +1,206 @@
+"""aide.py — se repérer dans la forge sans tout lire.
+
+    python3 aide.py                              ce message, les guides, les commandes
+    python3 aide.py reglages <style.json>        chaque réglage du style : sa valeur, ce qu'il change, sa plage sûre
+    python3 aide.py recette <style.json> <glyphe> [autres glyphes]
+                                                 le code qui dessine une lettre (nom de glyphe : n, a, A, two, comma,
+                                                 eacute...) avec les variables dont il dépend
+    python3 aide.py outils <style.json>          les fonctions de dessin disponibles dans les recettes de ce style
+    python3 aide.py glyphes <style.json>         la liste des glyphes et leur casse
+
+Les recettes d'un style sont dans le module nommé par "recipes" dans le .json (glyphs.py si absent).
+"""
+import importlib, inspect, json, os, re, sys
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+
+# clé -> (ce que ça change, plage sûre / conseil, recettes concernées : * = toutes)
+REGLAGES = {
+    'family': ("nom de la police (aussi le nom des fichiers)", "pas de nom de marque existante ni de police existante", '*'),
+    'brief': ("le projet, l'usage, et les 3 à 5 signatures de la police", "à écrire avant de dessiner", '*'),
+    'base_de': ("la base d'où vient le style (posé par nouveau.py)", "ne pas changer", '*'),
+    'recipes': ("module des recettes (le fichier .py qui dessine les lettres)", "posé par nouveau.py", '*'),
+    'xh': ("hauteur d'x (hauteur des minuscules), en unités sur 1000", "460-540 ; plus haut = plus lisible en petit, plus bas = plus élégant", '*'),
+    'cap': ("hauteur des capitales", "680-730 ; garder cap > xh + 150", '*'),
+    'asc': ("hauteur des ascendantes (b d h k l)", "de cap à cap + 50", '*'),
+    'dsc': ("profondeur des descendantes (g j p q y), négatif", "-180 à -240", '*'),
+    'ov': ("dépassement des rondes au-delà des repères, en part de la hauteur", "0.012-0.022 ; ne pas mettre 0 : un o posé pile sur la ligne paraît plus petit qu'un n", '*'),
+    'cap_ratio': ("épaisseur du trait des capitales / celui des minuscules", "1.0-1.10", 'glyphs serif course'),
+    'w_ref': ("épaisseur de trait à laquelle les cotes des recettes ont été réglées", "ne pas changer : toutes les formules en dépendent", '*'),
+    'weights': ("les graisses : {valeur wght: épaisseur du fût en unités}. Chaque entrée est un master", "5 entrées bien réparties ; la plus grasse sous la limite donnée par `check.py style.json --limite`", '*'),
+    'default_wght': ("la graisse par défaut (doit être une des clés de weights)", "400 pour du texte, 600-700 pour un titrage", '*'),
+    'slant_max': ("pente maximale en degrés (0 = pas d'axe de pente)", "0 ou 8-14 ; vérifié sur sans et course-titre seulement", 'glyphs course'),
+    'slant_mid': ("ajoute un master à mi-pente (traits épais + pente)", "true dès que la fidélité dépasse 2,5 u en penché", 'glyphs course'),
+    'squareness': ("rondeur des panses des minuscules : 0.5523 = cercle, plus haut = plus carré", "0.55-0.66", 'glyphs'),
+    'squareness_uc': ("idem pour les capitales", "un peu moins que squareness", 'glyphs'),
+    'roundness': ("rondeur des panses : 0.5523 = ellipse, 0.72+ = rond carré", "serif 0.58-0.68 ; course 0.66-0.80 ; pinceau et calame 0.56-0.64", 'serif course encre roseau'),
+    'roundness_uc': ("idem pour les capitales", "un peu moins que roundness", 'serif course encre roseau'),
+    'dot': ("taille du point (i, j, ponctuation) en épaisseurs de trait", "1.05-1.30", 'glyphs'),
+    'taper': ("amincissement du trait aux jonctions (piège à encre)", "0 = trait pur ; 0.1-0.25 pour une police de petit corps", 'glyphs'),
+    'spacing': ("facteur global d'approche (blanc entre les lettres)", "0.9-1.15 ; préférer sb_stem pour régler finement", '*'),
+    'spacing_mode': ("'optique' : approche d'un côté = approche d'un fût − blanc que ce côté porte déjà", "laisser 'optique'", '*'),
+    'sb_stem': ("approche d'un fût [à la graisse la plus maigre, à la plus grasse], en unités", "texte 70-85 → 55-65 ; titrage 55-65 → 38-48 ; le gras doit être plus serré", 'glyphs course'),
+    'sb_round': ("approche d'une ronde, en part de celle d'un fût [maigre, gras]", "0.55-0.70", 'course'),
+    'sb_depth': ("profondeur jusqu'où le blanc d'un côté ouvert est compté, en part de la hauteur d'x", "0.14-0.20", '*'),
+    'sb_depth_fig': ("la même pour les chiffres, en part de sb_depth", "0.55-0.6 : dates et prix gardent un rythme régulier", '*'),
+    'sb_overhang': ("poids de ce qui déborde hors de la bande (crochet du j, goutte du f)", "0.35-1.0", '*'),
+    'kern_open': ("le crénage peut aussi ÉCARTER une paire qui se touche", "laisser true", '*'),
+    'kern_floor': ("distance minimale entre deux lettres, en épaisseurs de trait", "0.05 (sérif) à 0.36 (titrage)", '*'),
+    'kern_strength': ("part du blanc en trop que le crénage retire (T, V, Y, A...)", "0.6-0.85", '*'),
+    'hole_min': ("épaisseur minimale d'un trou, en traits (contrôle CONTRE-FORME)", "0.3-0.45", '*'),
+    'aperture_min': ("ouverture minimale (c, e, a, s...), en traits", "0.22-0.40", '*'),
+    'reference_ttf': ("police de référence dont on garde la CHARPENTE (contrôle RÉFÉRENCE)", "chemin relatif ; seulement si le brief nomme une police", '*'),
+    'reference_ecarts': ("écarts voulus à la référence : {glyphe: raison}", "déclarer chaque écart voulu", '*'),
+    'base': ("relevé de proportions d'une police de base (analyse.py --proportions)", "ne pas changer sans refaire le relevé", 'course'),
+    'width': ("largeur des lettres par rapport à la base", "0.90 (étroit) à 1.30 (large)", 'course'),
+    'cut_angle': ("angle de la coupe en biais au bout des traits horizontaux, en degrés", "0 = coupe droite ; 6-16", 'course'),
+    'joint': ("épaisseur du trait au fond d'une jonction courbe/fût, en part du trait", "0.4 (entaille marquée) à 1.0 (aucune)", 'course'),
+    'joint_p': ("progressivité du pincement", "laisser 1.0", 'course'),
+    'l_tail': ("le l a un pied (ne se confond ni avec I ni avec 1)", "true pour du texte", 'course'),
+    'hair0': ("épaisseur du délié : hair0 + hair_k × plein", "8-20 ; plus haut = moins de contraste, plus lisible en petit", 'serif'),
+    'hair_k': ("part du plein ajoutée au délié", "0.04-0.12", 'serif'),
+    'hair_cap': ("délié des capitales / celui des minuscules", "1.0-1.10", 'serif'),
+    'serif0': ("débord d'un empattement : serif0 + serif_k × plein", "20-40", 'serif'),
+    'serif_k': ("part du plein ajoutée au débord", "0.12-0.24", 'serif'),
+    'ball0': ("rayon d'une goutte : ball0 + ball_k × plein", "10-18", 'serif'),
+    'ball_k': ("part du plein ajoutée au rayon", "0.3-0.5", 'serif'),
+    'stress': ("inclinaison de l'axe des rondes", "0-4", 'serif'),
+    'contrast': ("le style a des pleins et des déliés (active le contrôle CONTRASTE)", "ne pas changer", 'encre'),
+    'h_ratio': ("épaisseur des barres horizontales / celle des fûts", "0.5-0.8 ; 1.0 = plus de contraste du tout", 'encre'),
+    'rise': ("les barres montent vers la droite de tant de degrés", "0-8", 'encre'),
+    'head': ("biais de la tête des fûts, en degrés", "0 (plat) à 30", 'encre'),
+    'leg_ratio': ("épaisseur des montées « / » / celle des fûts", "0.55-0.8", 'encre'),
+    'diag_bow': ("cambrure des diagonales, en part de leur longueur", "0 (droites) à 0.04", 'encre'),
+    'diag_appui': ("le trait s'appuie à un bout des diagonales (20-25 % d'écart)", "true / false", 'encre'),
+    'brush_max': ("largeur maximale du pinceau, en fûts", "laisser 1.0", 'encre'),
+    'trait_rules': ("active les règles d'équilibre du trait (contrôle TRAIT)", "laisser true", 'encre'),
+    'smooth_handles': ("poignées exactes pour les traits de largeur variable", "laisser true", 'encre'),
+    'nib_angle': ("angle du bec plat, en degrés", "40-65 ; plus bas = verticales plus fines, horizontales plus épaisses", 'roseau'),
+    'nib_flat': ("épaisseur du bec / sa largeur", "0.2-0.4 ; plus haut = moins de contraste", 'roseau'),
+}
+
+
+def module(P):
+    sys.path.insert(0, ICI)
+    return importlib.import_module(P.get('recipes', 'glyphs'))
+
+
+def reglages(path):
+    P = json.load(open(path, encoding='utf-8')); mod = P.get('recipes', 'glyphs')
+    src = open(os.path.join(ICI, mod+'.py'), encoding='utf-8').read()
+    lus = set(re.findall(r"P\.get\('([a-zA-Z_0-9]+)'", src)) | set(re.findall(r"P\['([a-zA-Z_0-9]+)'\]", src))
+    print(f"Style {os.path.basename(path)} — recettes : {mod}.py\n")
+    for k, v in P.items():
+        d = REGLAGES.get(k)
+        vs = json.dumps(v, ensure_ascii=False); vs = vs if len(vs) < 60 else vs[:57]+'…'
+        if d: print(f"  {k:16s} = {vs}\n  {'':16s}   {d[0]}\n  {'':16s}   plage : {d[1]}\n")
+        else: print(f"  {k:16s} = {vs}\n  {'':16s}   (réglage non documenté : chercher '{k}' dans {mod}.py)\n")
+    autres = sorted(k for k in lus if k not in P and k in REGLAGES)
+    if autres:
+        print("Réglages que ces recettes lisent et que le style ne fixe pas (valeur par défaut du code) :")
+        for k in autres: print(f"  {k:16s} {REGLAGES[k][0]} — plage : {REGLAGES[k][1]}")
+
+
+def _bloc(lines, i):
+    """Le bloc d'une recette : de la ligne qui crée le glyphe jusqu'à la création du glyphe suivant."""
+    creation = re.compile(r"^\s*(?:g\s*=\s*)?(?:G|fig|pun|C\.glyph)\(")
+    j = i+1
+    while j < len(lines) and not creation.match(lines[j]) and not re.match(r"^\s*# [=\-]{6,}", lines[j]) \
+            and not re.match(r"^(?:def|class) ", lines[j]):
+        j += 1
+    return j
+
+
+def recette(path, noms):
+    P = json.load(open(path, encoding='utf-8')); mod = P.get('recipes', 'glyphs')
+    fichier = os.path.join(ICI, mod+'.py'); lines = open(fichier, encoding='utf-8').read().split('\n')
+    for nom in noms:
+        pat = re.compile(r"(?:G|fig|pun|C\.glyph)\(\s*'"+re.escape(nom)+r"'")
+        hits = [i for i, l in enumerate(lines) if pat.search(l)]
+        if not hits:
+            boucle = [i for i, l in enumerate(lines) if re.search(r"['\"]"+re.escape(nom)+r"['\"]", l) and 'for ' in l]
+            print(f"\n── {nom} : pas de ligne « G('{nom}', ...) » dans {mod}.py."
+                  + (f" Le nom apparaît dans une boucle ligne {boucle[0]+1} : {lines[boucle[0]].strip()[:110]}" if boucle else
+                     " C'est peut-être un glyphe composé (lettre + accent) : voir COMPOSITES dans glyphs.py."))
+            continue
+        for i in hits:
+            j = _bloc(lines, i); bloc = lines[i:j]
+            while bloc and not bloc[-1].strip(): bloc.pop()
+            print(f"\n── {nom} — {mod}.py, lignes {i+1} à {i+len(bloc)} " + '─'*30)
+            for k, l in enumerate(bloc): print(f"{i+1+k:4d}  {l}")
+            ids = set(re.findall(r"\b([A-Za-z_][A-Za-z_0-9]*)\b", '\n'.join(bloc)))
+            deps = []
+            for name in sorted(ids):
+                if len(name) < 2 or name in ('for', 'in', 'if', 'else', 'lambda', 'def', 'return', 'and', 'or', 'not'): continue
+                # dernière définition de la variable ou de la fonction AVANT le bloc
+                for b in range(i-1, -1, -1):
+                    l = lines[b]
+                    if re.match(r"^\s*def "+re.escape(name)+r"\(", l) or \
+                            re.search(r"(?:^|;)\s*(?:[\w.]+\s*,\s*)*"+re.escape(name)+r"\s*(?:,\s*[\w.]+\s*)*=[^=]", l):
+                        deps.append((b+1, l.strip()[:150])); break
+            if deps:
+                print("  dépend de (dernière définition avant la recette) :")
+                for b, l in sorted(set(deps)): print(f"  {b:4d}  {l}")
+
+
+def outils(path):
+    P = json.load(open(path, encoding='utf-8')); mod = P.get('recipes', 'glyphs')
+    src = open(os.path.join(ICI, mod+'.py'), encoding='utf-8').read().split('\n')
+    print(f"Fonctions de dessin locales à {mod}.py (définies dans build_glyphs) :\n")
+    for i, l in enumerate(src):
+        m = re.match(r"^\s{4,8}def (\w+)\((.*?)\):", l)
+        if m and not m.group(1).startswith('_') and m.group(1) != 'trace':
+            doc = ''
+            if i+1 < len(src) and '"""' in src[i+1]: doc = src[i+1].strip().strip('"').split('. ')[0]
+            elif '#' in l: doc = l.split('#', 1)[1].strip()
+            print(f"  {m.group(1)}({m.group(2)[:70]})  l.{i+1}\n      {doc[:160]}" if doc else f"  {m.group(1)}({m.group(2)[:70]})  l.{i+1}")
+    M = module(P)
+    C = M.Ctx(P, list(P['weights'].values())[0], 0.0); g = C.glyph('_aide')
+    print(f"\nMéthodes d'un glyphe (g.xxx) — {type(g).__module__}.{type(g).__name__} :\n")
+    for name, fn in inspect.getmembers(type(g), predicate=inspect.isfunction):
+        if name.startswith('_'): continue
+        doc = (inspect.getdoc(fn) or '').split('\n')[0]
+        try: sig = str(inspect.signature(fn)).replace('(self, ', '(').replace('(self)', '()')
+        except (TypeError, ValueError): sig = '(...)'
+        print(f"  g.{name}{sig[:90]}\n      {doc[:170]}" if doc else f"  g.{name}{sig[:90]}")
+
+
+def glyphes(path):
+    P = json.load(open(path, encoding='utf-8')); M = module(P)
+    C = M.Ctx(P, P['weights'][str(P['default_wght'])], 0.0); gl = M.build_glyphs(C)
+    par = {}
+    for n, g in gl.items(): par.setdefault(g.case, []).append(n)
+    for c, ns in par.items(): print(f"{c:5s} ({len(ns)}) : {' '.join(ns)}")
+    comp = getattr(M, 'COMPOSITES', None)
+    if comp:
+        noms = [c if isinstance(c, str) else c[0] for c in comp]
+        print(f"\ncomposés (lettre + accent, assemblés par build.py : on ne les dessine pas) : {len(noms)} — {' '.join(noms)}")
+
+
+def accueil():
+    print(__doc__)
+    g = os.path.join(ICI, 'guides')
+    if os.path.isdir(g):
+        print("Guides (à lire selon le besoin) :")
+        for f in sorted(os.listdir(g)):
+            if f.endswith('.md'):
+                titre = open(os.path.join(g, f), encoding='utf-8').readline().lstrip('# ').strip()
+                print(f"  guides/{f:38s} {titre}")
+    print("""
+Commandes :
+  python3 nouveau.py                       les bases, puis : python3 nouveau.py <base> "Nom"
+  python3 faire.py <style.json>            contrôle + identité + construction + épreuve + page d'essai
+  python3 check.py <style.json> [--limite] les contrôles seuls (--limite : graisse maximale possible)
+  python3 peek.py <style.json> out.png "n a e" [traits] [échelle] [--raw]   aperçu direct de lettres, sans construire
+  python3 rythme.py <style.json> <wght>    les côtés de lettres et les paires les plus lâches / serrées
+  python3 analyse.py REF.ttf "S s 5"       la fiche de structure d'une police de référence
+  python3 epreuve.py police.ttf out.png    une épreuve (image) de la police construite""")
+
+
+if __name__ == '__main__':
+    a = sys.argv
+    if len(a) >= 3 and a[1] == 'reglages': reglages(a[2])
+    elif len(a) >= 4 and a[1] == 'recette': recette(a[2], a[3:])
+    elif len(a) >= 3 and a[1] == 'outils': outils(a[2])
+    elif len(a) >= 3 and a[1] == 'glyphes': glyphes(a[2])
+    else: accueil()

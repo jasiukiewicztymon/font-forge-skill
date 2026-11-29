@@ -1,0 +1,387 @@
+"""build.py — du style (JSON) à la police variable (graisse + pente).
+
+    python3 build.py arpent.json out/
+
+Étapes : masters (graisse × pente) -> soudure des traits droits -> approche (blancs latéraux) ->
+crénage -> accents composés -> UFO -> designspace -> fontmake -> drapeaux de chevauchement.
+
+Aucune étape ne « répare » les contours : ils sortent compatibles du moteur, par construction.
+"""
+import json, math, os, shutil, subprocess, sys
+from style import charger
+import numpy as np
+import ufoLib2
+from fontTools.designspaceLib import (DesignSpaceDocument, AxisDescriptor, SourceDescriptor, InstanceDescriptor,
+                                      AxisLabelDescriptor)
+from fontTools.ttLib import TTFont, newTable
+from fontTools.ttLib.tables import ttProgram
+from fontTools.ttLib.tables._g_l_y_f import flagOverlapSimple
+
+from pen import flat, poly_contour, weld_learn, weld_apply, weld_ok, area
+import importlib
+import glyphs as _R
+
+
+def recipes(P):
+    """Module de recettes du style : 'glyphs' (linéale à trait constant) ou 'serif' (pleins et déliés)."""
+    return importlib.import_module(P.get('recipes', 'glyphs'))
+
+YS = np.arange(-320, 1000, 6)+3.0
+
+
+# ----------------------------------------------------------------------------- masters
+def design_space(P):
+    """Liste des masters : (nom, wght, slnt, épaisseur du trait, pente en degrés)."""
+    ws = sorted((int(k), v) for k, v in P['weights'].items())
+    sm = float(P.get('slant_max', 0))
+    sl = [0.0]+([sm/2] if sm and P.get('slant_mid') else [])+([sm] if sm else [])   # slant_mid : un master à mi-pente (traits épais)
+    names = {100: 'Thin', 200: 'ExtraLight', 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold',
+             800: 'ExtraBold', 900: 'Black'}
+    out = []
+    for s in sl:
+        for wg, w in ws:
+            nm = names.get(wg, f'W{wg}')+('' if not s else ' Oblique' if s == sl[-1] else f' Oblique{s:g}')
+            out.append(dict(name=nm, wght=wg, slnt=-s, w=w, slant=s))
+    return out
+
+
+def stroke_at(P, wght):
+    """Épaisseur du trait à une graisse quelconque (interpolation linéaire entre les masters)."""
+    ws = sorted((int(k), v) for k, v in P['weights'].items())
+    for (a, wa), (b, wb) in zip(ws, ws[1:]):
+        if a <= wght <= b: return wa+(wb-wa)*(wght-a)/(b-a)
+    return ws[0][1] if wght < ws[0][0] else ws[-1][1]
+
+
+def raw_master(P, w, slant):
+    R = recipes(P); C = R.Ctx(P, w, slant)
+    return C, R.build_glyphs(C)
+
+
+def learn_welds(P):
+    """Topologie de la soudure de chaque lettre, apprise sur un master quelconque (ni extrême, ni droit)."""
+    ws = sorted(P['weights'].values())
+    C, gl = raw_master(P, (ws[0]+ws[-1])/2+3.7, P.get('slant_max', 0)/2+0.7 if P.get('slant_max', 0) else 0.0)
+    topo = {}
+    for n, g in gl.items():
+        polys = [ln.corners for ln in g.lines]
+        if polys: topo[n] = weld_learn(polys)
+    return topo
+
+
+def contours_of(g, topo, strict=None):
+    """Contours finaux d'une lettre : traits droits soudés (ou superposés si la soudure ne tient pas) + traits courbes."""
+    polys = [ln.corners for ln in g.lines]
+    out = []
+    if polys:
+        t = topo.get(g.name)
+        welded = weld_apply(t, polys) if t else None
+        if welded is None:
+            for p in polys:
+                out.append(poly_contour(p if area(p) > 0 else p[::-1]))
+        else:
+            out += [poly_contour(p) for p in welded]
+    return out+list(g.curves)
+
+
+def check_welds(P, topo, masters_raw):
+    """Une soudure n'est gardée que si, rejouée sur TOUS les masters, elle redonne la vraie union."""
+    bad = []
+    for n in list(topo):
+        if topo[n] is None:
+            bad.append(n); continue
+        for C, gl in masters_raw:
+            polys = [ln.corners for ln in gl[n].lines]
+            if not weld_ok(weld_apply(topo[n], polys), polys):
+                topo[n] = None; bad.append(n); break
+    return bad
+
+
+# ----------------------------------------------------------------------------- approche et crénage
+def bbox(cs):
+    pts = [p for c in cs for p in flat(c, 6)]
+    if not pts: return (0, 0, 0, 0)
+    xs, ys = zip(*pts)
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def mv(cs, dx):
+    f = lambda p: (p[0]+dx, p[1])
+    return [(f(s), [tuple([x[0]]+[f(q) for q in x[1:]]) for x in g]) for s, g in cs]
+
+
+def spacing(P, C, gl, topo):
+    """Blancs latéraux, mesurés sur le master DROIT de cette graisse (les penchés reprennent les mêmes)."""
+    f = P.get('spacing', 1.0)
+    ox0, _, ox1, _ = bbox(contours_of(gl['o'], topo))
+    o_sb = ((ox1-ox0-2*C.w)*0.10+C.w*0.22)*f; n_sb = o_sb*1.5
+    if getattr(C, 'sb_n', None):                      # les recettes peuvent fixer elles-mêmes le blanc d'un fût
+        n_sb = C.sb_n*f; o_sb = 0.62*n_sb
+    U = dict(lc_S=n_sb, lc_R=o_sb, uc_S=n_sb*1.32, uc_R=n_sb*1.32*0.58)
+    if getattr(C, 'sb', None):                        # ... ou les quatre unités : fût et ronde, bas de casse et capitales
+        U = {k: v*f for k, v in C.sb.items()}
+    if P.get('sb_stem') and not getattr(C, 'sb', None) and not getattr(C, 'sb_n', None):
+        # "sb_stem": [maigre, gras] — l'approche d'un fût donnée aux deux graisses extrêmes, linéaire entre les deux
+        # (un gras se serre : sans cela le blanc entre deux fûts grandit avec la graisse). Vaut pour tout style dont
+        # les recettes ne fixent pas elles-mêmes leurs unités d'approche.
+        ws = sorted(P['weights'].values()); a_, b_ = P['sb_stem']
+        n_ = (a_+(b_-a_)*(C.w-ws[0])/((ws[-1]-ws[0]) or 1.0))*f
+        U = dict(lc_S=n_, lc_R=0.60*n_, uc_S=1.18*n_, uc_R=0.70*n_)
+    at_stem = P.get('stem_spacing', False)            # l'approche d'un fût se mesure AU FÛT, dans la bande de la lettre
+    optique = P.get('spacing_mode') == 'optique'; depth = P.get('sb_depth', 0.14)*C.X
+    overhang = P.get('sb_overhang', 0.0); fig_depth = P.get('sb_depth_fig', 1.0)
+    sp = {}
+    for n, g in gl.items():
+        if g.width is not None:
+            sp[n] = dict(dx=0.0, width=round(g.width), ax=None); continue
+        cs = contours_of(g, topo)
+        key = 'uc' if g.case in ('uc', 'fig') else 'lc'
+        Su, Ru = U[key+'_S'], U[key+'_R']
+        if g.case == 'fig': Su, Ru = Su*0.85, Ru*0.85
+        so = getattr(C, 'serif_out', {}).get(g.case, 0.0)     # un fût à empattements se mesure du bout de l'empattement
+        side = lambda v: max(Su-so, 0.2*Su) if v == 'S' else Ru if v == 'R' else Su*0.10 if v == 'D' else Su*v
+        x0, _, x1, _ = bbox(cs)
+        sb = g.sb if g.case != 'mark' else (0.5, 0.5)
+        xl, xr = x0, x1
+        if at_stem and g.case in ('lc', 'uc', 'fig') and 'S' in sb:
+            # sinon le point du i (plus large que son fût), un bras ou un crochet au-dessus de la bande écartent le fût
+            # de ses voisines : le i paraît flotter. On prend le bord de l'encre entre 15 % et 85 % de la hauteur.
+            H = C.X if g.case == 'lc' else C.CAP
+            mn, mx = profile(cs); z = (YS >= 0.15*H) & (YS <= 0.85*H)
+            if sb[0] == 'S' and not np.all(np.isnan(mn[z])): xl = float(np.nanmin(mn[z]))
+            if sb[1] == 'S' and not np.all(np.isnan(mx[z])): xr = float(np.nanmax(mx[z]))
+        lsb, rsb = side(sb[0]), side(sb[1])
+        lref = g.lref
+        if optique and g.case in ('lc', 'uc', 'fig'):
+            # APPROCHE OPTIQUE (règle relevée sur la police de base, voir analyse.approche) : dans la bande de la lettre,
+            # approche d'un côté = approche d'un fût − blanc moyen de ce côté, compté jusqu'à une profondeur limite.
+            # Un fût : blanc 0 -> approche pleine. Une ronde, un côté ouvert (r, c, T, L), une diagonale : d'autant
+            # moins qu'ils portent déjà du blanc. La règle suit la graisse toute seule (le blanc d'un côté ne change
+            # pas, l'approche d'un fût diminue) : c'est ce qui manquait aux facteurs fixes.
+            H = C.X if g.case == 'lc' else C.CAP
+            mn, mx = profile(cs); z = (YS >= 0) & (YS <= H)
+            if not np.all(np.isnan(mn[z])):
+                xl, xr = float(np.nanmin(mn[z])), float(np.nanmax(mx[z]))
+                dp = depth*(fig_depth if g.case == 'fig' else 1.0)   # chiffres : rythme plus régulier (dates, prix, tableaux)
+                ml = float(np.where(np.isnan(mn[z]), dp, np.minimum(mn[z]-xl, dp)).mean())
+                mr = float(np.where(np.isnan(mx[z]), dp, np.minimum(xr-mx[z], dp)).mean())
+                T = Su*(0.92/0.85 if g.case == 'fig' else 1.0)
+                adj = getattr(g, 'sb_adj', (0.0, 0.0))        # retouche voulue d'une lettre, en parts d'approche de fût
+                lsb, rsb = T*(1+adj[0])-ml, T*(1+adj[1])-mr; lref = None
+                if overhang:
+                    # DÉBORD HORS BANDE : le crochet d'un j ou d'un y sous la ligne de base, la goutte d'un f au-dessus de
+                    # la hauteur d'x avancent chez la voisine sans être vus par la bande ; l'œil, lui, les compte (« au
+                    # juge » paraît collé). Leur surface, ramenée à la hauteur de la bande, s'ajoute à l'approche.
+                    zo = ~z & ~np.isnan(mn)
+                    pl = float(np.where(zo, np.maximum(xl-np.nan_to_num(mn, nan=xl), 0.0), 0.0).sum())*6.0/H
+                    pr = float(np.where(zo, np.maximum(np.nan_to_num(mx, nan=xr)-xr, 0.0), 0.0).sum())*6.0/H
+                    lsb += min(overhang*pl, 0.6*T); rsb += min(overhang*pr, 0.6*T)
+        dx = lsb-(lref if lref is not None else xl)
+        sp[n] = dict(dx=dx, width=round(xr+dx+rsb), ax=(g.ax if g.ax is not None else (x0+x1)/2)+dx)
+    return sp, U
+
+
+def assemble(gl, topo, sp, COMPOSITES=_R.COMPOSITES):
+    """Glyphes finis d'un master : contours décalés de l'approche + accents composés."""
+    fin = {}
+    for n, g in gl.items():
+        fin[n] = dict(cs=mv(contours_of(g, topo), sp[n]['dx']), width=sp[n]['width'], uni=g.uni, case=g.case, ax=sp[n]['ax'])
+    for name, uni, base, acc in COMPOSITES:
+        b, a = fin[base], fin[acc]
+        fin[name] = dict(cs=b['cs']+mv(a['cs'], b['ax']-a['ax']), width=b['width'], uni=[uni], case=b['case'], ax=b['ax'], base=base)
+    return fin
+
+
+def profile(cs):
+    mn = np.full(len(YS), np.nan); mx = np.full(len(YS), np.nan)
+    for c in cs:
+        pts = flat(c, 8)
+        for i in range(len(pts)):
+            (x1, y1), (x2, y2) = pts[i], pts[(i+1) % len(pts)]
+            if y1 == y2: continue
+            sel = (YS >= min(y1, y2)) & (YS < max(y1, y2))
+            if not sel.any(): continue
+            xs = x1+(YS[sel]-y1)*(x2-x1)/(y2-y1); idx = np.where(sel)[0]
+            mn[idx] = np.fmin(mn[idx], xs); mx[idx] = np.fmax(mx[idx], xs)
+    return mn, mx
+
+
+def near_all(right_edge, left_edges, reach, step=6.0):
+    """Plus petite distance d'encre à encre entre le bord droit d'une lettre (par rang de balayage) et le bord gauche
+    de toutes les autres [lettre, rang] — y compris EN BIAIS : un point qui se glisse sous la diagonale d'un 4, une
+    virgule sous un bras. Rang par rang seulement, ces deux-là « ne se voient pas » et finissent collés."""
+    nsh = int(math.ceil(reach/step)); best = np.full(left_edges.shape[0], 1e9)
+    for s in range(-nsh, nsh+1):
+        if s == 0: g = right_edge[None, :]+left_edges
+        elif s > 0: g = right_edge[None, s:]+left_edges[:, :-s]
+        else: g = right_edge[None, :s]+left_edges[:, -s:]
+        g = np.where(np.isnan(g), 1e9, g)
+        d = g if s == 0 else np.hypot(np.maximum(g, 0.0), abs(s)*step)
+        best = np.minimum(best, d.min(axis=1))
+    return best
+
+
+LSET = set('A F K L P R T V W X Y r v w x y k f'.split()) | {'quoteright', 'quotedbl', 'quotesingle', 'period', 'comma', 'quoteleft'}
+RSET = set('A J T V W X Y v w x y j'.split()) | {'quoteleft', 'quoteright', 'quotedbl', 'quotesingle', 'period', 'comma'}
+
+
+def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6):
+    """Crénage par profils de blanc : on compare le blanc de chaque paire à celui de HH ou nn."""
+    prof, ext = {}, {}
+    for n, d in fin.items():
+        if d['cs'] and d['case'] not in ('mark',):
+            prof[n] = profile(d['cs']); _, y0, _, y1 = bbox(d['cs']); ext[n] = (y0, y1)
+    case = lambda n: fin[n]['case']
+    sub_ = lambda n: 'H' if case(n) in ('uc', 'fig') else 'n' if case(n) == 'lc' else n
+    floor = 0.42*U['lc_S']                                    # plus petite distance tolérée entre deux lettres
+    if floor_w: floor = max(floor, floor_w*C.w)               # ... au moins une part du trait (styles serrés, gras)
+    floor_all = bool(floor_w)
+
+    def metric(L, R):
+        gap = (fin[L]['width']-prof[L][1])+prof[R][0]
+        lo, hi = max(ext[L][0], ext[R][0]), min(ext[L][1], ext[R][1])
+        z = (YS >= lo) & (YS <= hi)
+        if z.sum() < 3: return None
+        Dk = 0.44*C.CAP if 'uc' in (case(L), case(R)) else 0.42*C.X
+        gz = gap[z]; gz = np.where(np.isnan(gz), Dk, np.minimum(gz, Dk))
+        both = ~np.isnan(gap)
+        return gz.mean(), (np.min(gap[both]) if both.any() else 1e9)
+    out = {}
+    names = list(prof); idx = {n: i for i, n in enumerate(names)}; NM = None
+    if floor_all:                                             # distances en biais, toutes paires, une fois pour toutes
+        Rg = np.stack([fin[n]['width']-prof[n][1] for n in names]); Lf = np.stack([prof[n][0] for n in names])
+        NM = np.stack([near_all(Rg[i], Lf, floor) for i in range(len(names))])
+    for L in prof:
+        for R in prof:
+            bl, br = fin[L].get('base', L), fin[R].get('base', R)
+            if not (bl in LSET or br in RSET): continue
+            cl, cr = case(L), case(R)
+            if cl == 'lc' and cr == 'uc': continue
+            if 'fig' in (cl, cr) and 'punct' not in (cl, cr): continue
+            if (sub_(L), sub_(R)) == (L, R): continue
+            mm = metric(L, R); rr = metric(sub_(L), sub_(R))
+            if mm is None or rr is None: continue
+            near = mm[1] if NM is None else min(mm[1], float(NM[idx[L], idx[R]]))
+            k = max(strength*(rr[0]-mm[0]), floor-near, -0.28*C.CAP)
+            if k <= -10 or (opening and k >= 10): out[(L, R)] = int(round(k/5)*5)   # k > 0 : on écarte deux lettres qui se touchent (f + i)
+    if opening and floor_all:
+        # TOUTES les paires, pas seulement les lettres « à crénage » : quand l'approche est serrée, un bras de f, un
+        # point de i, un accent large ou le crochet d'un j peuvent toucher n'importe quelle voisine. Distance d'encre
+        # à encre, rang par rang ; trop courte -> on écarte la paire de ce qui manque.
+        for i, L in enumerate(names):
+            mn = NM[i]
+            for j in np.where(mn < 1e8)[0]:
+                R = names[j]
+                if case(L) == 'lc' and case(R) == 'uc': continue
+                cur = out.get((L, R), 0); miss = floor-(mn[j]+cur)
+                if miss >= 4: out[(L, R)] = int(cur+math.ceil(miss/5)*5)
+    return out
+
+
+# ----------------------------------------------------------------------------- fichiers
+def write_ufo(path, P, m, fin, kern, order):
+    f = ufoLib2.Font(); i = f.info
+    i.familyName = P['family']; i.styleName = m['name']; i.unitsPerEm = 1000
+    i.ascender, i.descender, i.xHeight, i.capHeight = P['asc'], P['dsc'], P['xh'], P['cap']
+    i.versionMajor, i.versionMinor = 4, 0; i.openTypeOS2WeightClass = m['wght']
+    i.italicAngle = -m['slant']
+    i.openTypeOS2TypoAscender, i.openTypeOS2TypoDescender, i.openTypeOS2TypoLineGap = 950, -270, 0
+    i.openTypeHheaAscender, i.openTypeHheaDescender, i.openTypeHheaLineGap = 950, -270, 0
+    i.openTypeOS2WinAscent, i.openTypeOS2WinDescent = 1050, 330
+    i.openTypeOS2Selection = [7]; i.openTypeOS2VendorID = 'NONE'
+    i.postscriptUnderlinePosition, i.postscriptUnderlineThickness = -120, 50
+    R = lambda p: (int(round(p[0])), int(round(p[1])))
+    for n in order:
+        d = fin[n]; gl = f.newGlyph(n); gl.width = d['width']; gl.unicodes = d['uni']
+        pen = gl.getPen()
+        for s, g in d['cs']:
+            pen.moveTo(R(s))
+            for k, x in enumerate(g):
+                if x[0] == 'l':
+                    if k < len(g)-1: pen.lineTo(R(x[1]))
+                else:
+                    pen.curveTo(R(x[1]), R(x[2]), R(x[3]))
+            pen.closePath()
+    f.lib['public.glyphOrder'] = order
+    f.kerning.update(kern)
+    if os.path.exists(path): shutil.rmtree(path)
+    f.save(path)
+
+
+def family(P):
+    """Tous les masters finis. Renvoie (masters, {nom: glyphes}, soudures, soudures refusées)."""
+    ms = design_space(P)
+    raw = {m['name']: raw_master(P, m['w'], m['slant']) for m in ms}
+    topo = learn_welds(P)
+    bad = check_welds(P, topo, list(raw.values()))
+    fins, kerns = {}, {}
+    upright = {m['wght']: m for m in ms if m['slant'] == 0}
+    for m in ms:
+        Cu, glu = raw[upright[m['wght']]['name']]
+        sp, U = spacing(P, Cu, glu, topo)
+        C, gl = raw[m['name']]
+        fins[m['name']] = assemble(gl, topo, sp, recipes(P).COMPOSITES)
+        if m['slant'] == 0:
+            kerns[m['wght']] = kerning(fins[m['name']], U, C, P.get('kern_open', False), P.get('kern_floor', 0.0), P.get('kern_strength', 0.6))
+    return ms, fins, kerns, topo, bad, raw
+
+
+def main(sp, out):
+    P = charger(sp); os.makedirs(out, exist_ok=True); fam = P['family']
+    ms, fins, kerns, topo, bad, raw = family(P)
+    first = fins[ms[0]['name']]
+    for m in ms[1:]:                                  # garde-fou : la structure DOIT être identique partout
+        for n, d in fins[m['name']].items():
+            a = [[x[0] for x in g] for _, g in d['cs']]; b = [[x[0] for x in g] for _, g in first[n]['cs']]
+            assert a == b, f'structure différente : {n} ({m["name"]})'
+    welded = sorted(n for n, t in topo.items() if t)
+    print(f"{len(ms)} masters, {len(first)} glyphes | traits droits soudés : {len(welded)} lettres"
+          +(f" | soudures refusées (traits laissés superposés) : {sorted(set(bad))}" if bad else ''))
+    keys = sorted(set().union(*[set(k) for k in kerns.values()]))
+    order = ['.notdef', 'space']+sorted(n for n in first if n not in ('.notdef', 'space'))
+    ds = DesignSpaceDocument()
+    wgs = sorted({m['wght'] for m in ms}); sls = sorted({m['slnt'] for m in ms})
+    dflt = P.get('default_wght', wgs[0])
+    ax = AxisDescriptor(); ax.tag, ax.name = 'wght', 'Weight'; ax.minimum, ax.default, ax.maximum = wgs[0], dflt, wgs[-1]
+    labels = [(v, n) for v, n in [(100, 'Thin'), (200, 'ExtraLight'), (300, 'Light'), (400, 'Regular'), (500, 'Medium'),
+                                  (600, 'SemiBold'), (700, 'Bold'), (800, 'ExtraBold'), (900, 'Black')] if wgs[0] <= v <= wgs[-1]]
+    ax.axisLabels = [AxisLabelDescriptor(name=n, userValue=v, elidable=(v == 400)) for v, n in labels]
+    ds.addAxis(ax)
+    if len(sls) > 1:
+        a2 = AxisDescriptor(); a2.tag, a2.name = 'slnt', 'Slant'; a2.minimum, a2.default, a2.maximum = sls[0], 0, 0
+        a2.axisLabels = [AxisLabelDescriptor(name='Upright', userValue=0, elidable=True),
+                         AxisLabelDescriptor(name='Oblique', userValue=sls[0])]
+        ds.addAxis(a2)
+    for m in ms:
+        path = os.path.join(out, f"{fam}-{m['name'].replace(' ', '')}.ufo")
+        k = kerns[m['wght']]
+        write_ufo(path, P, m, fins[m['name']], {kk: k.get(kk, 0) for kk in keys}, order)
+        s = SourceDescriptor(); s.path = path; s.familyName = fam; s.styleName = m['name']
+        s.location = {'Weight': m['wght'], **({'Slant': m['slnt']} if len(sls) > 1 else {})}
+        ds.addSource(s)
+    for sl in (sls[-1], sls[0]) if len(sls) > 1 else sls:
+        for v, n in labels:
+            i = InstanceDescriptor(); i.familyName = fam
+            i.styleName = (n+(' Oblique' if sl else '')).replace('Regular Oblique', 'Oblique')
+            i.userLocation = {'Weight': v, **({'Slant': sl} if len(sls) > 1 else {})}
+            ds.addInstance(i)
+    dsp = os.path.join(out, f'{fam}.designspace'); ds.write(dsp)
+    tags = ''.join(['slnt,' if len(sls) > 1 else '', 'wght'])
+    ttf = os.path.join(out, f'{fam}[{tags}].ttf')
+    r = subprocess.run(['fontmake', '-m', dsp, '-o', 'variable', '--output-path', ttf], capture_output=True, text=True)
+    if r.returncode: print(r.stderr[-3000:]); sys.exit(1)
+    f = TTFont(ttf)
+    for gn in f.getGlyphOrder():                      # les contours se chevauchent : on le dit au moteur de rendu
+        g = f['glyf'][gn]
+        if g.numberOfContours > 0: g.flags[0] |= flagOverlapSimple
+    gasp = newTable('gasp'); gasp.version = 1; gasp.gaspRange = {0xFFFF: 0x000F}; f['gasp'] = gasp
+    prep = newTable('prep'); prep.program = ttProgram.Program()
+    prep.program.fromAssembly(['PUSHW[ ]', '511', 'SCANCTRL[ ]', 'PUSHB[ ]', '4', 'SCANTYPE[ ]']); f['prep'] = prep
+    f['maxp'].maxStackElements = max(2, getattr(f['maxp'], 'maxStackElements', 0))
+    f.save(ttf); f.flavor = 'woff2'; f.save(ttf.replace('.ttf', '.woff2'))
+    print('OK', ttf, '| paires de crénage', len(keys))
+    return ttf
+
+
+if __name__ == '__main__':
+    main(sys.argv[1], sys.argv[2])

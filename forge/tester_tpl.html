@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arpent — banc d'essai</title>
+<style>
+@font-face{font-family:"Arpent";src:url(data:font/woff2;base64,__WOFF2__) format("woff2");font-weight:100 700;font-style:oblique 0deg 12deg;font-display:block}
+:root{--bg:#f7f7f4;--ink:#141417;--mute:#6d6d76;--line:#d9d9df;--w:400;--sl:0;--sz:72px;--lh:1.15;--tr:0em}
+body.dark{--bg:#121214;--ink:#f1f1ee;--mute:#9a9aa3;--line:#34343a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .2s,color .2s}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 24px 80px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h1{margin:0;font:400 40px/1 "Arpent";font-variation-settings:"wght" 600,"slnt" 0}
+.sub{color:var(--mute);font-size:13px}
+.panel{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 22px}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl label{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ctl label b{font-weight:500;color:var(--ink);letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--ink)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.presets{margin:16px 0 10px}
+.stage{border:1px solid var(--line);border-radius:14px;background:transparent;padding:22px 26px;min-height:260px;outline:none;
+  font-family:"Arpent";font-variation-settings:"wght" var(--w),"slnt" var(--sl);font-size:var(--sz);line-height:var(--lh);letter-spacing:var(--tr);
+  white-space:pre-wrap;word-break:break-word;font-kerning:normal}
+.stage:focus{border-color:var(--ink)}
+.stage.nokern,.cmp.nokern div{font-kerning:none}
+.stage.caps,.cmp.caps div{text-transform:uppercase}
+.lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:30px 0 10px;display:flex;justify-content:space-between}
+.cmp{display:grid;gap:4px}
+.cmp div{font-family:"Arpent";white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:var(--tr);line-height:1.2;font-kerning:normal}
+.cmp span{display:inline-block;width:86px;font:11px system-ui;color:var(--mute);vertical-align:middle}
+.water div{font-family:"Arpent";font-variation-settings:"wght" var(--w),"slnt" var(--sl);white-space:nowrap;overflow:hidden;line-height:1.25;letter-spacing:var(--tr)}
+.water span{display:inline-block;width:52px;font:11px system-ui;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.grid button{all:unset;cursor:pointer;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  font:32px "Arpent";font-variation-settings:"wght" var(--w),"slnt" var(--sl)}
+.grid button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.hint{font-size:12px;color:var(--mute)}
+@media(max-width:700px){.stage{padding:16px}}
+.planche-wrap{border:1px solid var(--line);border-radius:14px;padding:18px;overflow-x:auto}
+.planche-wrap svg{display:block;width:100%;min-width:640px;max-width:1000px;height:auto;margin:0 auto;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Arpent</h1>
+  <div class="sub">Banc d'essai · linéale géométrique à trait constant · graisse 100–700 · pente 0–12° · 139 glyphes (latin de base + français)</div>
+</header>
+
+<div class="panel">
+  <div class="ctl"><label>Graisse <b id="vw">400</b></label><input id="w" type="range" min="100" max="700" step="1" value="400"></div>
+  <div class="ctl"><label>Pente <b id="vp">0°</b></label><input id="p" type="range" min="0" max="12" step="0.5" value="0"></div>
+  <div class="ctl"><label>Taille <b id="vs">72 px</b></label><input id="s" type="range" min="10" max="260" step="1" value="72"></div>
+  <div class="ctl"><label>Interlignage <b id="vl">1.15</b></label><input id="l" type="range" min="0.8" max="2" step="0.01" value="1.15"></div>
+  <div class="ctl"><label>Approche (tracking) <b id="vt">0</b></label><input id="t" type="range" min="-0.08" max="0.3" step="0.005" value="0"></div>
+  <div class="ctl"><label>Options</label>
+    <div class="row">
+      <button class="btn" id="kern" aria-pressed="true">Crénage</button>
+      <button class="btn" id="caps" aria-pressed="false">Capitales</button>
+      <button class="btn" id="dark" aria-pressed="false">Fond sombre</button>
+      <button class="btn" id="anim" aria-pressed="false">Animer</button>
+    </div>
+  </div>
+</div>
+
+<div class="row presets" id="presets"></div>
+<div class="stage" id="stage" contenteditable="true" spellcheck="false">Portez ce vieux whisky au juge blond qui fume.</div>
+<div class="hint" style="margin-top:8px">Clique dans le cadre et écris ce que tu veux. Clique sur un glyphe plus bas pour l'insérer.</div>
+
+<div class="lab"><span>Graisses et pentes</span><span>même texte</span></div>
+<div class="cmp" id="cmp"></div>
+
+<div class="lab"><span>Cascade de tailles</span><span>graisse et pente courantes</span></div>
+<div class="water" id="water"></div>
+
+<div class="lab"><span>Glyphes</span><span id="gc"></span></div>
+<div class="grid" id="grid"></div>
+
+<div class="lab"><span>Comment une lettre est construite</span><span>repères → squelette → traits → lettre</span></div>
+<div class="planche-wrap">__PLANCHE__</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), root=document.documentElement, st=$('stage');
+const PRESETS={
+ 'Pangramme':'Portez ce vieux whisky au juge blond qui fume.',
+ 'Titre':'Géométrie & lumière',
+ 'Alphabet':'ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz',
+ 'Chiffres':'0123456789 — 1 245,90 CHF · 26.11.2026 · 08:45',
+ 'Accents':'àâäçéèêëîïôöùûüÿœ ÀÂÇÉÈÊËÎÏÔÖÙÛÜŸŒ',
+ 'Ponctuation':'« Ça va ? » — Oui ! (l’été, c’est mieux) / 3 + 4 = 7',
+ 'Espacement':'nnonnoonnno HHOHHOOHHH\nhamburgefontsiv HAMBURGEFONTSIV',
+ 'Crénage':'AVATAR Tour LT Wave Yoga P. r, T. V. «A» L’A',
+ 'Paragraphe':'Chaque lettre est une suite de traits. Un trait est une ligne de construction, épaissie par une plume de largeur constante. Les traits se rejoignent sur des repères : rien ne dépasse, rien ne flotte. La graisse change la largeur de la plume ; la pente incline le squelette avant de l’épaissir. Les mêmes points servent à toutes les graisses et à toutes les pentes.'
+};
+const pr=$('presets');
+Object.entries(PRESETS).forEach(([k,v],i)=>{const b=document.createElement('button');b.className='btn';b.textContent=k;
+  b.onclick=()=>{st.textContent=v;document.querySelectorAll('#presets .btn').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    if(k==='Paragraphe'){setS(22);setL(1.5)} else if(k==='Titre'){setS(140);setL(1.05)} else if(st.style) {} sync()};
+  pr.appendChild(b)});
+function setS(v){$('s').value=v;root.style.setProperty('--sz',v+'px');$('vs').textContent=v+' px'}
+function setL(v){$('l').value=v;root.style.setProperty('--lh',v);$('vl').textContent=(+v).toFixed(2)}
+const NAMES={100:'Thin',200:'ExtraLight',300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold'};
+function setP(v){$('p').value=v;root.style.setProperty('--sl',-v);$('vp').textContent=(+v).toFixed(1).replace('.0','')+'°'}
+$('p').oninput=e=>setP(e.target.value);
+function setW(v){$('w').value=v;root.style.setProperty('--w',v);$('vw').textContent=v+(NAMES[v]?' · '+NAMES[v]:'')}
+$('w').oninput=e=>setW(e.target.value); $('s').oninput=e=>setS(e.target.value); $('l').oninput=e=>setL(e.target.value);
+$('t').oninput=e=>{root.style.setProperty('--tr',e.target.value+'em');$('vt').textContent=(+e.target.value).toFixed(3)};
+function toggle(id,fn){const b=$(id);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);fn(on)}}
+toggle('kern',on=>{st.classList.toggle('nokern',!on);$('cmp').classList.toggle('nokern',!on)});
+toggle('caps',on=>{st.classList.toggle('caps',on);$('cmp').classList.toggle('caps',on)});
+toggle('dark',on=>document.body.classList.toggle('dark',on));
+let raf=null,t0=0;
+toggle('anim',on=>{if(on){t0=performance.now();const f=now=>{const v=Math.round(400+300*Math.sin((now-t0)/1100));setW(v);setP((6+6*Math.sin((now-t0)/1700)).toFixed(1));raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}else cancelAnimationFrame(raf)});
+const cmp=$('cmp');
+function sync(){const txt=st.innerText.split('\n')[0]||' ';cmp.innerHTML='';
+  [[100,0],[250,0],[400,0],[550,0],[700,0],[100,12],[400,12],[700,12]].forEach(([w,p])=>{const d=document.createElement('div');d.style.fontVariationSettings='"wght" '+w+',"slnt" '+(-p);d.style.fontSize='34px';
+    d.innerHTML='<span>'+w+(p?' · '+p+'°':'')+'</span>';d.appendChild(document.createTextNode(txt));cmp.appendChild(d)});
+  const water=$('water');water.innerHTML='';
+  [96,64,40,28,20,16,13,11].forEach(s=>{const d=document.createElement('div');d.style.fontSize=s+'px';d.innerHTML='<span>'+s+' px</span>';d.appendChild(document.createTextNode(txt));water.appendChild(d)})}
+st.addEventListener('input',sync);
+const G="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789€.,:;!?-–—'\"‘’()/+=«»àáâäçèéêëìíîïóôöùúûüÿœıÀÁÂÄÇÈÉÊËÌÍÎÏÓÔÖÙÚÛÜŸŒ";
+const grid=$('grid');[...G].forEach(ch=>{const b=document.createElement('button');b.textContent=ch;b.title='U+'+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0');
+  b.onclick=()=>{st.focus();document.execCommand('insertText',false,ch);sync()};grid.appendChild(b)});
+$('gc').textContent=G.length+' caractères';
+setW(400);setP(0);setS(72);setL(1.15);sync();
+</script>
+</body>
+</html>
