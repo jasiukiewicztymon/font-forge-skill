@@ -43,7 +43,7 @@ UNIVERS = {
          "chiffres de plaque larges, coupes à 45°, points carrés"),
         ('pochoir', "étroit, ronds carrés, coupes droites : le marquage d'atelier", 'course', {'width': 0.9, 'cut_angle': 0, 'xh': 530},
          "pochoir : un pont large par contre-forme, désaxé, à la même place partout"),
-        ('carree', "rondes presque rectangulaires, grande hauteur d'x", 'sans', {'squareness': 0.86, 'xh': 545},
+        ('carree', "rondes presque rectangulaires, grande hauteur d'x", 'sans', {'squareness': 0.86, 'squareness_uc': 0.84, 'xh': 545},
          "coins à pan coupé, contre-formes rectangulaires, bouts coupés droit"),
         ('terre', "pinceau large, barres qui montent fort", 'pinceau', {'rise': 12, 'head': 32},
          "attaques griffées, bouts secs, pas de rondeur"),
