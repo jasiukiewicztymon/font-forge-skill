@@ -374,7 +374,10 @@ def build_glyphs(C):
     step = 0.40*X
     g = pun('guillemotleft', 0xAB, (0.5, 0.5)); chevron(g, 0, dxg); chevron(g, step, step+dxg)
     g = pun('guillemotright', 0xBB, (0.5, 0.5)); chevron(g, dxg, 0); chevron(g, step+dxg, step)
-    g = pun('space', [0x20, 0xA0], None); g.width = 200+0.3*w
+    # L'espace entre les mots : les lettres finissent par une sortie couchée sur la ligne, qui entre dans l'espace. Il
+    # est donc plus large que dans une police sans sorties, pour que le blanc VISIBLE entre deux mots reste un peu
+    # plus de deux fois le blanc entre deux lettres (sinon « une fois » se lit « unefois »). Il se serre en gras.
+    g = pun('space', [0x20, 0xA0], None); g.width = 290-0.2*w
 
     # ======================================================================== ACCENTS
     def coin(g, tip, top, wtop):

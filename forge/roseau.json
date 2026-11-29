@@ -26,6 +26,9 @@
  "sb_depth_fig": 0.6,
  "sb_overhang": 0.35,
  "kern_open": true,
- "kern_floor": 0.3,
- "kern_strength": 0.7
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25
 }

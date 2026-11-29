@@ -48,6 +48,9 @@ Corrige dans cet ordre : ce qui plante → STRUCTURE et FIDÉLITÉ → le dessin
 | POINT | le point final est plus fin que le fût | point réduit comme un accent | au moins 0,9 × le fût |
 | CONFUSION | (usage « texte ») l et I, ou 1 et l / I, même silhouette ; 0 et O aussi | fûts nus ; zéro large comme le O | pied ou tête au l, empattements au I, drapeau net au 1 ; zéro étroit, barré ou pointé |
 | CHIFFRES | (`"tabular_figures": true`) chasses inégales ou chiffres crénés | retouche d'approche sur un chiffre | retirer la retouche |
+| SERRÉ | plus de 5 % des paires de minuscules ont moins d'un tiers de fût entre deux flancs : de loin, elles bavent | en gras, l'approche rétrécit plus vite que le blanc des rondes | boîtes de contact : `"kern_floor": 0.5`, `"kern_tip": 0.5`, `"sb_flanc": 0.25` (guide 07) |
+| ESPACE | le blanc visible entre deux mots est sous 2,1 fois le blanc entre deux fûts | sorties ou bras qui entrent dans l'espace | élargir l'espace dans les recettes |
+| FAUX POINT | une forme de point au pied droit d'une lettre se lit « t. » | boule de fin de courbe sur la ligne de base | sortie ou coupe en bas ; boules en haut seulement |
 | CONTACT | deux lettres se touchent | accent large, crochet, bras du f | `"kern_open": true`, monter `kern_floor`, réduire l'accent |
 | APPROCHE | le blanc entre deux fûts grandit avec la graisse | approche qui suit l'épaisseur | `"sb_stem": [maigre, gras]` avec gras plus petit |
 | RÉFÉRENCE | une lettre n'a pas la structure de la police de référence | recette reprise d'un autre style | refaire depuis la fiche (`analyse.py`), ou déclarer l'écart voulu |

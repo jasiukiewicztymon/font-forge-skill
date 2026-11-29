@@ -40,6 +40,10 @@ Chaque test répond à une erreur réellement rencontrée en dessinant cette fam
                trou, un B deux, un n aucun, un i deux morceaux) : un signe devenu un pavé noir, une contre-forme
                bouchée, un trait décollé ne passent pas, même si la lettre est « la même à toutes les graisses ».
   POINT        le point n'est jamais plus fin que le fût (au moins 0,9 fût de large).
+  FAUX POINT   aucune lettre ne porte, au pied droit, une forme de point (boule, losange) : elle se lirait « t. ».
+  SERRÉ        pas plus de 5 % des paires de minuscules à moins d'un tiers de fût de blanc au plus près : sinon, de loin
+               ou en petit corps, les lettres « bavent » l'une sur l'autre (surtout en gras). Hors styles à empattements.
+  ESPACE       le blanc visible entre deux mots (sorties et bras compris) vaut plus de 2,1 fois le blanc entre deux fûts.
   CONFUSION    (styles qui déclarent "usage": "texte") l, I et 1 ont trois dessins distincts, 0 et O aussi.
   CHIFFRES     (styles qui déclarent "tabular_figures": true) les dix chiffres ont la même chasse et ne sont pas crénés.
 """
@@ -382,6 +386,36 @@ def run(P, verbose=True):
             if w0 > 0.93*wo and ko <= 2:
                 alerts.append(('CONFUSION', 'zero', f'{w}', f'0 et O ont presque la même largeur ({w0:.0f} et {wo:.0f} u) : un zéro plus étroit, barré ou pointé'))
 
+    # ---------------- FAUX POINT (une boule au pied droit d'une lettre se lit comme un point final)
+    # Retour : des « ronds » au bout du t, du c, du e, du s, pris pour un défaut de rendu. C'était une signature (une
+    # boule en fin de courbe), mais posée sur la ligne de base, à droite, là où tombe le point final : « t. », « c. ».
+    # En petit corps on ne lit plus une terminaison, on lit de la ponctuation. Une boule a sa place en HAUT d'une lettre
+    # (a, c, f, r d'un sérif) ou sous la ligne (j, y) ; en bas à droite, une courbe finit par une sortie ou une coupe.
+    if 'period' in names:
+        def _boite(pts):
+            xs_ = [p[0] for p in pts]; ys_ = [p[1] for p in pts]
+            return min(xs_), min(ys_), max(xs_), max(ys_), abs(0.5*sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(pts, pts[1:]+pts[:1])))
+        for w, s in samples:
+            if s != 0: continue
+            pp = max((_boite(flat(c_, 10)) for c_ in at(w, s, 'period')), key=lambda b_: b_[4], default=None)
+            if not pp: continue
+            dp_ = max(pp[2]-pp[0], pp[3]-pp[1]); plein = pp[4]/max((pp[2]-pp[0])*(pp[3]-pp[1]), 1.0)
+            for n in names:
+                if n in ('i', 'j') or len(n) > 1 and n not in FORME: continue
+                if n not in FORME or 2 in FORME[n][0] and n not in ('zero',): continue        # lettres et chiffres d'un seul morceau
+                cs_ = [flat(c_, 10) for c_ in at(w, s, n)]
+                if len(cs_) < 2: continue
+                xs_ = [p[0] for q in cs_ for p in q]; gx0, gx1 = min(xs_), max(xs_)
+                for q in cs_:
+                    x0_, y0_, x1_, y1_, a_ = _boite(q); lw, lh = x1_-x0_, y1_-y0_
+                    if min(lw, lh) < 1 or not 0.75 < lw/lh < 1.33: continue
+                    if not 0.6*dp_ <= max(lw, lh) <= 1.8*dp_ or abs(a_/(lw*lh)-plein) > 0.12: continue
+                    cx_, cy_ = (x0_+x1_)/2, (y0_+y1_)/2
+                    if -0.15*P['xh'] < cy_ < 0.30*P['xh'] and cx_ > gx0+0.6*(gx1-gx0):
+                        alerts.append(('FAUX POINT', n, f'{w}', f'une forme de point (large de {max(lw, lh):.0f} u) au pied droit de la lettre, en ({cx_:.0f}, {cy_:.0f}) : '
+                                       'en petit corps elle se lit comme un point final. En bas à droite, finis la courbe par une sortie ou une coupe ; '
+                                       'garde les boules pour le haut des lettres')); break
+
     # ---------------- CONTACT et APPROCHE (masters droits : la pente ne change pas les distances rang par rang)
     import numpy as np
     kf = P.get('kern_floor', 0.0); gaps_nn = []
@@ -406,9 +440,42 @@ def run(P, verbose=True):
                 R_ = names_[j]
                 if fin[L]['case'] == 'lc' and fin[R_]['case'] == 'uc': continue
                 d_ = mn[j]+kern.get((L, R_), 0)
-                if d_ < thr:
-                    alerts.append(('CONTACT', L+' '+R_, f"{m['wght']}/0", f'les deux lettres se touchent presque : {d_:.0f} u d\'encre à encre (minimum {thr:.0f})'))
+                if d_ >= thr: continue
+                # la boîte de contact dépend de ce qui se fait face : entière entre deux flancs, réduite pour un bout
+                thr_ = max(thr*B.contact(Rg[i]+kern.get((L, R_), 0)+Lf[j], m['w'], P.get('kern_tip', 1.0)), 2.0) if kf else thr
+                if d_ < thr_:
+                    alerts.append(('CONTACT', L+' '+R_, f"{m['wght']}/0", f'les deux lettres se touchent presque : {d_:.0f} u d\'encre à encre (minimum {thr_:.0f})'))
+        # SERRÉ : de loin ou en petit corps, deux lettres séparées par un blanc bien plus fin que leurs traits font une
+        # seule tache. Repère relevé sur des polices de référence (blancs.py) : moins de 5 % des paires de minuscules
+        # ont, au plus près, moins d'un tiers de fût de blanc. (Sérifs : deux empattements fins qui se frôlent ne font
+        # pas tache ; le contrôle ne s'applique pas.)
+        if not getattr(raw[m['name']][0], 'serif_out', None):
+            bas = [n for n in 'abcdefghijklmnopqrstuvwxyz' if n in prof]; lim = m['w']/3.0
+            Lb = np.stack([prof[n][0] for n in bas]); ser = []
+            for a_ in bas:
+                re_ = fin[a_]['width']-prof[a_][1]; mn = B.near_all(re_, Lb, lim+6.0)
+                for j, b_ in enumerate(bas):
+                    k_ = kern.get((a_, b_), 0)
+                    d_ = float(B.near_all(re_+k_, Lb[j:j+1], lim+6.0)[0]) if k_ else float(mn[j])
+                    # un simple bout (pied de t, bras de r) peut avancer près de sa voisine ; deux flancs, non
+                    if d_ < lim*B.contact(re_+k_+Lb[j], m['w'], P.get('kern_tip', 1.0)): ser.append((d_, a_+b_))
+            if len(ser) > 0.05*len(bas)**2:
+                ser.sort()
+                alerts.append(('SERRÉ', 'n n', f"{m['wght']}/0", f"{len(ser)} paires de minuscules sur {len(bas)**2} ont moins d'un tiers de fût de blanc "
+                               f"entre elles ({', '.join(f'{p_} {d_:.0f} u' for d_, p_ in ser[:4])} ; fût {m['w']:.0f} u) : de loin, elles font une "
+                               "seule tache. Monte \"kern_floor\" à 0.42 (guides/07-graisses-et-approche.md)"))
         z = (B.YS >= 0.25*P['xh']) & (B.YS <= 0.6*P['xh'])                      # entre deux fûts de n, à mi-hauteur
+        # ESPACE : le blanc VISIBLE entre deux mots (du dernier trait d'un mot au premier du suivant, sorties et bras
+        # compris) vaut un peu plus de deux fois le blanc entre deux fûts. Relevé sur des références : 2,3 à 2,7.
+        if 'space' in fin and all(n in prof for n in 'aeindtsrlpfvcmu'):
+            nn_ = float(np.nanmean((fin['n']['width']-prof['n'][1]+prof['n'][0])[z])); vis = []
+            Lm = np.stack([prof[n][0] for n in 'dlpfvcmu'])
+            for a_ in 'aeindtsr':
+                vis += list(B.near_all(fin[a_]['width']+fin['space']['width']-prof[a_][1], Lm, 60.0))
+            med_ = float(np.median(vis))
+            if med_ < 2.1*nn_ and med_ < 280.0:
+                alerts.append(('ESPACE', 'space', f"{m['wght']}/0", f"le blanc visible entre deux mots vaut {med_:.0f} u, soit {med_/nn_:.1f} fois le blanc entre "
+                               f"deux fûts ({nn_:.0f} u) : les mots se collent. Élargis l'espace (la ligne « G('space', … » des recettes) d'environ {2.3*nn_-med_:.0f} u"))
         gaps_nn.append((m['wght'], float(np.nanmean((fin['n']['width']-prof['n'][1]+prof['n'][0])[z])), m['w']))
     gaps_nn.sort()
     for (w0_, g0_, _), (w1_, g1_, _) in zip(gaps_nn, gaps_nn[1:]):

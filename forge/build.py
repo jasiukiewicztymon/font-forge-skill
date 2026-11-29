@@ -134,7 +134,7 @@ def spacing(P, C, gl, topo):
         U = dict(lc_S=n_, lc_R=0.60*n_, uc_S=1.18*n_, uc_R=0.70*n_)
     at_stem = P.get('stem_spacing', False)            # l'approche d'un fût se mesure AU FÛT, dans la bande de la lettre
     optique = P.get('spacing_mode') == 'optique'; depth = P.get('sb_depth', 0.14)*C.X
-    overhang = P.get('sb_overhang', 0.0); fig_depth = P.get('sb_depth_fig', 1.0)
+    overhang = P.get('sb_overhang', 0.0); fig_depth = P.get('sb_depth_fig', 1.0); sb_min = P.get('sb_min'); sb_flanc = P.get('sb_flanc', 0.0)
     sp = {}
     for n, g in gl.items():
         if g.width is not None:
@@ -173,6 +173,23 @@ def spacing(P, C, gl, topo):
                 T = Su*(0.92/0.85 if g.case == 'fig' else 1.0)
                 adj = getattr(g, 'sb_adj', (0.0, 0.0))        # retouche voulue d'une lettre, en parts d'approche de fût
                 lsb, rsb = T*(1+adj[0])-ml, T*(1+adj[1])-mr; lref = None
+                if sb_flanc:
+                    # BOÎTE DE CONTACT D'UN FLANC : un côté plein (le flanc d'une panse, un fût) garde au moins sb_flanc
+                    # traits de blanc devant lui, pour que deux flancs voisins ne fassent jamais une seule tache en gras
+                    # — là où l'approche d'un fût rétrécit alors que le blanc porté par une ronde, lui, ne change pas.
+                    # Un côté qui n'avance qu'un BOUT (pied du t, bras du r) n'est pas tenu : c'est le crénage qui le
+                    # règle, paire par paire, avec une boîte plus petite (kern_tip).
+                    wall = lambda prof_, ext_: contact(np.abs(prof_-ext_)[z], C.w, 0.55)
+                    cl_, cr_ = wall(mn, xl), wall(mx, xr)
+                    lsb = max(lsb, sb_flanc*C.w*min(1.0, max(0.0, (cl_-0.55)/0.45)))
+                    rsb = max(rsb, sb_flanc*C.w*min(1.0, max(0.0, (cr_-0.55)/0.45)))
+                if sb_min is not None:
+                    # PLANCHER D'APPROCHE : le blanc porté par un côté ouvert (sous le bras d'un r, d'un t, dans la bouche
+                    # d'un c) ne se déduit jamais en entier. Sinon, en gras, l'approche d'un fût rétrécit alors que ce
+                    # blanc reste : l'approche devient négative, le bras entre chez la voisine, et de loin les deux
+                    # lettres font une seule tache. Le point le plus avancé d'un côté garde au moins sb_min × l'approche
+                    # d'un fût.
+                    lsb, rsb = max(lsb, sb_min*T), max(rsb, sb_min*T)
                 if overhang:
                     # DÉBORD HORS BANDE : le crochet d'un j ou d'un y sous la ligne de base, la goutte d'un f au-dessus de
                     # la hauteur d'x avancent chez la voisine sans être vus par la bande ; l'œil, lui, les compte (« au
@@ -240,8 +257,27 @@ LSET = set('A F K L P R T V W X Y r v w x y k f'.split()) | {'quoteright', 'quot
 RSET = set('A J T V W X Y v w x y j'.split()) | {'quoteleft', 'quoteright', 'quotedbl', 'quotesingle', 'period', 'comma'}
 
 
-def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6):
-    """Crénage par profils de blanc : on compare le blanc de chaque paire à celui de HH ou nn."""
+def contact(gap, w, tip):
+    """Part de la boîte de contact qui vaut entre deux lettres : 1 quand deux FLANCS se font face (deux fûts, deux
+    panses, un fût et une panse : des « espaces pleins »), `tip` quand ce n'est qu'un BOUT qui avance vers la voisine
+    (le pied d'un t, le bras d'un r, la pointe d'un v, un empattement). gap = blanc rang par rang entre les deux
+    lettres. On mesure la hauteur sur laquelle elles sont au plus près (à 0,3 trait du plus petit blanc) : un bout fait
+    face sur moins d'un trait de haut, un flanc sur bien plus. Entre les deux, la part monte en proportion."""
+    if tip >= 1.0: return 1.0
+    g = gap[~np.isnan(gap)]
+    if not len(g): return tip
+    h = float((g <= g.min()+0.3*w).sum())*6.0
+    return min(1.0, max(tip, h/(1.2*w)))
+
+
+def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6, tip=1.0, lplus=(), rplus=()):
+    """Crénage par profils de blanc : on compare le blanc de chaque paire à celui de HH ou nn.
+
+    Chaque lettre a une BOÎTE DE CONTACT : son encre, épaissie d'une marge. Deux lettres peuvent se rapprocher tant que
+    leurs boîtes ne se touchent pas (distance d'encre à encre, biais compris, >= floor). La marge dépend de ce qui se
+    fait face (voir contact) : entière entre deux flancs, réduite quand un simple bout avance dans le blanc de la
+    voisine. Le blanc qu'une lettre porte (au-dessus du pied d'un t, sous le bras d'un r) rapproche donc sa voisine ;
+    deux panses ou deux fûts gardent leur distance."""
     prof, ext = {}, {}
     for n, d in fin.items():
         if d['cs'] and d['case'] not in ('mark',):
@@ -262,6 +298,8 @@ def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6):
         both = ~np.isnan(gap)
         return gz.mean(), (np.min(gap[both]) if both.any() else 1e9)
     out = {}
+    LS, RS = LSET | set(lplus), RSET | set(rplus)
+    fl = lambda L, R: floor*contact((fin[L]['width']-prof[L][1])+prof[R][0], C.w, tip)
     names = list(prof); idx = {n: i for i, n in enumerate(names)}; NM = None
     if floor_all:                                             # distances en biais, toutes paires, une fois pour toutes
         Rg = np.stack([fin[n]['width']-prof[n][1] for n in names]); Lf = np.stack([prof[n][0] for n in names])
@@ -269,7 +307,7 @@ def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6):
     for L in prof:
         for R in prof:
             bl, br = fin[L].get('base', L), fin[R].get('base', R)
-            if not (bl in LSET or br in RSET): continue
+            if not (bl in LS or br in RS): continue
             cl, cr = case(L), case(R)
             if cl == 'lc' and cr == 'uc': continue
             if 'fig' in (cl, cr) and 'punct' not in (cl, cr): continue
@@ -278,7 +316,7 @@ def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6):
             mm = metric(L, R); rr = metric(sub_(L), sub_(R))
             if mm is None or rr is None: continue
             near = mm[1] if NM is None else min(mm[1], float(NM[idx[L], idx[R]]))
-            k = max(strength*(rr[0]-mm[0]), floor-near, -0.28*C.CAP)
+            k = max(strength*(rr[0]-mm[0]), fl(L, R)-near, -0.28*C.CAP)
             if k <= -10 or (opening and k >= 10): out[(L, R)] = int(round(k/5)*5)   # k > 0 : on écarte deux lettres qui se touchent (f + i)
     if opening and floor_all:
         # TOUTES les paires, pas seulement les lettres « à crénage » : quand l'approche est serrée, un bras de f, un
@@ -291,8 +329,8 @@ def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6):
                 if case(L) == 'lc' and case(R) == 'uc': continue
                 if getattr(C, 'tabular', False) and (L in CHIFFRES or R in CHIFFRES) \
                         and case(L) in ('fig', 'punct') and case(R) in ('fig', 'punct'): continue   # 12:45 et 11:11 gardent la même largeur
-                cur = out.get((L, R), 0); miss = floor-(mn[j]+cur)
-                if miss >= 4: out[(L, R)] = int(cur+math.ceil(miss/5)*5)
+                cur = out.get((L, R), 0); fl_ = fl(L, R); miss = fl_-(mn[j]+cur)
+                if miss >= min(4.0, 0.2*fl_): out[(L, R)] = int(cur+math.ceil(miss/5)*5)
     return out
 
 
@@ -340,7 +378,8 @@ def family(P):
         C, gl = raw[m['name']]
         fins[m['name']] = assemble(gl, topo, sp, recipes(P).COMPOSITES)
         if m['slant'] == 0:
-            kerns[m['wght']] = kerning(fins[m['name']], U, C, P.get('kern_open', False), P.get('kern_floor', 0.0), P.get('kern_strength', 0.6))
+            kerns[m['wght']] = kerning(fins[m['name']], U, C, P.get('kern_open', False), P.get('kern_floor', 0.0), P.get('kern_strength', 0.6),
+                                       P.get('kern_tip', 1.0), P.get('kern_ouvert_droit', '').split(), P.get('kern_ouvert_gauche', '').split())
     return ms, fins, kerns, topo, bad, raw
 
 

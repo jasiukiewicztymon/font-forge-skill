@@ -53,8 +53,12 @@ REGLAGES = {
     'sb_overhang': ("poids de ce qui déborde hors de la bande (crochet du j, goutte du f)", "0.35-1.0", '*'),
     'tabular_figures': ("chiffres tabulaires : les dix chiffres ont la même chasse et ne sont pas crénés",
                         "true pour une interface, des tableaux, des heures, des prix, des altitudes ; false (défaut) pour du titrage", '*'),
+    'sb_flanc': ("blanc qu'un côté plein (panse, fût) garde devant lui, en fûts : deux flancs voisins ne se collent pas en gras", "0.25", '*'),
+    'kern_tip': ("part de kern_floor qui vaut quand un simple bout (pied de t, bras de r, pointe de v) avance vers la voisine", "0.5 ; 1.0 = même distance pour tout", '*'),
+    'kern_ouvert_droit': ("lettres dont le côté droit porte du blanc et que le crénage peut resserrer (en plus de r f k v w x y)", "\"t z c e E C Z\"", '*'),
+    'sb_min': ("plancher d'approche pour TOUS les côtés, en parts de l'approche d'un fût", "à éviter : préférer sb_flanc, qui laisse les bouts s'emboîter", '*'),
     'kern_open': ("le crénage peut aussi ÉCARTER une paire qui se touche", "laisser true", '*'),
-    'kern_floor': ("distance minimale entre deux lettres, en épaisseurs de trait", "0.05 (sérif) à 0.36 (titrage)", '*'),
+    'kern_floor': ("distance minimale d'encre à encre entre deux flancs, en fûts (la boîte de contact)", "0.5 ; 0.05 pour un sérif (ses empattements se frôlent)", '*'),
     'kern_strength': ("part du blanc en trop que le crénage retire (T, V, Y, A...)", "0.6-0.85", '*'),
     'hole_min': ("épaisseur minimale d'un trou, en traits (contrôle CONTRE-FORME)", "0.3-0.45", '*'),
     'aperture_min': ("ouverture minimale (c, e, a, s...), en traits", "0.22-0.40", '*'),
@@ -237,6 +241,7 @@ Commandes :
   python3 peek.py <style.json> out_<nom>/a.png "n a e" [traits] [échelle] [--raw] [--mesure]
                                            aperçu direct de lettres, sans construire (noms de glyphes ou caractères : "Il1 0O")
   python3 rythme.py <style.json> <wght>    les côtés de lettres et les paires les plus lâches / serrées
+  python3 blancs.py police.ttf [graisses]  sur une police construite (ou une référence) : fût, espace, plus petits blancs
   python3 analyse.py REF.ttf "S s 5"       la fiche de structure d'une police de référence
   python3 epreuve.py police.ttf out.png    l'épreuve standard de la police construite (--petit : texte en petit corps)
   python3 epreuve.py police.ttf out.png 160 "700|Le nom du projet" "400,-12|penché"

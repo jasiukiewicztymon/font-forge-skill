@@ -50,7 +50,10 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
    dépasse d'un côté dépasse autant de l'autre. L'incohérence haut/bas se remarque avant tout autre défaut.
 8. **Une famille, une fonction.** n h m u r ; o c e ; b d p q ; v w y ; les chiffres ronds ; point du i, ponctuation et
    tréma. Chaque famille sort du même geste : on corrige la fonction commune, jamais une lettre seule.
-9. **Le point suit la direction artistique.** Rond pour une plume ronde. Pour un pinceau ou un outil plat : un carré
+9. **Une boule ne se pose jamais au pied droit d'une lettre.** Sur la ligne de base, à droite, elle se lit comme un point
+   final (« t. », « c. »). Les boules vont en haut des lettres ou sous la ligne ; en bas à droite, une courbe finit par
+   une sortie ou une coupe.
+9 bis. **Le point suit la direction artistique.** Rond pour une plume ronde. Pour un pinceau ou un outil plat : un carré
    un peu penché ou un losange, large comme un fût. La virgule part du point. Jamais plus fin que le fût.
 10. **Des diagonales tenues aux deux bouts restent droites** (N, M, Z, 4) : ce sont des liaisons. Celles qui ont un
     bout libre (A, K, R, k, v, w, x, y, 7) portent le geste.
@@ -80,12 +83,18 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
 19. **Le gras est plus serré** : le blanc entre deux fûts ne grandit jamais avec la graisse, sinon les gras paraissent
     étirés. Un titrage se serre plus qu'un texte.
 20. **Aucune paire ne se touche** : bras du f et point du i, accents larges, crochet du j.
+21. **Deux flancs gardent leur distance, un bout peut s'approcher.** Chaque lettre a une boîte de contact, son encre
+    épaissie d'une marge. Entre deux côtés pleins (deux panses, deux fûts), au moins un demi-fût de blanc à toutes les
+    graisses, sinon de loin les deux lettres font une seule tache. Un simple bout (pied du t, bras du r, pointe du v)
+    peut avancer dans le blanc de sa voisine : deux t se rapprochent, leurs barres s'emboîtent.
+22. **Les mots restent séparés** : le blanc visible entre deux mots vaut un peu plus de deux fois le blanc entre deux
+    fûts, sorties et bras compris.
 
 ## Les graisses
 
-21. **Chaque dessin a sa graisse maximale**, celle où la première contre-forme cède. Elle se mesure, elle ne se devine
+23. **Chaque dessin a sa graisse maximale**, celle où la première contre-forme cède. Elle se mesure, elle ne se devine
     pas. Pour aller plus gras, on change le dessin (lettres plus larges, horizontales plus fines), pas le réglage.
-22. **Tout est fonction linéaire de l'épaisseur du trait** : c'est ce qui rend une graisse intermédiaire identique au
+24. **Tout est fonction linéaire de l'épaisseur du trait** : c'est ce qui rend une graisse intermédiaire identique au
     dessin direct. Pas de seuil, pas de `min`, pas de trait qui n'existe qu'en gras.
 
 ## Ce que chaque outil impose

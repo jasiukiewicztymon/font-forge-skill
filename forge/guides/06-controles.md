@@ -33,6 +33,9 @@ Regarde la lettre à la graisse nommée : `python3 peek.py <nom>.json out_<nom>/
 | TRAIT | trait droit de graisse inégale, pointe ou cheveu, ondulation, fin de courbe hors de son arc | largeurs écrites à la main ; direction de fin « à l'œil » | largeur constante ; `sur_arc` / `ouvert` ; déclarer un S voulu (`ondule=True`) ou une jonction (`lie='0'`) |
 | PINCEAU | un trait plus large que l'outil | pied ou point gonflé | plafonner à la largeur du fût |
 | FÛT | le fût de p ou q s'effile sous la ligne | fût en aiguille | même fût que b et d |
+| SERRÉ | plus de 5 % des paires de minuscules ont moins d'un tiers de fût de blanc entre deux flancs | en gras, l'approche rétrécit plus vite que le blanc porté par les rondes | `"kern_floor": 0.5`, `"kern_tip": 0.5`, `"sb_flanc": 0.25` (guide 07, « boîtes de contact ») |
+| ESPACE | le blanc visible entre deux mots est sous 2,1 fois le blanc entre deux fûts | lettres à sortie ou à bras qui entrent dans l'espace | élargir l'espace (la ligne `G('space', …` des recettes) du nombre d'unités indiqué |
+| FAUX POINT | une lettre porte, au pied droit, une forme de point (boule, losange) | boule de fin de courbe posée sur la ligne de base | en bas à droite, finir par une sortie ou une coupe ; garder les boules pour le haut des lettres |
 | CONTACT | deux lettres se touchent, crénage compris | accent large, crochet, bras du f ; `kern_floor` trop bas | `"kern_open": true`, monter `kern_floor` ; réduire l'accent ou le crochet |
 | APPROCHE | le blanc entre deux fûts grandit avec la graisse | approche qui suit l'épaisseur du trait | `"sb_stem": [maigre, gras]` avec gras < maigre |
 | RÉFÉRENCE | une lettre n'a pas la structure de la police de référence | recette reprise d'un autre style | refaire la recette depuis la fiche (`analyse.py`) ; ou déclarer l'écart voulu dans `reference_ecarts` |

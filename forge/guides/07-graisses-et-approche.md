@@ -43,6 +43,34 @@ déjà. Tu ne règles que l'approche d'un fût, et sa variation avec la graisse.
 Une lettre qui reste trop lâche ou trop serrée après cela : `g.sb_adj = (gauche, droite)` dans sa recette, en parts
 d'approche de fût (ex. `(0, -0.2)`).
 
+## Quand les lettres « bavent » : les boîtes de contact
+
+De loin, en petit corps ou en gras, deux lettres séparées par un blanc bien plus fin que leurs traits font une seule
+tache. La cause : en gras, l'approche d'un fût rétrécit, mais le blanc qu'une ronde porte dans ses coins, lui, ne change
+pas ; l'approche optique le déduit quand même, et deux panses finissent presque collées. Mesuré sur Encre à 700 avant
+correction : 0,26 à 0,31 fût de blanc entre deux rondes (o o, o e, b o), contre 0,55 dans une linéale grasse de référence.
+
+Le remède est de donner à chaque lettre une BOÎTE DE CONTACT, son encre épaissie d'une marge, et de ne jamais laisser
+deux boîtes se toucher. La marge dépend de ce qui se fait face :
+
+- **deux flancs** (deux panses, deux fûts, une panse et un fût : des côtés pleins) gardent une vraie distance ;
+- **un bout** qui avance vers la voisine (le pied d'un t, le bras d'un r, la pointe d'un v) peut s'en approcher : le
+  blanc au-dessus ou au-dessous de lui sépare déjà les deux lettres. Deux t se rapprochent, leurs barres s'emboîtent.
+
+| Réglage | Effet | Valeur |
+|---|---|---|
+| `kern_floor` | distance minimale d'encre à encre entre deux flancs, en fûts (biais compris) | 0.5 |
+| `kern_tip` | part de cette distance qui vaut pour un simple bout | 0.5 |
+| `sb_flanc` | blanc qu'un côté plein garde devant lui, en fûts : deux flancs voisins ne passent jamais sous `kern_floor` | 0.25 |
+| `kern_ouvert_droit` | lettres dont le côté droit porte du blanc et que le crénage peut resserrer, en plus de r f k v w x y | `"t z c e E C Z"` |
+
+`python3 blancs.py police.ttf` mesure tout cela sur une police construite, la tienne ou une référence : épaisseur du
+fût, espace entre les mots, blanc entre deux fûts, plus petit blanc entre deux lettres, paires les plus serrées.
+Relève d'abord une référence du même genre, puis compare. Le contrôle `SERRÉ` lève une alerte quand plus de 5 % des
+paires de minuscules ont moins d'un tiers de fût entre deux flancs ; `ESPACE` quand le blanc visible entre deux mots
+tombe sous 2,1 fois le blanc entre deux fûts (les références sont entre 2,3 et 2,7) : c'est le cas d'une police dont
+les lettres finissent par une sortie qui entre dans l'espace, et il faut alors élargir l'espace lui-même.
+
 Trois bases fixent elles-mêmes leurs unités d'approche dans leurs recettes, par une formule linéaire de l'épaisseur :
 pinceau et calame (`C.sb = dict(lc_S=…, lc_R=…, uc_S=…, uc_R=…)` au début de `build_glyphs`), sérif (`C.sb_n`).
 Pour elles, `sb_stem` est sans effet : change la formule (cherche `C.sb` dans `<nom>_recettes.py`), ou règle `spacing`.

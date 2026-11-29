@@ -484,6 +484,15 @@ Une deuxième série a repris, avec la forge corrigée, les trois cas les plus f
 13, 14 et 17 lettres redessinées au lieu de 2, 9 et 2, aucun contrôle en alerte, trois à neuf minutes par police. Elle
 a montré à son tour ce qui manquait (le « & », le nom du client), corrigé ci-dessus.
 
+**Retours après les essais.** Deux remarques de lecture « de loin ». (1) *Des ronds au bout du t, du c, du e, du s* :
+ce n'était pas un défaut de rendu mais la signature d'une police d'essai, une boule en fin de courbe, posée sur la ligne
+de base à droite, là où tombe le point final. Contrôle `FAUX POINT`. (2) *Les lettres bavent selon la graisse* : mesuré
+avec `blancs.py` contre des références, deux rondes voisines n'avaient plus que 0,26 à 0,31 fût de blanc en gras (0,55
+dans la référence), et les mots de Roseau se collaient (blanc visible entre deux mots : 1,8 à 2 fois le blanc entre deux
+fûts, contre 2,3 à 2,7). Remède : des boîtes de contact qui dépendent de ce qui se fait face — entières entre deux
+flancs, réduites pour un bout, ce qui laisse deux t s'emboîter — (`kern_floor`, `kern_tip`, `sb_flanc`), un espace plus
+large pour Roseau, et les contrôles `SERRÉ` et `ESPACE`.
+
 Ce que ces essais ne disent pas : ils jugent si la démarche tient debout et si les contrôles attrapent les défauts, pas
 si la police est belle. Ce jugement-là reste celui de la personne qui la commande.
 

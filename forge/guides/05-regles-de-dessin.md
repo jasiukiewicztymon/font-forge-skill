@@ -3,6 +3,13 @@
 Elles viennent toutes d'une erreur réellement faite, puis corrigée après un retour. Elles valent pour toute police,
 sauf demande contraire explicite du brief.
 
+
+> Deux règles ajoutées après les essais. **Une boule ne se pose jamais au pied droit d'une lettre** : sur la ligne de
+> base, à droite, elle se lit comme un point final (« t. », « c. »). Les boules vont en haut (a c f r d'un sérif) ou
+> sous la ligne (j y). **Deux flancs gardent leur distance, un bout peut s'approcher** : entre deux panses ou deux fûts,
+> au moins un demi-fût de blanc à toutes les graisses ; le pied d'un t ou le bras d'un r, lui, peut avancer dans le
+> blanc de sa voisine (guide 07, « boîtes de contact »).
+
 ## Le trait
 
 1. **Uniforme sauf demande contraire.** Sans indication, le trait a la même épaisseur partout.
