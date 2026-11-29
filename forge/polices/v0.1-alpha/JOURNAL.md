@@ -122,4 +122,5 @@ python3 faire.py crampon.json
 ```
 
 Deux polices s'appellent Crampon (Sonnet et Opus) : n'en copie qu'une à la fois. Vérifié le 29 novembre 2026 : copiées
-dans une forge propre, les 21 sources passent `check.py` sans alerte.
+dans une forge propre, les 21 sources passent `check.py` sans alerte, et `faire.py` les reconstruit toutes jusqu'à
+LIVRABLE (contrôles, identité, construction, épreuves).
