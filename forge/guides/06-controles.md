@@ -50,6 +50,11 @@ recette est redessinée (guide 03) ? La seconde mesure ne se contourne pas par u
 bec fini juste après son délié, ou parti juste avant). `python3 dents.py <nom>.json` dit où, et quels angles de fin
 sont propres à toutes les graisses ; remède : finir au délié ou franchement après (guide 05, règle 34).
 
+Deux erreurs du moteur reviennent quand on retouche une recette. « squelette anguleux » : un trait courbe change de
+direction d'un coup — une droite repart en arrière après un arc (une cote passée de l'autre côté d'un repère), ou un
+arc est raccordé hors de ses points cardinaux ; raccorde à 0, 90, 180 ou 270°, ou fais deux traits. « coupe sur
+repère » : une coupe `'h'` ou `'v'` demandée au bout d'une courbe ; laisse la coupe perpendiculaire.
+
 Les contrôles eux-mêmes sont gardés par `python3 tests.py` (guide 09) : à relancer quand on touche au moteur, à
 `check.py` ou à une recette de base.
 

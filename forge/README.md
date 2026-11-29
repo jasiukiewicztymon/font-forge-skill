@@ -736,6 +736,10 @@ Retours du commanditaire sur les planches de signes et de variantes, et ce qu'il
   plus gras, le trait gardait une petite dent : son bord se replie après le délié, et le trait était coupé dans le repli.
 - **DENT** : `dents.py` repère ces dents (trois coins dans 9 u, dont un demi-tour) ; `check.py` en fait une alerte. Elle
   a trouvé deux dents que personne n'avait vues, au départ du 2 et du ? de Roseau : corrigées (départ juste après le délié).
+- **`planche_construites.py`** : une même ligne dans plusieurs polices construites, substitutions appliquées.
+- **Skills** : le skill font-forge a un § 6 « Retoucher la forge elle-même » (empreinte avant et après, lire chaque
+  recette, un regard par modification, tous les styles, règle + contrôle + test, ce qui n'est pas fait) ; le skill de
+  contrôle explique les erreurs « squelette anguleux » et « coupe sur repère ».
 - **`tests.py`** : les tests automatisés de la forge (dent, axe des signes, trait d'union après une minuscule, amplitude
   du e, variantes). À relancer après toute modification du moteur, des contrôles ou d'une recette de base (guide 09).
 

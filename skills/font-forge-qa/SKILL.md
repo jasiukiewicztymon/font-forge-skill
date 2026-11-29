@@ -30,11 +30,13 @@ Corrige dans cet ordre : ce qui plante → STRUCTURE et FIDÉLITÉ → le dessin
 | Alerte | Ce qu'elle dit | Cause habituelle | Remède |
 |---|---|---|---|
 | erreur Python | la recette ne se trace pas | variable utilisée avant sa définition, mauvais nombre d'arguments | lire la dernière ligne de l'erreur ; comparer à la recette d'une lettre voisine |
+| « squelette anguleux » (erreur) | un trait courbe change de direction d'un coup | une droite qui repart en arrière après un arc — souvent une cote passée de l'autre côté d'un repère (une barre de G descendue sous le milieu, là où finit sa courbe) ; un arc raccordé hors de ses points cardinaux | raccorder aux points cardinaux (0, 90, 180, 270°) ou faire deux traits ; si une cote a changé de côté, c'est la structure de la lettre qui l'interdit : renonce ou redessine |
+| « coupe sur repère » (erreur) | une coupe `'h'` ou `'v'` est demandée au bout d'une courbe | le trait finit par un arc | laisser la coupe perpendiculaire (un arc qui finit à un point cardinal est déjà coupé droit), ou finir par un court segment droit |
 | STRUCTURE | les masters n'ont pas les mêmes points | un trait ou un point qui n'existe qu'à certaines graisses | la même recette partout ; aucune condition sur l'épaisseur |
 | STYLE (faire.py) | le fichier de style est incomplet ou incohérent | `"usage"` non décidé ; `"mots"` vide ; `default_wght` absent de `weights` ; repères dans le désordre | corriger le `.json` (`aide.py reglages`) |
 | MOTS (faire.py) | la police ne sait pas écrire un mot du projet, ou elle porte le nom du projet | un caractère absent du jeu (souvent `&`) ; police baptisée du nom du client | dessiner le signe (guide 04, « Ajouter un signe ») ou dire clairement qu'il manque ; donner à la police un nom à elle |
 | FIDÉLITÉ | une graisse intermédiaire n'est pas le dessin direct (seuil 2,5 u) | `min`, `max`, `abs`, `round`, un seuil ; un calage (`g.cale`) qui rattrape trop ; pente forte sur trait épais | formule linéaire ; forme qui bouge moins vite ; `"slant_mid": true` ; un master de plus seulement en dernier recours |
-| BOUT CACHÉ | un bout déclaré caché sort de l'encre | le trait part du bord de l'autre au lieu de son axe | partir de l'axe ; couper le long du bord de l'autre trait |
+| BOUT CACHÉ | un bout déclaré caché sort de l'encre | le trait part du bord de l'autre au lieu de son axe | partir de l'axe ; couper le long du bord de l'autre trait ; lis le geste de l'autre trait pour trouver son axe : son paramètre peut être le bord VISIBLE (le bas d'une panse de capitale), l'axe est alors un demi-trait plus haut |
 | POINTE | le bord d'une courbe se replie | virage plus serré que la plume en gras | rayon qui grandit avec la graisse |
 | MORCEAUX | un morceau se décolle, un trou apparaît ou se bouche selon la graisse | recouvrement trop court en maigre, contre-forme trop petite en gras | allonger le recouvrement ; faire bouger la géométrie avec la graisse |
 | JEU | un caractère du jeu commun manque : il s'affichera comme un pavé noir | glyphe supprimé ou renommé | le redessiner (la recette d'une base sert de modèle) |
@@ -58,7 +60,7 @@ Corrige dans cet ordre : ce qui plante → STRUCTURE et FIDÉLITÉ → le dessin
 | FAUX POINT | une forme de point au pied droit d'une lettre se lit « t. » | boule de fin de courbe sur la ligne de base | sortie ou coupe en bas ; boules en haut seulement |
 | CONTACT | deux lettres se touchent | accent large, crochet, bras du f | `"kern_open": true`, monter `kern_floor`, réduire l'accent |
 | APPROCHE | le blanc entre deux fûts grandit avec la graisse | approche qui suit l'épaisseur | `"sb_stem": [maigre, gras]` avec gras plus petit |
-| RÉFÉRENCE | une lettre n'a pas la structure de la police de référence | recette reprise d'un autre style | refaire depuis la fiche (`analyse.py`), ou déclarer l'écart voulu |
+| RÉFÉRENCE | une lettre n'a pas la structure de la police de référence | recette reprise d'un autre style | refaire depuis la fiche (`analyse.py`), ou déclarer l'écart voulu dans `"reference_ecarts"`, par CARACTÈRE (`"="`, `"%"`), pas par nom de glyphe ; une variante choisie dans le style compte d'office |
 | IDENTITÉ (faire.py) | la police est la base renommée, ou la base avec d'autres réglages | moins de 40 % de lettres différentes de la base, ou moins de 12 lettres et chiffres redessinés | dessiner les signatures dans `<nom>_recettes.py` : la mesure liste ce qui est resté celui de la base |
 
 Le détail et les exemples sont dans `guides/06-controles.md` de la forge.
@@ -83,6 +85,9 @@ entier, puis quelques lettres en grand aux graisses extrêmes :
 - **Les signatures.** Visibles ? Appliquées partout où elles devraient, en haut comme en bas ? Les capitales et les
   chiffres portent-ils aussi la main de la police, ou sont-ils restés ceux de la base ?
 - **Les fins de traits.** Aucune pointe, aucun cheveu, aucune ondulation, la même fin partout.
+- **Les substitutions.** Un trait d'union qui descend après une minuscule, une ligature, un bout qui change devant une
+  ronde ne se voient que sur la police CONSTRUITE : `python3 epreuve.py police.ttf out.png 96 "400|peut-être 5-3 A-B"`
+  ou `planche_construites.py` (`peek.py` et `planche_texte.py` dessinent les lettres une à une).
 - **Les extrêmes.** Le maigre tient-il ? Le gras se bouche-t-il (a e s g 8 B) ?
 - **Les proportions.** Chiffres et lettres à boucle (2 3 5 6 9 a e g) ont-ils la même allure au plus maigre et au plus
   gras ? `python3 proportions.py <nom>.json` liste ceux dont un trait intermédiaire se déplace.

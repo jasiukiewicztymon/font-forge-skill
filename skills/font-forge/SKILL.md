@@ -97,6 +97,8 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 | vérifier que les proportions tiennent du plus maigre au plus gras | `python3 proportions.py <nom>.json` (guide 05, règle 19 bis) |
 | une petite dent au bout d'un trait, en gras (alerte DENT) | `python3 dents.py <nom>.json` : où elle est, et quels angles de fin sont propres |
 | après avoir modifié la forge elle-même (moteur, contrôles, recettes de base) | `python3 tests.py` : les tests automatisés des règles |
+| montrer une même ligne dans plusieurs polices CONSTRUITES (ligatures et substitutions appliquées) | `python3 planche_construites.py out.png "texte" polices/*.ttf` |
+| prouver qu'un changement n'a déplacé aucun point des autres lettres | `python3 empreinte.py --ecrire avant.json <styles…>` avant, `--comparer avant.json <styles…>` après |
 | quoi livrer, le compte rendu | `guides/08-livrer.md` |
 | transformer un retour en règle et en contrôle | `guides/09-retour-regle-controle.md` |
 | l'histoire de chaque décision du moteur | `README.md` de la forge |
@@ -116,8 +118,7 @@ Lis le guide de l'étape où tu es, pas tous les guides d'avance.
 - **Choix ouverts.** Si plusieurs directions sont défendables et que la personne est là, montre 2 à 4 pistes sur
   quelques lettres avant de dessiner l'alphabet, et attends son choix (skill `design-options-first` s'il existe).
 - **Les six polices de la forge sont aussi les bases** (Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau).
-  Les retoucher change la base : seulement sur demande explicite de leur auteur, et en relançant `check.py` sur tous
-  les styles.
+  Les retoucher change la base : seulement sur demande explicite de leur auteur, et en suivant le § 6.
 - **Une base trop proche du brief.** Si le brief recoupe la raison d'être d'une base (« calligraphie arabe » sur
   `calame`, « course automobile » sur `course`), ses signatures évidentes existent déjà : la police doit s'en distinguer
   par autre chose. `nouveau.py` liste, pour chaque base, où une police peut s'écarter.
@@ -159,3 +160,31 @@ Limites : ce que la police n'a pas
 ```
 
 Ne dis « terminé » que si `faire.py` a dit LIVRABLE et que les épreuves ont été regardées. Sinon, dis ce qui reste.
+
+## 6. Retoucher la forge elle-même (bases, moteur, contrôles)
+
+Quand l'auteur de la forge demande de corriger une base, d'ajouter un signe ou une variante à toutes les bases, ou de
+changer un contrôle, le travail n'est plus « une police » mais « l'outil de toutes les polices ». La marche qui a tenu :
+
+1. **Empreinte avant.** `python3 empreinte.py --ecrire /tmp/avant.json sans.json arpent.json faste.json
+   sillage-texte.json sillage-titre.json roseau.json encre.json`. À la fin, `--comparer` doit ne citer que les glyphes
+   que tu voulais changer. Changer l'ORDRE des traits d'une lettre change aussi l'empreinte : garde l'ordre.
+2. **Lis la recette de chaque base avant d'écrire** (`grep -n "G('R'" serif.py`, puis les lignes autour) : les cinq
+   modules n'ont ni les mêmes gestes ni les mêmes noms, et le paramètre d'un geste peut être un bord visible, pas un axe.
+3. **Une modification, un regard** : `peek.py` de la lettre SEULE, en grand, aux deux graisses extrêmes du style (pas
+   au-delà : hors de ses graisses, une recette peut ne plus se tracer). Puis `check.py` du style — lis sa dernière ligne.
+4. **Tous les styles** : `check.py` sur les sept styles et sur les styles d'essai, `python3 tests.py`.
+5. **Règle, contrôle, test** pour chaque retour (guide 09), dans les guides ET dans les trois skills.
+6. **Reconstruire et montrer** : les polices dans `polices/`, une planche avant / après (`planche_texte.py` sans
+   construire ; `planche_construites.py` dès qu'une substitution est en jeu), et la liste de ce qui n'est PAS fait.
+
+**Ajouter une variante de lettre** (clé `"variantes"`, guide 04) : la forme par défaut est déclarée en premier et ne
+bouge pas d'un point (empreinte). Une variante redessine quelque chose — elle n'enlève pas un morceau (règle 33) — et
+n'a pas à être la même dans toutes les bases : chaque outil a la sienne (R à queue dans la base à empattements, à jambe
+courbe ailleurs ; 4 fermé là où le 4 par défaut est ouvert). Elle se montre dans un style d'essai
+(`essai-<police>-<lettres>.json`), forme par défaut et variante côte à côte, au plus maigre et au plus gras. Une
+variante refusée se retire du code, des styles d'essai et des guides.
+
+**Un signe qui dépend de ses voisines** (trait d'union centré sur les chiffres, bas de casse après une minuscule) se
+déclare dans `APRES` ou `CONTEXTUELLES` (guide 10) et ne se vérifie que sur une police CONSTRUITE.
+

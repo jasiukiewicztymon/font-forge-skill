@@ -120,7 +120,9 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
     à l'axe du trait du haut) — pas en parts de la capitale avec un terme de graisse, ni liées à une autre dimension.
     Le plus gras est le dessin le plus contraint et souvent le meilleur : on règle là, les maigres reprennent les
     mêmes parts. Une boucle de 6 écrite « 1,02 × son rayon » valait 51 % du squelette en maigre et 62 % en gras.
-    `python3 proportions.py <nom>.json` montre les lettres qui dérivent.
+    `python3 proportions.py <nom>.json` montre les lettres qui dérivent. Avant d'aligner une cote, vérifie que la
+    structure de la lettre le permet : la barre d'un G dont la courbe finit à mi-hauteur ne peut pas descendre sous
+    le milieu (la recette ne se trace plus). Une dérive gardée exprès s'écrit en commentaire dans la recette.
 26. **Un 2 se lit à sa diagonale** : raide (autour de 56°), la courbe finit haut (vers 60 % de la capitale), la boucle
     ne prend qu'un quart du squelette. Une grande boucle couche la diagonale et le chiffre « tourne trop tôt ».
 
@@ -150,6 +152,8 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
     n'est pas une variante : il perd ce qui le sépare du C et paraît inachevé. Une variante redessine quelque chose
     (un autre pied, une queue, un étage de plus, un drapeau courbe) ; si elle ne fait qu'enlever, c'est la lettre
     abîmée. Une variante refusée se retire du code, des styles d'essai et des guides : une piste écartée ne reste pas.
+    Une variante n'a pas à être la même pour tous les outils : le R prend une queue dans une police à contraste, une
+    jambe courbe dans une linéale ; le 1 prend un bec quand il a des empattements, un pied quand il n'en a pas.
 34. **Un trait de bec ne se coupe pas dans son repli.** Juste après son délié (là où le trait file dans la direction du
     bec), le bord intérieur d'un trait de calame ou de plume plate se replie. Fini dix degrés après le délié, ou parti
     dix degrés avant, le trait garde un morceau de ce repli : une petite dent, visible en gras. On s'arrête AU délié
@@ -162,10 +166,10 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
 | Outil | Ce qui en découle |
 |---|---|
 | plume ronde (linéale) | trait constant ; les rondes d'une casse dérivent d'une panse de référence ; deux diagonales partagent leur pointe |
-| plume à contraste (sérif) | plein = ce qui descend et les flancs des rondes ; délié = ce qui monte, les horizontales, le haut et le bas des rondes ; un délié naît sur l'axe du fût ; une panse est un ovale dans un ovale ; un bout de courbe finit par une goutte (bas de casse) ou un plein interrompu (capitales), jamais par un bec vertical |
+| plume à contraste (sérif) | plein = ce qui descend et les flancs des rondes ; délié = ce qui monte, les horizontales, le haut et le bas des rondes ; un délié naît sur l'axe du fût ; une panse est un ovale dans un ovale ; un bout de courbe finit par une goutte (bas de casse) ou un plein interrompu (capitales), jamais par un bec vertical ; les signes mathématiques ont le trait du trait d'union, pas le délié ; une jambe naît à fleur d'un délié sous un angle net, jamais tangente |
 | ronds carrés (technique) | toute courbe ouverte finit par un bras à plat ; jonctions pincées qui gardent le blanc en petit corps ; coupes en biais vers l'avant |
-| pinceau | fûts pleins à tête en biais, barres légères qui montent, courbes pleines sur les flancs ; rondes ouvertes qui suivent leur courbe, crochets qui tournent puis filent à plat ; aucune pointe |
-| bec plat (calame) | le bec ne tourne jamais : pleins et déliés viennent tout seuls de l'angle ; bouts taillés dans l'angle du bec ; à un sommet, l'empreinte du bec fait la jonction |
+| pinceau | fûts pleins à tête en biais, barres légères qui montent, courbes pleines sur les flancs ; rondes ouvertes qui suivent leur courbe, crochets qui tournent puis filent à plat ; aucune pointe ; une barre qui PORTE la lettre (base du 2, du Z) reste à plat sur la ligne |
+| bec plat (calame) | le bec ne tourne jamais : pleins et déliés viennent tout seuls de l'angle ; bouts taillés dans l'angle du bec ; à un sommet, l'empreinte du bec fait la jonction ; un trait finit AU délié ou franchement après, il part juste après : coupé dans le repli qui suit le délié, il garde une petite dent (règle 34) ; après son délié, un trait qui continue reprend de la graisse et finit en pointe taillée |
 
 ## Deux façons de se tromper de direction
 
