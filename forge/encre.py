@@ -49,6 +49,11 @@ VARIANTES = {
     '0': {'plein': "une panse", 'barre': "la panse traversée par une montée légère, cachée dans l'anneau à ses deux bouts",
           'pointe': "la panse avec le point de la police (le carré penché) au centre"},
     '7': {'simple': "une barre et une jambe", 'barre': "la jambe porte une courte barre légère à mi-hauteur"},
+    't': {'crochet': "le fût tourne sur la ligne et file à plat vers la droite", 'droit': "un fût droit coupé net sur la ligne : une croix"},
+    'G': {'barre': "la courbe remonte en plein et porte une barre légère", 'sans-barre': "la courbe remonte en plein, sans barre"},
+    'R': {'jambe-droite': "une jambe pleine, droite, de la barre au pied", 'jambe-courbe': "la jambe sort de la barre en léger, tourne et descend droit, en plein"},
+    '4': {'ferme': "le trait léger rejoint le haut du fût", 'ouvert': "le trait léger monte seul ; le fût, plus court, ne le touche pas"},
+    '1': {'attaque': "un fût et un petit trait d'attaque", 'pied': "le fût et son attaque, posés sur une barre légère (ne se confond plus avec l)"},
 }
 
 # Joints et variantes contextuelles (guides/10-joints-et-variantes-contextuelles.md). build.py traduit ces déclarations
@@ -81,6 +86,13 @@ def CONTEXTUELLES(P):
     var = variantes.acces(P, VARIANTES, __name__)
     rondes = [n for n in RONDES.split() if n not in SANS_PANSE or var(n) not in SANS_PANSE[n]]
     return [('r', ' '.join(rondes), 'r.rond')]
+
+
+# LE TRAIT D'UNION SUIT CE QU'IL ACCOMPAGNE. Les tirets (- – —) et le moins sont centrés sur l'AXE DES CHIFFRES, le milieu
+# de leur hauteur, avec + = × et le milieu de # : seul, entre deux chiffres ou entre deux capitales, un tiret se lit
+# centré. Collé à une minuscule (peut-être, Jean-Luc), le trait d'union redescend au milieu des minuscules : hyphen.bdc,
+# posé par build.py (APRES, feature calt) — le pendant de CONTEXTUELLES, qui regarde la lettre d'avant.
+APRES = [('hyphen', 'a b c d e f g h i j k l m n o p q r s t u v w x y z oe', 'hyphen.bdc')]
 
 
 class Ctx(gestes.Ctx):
@@ -389,6 +401,7 @@ def build_glyphs(C):
 
     def t_fut(g, xo=0.0):
         """Le fût du t : son pied tourne puis file à plat sur la ligne. xo : décalage de la lettre dans une ligature."""
+        if var('t') == 'droit': return shu(g, xo+xt, y_t, 0.0)       # "variantes": {"t": "droit"} — les ligatures suivent
         return crochet(g, xo+xt, y_t, 0.0, xo+xt+0.58*X, 0.24*X)
 
     def f_fut(g, xo=0.0):
@@ -468,12 +481,13 @@ def build_glyphs(C):
         gras(g, (0.10*Wy, X), pj, c0=plat(X), c1=le_long(pj, sub(yb_, ya)), vers=(0.5*Wy, X), libre='0')
 
     def zed(g, Wd, top, x0, x1, xd):
-        """z, Z : deux barres qui montent, reliées par une montée légère dont les deux bouts sont à fleur des axes."""
+        """z, Z : une barre qui monte en haut, une barre À PLAT en bas (elle porte la lettre sur la ligne de base, comme
+        celle du 2), reliées par une montée légère dont les deux bouts sont à fleur des axes."""
         heng_t(g, x0*Wd, x1*Wd, top); yz = lambda x_: top-0.4698*Wh-(x1*Wd-x_)*r        # axe de la barre du haut
         yb0 = 0.50*1.12*Wh; xb = (x0-0.01)*Wd; dep = (x1-xd)*Wd                          # la barre du bas dépasse la montée
-        g.cale(lambda dy: heng(g, xb, Wd, yb0+dy, 1.12), 0.0)                             # autant que celle du haut
-        p0 = (xd*Wd, yz(xd*Wd)); p1 = (xb+dep, yb0+dep*r)
-        leger(g, p0, p1, c0=le_long(p0, (1, r)), c1=le_long(p1, (1, r)))
+        g.cale(lambda dy: heng(g, xb, Wd, yb0+dy, 1.12, flat=True), 0.0)                  # autant que celle du haut
+        p0 = (xd*Wd, yz(xd*Wd)); p1 = (xb+dep, yb0)
+        leger(g, p0, p1, c0=le_long(p0, (1, r)), c1=le_long(p1, (1, 0)))
 
     Wz = 430
     g = G('z', 0x7A, sb=(0.6, 0.6)); zed(g, Wz, X, 0.06, 0.94, 0.80)
@@ -532,13 +546,20 @@ def build_glyphs(C):
     g.cale(lambda dy: g.flow(depart([((0.90*Wg_c, 0.775*H), (-0.30, 1.0), TERM*W), ((0.54*Wg_c, H+ovc-0.5*thin), (-1, 0), thin),
                                      ((xs0, 0.50*H), (0, -1), W), ((0.55*Wg_c, 0.54*thin-ovc+dy), (1, 0), 1.08*thin),
                                      ((xg, ybg+0.5*Wh), (0, 1), 0.96*W, 0.45)]), c1=plat(ybg+0.5*Wh)), -ovc)
-    heng(g, 0.57*Wg_c, xg, ybg, flat=True, c1=False)
+    if var('G') != 'sans-barre': heng(g, 0.57*Wg_c, xg, ybg, flat=True, c1=False)     # "variantes": {"G": "sans-barre"}
     Wd_c = 620
     g = G('D', 0x44, 'uc'); shu(g, xs0, H, 0, head=False); panse(g, xs0, H, 0, Wd_c, 0.36)
     Wp_c = 500; ymp = 0.43*H
     g = G('P', 0x50, 'uc'); shu(g, xs0, H, 0, head=False); panse(g, xs0, H, ymp, Wp_c)
     g = G('R', 0x52, 'uc'); shu(g, xs0, H, 0, head=False); panse(g, xs0, H, ymp, Wp_c)
-    jambe(g, (0.46*Wp_c, ymp+0.5*Wh), plat(ymp+0.5*Wh), (1.01*Wp_c, 0.0))                   # jambe pleine, née à fleur de la barre
+    if var('R') == 'jambe-courbe':
+        # "variantes": {"R": "jambe-courbe"} : la jambe part de l'axe de la barre basse de la panse (bout caché), en léger,
+        # tourne en prenant sa graisse et descend droit, pleine, jusqu'à la ligne
+        xvr_ = 0.93*Wp_c; yr_ = ymp+0.5*Wh
+        g.flow([((0.40*Wp_c, yr_), (1, 0), Wh), ((0.60*Wp_c, yr_), (1, 0), Wh), ((xvr_, yr_-0.27*H), (0, -1), W, 0.5), ((xvr_, 0.0), (0, -1), W)],
+               c1=plat(0.0), hide='0')
+    else:
+        jambe(g, (0.46*Wp_c, ymp+0.5*Wh), plat(ymp+0.5*Wh), (1.01*Wp_c, 0.0))               # jambe pleine, née à fleur de la barre
     Wb_c = 520; ymb = 0.53*H
     g = G('B', 0x42, 'uc'); shu(g, xs0, H, 0, head=False)
     panse(g, xs0, H, ymb-0.5*Wh, 0.93*Wb_c); panse(g, xs0, ymb+0.5*Wh, 0, Wb_c)
@@ -602,19 +623,27 @@ def build_glyphs(C):
         point(g, Wf/2-W/2, 0.5*H-0.5*PH())
     g = fig('one', 0x31); x1 = 0.50*Wf
     shu(g, x1, H, 0, head=False); leger(g, (x1-0.36*Wf, 0.745*H), (x1-0.10*W, H-0.28*W), 0.86)   # le petit trait d'attaque
+    if var('1') == 'pied': heng(g, x1-0.30*Wf, x1+0.30*Wf, 0.5*Wh, flat=True)                       # "variantes": {"1": "pied"}
     g = fig('two', 0x32); yb2 = 0.50*1.12*Wh; x2 = 0.04*Wf; d2 = 0.11*Wf
     g.flow(depart([((0.10*Wf, 0.75*H), (0.30, 1.0), 0.74*W), ((0.50*Wf, H+ovc-0.5*thin), (1, 0), thin),
                    ((Wf-0.50*W-0.03*Wf, 0.715*H), (0, -1), 0.96*W), ((0.52*Wf, 0.37*H), (-0.80, -1.0), 0.60*W, 0.40),
-                   ((x2+d2, yb2+d2*r), (-0.86, -1.0), 0.60*W, 0.36)]), c1=le_long((x2+d2, yb2+d2*r), (1, r)))
-    g.cale(lambda dy: heng(g, x2, 1.02*Wf, yb2+dy, 1.12), 0.0)
+                   ((x2+d2, yb2), (-0.86, -1.0), 0.60*W, 0.36)]), c1=le_long((x2+d2, yb2), (1, 0)))
+    # La base du 2 est À PLAT sur la ligne (retour d'usage) : une barre qui PORTE le signe sur la ligne de base ne monte
+    # pas, sinon il a l'air de basculer. Les barres qui montent de 6° sont celles qui ne portent rien (4, 7, E, T...).
+    g.cale(lambda dy: heng(g, x2, 1.02*Wf, yb2+dy, 1.12, flat=True), 0.0)
     g = fig('three', 0x33); ym3 = 0.535*H
     g.flow(depart([((0.11*Wf, 0.775*H), (0.30, 1.0), 0.72*W), ((0.47*Wf, H+ovc-0.5*thin), (1, 0), thin),
                    ((0.90*Wf-0.48*W, 0.77*H), (0, -1), 0.90*W), ((0.40*Wf, ym3), (-1, -0.04), 0.94*thin, 0.42)]))
     ouvert(g, [((0.40*Wf, ym3), (1, 0.04), 0.94*thin), ((Wf-0.50*W, 0.265*H), (0, -1), W, 0.42)],
            (0.46*Wf, -1), ((0.09*Wf, 0.225*H), 0.72*W), target=-ovc)
     g = fig('four', 0x34); W4 = 530; x4 = 0.70*W4; y4 = 0.255*H; x4b = 0.03*W4; yl4 = y4-(x4-x4b)*r*0.5
-    shu(g, x4, H, 0, head=False); heng(g, x4b, W4, yl4); d4 = 0.11*W4
-    p1 = (x4b+d4, yl4+d4*r); leger(g, (x4-0.20*W, H), p1, c0=plat(H), c1=le_long(p1, (1, r)))
+    d4 = 0.11*W4; p1 = (x4b+d4, yl4+d4*r)
+    if var('4') == 'ouvert':                                  # "variantes": {"4": "ouvert"} : le léger monte seul, le fût s'arrête plus bas
+        shu(g, x4, y4+0.38*H, 0, head=False); heng(g, x4b, W4, yl4)
+        leger(g, (x4-0.62*W-0.05*H, H), p1, c0=plat(H), c1=le_long(p1, (1, r)))
+    else:
+        shu(g, x4, H, 0, head=False); heng(g, x4b, W4, yl4)
+        leger(g, (x4-0.20*W, H), p1, c0=plat(H), c1=le_long(p1, (1, r)))
     g = fig('five', 0x35); x5 = 0.20*Wf+0.5*W*0.5; ytb = 0.635*H
     heng_t(g, x5, 0.92*Wf, H, c0=False)
     shu(g, x5, H-(0.92*Wf-x5)*r, 0.50*H, 0.80, head=False)
@@ -670,13 +699,17 @@ def build_glyphs(C):
                    (M, (S[0]-F[0], 0.80*(S[1]-F[1])), 0.78*W, 0.40), ((0.49*Wq, yq), (0.0, -1.0), wq, 0.40)]),
            c1=plat(yq), ondule=True)                                           # crochet en S : l'ondulation est voulue
     point(g, 0.49*Wq-W/2, 0)
-    for nm, un, L_ in (('hyphen', 0x2D, 0.50*X), ('endash', 0x2013, X), ('emdash', 0x2014, 1.7*X)):
-        g = pun(nm, un, (0.5, 0.5)); heng(g, 0, L_, 0.50*X, 1.0, flat=True)
+    # AXE DES CHIFFRES : le milieu de leur hauteur. Tirets, moins, + = × s'y centrent, comme # et % ; hyphen.bdc (APRES) est
+    # le trait d'union collé à une minuscule, au milieu des minuscules.
+    axe = 0.5*H
+    for nm, un, L_, y_ in (('hyphen', 0x2D, 0.50*X, axe), ('hyphen.bdc', None, 0.50*X, 0.50*X), ('endash', 0x2013, X, axe), ('emdash', 0x2014, 1.7*X, axe)):
+        g = pun(nm, un, (0.5, 0.5)); heng(g, 0, L_, y_, 1.0, flat=True)
     g = pun('periodcentered', 0xB7); point(g, 0, 0.50*X-PH()/2)
     g = pun('degree', 0xB0, (0.5, 0.5)); rg = 0.115*H
     g.stroke(g.sk().arc(rg+0.25*W, H-rg-0.02*H, rg, rg, 0, 360, KC).close(), 0.46*W)
     g = pun('slash', 0x2F, (0.3, 0.3)); leger(g, (0.50*X, ASC), (0.04*X, DSC*0.45), c0=plat(ASC), c1=plat(DSC*0.45))
-    Wpl = 0.84*X; ypl = 0.36*H
+    Wpl = 0.84*X; ypl = axe
+    g = pun('minus', 0x2212, (0.6, 0.6)); heng(g, 0, Wpl, ypl, 1.0, flat=True, c0=False, c1=False)
     g = pun('plus', 0x2B, (0.6, 0.6)); heng(g, 0, Wpl, ypl, 1.0, flat=True, c0=False, c1=False)
     droit(g, (Wpl/2, ypl+Wpl/2), (Wpl/2, ypl-Wpl/2), W)       # le fût du + est un plein, sa barre est légère : comme dans les lettres
     g = pun('equal', 0x3D, (0.6, 0.6))

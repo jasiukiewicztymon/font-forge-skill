@@ -245,12 +245,16 @@ def glyphes(path):
     import build as B
     sans = [n for n, g in gl.items() if not g.uni]
     lig, ctx = B.substitutions(P)
-    arrivee = {d for _, d in lig} | {d for _, _, d in ctx}
+    ap = B.apres(P)
+    arrivee = {d for _, d in lig} | {d for _, _, d in ctx} | {d for _, _, d in ap}
     if sans:
         autres = [n for n in sans if n not in arrivee]
         print(f"\nsans code Unicode (on ne les tape pas) : {len(sans)}"
               + (f" — pièces d'assemblage : {' '.join(autres)}" if autres else '')
               + (f" — posés par substitution : {' '.join(n for n in sans if n in arrivee)}" if arrivee else ''))
+    if ap:
+        print("\nvariantes posées APRÈS une lettre (APRES, feature calt) :")
+        for src, dr, dst in ap: print(f"    {src} → {dst} après une de ces {len(dr)} lettres : {' '.join(dr[:8])} …")
     if lig or ctx:
         print(f"\nsubstitutions déclarées par {P.get('recipes', 'glyphs')}.py (guides/10-joints-et-variantes-contextuelles.md) : "
               f"{len(lig)} ligature(s), {len(ctx)} variante(s) contextuelle(s)")

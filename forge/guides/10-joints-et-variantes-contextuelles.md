@@ -196,6 +196,20 @@ encore, là où le bout arrive, ce que le bout épouse ?
 - **À vérifier dans les deux styles** : les contrôles (`check.py` sur un style d'essai qui choisit l'autre forme),
   `aide.py glyphes` (la liste « devant » affichée est celle du style), et `joints.py` sur la police construite.
 
+## Un signe qui se règle sur la lettre d'AVANT (`APRES`)
+
+`CONTEXTUELLES` regarde la lettre qui SUIT. `APRES` est son pendant : le glyphe change selon la lettre qui PRÉCÈDE.
+
+    APRES = [('hyphen', 'a b c d … z oe', 'hyphen.bdc')]      # hyphen devient hyphen.bdc APRÈS une de ces lettres
+
+C'est ce qui permet de centrer les tirets sur l'axe des chiffres (règle 27 du guide 05) sans abîmer les mots : seul,
+entre deux chiffres (5-3, -20 %) ou entre deux capitales (A-B), le trait d'union est centré sur la hauteur des
+chiffres ; collé à une minuscule (peut-être, Jean-Luc, La Chaux-de-Fonds) il redescend au milieu des minuscules.
+Le glyphe d'arrivée se dessine comme les autres, sans code Unicode (`pun('hyphen.bdc', None, …)`) ; build.py écrit
+la règle dans la feature `calt` (`sub @apres_1 hyphen' by hyphen.bdc;`), lui donne les côtés et le crénage du trait
+d'union, et ajoute les lettres accentuées. Liste ou fonction du style, comme `CONTEXTUELLES`. Pour le voir :
+`python3 epreuve.py police.ttf out.png 96 "400|peut-être 5-3 A-B"` (planche_texte.py n'applique pas les substitutions).
+
 ## Les limites, à dire au commanditaire
 
 - **Ça ne s'active pas partout.** `liga` et `calt` sont actives par défaut dans les navigateurs et, en général, dans

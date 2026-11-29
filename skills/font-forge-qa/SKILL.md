@@ -104,6 +104,19 @@ Les règles qui servent de mesure sont dans le skill font-forge-drawing-rules.
    sur quelques lettres et laisse choisir.
 5. **Montrer avant / après** sur les mêmes mots, aux mêmes graisses, et dire ce qui reste à juger.
 
+Retours déjà reçus, et où était la cause (règles du skill font-forge-drawing-rules) :
+
+- « le tiret n'est pas centré », « le = est plus bas que le + » → l'axe des signes (règle 27) ;
+- « le bas du e s'arrête trop tôt en gras » → une ouverture réglée en raccourcissant la courbe (règle 29) ;
+  `python3 proportions.py <nom>.json` montre les écarts d'amplitude et de proportions entre maigre et gras ;
+- « c'est trop près » dans un signe enlacé (`@`) → mesurer le blanc au plus serré, pas au milieu (règle 30) ;
+- « il y a un souci de jointure » sur une variante → elle a redessiné la naissance du trait au lieu de sa fin (règle 31) ;
+- « l'arrondi est dans le mauvais sens », « pas assez rond » → redire le sens de la courbe en mots, puis montrer la
+  lettre seule, en grand, aux deux graisses extrêmes (règle 32) ;
+- « la base n'est pas sur la ligne » → une barre qui porte la lettre est à plat (règle 28) ;
+- une loi coudée (`min`, `max`) pour borner un réglage lève FIDÉLITÉ : écrire une droite qui passe par les deux
+  valeurs voulues, et gagner le blanc ailleurs.
+
 ## 5. Dire où on en est, sans arrondir
 
 - « Terminé » veut dire : `faire.py` a affiché LIVRABLE et l'épreuve a été regardée en entier.

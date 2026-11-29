@@ -33,6 +33,10 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
    dans une police à contraste — et le même entre eux. On n'allège pas un signe pour qu'il tienne en gras : on
    l'élargit, et ses blancs s'écrivent un par un. Des signes allégés chacun à sa façon (1,0 ; 0,88 ; 0,8 ; 0,72) se
    remarquent avant tout le reste. Seuls les très petits signes qui se boucheraient restent allégés (`°`, chevrons).
+1 ter. **Dans une police à contraste, un signe mathématique a le trait du trait d'union**, pas le délié : `+ − = ×`
+   et les barres du `#` dessinés au délié disparaissent à côté de lettres grasses (le délié ne grossit presque pas,
+   le trait d'union si). Restent plus légers, exprès, les signes minuscules dont l'intérieur se boucherait au plein
+   trait : l'anneau du `°` (son œil deviendrait un point noir) et les chevrons `« »` (deux pleins collés font un pavé).
 2. **Un outil a une largeur maximale.** Rien n'est plus large que sa pleine pression : ni un pied, ni un point, ni une
    goutte. Un point plus gros que le fût fait tache dans le gris du texte.
 3. **Un trait droit garde sa graisse.** Jamais une moitié grosse et l'autre fine le long d'un même axe : l'œil lit un
@@ -119,6 +123,29 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
     `python3 proportions.py <nom>.json` montre les lettres qui dérivent.
 26. **Un 2 se lit à sa diagonale** : raide (autour de 56°), la courbe finit haut (vers 60 % de la capitale), la boucle
     ne prend qu'un quart du squelette. Une grande boucle couche la diagonale et le chiffre « tourne trop tôt ».
+
+## Signes, joints, amplitude
+
+27. **Les signes des chiffres ont un seul axe : le milieu de la hauteur des chiffres.** `+ − = ×`, les tirets `– —`
+    et le trait d'union seul, entre chiffres ou entre capitales s'y centrent, comme `#` et `%`. Un tiret aligné sur
+    la barre basse du `#`, ou un `=` plus bas que le `+`, se voit tout de suite. Seul le trait d'union collé à une
+    minuscule (peut-être, Jean-Luc) redescend au milieu des minuscules : un glyphe à part (`hyphen.bdc`) que la
+    police pose toute seule après une minuscule (déclaration `APRES` des recettes, guide 10).
+28. **Une barre qui porte la lettre est à plat.** Dans une écriture où les horizontales montent (pinceau), la base
+    d'un 2 ou d'un Z reste sur la ligne : elle porte le signe. Une barre qui ne porte rien (4, E, F, t) peut monter.
+29. **Une courbe ouverte garde son amplitude à toutes les graisses.** La fin du e, du c, du s revient aussi loin en
+    gras qu'au normal. Si l'ouverture se ferme, on déplace le trait d'en face (la barre du e descend moins vite) ; on
+    ne raccourcit pas la courbe : un e gras dont le bas « s'arrête trop tôt » a perdu son retour.
+    `python3 proportions.py <nom>.json` liste aussi ces écarts d'amplitude.
+30. **Dans un signe enlacé, le blanc se juge au plus serré.** Le `@` se règle au haut du fût de son a, là où l'anneau
+    passe le plus près : il y faut un blanc d'au moins un demi-trait, à toutes les graisses.
+31. **Un joint se dessine une fois.** Une variante change la FIN d'un trait (un empattement ou une queue au pied du
+    R), pas sa naissance : la jambe naît au même endroit, à fleur du même trait. Une jambe courbe qui part tangente
+    à un délié s'y colle, gonfle et creuse une encoche : elle n'a pas sa place dans une police à contraste.
+32. **Un drapeau courbe se redresse vers le fût.** Le bec d'un 1 part de sa pointe presque à plat et entre dans le
+    haut du fût à la verticale : le dessus est creux, comme un trait d'attaque écrit, et c'est presque un quart
+    d'ovale. Bombé vers le haut, il fait un chapeau posé ; trop tendu, il redevient un trait droit. Avant de dessiner
+    une courbe demandée en mots, dis son sens (creuse ou bombée, de quel côté) : c'est là qu'on se trompe.
 
 ## Ce que chaque outil impose
 

@@ -376,6 +376,29 @@ def substitutions(P, glyphes=None):
     return lig, ctx
 
 
+def apres(P, glyphes=None):
+    """Les variantes qui se posent APRÈS une lettre, déclarées par les recettes au niveau du module :
+
+        APRES = [("hyphen", "a b c d e", "hyphen.bdc")]             # hyphen devient hyphen.bdc APRÈS une de ces lettres
+
+    C'est le pendant de CONTEXTUELLES (« devant ») : un signe qui se règle sur la lettre qu'il SUIT — le trait d'union,
+    centré sur la hauteur des chiffres, redescend au milieu des minuscules quand il est collé à une minuscule. Les
+    lettres accentuées assemblées suivent leur lettre de base. Liste ou fonction du style, comme CONTEXTUELLES."""
+    R = recipes(P); v = getattr(R, 'APRES', []); out = []
+    for src, derriere, dst in (v(P) if callable(v) else v):
+        dr = derriere.split()
+        dr += [c[0] for c in getattr(R, 'COMPOSITES', []) if c[2] in dr and c[0] not in dr]
+        out.append((src, tuple(dr), dst))
+    if glyphes is not None:
+        connus = set(glyphes) | {c[0] for c in getattr(R, 'COMPOSITES', [])}
+        for src, dr, dst in out:
+            manque = [n for n in (src,)+dr+(dst,) if n not in connus]
+            if manque:
+                sys.exit(f"APRES : glyphe(s) déclaré(s) mais pas dessiné(s) : {' '.join(manque)} (règle « {src} -> {dst} »). "
+                         f"Dessine-le dans les recettes (G('{manque[0]}', None)) ou retire la règle.")
+    return out
+
+
 def cotes(P):
     """{glyphe: (lettre dont il a le côté GAUCHE, lettre dont il a le côté DROIT)} pour les glyphes d'arrivée des
     substitutions : une ligature a le côté gauche de sa première lettre et le côté droit de sa dernière, une variante
@@ -384,7 +407,7 @@ def cotes(P):
     lig, ctx = substitutions(P); out = {}
     for comps, dst in lig:
         out[dst] = (out.get(comps[0], (comps[0],)*2)[0], out.get(comps[-1], (comps[-1],)*2)[1])
-    for src, _, dst in ctx:
+    for src, _, dst in ctx+apres(P):
         out[dst] = out.get(src, (src, src))
     return out
 
@@ -397,8 +420,8 @@ def features_fea(P, glyphes):
     donc le glyphe de ligature, pas ses lettres (pour qu'une ligature change elle aussi devant une ronde, déclare
     ("t_t", "a c d e g o q", "t_t.rond")). La feature `kern` n'est pas écrite ici : fontmake la tire du crénage des
     UFO, comme avant, et l'ajoute à ce texte."""
-    lig, ctx = substitutions(P, glyphes)
-    if not lig and not ctx: return ''
+    lig, ctx = substitutions(P, glyphes); ap = apres(P, glyphes)
+    if not lig and not ctx and not ap: return ''
     L = ['# écrit par build.py depuis LIGATURES et CONTEXTUELLES des recettes — ne pas modifier à la main',
          'languagesystem DFLT dflt;', 'languagesystem latn dflt;', '']
     if lig:
@@ -406,12 +429,16 @@ def features_fea(P, glyphes):
         for comps, dst in sorted(lig, key=lambda x: -len(x[0])):          # la plus longue d'abord : f f i avant f f
             L.append(f"    sub {' '.join(comps)} by {dst};")
         L += ['} liga;', '']
-    if ctx:
+    if ctx or ap:
         for i, (src, dv, dst) in enumerate(ctx):
             L.append(f"@devant_{i+1} = [{' '.join(dv)}];")
+        for i, (src, dr, dst) in enumerate(ap):
+            L.append(f"@apres_{i+1} = [{' '.join(dr)}];")
         L.append('feature calt {')
         for i, (src, dv, dst) in enumerate(ctx):
             L.append(f"    sub {src}' @devant_{i+1} by {dst};")
+        for i, (src, dr, dst) in enumerate(ap):
+            L.append(f"    sub @apres_{i+1} {src}' by {dst};")
         L += ['} calt;', '']
     return '\n'.join(L)
 
@@ -534,7 +561,7 @@ def main(sp, out):
     f['maxp'].maxStackElements = max(2, getattr(f['maxp'], 'maxStackElements', 0))
     f.save(ttf); f.flavor = 'woff2'; f.save(ttf.replace('.ttf', '.woff2'))
     if fea:
-        lig, ctx = substitutions(P)
+        lig, ctx = substitutions(P); ctx = ctx+apres(P)
         sans = sorted(n for n in first if not first[n]['uni'] and n in {d for _, d in lig} | {d for _, _, d in ctx})
         print(f"substitutions : {len(lig)} ligature(s) (liga), {len(ctx)} variante(s) contextuelle(s) (calt) | "
               f"glyphes sans code Unicode : {' '.join(sans)}")

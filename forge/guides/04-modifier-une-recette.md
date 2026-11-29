@@ -322,7 +322,7 @@ plage" <nom>.json` (une lettre), ou `python3 planche_variantes_gy.py out_<nom>/p
 
 ## Ajouter un signe qui manque
 
-Les bases ont le même jeu de 142 caractères : latin de base, français, chiffres, ponctuation, et les signes des noms
+Les bases ont le même jeu de 143 caractères (le moins `−` s'y est ajouté) : latin de base, français, chiffres, ponctuation, et les signes des noms
 et des prix `&`, `@`, `%`, `#`, `×`. Si le projet a besoin d'un autre signe (`§`, `÷`, `™`), `faire.py` le dit dès que
 le texte est dans `"mots"`. Un signe se dessine comme une lettre : une ligne qui le crée, puis ses traits.
 

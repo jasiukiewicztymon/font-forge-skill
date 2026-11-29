@@ -14,6 +14,11 @@ les mêmes proportions aux deux bouts de la famille : la boucle d'un 6 à 51 % e
 Règle (guide 05) : les proportions se fixent au plus gras, là où le dessin est le plus contraint, et s'écrivent en
 parts de la hauteur du squelette ; les maigres reprennent ces parts. Un niveau peut bouger exprès (une panse qui
 descend pour garder une contre-forme ouverte en gras) : l'outil montre, il ne décide pas.
+
+L'outil lit aussi l'AMPLITUDE DES COURBES OUVERTES : jusqu'où l'encre revient, à droite et à gauche, dans le tiers du bas
+et dans le tiers du haut de la lettre (en % de sa largeur). Le bas d'un e qui revient à 96 % en maigre et à 81 % en gras
+s'arrête trop tôt en gras : la courbe n'a plus la même amplitude. Règle (guide 05) : une courbe ouverte garde son
+amplitude à toutes les graisses ; le blanc de l'ouverture se gagne en déplaçant le trait d'en face, pas en la raccourcissant.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # marche aussi avec python3 -I (mode isolé)
@@ -35,6 +40,26 @@ def niveaux(g):
     for t in COLONNES:
         axes = [0.5*(a_+b_) for a_, b_ in A.runs(polys, x0+t*(x1-x0), 0)]
         out.append([(c-axes[0])/(axes[-1]-axes[0]) for c in axes[1:-1]] if len(axes) >= 3 and axes[-1]-axes[0] > 50 else [])
+    return out
+
+
+COINS = ('bas-droite', 'bas-gauche', 'haut-droite', 'haut-gauche')
+
+
+def retours(g, w):
+    """Jusqu'où l'encre revient dans le tiers du bas et le tiers du haut, à droite puis à gauche : quatre parts de la
+    largeur du glyphe (1 = l'encre va jusqu'au bord de ce côté). Les parts se lisent sur les AXES des traits (on retire
+    l'épaisseur du fût, w) : un fût seul vaut 0 à toutes les graisses. None si le glyphe est vide ou trop étroit."""
+    polys = [flat(c, 10) for c in B.contours_of(g, {})]
+    pts = [p for q in polys for p in q]
+    if not pts: return None
+    x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts); y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
+    if x1-x0 < 2.5*w+60 or y1-y0 < 200: return None
+    out = []
+    for ya, yb in ((y0, y0+0.30*(y1-y0)), (y1-0.30*(y1-y0), y1)):
+        xs = [x for k in range(13) for a_, b_ in A.runs(polys, ya+(yb-ya)*(k+0.5)/13, 1) for x in (a_, b_)]
+        if not xs: return None
+        out += [min(1.0, max(0.0, (max(xs)-x0-w)/(x1-x0-w))), min(1.0, max(0.0, (x1-min(xs)-w)/(x1-x0-w)))]
     return out
 
 
@@ -65,6 +90,14 @@ def main(a):
             if demandes is not None: lignes.append((-1.0, n, L, G))
             continue
         lignes.append((d, n, L, G))
+    amp = []
+    for n, g in mince.items():
+        if n not in gras or (demandes is not None and n not in demandes): continue
+        rl, rg = retours(g, ws[0]), retours(gras[n], ws[-1])
+        if rl and rg:
+            d, i = max((abs(a_-b_), i) for i, (a_, b_) in enumerate(zip(rl, rg)))
+            amp.append((100*d, n, COINS[i], 100*rl[i], 100*rg[i]))
+    amp.sort(key=lambda t: -t[0])
     lignes.sort(key=lambda t: -t[0])
     fmt = lambda v: ' | '.join(' '.join(f'{100*x:.0f}' for x in col) or '–' for col in v)
     print(f"{P['family']} — place des traits intermédiaires (0 = axe du trait du bas, 100 = axe du trait du haut), "
@@ -75,6 +108,10 @@ def main(a):
         vus += 1
         if d < 0: print(f"  {n:14s} rien à comparer (moins de trois traits superposés, ou pas le même nombre aux deux graisses)")
         else: print(f"  {n:14s} dérive {d:4.1f} %   maigre : {fmt(L)}   gras : {fmt(G)}")
+    grands = [t for t in amp if demandes is not None or t[0] >= 2*seuil]
+    print(f"Amplitude des courbes ouvertes (retour de l'encre dans le tiers du bas / du haut, en % de la largeur), seuil {2*seuil:g} % :")
+    for d, n, coin, a_, b_ in grands: print(f"  {n:14s} {coin:12s} maigre {a_:3.0f} %   gras {b_:3.0f} %   (écart {d:.0f})")
+    if not grands: print("  aucune courbe ne change d'amplitude au-delà du seuil.")
     if demandes is None:
         print(f"{vus} glyphe(s) au-dessus de {seuil:g} % sur {len(lignes)} comparés." if vus else f"Aucun glyphe ne dérive de plus de {seuil:g} % ({len(lignes)} comparés).")
 

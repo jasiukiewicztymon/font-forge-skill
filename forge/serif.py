@@ -42,7 +42,19 @@ VARIANTES = {
     '0': {'plein': "un ovale à deux pleins", 'barre': "l'ovale traversé par un délié oblique, caché dans l'anneau à ses deux bouts",
           'pointe': "l'ovale avec le point de la police au centre"},
     '7': {'simple': "une barre en délié et une diagonale", 'barre': "la diagonale porte une courte barre en délié à mi-hauteur"},
+    't': {'crochet': "le fût tourne sur la ligne et repart vers la droite", 'droit': "un fût droit posé sur un empattement : une croix"},
+    'G': {'barre': "le fût court est coiffé d'une barre qui rentre dans la lettre", 'sans-barre': "le fût court ne porte qu'un empattement"},
+    'R': {'jambe-droite': "une diagonale droite, de la panse au pied, sur un empattement", 'queue': "la même jambe, sans empattement : elle finit par une queue en délié qui file à droite et se relève"},
+    '4': {'ferme': "la diagonale rejoint le haut du fût", 'ouvert': "la diagonale monte seule ; le fût, plus court, ne la touche pas"},
+    '1': {'drapeau': "un fût et un drapeau droit, en délié", 'bec': "le drapeau est un bec : un trait courbe, large au fût, fin à la pointe"},
 }
+
+
+# LE TRAIT D'UNION SUIT CE QU'IL ACCOMPAGNE. Les tirets (- – —) et le moins sont centrés sur l'AXE DES CHIFFRES, le milieu
+# de leur hauteur, avec + = × et le milieu de # : seul, entre deux chiffres ou entre deux capitales, un tiret se lit
+# centré. Collé à une minuscule (peut-être, Jean-Luc), le trait d'union redescend au milieu des minuscules : hyphen.bdc,
+# posé par build.py (APRES, feature calt) — le pendant de CONTEXTUELLES, qui regarde la lettre d'avant.
+APRES = [('hyphen', 'a b c d e f g h i j k l m n o p q r s t u v w x y z oe', 'hyphen.bdc')]
 
 
 class Ctx(G0.Ctx):
@@ -373,10 +385,16 @@ def build_glyphs(C):
     g.bar(-0.8*sl, S/2+1.55*rx_f, X-H/2, H)
 
     y_t = X+0.6*(ASC-X); rx_t = 66+0.36*S; ry_t = 0.22*X
-    g = G('t', 0x74, sb=(0.45, 0.35))
-    sk = (g.sk().move(S/2, y_t, S).line(S/2, bot+ry_t, S).arc(S/2+rx_t, bot+ry_t, rx_t, ry_t, 180, 270, k, Q(l=S), p)
-          .arc(S/2+rx_t, bot+ry_t, rx_t, ry_t, 270, 320, k, Q(), p))
-    g.stroke(sk, None, (g.f((S, y_t)), unit((S, 0.42*(y_t-X)))), None)
+    # --- t : deux formes — "variantes": {"t": "droit"}. Le biseau du haut et la barre ne changent pas.
+    if var('t') == 'droit':
+        g = G('t', 0x74, sb=(0.45, 0.45))
+        g.stroke(g.sk().move(S/2, y_t, S).line(S/2, 0, S), None, (g.f((S, y_t)), unit((S, 0.42*(y_t-X)))), 'h')
+        g.serif(0, S, 0, 'lr')
+    else:
+        g = G('t', 0x74, sb=(0.45, 0.35))
+        sk = (g.sk().move(S/2, y_t, S).line(S/2, bot+ry_t, S).arc(S/2+rx_t, bot+ry_t, rx_t, ry_t, 180, 270, k, Q(l=S), p)
+              .arc(S/2+rx_t, bot+ry_t, rx_t, ry_t, 270, 320, k, Q(), p))
+        g.stroke(sk, None, (g.f((S, y_t)), unit((S, 0.42*(y_t-X)))), None)
     g.bar(-0.8*sl, S/2+1.6*rx_t, X-H/2, H)
 
     rd = 0.36*S+26; yd = ASC+0.25*max(0.0, dS)-rd             # point du i : rond, il monte un peu en gras
@@ -497,7 +515,10 @@ def build_glyphs(C):
     sk = (g.sk().arc(cx_G, cyc, rx_G, ryc, 28, 270, kc, QC(r=flC, l=SC), p)
           .arc(cx_G, botc+ry2, rx2, ry2, 270, 360, kc, QC(r=SC), p).line(cx_G+rx2, yG, SC))
     st = g.stroke(sk, None, None, 'h')
-    g.bar(cx_G+rx2-SC/2-0.48*rx_G, cx_G+rx2+SC/2+0.55*slc, yG-HC/2, HC)
+    if var('G') == 'sans-barre':                              # "variantes": {"G": "sans-barre"} : un empattement des deux côtés, rien de plus
+        g.bar(cx_G+rx2-SC/2-0.55*slc, cx_G+rx2+SC/2+0.55*slc, yG-HC/2, HC)
+    else:
+        g.bar(cx_G+rx2-SC/2-0.48*rx_G, cx_G+rx2+SC/2+0.55*slc, yG-HC/2, HC)
 
     # H I : fûts, barre en délié.
     c_H = ccap(373); WH = c_H+2*SC
@@ -554,8 +575,16 @@ def build_glyphs(C):
     g = G('R', 0x52, 'uc', ('S', 0.3)); g.vstem(0, 0, CAP, SC, 'lr', 'l')
     xlR = SC+0.08*c_P; xaR = xlR+1.02*SC                      # la jambe naît sur le délié, à droite du fût
     bowl(g, xaR, WP, CAP, yP, 0.98*SC)
+    # --- R : deux pieds — "variantes": {"R": "queue"}. La jambe et sa naissance sur le délié de la panse ne changent pas :
+    # un joint se dessine une fois. Seul le pied change : un empattement, ou une queue en délié qui part de SOUS la jambe
+    # (bout caché), file sur la ligne et se relève — le pied des didones.
     leg = g.diag((WP+0.30*SC, 0), 'r', (xlR, yP+HC/2), 'l', 0.94*SC, ct=('h', yP+HC/2), hide='1')
-    g.dserif(leg, 0, L=0.8*slc)
+    if var('R') == 'queue':
+        xq_ = WP+0.30*SC+0.02*CAP; rxq_ = 0.09*CAP+0.08*SC; ryq_ = 0.11*CAP
+        g.stroke(g.sk().move(WP-0.30*SC, HC/2, HC).line(xq_, HC/2, HC)
+                 .arc(xq_, HC/2+ryq_, rxq_, ryq_, 270, 340, kc, None, p, wf=lambda a_: HC*(1.0+0.6*max(0.0, min(1.0, ((a_ % 360)-270)/70.0)))), hide='0')
+    else:
+        g.dserif(leg, 0, L=0.8*slc)
 
     ymB = 0.53*CAP; c_B = ccap(332); WB = 2*SC+c_B
     g = G('B', 0x42, 'uc', ('S', 'R')); g.vstem(0, 0, CAP, SC, 'l', 'l')
@@ -665,7 +694,16 @@ def build_glyphs(C):
     x1_ = 0.36*W0
     g = fig('one', 0x31)
     g.vstem(x1_, 0, CAP, SF, 'lr', '')
-    g.band((x1_-0.30*W0, 0.80*CAP), (x1_+SF/2, CAP), 1.15*HF, 'R', 'perp', ('v', x1_+SF/2), hide='1')
+    if var('1') == 'bec':
+        # "variantes": {"1": "bec"} : le drapeau n'est plus un délié droit mais un trait COURBE qui s'épaissit — fin à la
+        # pointe, large là où il entre dans le fût. Une forme de triangle, arrondie : elle tient mieux en petit corps
+        # qu'un délié, et le 1 ne se lit plus comme un l coiffé.
+        wj_ = 0.62*SF+0.6*HF; rxh_ = 0.40*W0+0.6*wj_; ryh_ = 0.225*CAP
+        # le bec part de sa pointe presque à plat et se REDRESSE jusqu'à entrer dans le fût à la verticale, par le haut :
+        # le dessus est creux, comme un trait d'attaque écrit — pas un chapeau bombé
+        g.stroke(g.sk().arc(x1_+wj_/2-rxh_, CAP, rxh_, ryh_, 280, 360, KC, Q(r=wj_, b=1.3*HF, h=HF), p))    # presque un quart d'ovale : bien rond
+    else:
+        g.band((x1_-0.30*W0, 0.80*CAP), (x1_+SF/2, CAP), 1.15*HF, 'R', 'perp', ('v', x1_+SF/2), hide='1')
 
     # 2 : goutte, tour en délié puis en plein, descente qui s'affine jusqu'à la base, base en délié + bec.
     W2 = 392+0.75*SF; Sx = 0.95*SF
@@ -700,10 +738,16 @@ def build_glyphs(C):
     # 4 : diagonale et barre en délié, fût en plein dont le haut suit la diagonale.
     W4 = 380+0.9*SF; xs4 = 0.62*W4; yb4 = 0.27*CAP
     g = fig('four', 0x34)
-    e0, e1 = (0.0, yb4-HF/2), (xs4+SF, CAP)
-    d4 = g.band(e0, e1, 1.1*HF, 'R', ('h', yb4-HF/2), ('v', xs4+SF))
-    edge = (g.f(e0), unit(sub(g.f(e1), g.f(e0))))
-    g.seg((xs4+SF/2, 0), (xs4+SF/2, CAP), SF, 'h', edge)
+    if var('4') == 'ouvert':                                  # "variantes": {"4": "ouvert"} : la diagonale monte seule, le fût s'arrête plus bas
+        e0, e1 = (0.0, yb4-HF/2), (xs4-0.04*CAP, CAP)
+        d4 = g.band(e0, e1, 1.1*HF, 'R', ('h', yb4-HF/2), ('h', CAP))
+        edge = (g.f(e0), unit(sub(g.f(e1), g.f(e0))))
+        g.seg((xs4+SF/2, 0), (xs4+SF/2, yb4+0.40*CAP), SF, 'h', 'h')
+    else:
+        e0, e1 = (0.0, yb4-HF/2), (xs4+SF, CAP)
+        d4 = g.band(e0, e1, 1.1*HF, 'R', ('h', yb4-HF/2), ('v', xs4+SF))
+        edge = (g.f(e0), unit(sub(g.f(e1), g.f(e0))))
+        g.seg((xs4+SF/2, 0), (xs4+SF/2, CAP), SF, 'h', edge)
     g.seg((-40, yb4), (W4+0.10*SF, yb4), HF, edge, 'v')
     g.serif(xs4, xs4+SF, 0, 'lr', L=0.75*slc)
 
@@ -800,23 +844,32 @@ def build_glyphs(C):
     g.dot(cxq-rx2q, rp-4, rp, KC)
 
     th = 0.40*S+8
-    g = pun('hyphen', 0x2D, (0.7, 0.7)); g.bar(0, 0.50*X, 0.44*X, th)
-    g = pun('endash', 0x2013, (0.5, 0.5)); g.bar(0, 500, 0.44*X, 1.6*H)
-    g = pun('emdash', 0x2014, (0.3, 0.3)); g.bar(0, 900, 0.44*X, 1.6*H)
+    # AXE DES CHIFFRES : le milieu de leur hauteur. Tirets, moins, + = × s'y centrent, comme # et % ; hyphen.bdc (APRES) est
+    # le trait d'union collé à une minuscule, au milieu des minuscules.
+    axe = 0.5*CAP
+    g = pun('hyphen', 0x2D, (0.7, 0.7)); g.bar(0, 0.50*X, axe, th)
+    g = pun('hyphen.bdc', None, (0.7, 0.7)); g.bar(0, 0.50*X, 0.44*X, th)
+    g = pun('endash', 0x2013, (0.5, 0.5)); g.bar(0, 500, axe, th)
+    g = pun('emdash', 0x2014, (0.3, 0.3)); g.bar(0, 900, axe, th)
 
     g = pun('periodcentered', 0xB7); g.dot(rp, 0.44*X, rp, KC)
     rdg = 0.105*CAP+0.10*S; wdg = 1.6*H                           # degré : un anneau fin (le trait du + et du tiret)
     g = pun('degree', 0xB0, (0.6, 0.9)); g.ring(rdg+wdg/2, CAP-rdg-wdg/2, rdg, rdg, wdg, k)
     g = pun('slash', 0x2F, (0.3, 0.3)); g.diag((0, 0.4*DSC), 'l', (0.42*X+0.3*S, ASC), 'r', 0.30*S+8, ('h', 0.4*DSC), ('h', ASC))
-    lp = 0.74*X; tp = 1.7*H
-    g = pun('plus', 0x2B, (0.7, 0.7)); g.bar(0, lp, 0.46*CAP, tp); g.stem(lp/2-tp/2, 0.46*CAP-lp/2, 0.46*CAP+lp/2, tp, at='l')
-    g = pun('equal', 0x3D, (0.7, 0.7)); g.bar(0, lp, 0.46*CAP+0.13*X, tp); g.bar(0, lp, 0.46*CAP-0.13*X, tp)
+    # Le trait des signes : celui du trait d'union (0,4 plein + 8), pour les tirets, + = × et les barres du #. Ils
+    # étaient dessinés avec un délié (1,6 à 1,7 délié : 35 u au plus gras, pour des pleins de 186) et disparaissaient à
+    # côté des lettres grasses. Un signe fait d'horizontales n'a pas de plein à lui : il lui faut un trait qui grossit
+    # avec la graisse, le même pour tous.
+    lp = 0.74*X; tp = th
+    g = pun('minus', 0x2212, (0.7, 0.7)); g.bar(0, lp, axe, tp)
+    g = pun('plus', 0x2B, (0.7, 0.7)); g.bar(0, lp, axe, tp); g.stem(lp/2-tp/2, axe-lp/2, axe+lp/2, tp, at='l')
+    g = pun('equal', 0x3D, (0.7, 0.7)); g.bar(0, lp, axe+0.13*X, tp); g.bar(0, lp, axe-0.13*X, tp)
     # --- × # % @ & : les signes des noms et des prix, avec la plume de la police — plein sur ce qui descend et sur
     # les flancs des rondes, délié sur ce qui monte et sur les horizontales. Les pleins des cinq signes sont ceux des
     # capitales (SC), leurs déliés aussi : quand la graisse monte, ce sont les largeurs qui s'adaptent.
     sx_ = 0.36*lp
     g = pun('multiply', 0xD7, (0.7, 0.7))                       # × : le + tourné, même trait
-    g.seg((0, 0.46*CAP-sx_), (2*sx_, 0.46*CAP+sx_), tp); g.seg((0, 0.46*CAP+sx_), (2*sx_, 0.46*CAP-sx_), tp)
+    g.seg((0, axe-sx_), (2*sx_, axe+sx_), tp); g.seg((0, axe+sx_), (2*sx_, axe-sx_), tp)
     # # : deux fûts penchés en plein, deux barres dans le trait du signe =.
     pn_ = 0.15*CAP; en_ = 0.30*CAP+0.30*SC                    # fûts écartés comme ceux de la référence
     Wn_ = 0.26*CAP+pn_+en_+1.1*SC; xn_ = 0.5*(Wn_-pn_-en_)
@@ -834,14 +887,16 @@ def build_glyphs(C):
     # @ : un a à un étage (panse à plein gauche, fût), dont le fût tourne sous la lettre en délié, remonte à droite et
     # l'entoure d'un seul geste : pleins sur les deux flancs, déliés en haut et en bas. Quatre pleins se suivent dans
     # la largeur : c'est elle qui grandit avec la graisse.
-    Wat = 0.90*CAP+1.9*S; hat, bat = 0.97*CAP, 0.55*DSC
+    Wat = 0.87*CAP+2.45*S; hat, bat = 0.97*CAP, 0.55*DSC
     cya = 0.5*(hat+bat); Rya = 0.5*(hat-bat)-HC/2
     xla, xra = SC/2, Wat-SC/2                                  # axes des deux flancs du grand tour
-    r2x = 0.085*CAP+0.32*S; xsa = xra-2*r2x                    # le fût du a ; r2x : demi-largeur du retour sous la lettre
+    # Le blanc entre le fût du a et le grand tour se juge EN HAUT du fût, là où le tour se referme vers lui (il tombait à
+    # 9 u au plus gras) : retour plus large, signe élargi d'autant, fût arrêté un quart de plein sous le haut de la panse.
+    r2x = 0.070*CAP+0.58*S; xsa = xra-2*r2x                    # le fût du a ; r2x : demi-largeur du retour sous la lettre
     rya_ = 0.255*(hat-bat)-HC/2; rxa_ = 0.5*(xsa-1.5*SC-(0.19*CAP-0.35*S))
     g = pun('at', 0x40, (0.6, 0.6))
     g.stroke(g.sk().arc(xsa-rxa_, cya, rxa_, rya_, 0, 360, kc, QC(l=SC), p).close())
-    g.stroke(g.sk().move(xsa, cya+rya_+HC/2, SC).line(xsa, cya, SC)
+    g.stroke(g.sk().move(xsa, cya+rya_+HC/2-0.25*SC, SC).line(xsa, cya, SC)
              .arc(xsa+r2x, cya, r2x, 0.80*rya_, 180, 360, kc, QC(l=SC, r=SC), p)
              .arc(0.5*(xla+xra), cya, 0.5*(xra-xla), Rya, 0, 300, kc, QC(r=SC, l=SC), p), None, 'h', None)
     # & : un seul geste (signes.py). La jambe, qui descend vers la droite, est le plein ; elle entre tangente dans la

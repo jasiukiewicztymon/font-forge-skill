@@ -38,6 +38,11 @@ VARIANTES = {
     '0': {'plein': "un ovale", 'barre': "l'ovale, un peu élargi, traversé par une barre oblique cachée dans l'anneau à ses deux bouts",
           'pointe': "l'ovale avec un point au centre"},
     '7': {'simple': "une barre et une diagonale", 'barre': "la diagonale porte une courte barre à mi-hauteur"},
+    't': {'crochet': "le fût tourne sur la ligne et repart vers la droite", 'droit': "un fût droit coupé net sur la ligne : une croix"},
+    'G': {'barre': "la courbe finit par un fût court, fermé par une barre", 'sans-barre': "la courbe finit par le fût court, sans barre"},
+    'R': {'jambe-droite': "une diagonale droite, de la panse au pied", 'jambe-courbe': "la jambe sort de la panse à l'horizontale, tourne et descend droit"},
+    '4': {'ferme': "la diagonale rejoint le haut du fût", 'ouvert': "la diagonale monte seule ; le fût, plus court, ne la touche pas"},
+    '1': {'drapeau': "un fût et un drapeau", 'pied': "le fût et le drapeau, posés sur une barre (ne se confond plus avec l)"},
 }
 
 # coins d'un fût (tracé de bas en haut) : bas-droite, haut-droite, haut-gauche, bas-gauche
@@ -45,6 +50,13 @@ BR = lambda st: F(st.corners[0])
 TR = lambda st: F(st.corners[1])
 TL = lambda st: F(st.corners[2])
 BL = lambda st: F(st.corners[3])
+
+
+# LE TRAIT D'UNION SUIT CE QU'IL ACCOMPAGNE. Les tirets (- – —) et le moins sont centrés sur l'AXE DES CHIFFRES, le milieu
+# de leur hauteur, avec + = × et le milieu de # : seul, entre deux chiffres ou entre deux capitales, un tiret se lit
+# centré. Collé à une minuscule (peut-être, Jean-Luc), le trait d'union redescend au milieu des minuscules : hyphen.bdc,
+# posé par build.py (APRES, feature calt) — le pendant de CONTEXTUELLES, qui regarde la lettre d'avant.
+APRES = [('hyphen', 'a b c d e f g h i j k l m n o p q r s t u v w x y z oe', 'hyphen.bdc')]
 
 
 class Ctx:
@@ -258,9 +270,12 @@ def build_glyphs(C):
     #     Le bas de la barre et le départ du trait sont sur le même repère : coin net, sans raccord.
     def e_parts(g, x_off):
         rx = (0.94*c_o+w)/2; cx = x_off+rx+w/2
-        y_bb = cy-4-0.65*(w-24)                       # repère : dessous de la barre (descend quand ça grossit)
+        y_bb = cy-4-0.52*(w-24)                       # repère : dessous de la barre (descend quand ça grossit)
         yb = y_bb+w/2
-        a_t = -(24+0.28*(w-24))                       # la bouche s'ouvre quand ça grossit
+        # LA COURBE DU BAS A LA MÊME AMPLITUDE À TOUTES LES GRAISSES (35° à 40° sous l'horizontale, comme le c) : si la bouche
+        # s'ouvrait davantage en gras, le bas du e s'arrêterait trop tôt et la lettre perdrait son retour. Le blanc de la
+        # bouche se gagne ailleurs : la barre descend moins vite. Loi droite en w : une loi coudée ne s'interpole pas.
+        a_t = -(35+0.05*(w-24))
         st = g.stroke(g.sk().move(cx+rx, y_bb).line(cx+rx, cy).arc(cx, cy, rx, ry, 0, 360+a_t, sq), w, c0='h')
         inner = st.ends[0][1]
         g.seg((cx-rx, yb), (cx+rx, yb), w, 'v', ((inner[0]+OVH, inner[1]), vd), hide='01')
@@ -371,8 +386,12 @@ def build_glyphs(C):
     g.stroke(g.sk().move(xf, 0).line(xf, cyf).arc(xf+r, cyf, r, r, 180, 40), w, c0='h')
     g.bar(0, xf+w/2+0.72*w+52, X-w/2)
     xt = 0.45*w+26+w/2; ttop = X+(ASC-X)*0.6; cyt = bot+r
-    g = G('t', 0x74, sb=(0.35, 0.3))
-    g.stroke(g.sk().move(xt, ttop).line(xt, cyt).arc(xt+r, cyt, r, r, 180, 322), w, c0='h')
+    # --- t : deux formes — "variantes": {"t": "droit"}. La barre ne change pas.
+    if var('t') == 'droit':
+        g = G('t', 0x74, sb=(0.35, 0.35)); g.stem(xt, 0, ttop)
+    else:
+        g = G('t', 0x74, sb=(0.35, 0.3))
+        g.stroke(g.sk().move(xt, ttop).line(xt, cyt).arc(xt+r, cyt, r, r, 180, 322), w, c0='h')
     g.bar(0, xt+w/2+0.66*w+48, X-w/2)
     dd = C.P.get('dot', 1.15)*w
     ydot = ASC-dd/2+ov*0.5
@@ -476,7 +495,8 @@ def build_glyphs(C):
     g = G('G', 0x47, 'uc', ('R', 0.88), ax=cx)
     st = g.stroke(g.sk().arc(cx, cyC, rx, ryC, 40, 360, sqc).line(cx+rx, bar_uc+W/2), W, c1='h')
     inner = st.ends[1][1]
-    g.seg((cx, bar_uc), (cx+rx, bar_uc), W, 'v', ((inner[0]+OVH, inner[1]), vd), hide='1')
+    if var('G') != 'sans-barre':                              # "variantes": {"G": "sans-barre"} : la courbe et son fût court, sans barre
+        g.seg((cx, bar_uc), (cx+rx, bar_uc), W, 'v', ((inner[0]+OVH, inner[1]), vd), hide='1')
     # Q : le O + une queue qui traverse la panse.
     g = G('Q', 0x51, 'uc', ('R', 'R'), ax=cxO); g.ring(cxO, cyC, rxO, ryC, W, sqc)
     a = math.radians(-58)
@@ -502,7 +522,14 @@ def build_glyphs(C):
     WR = W+c_P+W+0.25*W+25
     g = G('R', 0x52, 'uc', ('S', 'D')); st = g.stem(W/2, 0, CAP, W)
     _, xcP, RP = bowl(g, st, CAP-W/2, ybP+W/2, c_P, 0.56)
-    g.diag((WR, 0), 'r', (xcP-0.05*RP, ybP+W/2), 'c', W, hide='1')
+    if var('R') == 'jambe-courbe':
+        # "variantes": {"R": "jambe-courbe"} : la jambe part de l'AXE de la barre de la panse (bout caché), tourne d'un
+        # quart et descend droit jusqu'à la ligne
+        rl_ = 0.24*CAP; xl_ = WR-W/2-rl_
+        x0_ = min(xl_-1, xcP-0.05*RP)                         # le départ reste DANS la barre droite de la panse, avant qu'elle ne tourne
+        g.stroke(g.sk().move(x0_, ybP+W/2).line(xl_, ybP+W/2).arc(xl_, ybP+W/2-rl_, rl_, rl_, 90, 0, sqc).line(xl_+rl_, 0), W, c1='h', hide='0')
+    else:
+        g.diag((WR, 0), 'r', (xcP-0.05*RP, ybP+W/2), 'c', W, hide='1')
     ymB = 0.53*CAP
     g = G('B', 0x42, 'uc', ('S', 0.55)); st = g.stem(W/2, 0, CAP, W)
     bowl(g, st, CAP-W/2, ymB, C.cnt(255, 0.77, True)+0.25*C.dW, 0.56, end_at_waist=True)
@@ -585,6 +612,8 @@ def build_glyphs(C):
     g = fig('one', 0x31, (0.7, 1.3))
     st = g.stem(x1+W/2, 0, CAP, W)
     g.diag((x1-165-0.3*W, 0.68*CAP), 'l', TR(st), 'r', W, cb='perp')
+    if var('1') == 'pied':                                    # "variantes": {"1": "pied"} : une barre sous le fût
+        l1_ = 0.15*CAP+0.5*W; g.bar(x1+W/2-l1_, x1+W/2+l1_, W/2, W)
 
     # 2 : boucle, puis une droite TANGENTE à la boucle jusqu'au pied, puis la base.
     W2 = 0.45*CAP+1.1*W
@@ -625,8 +654,12 @@ def build_glyphs(C):
     # 4 : fût, diagonale, barre — les coins de la diagonale tombent sur ceux du fût et de la barre.
     W4 = 0.55*CAP+1.15*W; xs4 = 0.74*W4; yb4 = 0.26*CAP-0.1*C.dW+W/2
     g = fig('four', 0x34, (0.2, 0.5))
-    st = g.stem(xs4, 0, CAP, W)
-    dg = g.diag((0, yb4-W/2), 'l', TR(st), 'r', W)
+    if var('4') == 'ouvert':                                  # "variantes": {"4": "ouvert"} : la diagonale monte seule, le fût s'arrête plus bas
+        st = g.stem(xs4, 0, yb4+0.36*CAP, W)
+        dg = g.diag((0, yb4-W/2), 'l', (xs4-W/2-0.07*CAP, CAP), 'r', W)
+    else:
+        st = g.stem(xs4, 0, CAP, W)
+        dg = g.diag((0, yb4-W/2), 'l', TR(st), 'r', W)
     g.seg((0, yb4), (W4, yb4), W, dg.side('w'), 'v')
 
     # 5 : barre, fût court, puis une GRANDE panse qui porte le chiffre.
@@ -712,15 +745,20 @@ def build_glyphs(C):
     g.dot(xsq, dd/2, dd/2, KC)
     wd = w                                              # tirets, barre oblique, + = × : le trait des lettres
     Wh = 215+0.35*w
-    g = pun('hyphen', 0x2D, (0.65, 0.65)); g.bar(0, Wh, X*0.5, wd)
-    g = pun('endash', 0x2013, (0.45, 0.45)); g.bar(0, 500, X*0.5, wd)
-    g = pun('emdash', 0x2014, (0.3, 0.3)); g.bar(0, 940, X*0.5, wd)
+    # AXE DES CHIFFRES : le milieu de leur hauteur. Tirets, moins, + = × s'y centrent, comme # et % ; hyphen.bdc (APRES) est
+    # le trait d'union collé à une minuscule, au milieu des minuscules.
+    axe = 0.5*CAP
+    g = pun('hyphen', 0x2D, (0.65, 0.65)); g.bar(0, Wh, axe, wd)
+    g = pun('hyphen.bdc', None, (0.65, 0.65)); g.bar(0, Wh, X*0.5, wd)
+    g = pun('endash', 0x2013, (0.45, 0.45)); g.bar(0, 500, axe, wd)
+    g = pun('emdash', 0x2014, (0.3, 0.3)); g.bar(0, 940, axe, wd)
     ptop, pbot = CAP+70, DSC*0.62; pw = 170+0.4*w
     cyp = (ptop+pbot)/2; ryp = (ptop-pbot)/2-w/2; rxp = 1.6*pw-w/2
     g = pun('parenleft', 0x28, (1.0, 0.5)); g.stroke(g.sk().arc(1.6*pw, cyp, rxp, ryp, 118, 242), w)
     g = pun('parenright', 0x29, (0.5, 1.0)); g.stroke(g.sk().arc(-rxp*math.cos(math.radians(62)), cyp, rxp, ryp, -62, 62), w)
     g = pun('slash', 0x2F, (0.15, 0.15)); g.diag((0, -120), 'l', (300+0.3*w, CAP+40), 'r', wd)
-    pwid = 430.0; pc = X*0.5+10
+    pwid = 430.0; pc = axe
+    g = pun('minus', 0x2212, (0.8, 0.8)); g.bar(0, pwid, pc, wd)
     g = pun('plus', 0x2B, (0.8, 0.8)); g.bar(0, pwid, pc, wd); g.stem(pwid/2, pc-pwid/2, pc+pwid/2, wd)
     g = pun('equal', 0x3D, (0.8, 0.8)); g.bar(0, pwid, pc+48+0.45*w, wd); g.bar(0, pwid, pc-48-0.45*w, wd)
     # --- × # % @ & : les signes des noms et des prix. UN SEUL TRAIT, celui des lettres (w), pour les cinq : quand la
@@ -744,13 +782,16 @@ def build_glyphs(C):
     # @ : un a à un étage (anneau et fût), dont le fût tourne sous la lettre, remonte à droite et l'entoure d'un seul
     # geste, ouvert en bas à droite. Sept traits se suivent dans la largeur : c'est elle qui grandit avec la graisse,
     # et les trois blancs (à gauche du a, dans son œil, sous son fût) sont écrits un par un.
-    Wat = 0.98*CAP+0.9*w; hat, bat = 0.97*CAP, 0.55*DSC
+    Wat = 0.975*CAP+1.43*w; hat, bat = 0.97*CAP, 0.55*DSC
     cya = 0.5*(hat+bat); Rya = 0.5*(hat-bat)-w/2; Rxa = 0.5*Wat-w/2
-    r2x = 0.082*CAP+0.415*w; xsa = Wat-w/2-2*r2x            # le fût du a ; r2x : demi-largeur du retour sous la lettre
+    # Le blanc entre le fût du a et le grand tour se juge EN HAUT du fût, là où le tour se referme vers lui : il y
+    # tombait à 21 u au plus gras (94 à mi-hauteur), « trop proche de la barre verticale du a ». Le retour est plus
+    # large (r2x), le signe s'élargit d'autant, et le fût s'arrête un quart de trait au-dessus de l'axe de la panse.
+    r2x = 0.078*CAP+0.68*w; xsa = Wat-w/2-2*r2x             # le fût du a ; r2x : demi-largeur du retour sous la lettre
     rya_ = 0.24*(hat-bat)-w/2; rxa_ = 0.5*(xsa-1.5*w-(0.22*CAP-0.5*w))
     g = pun('at', 0x40, (0.6, 0.6))
     g.ring(xsa-rxa_, cya, rxa_, rya_, w, sqc)
-    g.stroke(g.sk().move(xsa, cya+rya_+w/2).line(xsa, cya).arc(xsa+r2x, cya, r2x, 0.80*rya_, 180, 360)
+    g.stroke(g.sk().move(xsa, cya+rya_+0.25*w).line(xsa, cya).arc(xsa+r2x, cya, r2x, 0.80*rya_, 180, 360)
              .arc(0.5*Wat, cya, Rxa, Rya, 0, 300, sqc), w, c0='h')
     # & : un seul geste (signes.py) — la jambe part du pied, entre tangente dans la boucle du haut, en sort par la
     # traverse qui la croise, fait la panse du bas et finit par le bras. Les hauteurs suivent le squelette, les

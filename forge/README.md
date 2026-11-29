@@ -706,6 +706,32 @@ présentes dans les autres bases, relevées et non corrigées : 6 et 9 de `cours
 **Ce qui reste à faire.** Les variantes de t, G, R, 4 et 1. Le `÷`, le `§`. Aligner les proportions des chiffres des
 autres bases (liste ci-dessus).
 
+## Axe des signes, trait d'union bas de casse, variantes t G R 4 1, amplitude du e (29 novembre 2026)
+
+Retours du commanditaire sur les planches de signes et de variantes, et ce qu'ils ont changé dans la forge.
+
+- **Un seul axe pour les signes des chiffres** (`axe = 0,5 × hauteur des chiffres` dans les cinq modules) : `+ − = ×`,
+  `– —` et le trait d'union s'y centrent, comme `#` et `%`. Avant, l'axe valait le milieu des minuscules (sans), 0,46
+  capitale (course, empattements) ou 0,36 (pinceau, calame) : un tiret tombait sur la barre basse du `#`.
+  Le moins `−` (U+2212) entre dans le jeu commun (143 caractères).
+- **`APRES`** (build.py, guide 10) : une variante posée après une lettre. Premier emploi : `hyphen.bdc`, le trait
+  d'union au milieu des minuscules quand il suit une minuscule. `aide.py` les liste.
+- **Signes de Faste** : `+ − = × – —` et les barres du `#` ont le trait du trait d'union (`th`), plus le délié.
+- **`@`** : plus large, retour plus ample, fût du a qui commence plus bas — le blanc se mesure au haut du fût.
+- **Encre** : la base du 2 et du Z (z) est à plat sur la ligne ; E, L, 4 gardent leurs barres montantes.
+- **e de la base sans** : la fin de la courbe garde 35° à 40° à toutes les graisses (elle allait de 24° à 51°) ; la
+  barre descend moins vite pour garder la bouche ouverte. Loi droite : la première version, bornée par `min`, levait
+  FIDÉLITÉ.
+- **proportions.py** lit aussi l'amplitude des courbes ouvertes (retour de l'encre dans le tiers du bas et du haut,
+  mesuré sur les axes des traits). Base course : le toit du a, le haut de la panse du 5, la ronde du 6 et du 9 sont
+  écrits en parts du squelette (52 %, 53 %, 60,5 %). La barre du G reste au-dessus du milieu : sa courbe finit à
+  mi-hauteur et un fût court monte jusqu'à elle (dérive voulue).
+- **Variantes** (clé `"variantes"`, caractères `t G R 4 1`) : t droit ; G sans barre ; R à jambe courbe (sans, course,
+  pinceau, calame) ou à queue (empattements : la jambe droite garde sa naissance, seul le pied change) ; 4 ouvert
+  (fermé dans la base course, dont le 4 est ouvert par défaut) ; 1 à pied, ou à bec dans la base à empattements (un
+  quart d'ovale creux dessus, fin à la pointe, large au fût). Les formes par défaut n'ont pas bougé (empreinte.py).
+  Styles d'essai : `essai-<police>-tgr41.json`.
+
 ## Sources lues
 
 - Glyphs, *Creating a variable font* — https://glyphsapp.com/learn/creating-a-variable-font

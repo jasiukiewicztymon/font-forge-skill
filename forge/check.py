@@ -89,7 +89,7 @@ OUVERTURES = {'a': 'gm', 'e': 'dm', 's': 'gdm', 'c': 'd', 'g': 'm', 'S': 'gdm', 
 
 # JEU : les caractères que toute police de la forge doit avoir (ceux des six bases).
 JEU = ('!"#%&\'()+,-./0123456789:;=?@ABCDEFGHIJKLMNOPQRSTUVWXYZ`abcdefghijklmnopqrstuvwxyz¨«°´·¸»ÀÁÂÄÇÈÉÊËÌÍÎÏÓÔÖ×ÙÚÛÜ'
-       'àáâäçèéêëìíîïóôöùúûüÿıŒœŸˆ–—‘’“”€')
+       'àáâäçèéêëìíîïóôöùúûüÿıŒœŸˆ–—‘’“”€−')
 
 
 def interp_cs(a, b, t):
