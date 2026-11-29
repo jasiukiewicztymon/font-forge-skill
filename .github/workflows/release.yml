@@ -1,4 +1,7 @@
-# Publie une release GitHub quand un tag de version (v0.1-alpha, v0.2…) est poussé.
+# Publie la release GitHub d'une version (v0.1-alpha, v0.2…), de deux façons :
+#  - un tag v… poussé : la release est créée ;
+#  - une release publiée depuis l'interface GitHub : les pièces y sont jointes, et ses notes
+#    remplies si elles sont vides.
 # Notes : la section du tag dans CHANGELOG.md. Pièces jointes : les polices de la version
 # (forge/polices/<tag>/, rangées par modèle) et les trois skills.
 name: release
@@ -6,19 +9,27 @@ name: release
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
 
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Notes de version
         run: |
-          TAG="${GITHUB_REF_NAME}"
           awk -v tag="$TAG" '
             /^## / { dedans = (index($0, "## " tag " ") == 1 || $0 == "## " tag); next }
             dedans { print }
@@ -29,7 +40,6 @@ jobs:
 
       - name: Archives
         run: |
-          TAG="${GITHUB_REF_NAME}"
           if [ ! -d "forge/polices/$TAG" ]; then
             echo "forge/polices/$TAG n'existe pas" >&2; exit 1
           fi
@@ -37,12 +47,16 @@ jobs:
           zip -r "font-forge-skills-$TAG.zip" skills
 
       - name: Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          TITRE="$(echo "$TAG" | sed 's/-/ /')"
-          OPTS=""
-          case "$TAG" in *-*) OPTS="--prerelease" ;; esac
-          gh release create "$TAG" $OPTS --title "$TITRE" --notes-file notes.md \
-            "font-forge-polices-$TAG.zip" "font-forge-skills-$TAG.zip"
+          PIECES="font-forge-polices-$TAG.zip font-forge-skills-$TAG.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" --clobber $PIECES
+            if [ -z "$(gh release view "$TAG" --json body -q .body)" ]; then
+              gh release edit "$TAG" --notes-file notes.md
+            fi
+          else
+            TITRE="$(echo "$TAG" | sed 's/-/ /')"
+            OPTS=""
+            case "$TAG" in *-*) OPTS="--prerelease" ;; esac
+            gh release create "$TAG" $OPTS --title "$TITRE" --notes-file notes.md $PIECES
+          fi

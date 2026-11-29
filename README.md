@@ -49,8 +49,8 @@ Les polices construites sont rangées par version publiée, puis par modèle qui
 ## Versions
 
 La version courante est **v0.1 alpha** (`VERSION`, `CHANGELOG.md`). Chaque version publiée est un tag Git `v…` ;
-pousser le tag crée la release GitHub et y joint une archive des polices de cette version
-(`.github/workflows/release.yml`).
+pousser le tag (ou publier la release depuis l'interface GitHub) déclenche `.github/workflows/release.yml`, qui
+remplit les notes depuis `CHANGELOG.md` et joint l'archive des polices de la version et celle des skills.
 
 ## Fichiers tiers
 
