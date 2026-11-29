@@ -1,0 +1,41 @@
+{
+ "family": "Fulgure",
+ "brief": "Pour un festival de musique rock années 80, en titrage (affiches, logo textuel à côté du pictogramme, titres du site) qui doit rester lisible en petit. Ton : électrique, tranchant, festif. Inspiration : le lettrage anguleux du hard rock et du heavy metal des années 80 — taillé à la plume, brisé en pointes — sans la gothique illisible. Signatures : 1) OGIVE : toute courbe qui se ferme en haut et en bas se brise en pointe, l'empreinte du bec faisant la jonction (o a b d p q g c e, arches de n h m r, crochet du f, cuves de u y, cuvettes de g j y J, O Q C G U, 0 6 8 9) ; 2) les bouts libres qui partent d'une pointe (c C, bras du r, crochets de f g j y J) sont des pans droits, la suite des pans de l'ogive ; 3) une graisse d'affiche, plus lourde que la base. Base calame : je m'en écarte par les ogives (Roseau est tout en rondeurs) et par le gras.",
+ "usage": "titrage",
+ "mots": [
+  "ROCK 80 — FESTIVAL",
+  "Scène B · 22 h 30 · Larsen & guitares saturées"
+ ],
+ "base_de": "calame",
+ "recipes": "fulgure_recettes",
+ "xh": 500,
+ "cap": 700,
+ "asc": 740,
+ "dsc": -210,
+ "ov": 0.016,
+ "cap_ratio": 1.0,
+ "w_ref": 60,
+ "weights": {
+  "300": 44,
+  "400": 58,
+  "500": 70,
+  "600": 80,
+  "700": 90
+ },
+ "default_wght": 600,
+ "slant_max": 0,
+ "nib_angle": 58.0,
+ "nib_flat": 0.3,
+ "spacing": 1.0,
+ "spacing_mode": "optique",
+ "sb_depth": 0.2,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.35,
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "ogive": 0.8
+}

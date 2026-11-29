@@ -1,0 +1,39 @@
+{
+ "family": "Kaiten",
+ "brief": "Pour un restaurant de sushi : carte, titres et nom de la maison, en écriture à la plume plate (calame) inspirée des pinceaux japonais. Ton : sobre, geste vif, net. Signatures : 1) bouts de traits taillés au bec, sans empattement ; 2) pleins et déliés du geste de la plume ; 3) point en goutte. Base calame : je m'en écarte par des bouts plus nets et un point en goutte.",
+ "usage": "titrage",
+ "mots": [
+  "Maison Ogawa",
+  "Omakase 8 pièces"
+ ],
+ "base_de": "calame",
+ "recipes": "kaiten_recettes",
+ "xh": 520,
+ "cap": 700,
+ "asc": 740,
+ "dsc": -210,
+ "ov": 0.016,
+ "cap_ratio": 1.0,
+ "w_ref": 60,
+ "weights": {
+  "400": 60,
+  "500": 70,
+  "600": 78,
+  "700": 86
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "nib_angle": 56.0,
+ "nib_flat": 0.3,
+ "spacing": 1.0,
+ "spacing_mode": "optique",
+ "sb_depth": 0.2,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.35,
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25
+}

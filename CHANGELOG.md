@@ -24,7 +24,10 @@ Première version publiée. Alpha : la démarche et les contrôles tiennent, les
 - `font-forge` (point d'entrée et démarche), `font-forge-drawing-rules` (règles de dessin), `font-forge-qa`
   (contrôle et corrections), avec cinq cas d'essai (`skills/font-forge/evals/`).
 
-### Les polices (`forge/polices/alpha-test/`)
+### Les polices (`forge/polices/`)
 
-Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau : des essais faits pendant le développement, par plusieurs
-modèles. Les polices des versions suivantes seront rangées par version puis par modèle (`forge/polices/README.md`).
+- `alpha-test/` : Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau, des essais faits pendant le
+  développement, par plusieurs modèles.
+- `v0.1-alpha/<modèle>/` : un même prompt de sept briefs (festival rock, motocross, studio web, magasin bio, hôtel
+  londonien, restaurant de sushi, la police du projet) confié à trois modèles avec les skills de cette version :
+  21 polices livrables, leurs sources et un compte rendu par modèle (`forge/polices/README.md`).

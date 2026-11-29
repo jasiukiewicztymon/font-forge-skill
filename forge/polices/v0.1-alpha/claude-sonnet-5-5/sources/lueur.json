@@ -1,0 +1,47 @@
+{
+ "family": "Lueur",
+ "brief": "Pour la police du site d'un projet qui fabrique des polices par le code (titres et texte courant ; en usage texte). Elle dit ce que je suis : un outil d'écriture simple et exact (bec plat qui ne tourne jamais), chaleureux et curieux, avec une étincelle. Ton : chaleureux, précis, curieux. Signatures : 1) le point est une étincelle à quatre branches (i j . : ; ! ? tréma) ; 2) le pied des fûts se couche en liaison courte (moitié de la base : lettres plus serrées, texte plus compact) ; 3) bec tenu à 58° comme la base (50° a donné des dents au bout des traits), hauteur d'x 500 comme la base (520 donnait une dent sur la cédille et des guillemets cassés en maigre) pour la lisibilité. Base calame. Exception : la tête des virgules, guillemets et cédille reste le losange de la base (leur queue en naît). Réglages : a à deux étages et y à queue droite (formes familières, texte), bec un peu moins plat (nib_flat 0,36) pour un contraste plus doux, rondes un peu plus larges.",
+ "usage": "texte",
+ "mots": [
+  "Claude forge ses lettres",
+  "Une police pour le site du projet : lisible, chaleureuse, curieuse."
+ ],
+ "base_de": "calame",
+ "recipes": "lueur_recettes",
+ "xh": 500,
+ "cap": 700,
+ "asc": 740,
+ "dsc": -210,
+ "ov": 0.016,
+ "cap_ratio": 1.04,
+ "w_ref": 60,
+ "weights": {
+  "300": 44,
+  "400": 60,
+  "500": 70,
+  "600": 78,
+  "700": 86
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "nib_angle": 58.0,
+ "nib_flat": 0.36,
+ "spacing": 1.04,
+ "spacing_mode": "optique",
+ "sb_depth": 0.2,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.35,
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "roundness": 0.62,
+ "roundness_uc": 0.6,
+ "variantes": {
+  "a": "deux-etages",
+  "y": "queue-droite",
+  "g": "deux-etages"
+ }
+}

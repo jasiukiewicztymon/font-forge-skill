@@ -1,0 +1,48 @@
+{
+ "family": "Semence",
+ "brief": "Pour un magasin d'alimentation bio, en texte (site : paragraphes, fiches et catalogues de produits, prix) et en titres. Ton : naturel, chaleureux, net. Signatures : 1) la plume ronde se montre : tous les bouts libres sont ronds (fûts, barres, diagonales, fins de courbes), en bas de casse, en capitales et dans les chiffres ; 2) les fûts de droite qui finissent sur la ligne tournent en crochet souple, comme le pied du t (a d l u t) ; 3) points ronds pleins. Base sans : je m'en écarte par les bouts ronds, les crochets, une hauteur d'x plus haute et des panses plus rondes ; chiffres tabulaires pour les prix.",
+ "usage": "texte",
+ "mots": [
+  "Épicerie bio du marché",
+  "Pommes Golden 3,20 € le kg · Farine T65 2,45 €",
+  "Œufs frais & légumes de saison -10 %"
+ ],
+ "base_de": "sans",
+ "recipes": "semence_recettes",
+ "xh": 520,
+ "cap": 700,
+ "asc": 750,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.08,
+ "squareness": 0.565,
+ "squareness_uc": 0.555,
+ "w_ref": 58,
+ "weights": {
+  "300": 50,
+  "400": 68,
+  "500": 86,
+  "600": 103,
+  "700": 120
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "spacing": 1.0,
+ "dot": 1.15,
+ "taper": 0.0,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.5,
+ "sb_stem": [
+  80,
+  60
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z a d l u",
+ "sb_flanc": 0.25,
+ "tabular_figures": true
+}

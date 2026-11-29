@@ -1,0 +1,53 @@
+{
+ "family": "Cuivre",
+ "brief": "Pour une entreprise informatique qui fait du web : logo textuel et titres du site, en titrage. Ton : moderne, précis, inventif. Inspiration : les pistes de cuivre d'un circuit imprimé. Signatures : 1) PISTE : aucune courbe — tout virage est un pan coupé à 45°, raccordé en onglet (o c e a b d p q g s, arches de n h m u r, crochets de f j l t, capitales rondes, chiffres) ; 2) VIA : le point est une pastille ronde (i j . : ; ! ? tréma), seule forme ronde de la police ; 3) trait constant, sans jonctions pincées, bouts coupés net. Base course : je m'en écarte par les pans coupés au lieu des ronds carrés, les pastilles au lieu des points en biais, et l'absence de pincement.",
+ "usage": "titrage",
+ "mots": [
+  "Studio web & applications",
+  "Sites rapides, code propre — devis en 48 h"
+ ],
+ "base_de": "course",
+ "recipes": "cuivre_recettes",
+ "base": "base_titillium.json",
+ "xh": 520,
+ "cap": 700,
+ "asc": 740,
+ "dsc": -210,
+ "ov": 0.0,
+ "cap_ratio": 1.03,
+ "w_ref": 77,
+ "weights": {
+  "300": 50,
+  "400": 72,
+  "500": 90,
+  "600": 106,
+  "700": 122
+ },
+ "default_wght": 600,
+ "slant_max": 0,
+ "width": 1.08,
+ "roundness": 0.72,
+ "roundness_uc": 0.7,
+ "cut_angle": 0.0,
+ "joint": 0.4,
+ "joint_p": 1.0,
+ "spacing": 1.0,
+ "hole_min": 0.45,
+ "aperture_min": 0.4,
+ "sb_stem": [
+  70,
+  50
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "variantes": {
+  "l": "pied"
+ },
+ "chanfrein": 0.42
+}

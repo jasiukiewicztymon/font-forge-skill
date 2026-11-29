@@ -1,0 +1,46 @@
+{
+ "family": "Enclume",
+ "brief": "Pour le site de la forge (le projet font-forge : des polices dessinées par le code), en texte (paragraphes, documentation) et en titres. Ton : outillé, précis, chaleureux comme un atelier. Signatures : 1) l'ENCLUME : chaque fût et chaque diagonale qui finit sur un repère pose une dalle plate, du trait de la plume (pieds des deux côtés, attaques à gauche en bas de casse) : b d h i j k l m n p q r u v w x y, capitales et chiffres ; 2) le RIVET : points carrés posés à plat (i j . : ; ! ? tréma) ; 3) les fûts de droite qui portent la lettre (a d u) finissent par un pied qui part vers la droite. Base sans : je m'en écarte par les dalles, les rivets et une hauteur d'x de texte.",
+ "usage": "texte",
+ "mots": [
+  "La forge : des polices dessinées par le code",
+  "Un trait, un squelette, un outil — 7 étapes & 6 bases"
+ ],
+ "base_de": "sans",
+ "recipes": "enclume_recettes",
+ "xh": 520,
+ "cap": 700,
+ "asc": 750,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.08,
+ "squareness": 0.58,
+ "squareness_uc": 0.555,
+ "w_ref": 58,
+ "weights": {
+  "300": 46,
+  "400": 64,
+  "500": 82,
+  "600": 100,
+  "700": 118
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "spacing": 1.0,
+ "dot": 1.15,
+ "taper": 0.0,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.5,
+ "sb_stem": [
+  76,
+  44
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25
+}

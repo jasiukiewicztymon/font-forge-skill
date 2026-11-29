@@ -1,0 +1,56 @@
+{
+ "family": "Terreau",
+ "brief": "Pour un magasin de nourriture bio : prix, titres, catalogues produits (display) et textes courts (paragraphes), sur le site et sur étiquettes. Ton : chaleureux, simple, très lisible. Signatures : 1) fins de courbes et bras en coup de pinceau oblique (+30° sur la base) ; 2) a et g à deux étages ; 3) chiffres tabulaires pour les prix. Base course : je m'en écarte par des coupes douces, des rondes plus chaudes et des étages.",
+ "usage": "texte",
+ "mots": [
+  "Maison Racine",
+  "Pain au levain 4,50 €"
+ ],
+ "base_de": "course",
+ "recipes": "terreau_recettes",
+ "base": "base_titillium.json",
+ "xh": 520,
+ "cap": 690,
+ "asc": 720,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.03,
+ "w_ref": 77,
+ "weights": {
+  "300": 54,
+  "400": 76,
+  "500": 92,
+  "600": 107,
+  "700": 122
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "width": 1.03,
+ "roundness": 0.74,
+ "roundness_uc": 0.72,
+ "cut_angle": 12.0,
+ "joint": 0.4,
+ "joint_p": 1.0,
+ "spacing": 1.0,
+ "hole_min": 0.45,
+ "aperture_min": 0.4,
+ "sb_stem": [
+  79,
+  60
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "variantes": {
+  "a": "deux-etages",
+  "g": "deux-etages",
+  "l": "pied",
+  "I": "empattements"
+ },
+ "tabular_figures": true
+}

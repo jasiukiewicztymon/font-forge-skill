@@ -1,0 +1,55 @@
+{
+ "family": "Criniere",
+ "brief": "Pour un festival de rock des années 80 : affiches, logo textuel accolé au pictogramme, titres du site (petites tailles aussi). Ton : flamboyant, net, mécanique. Signatures : 1) fins de courbes coupées en biais franc (c e s a 2 3 5 6 9) ; 2) capitales à pans coupés, O C D G Q aux angles rabattus ; 3) points et tréma en losange (i j . : ! ?). Base course-titre : je m'en écarte par la largeur, les pans coupés des capitales et les losanges de ponctuation.",
+ "usage": "texte",
+ "mots": [
+  "Festival Acier 1986",
+  "ROCK NUIT 3 JOURS"
+ ],
+ "base_de": "course-titre",
+ "recipes": "criniere_recettes",
+ "base": "base_titillium.json",
+ "xh": 520,
+ "cap": 690,
+ "asc": 720,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.03,
+ "w_ref": 77,
+ "weights": {
+  "400": 84,
+  "500": 97,
+  "600": 110,
+  "700": 122,
+  "800": 126
+ },
+ "default_wght": 700,
+ "slant_max": 12,
+ "width": 1.26,
+ "roundness": 0.76,
+ "roundness_uc": 0.78,
+ "cut_angle": 24.0,
+ "joint": 0.62,
+ "joint_p": 1.0,
+ "spacing": 1.0,
+ "slant_mid": true,
+ "hole_min": 0.3,
+ "aperture_min": 0.28,
+ "sb_stem": [
+  58,
+  40
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "kern_strength": 0.85,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "tabular_figures": false,
+ "variantes": {
+  "l": "pied",
+  "I": "empattements"
+ }
+}

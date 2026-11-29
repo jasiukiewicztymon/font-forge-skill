@@ -1,0 +1,54 @@
+{
+ "family": "Cadrant",
+ "brief": "Pour une entreprise de développement web : logo textuel et titres du site (display), aussi lisible en petit. Ton : moderne, précis, inventif. Signatures : 1) coupes de vitesse obliques de 25° de plus que la base sur les barres et les fins de courbes ; 2) a à un étage ; 3) chiffres tabulaires pour les données. Base course : je m'en écarte par des coupes plus franches, un a à un étage et des chiffres d'interface.",
+ "usage": "titrage",
+ "mots": [
+  "Atelier Web Nord 2026",
+  "Des sites qui tiennent"
+ ],
+ "base_de": "course",
+ "recipes": "cadrant_recettes",
+ "base": "base_titillium.json",
+ "xh": 520,
+ "cap": 690,
+ "asc": 720,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.03,
+ "w_ref": 77,
+ "weights": {
+  "400": 76,
+  "500": 92,
+  "600": 107,
+  "700": 122
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "width": 1.03,
+ "roundness": 0.8,
+ "roundness_uc": 0.76,
+ "cut_angle": 12.0,
+ "joint": 0.4,
+ "joint_p": 1.0,
+ "spacing": 1.0,
+ "hole_min": 0.45,
+ "aperture_min": 0.4,
+ "sb_stem": [
+  79,
+  60
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "variantes": {
+  "a": "un-etage",
+  "l": "pied",
+  "I": "empattements"
+ },
+ "tabular_figures": true
+}

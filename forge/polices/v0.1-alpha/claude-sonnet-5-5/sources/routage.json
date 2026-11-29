@@ -1,0 +1,53 @@
+{
+ "family": "Routage",
+ "brief": "Pour une entreprise informatique du web (logo textuel et titres du site). Inspiration : le tracé d'un circuit imprimé, pistes à angles de 45° et plots ronds. Ton : moderne, précis, un peu inattendu. Signatures : 1) tout bout libre est un chanfrein à 45° (barres E F L T Z, bras c e s a r f t j g 2 3 5 6 9) ; 2) points, ponctuation et tréma en plots ronds ; 3) j'en garde les rondes carrées et les jonctions pincées de la base. Base course : je m'en écarte par la coupe à 45° et le plot rond. 4) a à un étage et y à queue courbe (formes de la police sans trait d'écriture).",
+ "usage": "titrage",
+ "mots": [
+  "ATELIER WEB",
+  "Développement web sur mesure — sites, API, applications"
+ ],
+ "base_de": "course",
+ "recipes": "routage_recettes",
+ "base": "base_titillium.json",
+ "xh": 500,
+ "cap": 690,
+ "asc": 720,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.03,
+ "w_ref": 77,
+ "weights": {
+  "300": 54,
+  "400": 76,
+  "500": 92,
+  "600": 107,
+  "700": 122
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "width": 1.03,
+ "roundness": 0.72,
+ "roundness_uc": 0.7,
+ "cut_angle": 9.0,
+ "joint": 0.4,
+ "joint_p": 1.0,
+ "spacing": 1.0,
+ "hole_min": 0.45,
+ "aperture_min": 0.4,
+ "sb_stem": [
+  79,
+  60
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "variantes": {
+  "a": "un-etage",
+  "y": "queue-courbe"
+ }
+}

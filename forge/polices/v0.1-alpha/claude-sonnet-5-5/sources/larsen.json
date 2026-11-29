@@ -1,0 +1,54 @@
+{
+ "family": "Larsen",
+ "brief": "Pour un festival de rock années 80 (affiches, logo textuel, titres du site ; doit rester lisible en petit), en titrage. Ton : électrique, anguleux, néon. Signatures : 1) tout bout libre à droite coupé en flèche (\\ au lieu de /) : barres E F L T Z, bras c e s a r f t j g 2 3 5 6 9 ; 2) points, ponctuation et tréma en losanges pointus ; 3) tête des fûts du bas de casse et du t taillée en biseau (b d h i j k l m n p r t, I H K ; pas sur les capitales à bras, où elle décollerait le bras). Base course-titre : je m'en écarte par la coupe de fin de bras, le point, et les lettres redessinées.",
+ "usage": "titrage",
+ "mots": [
+  "RIFF FESTIVAL",
+  "Rock Open Air 1986 — Vendredi 21h"
+ ],
+ "base_de": "course-titre",
+ "recipes": "larsen_recettes",
+ "base": "base_titillium.json",
+ "xh": 500,
+ "cap": 690,
+ "asc": 720,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.03,
+ "w_ref": 77,
+ "weights": {
+  "400": 84,
+  "500": 97,
+  "600": 110,
+  "700": 122,
+  "800": 134
+ },
+ "default_wght": 700,
+ "slant_max": 12,
+ "width": 1.26,
+ "roundness": 0.76,
+ "roundness_uc": 0.74,
+ "cut_angle": 14.0,
+ "joint": 0.62,
+ "joint_p": 1.0,
+ "spacing": 1.0,
+ "slant_mid": true,
+ "hole_min": 0.3,
+ "aperture_min": 0.28,
+ "sb_stem": [
+  58,
+  40
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "kern_strength": 0.85,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "variantes": {
+  "l": "pied",
+  "0": "barre"
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "family": "Brumell",
+ "brief": "Pour un hôtel de luxe à Londres : site web (titres et textes). Ton : classique, discret, British. Signatures : 1) empattements bracketed du style baroque anglais (Caslon, Baskerville) ; 2) R à queue et g à deux étages ; 3) esperluette de la base. Base serif : je m'en écarte par des empattements plus fins et plus fermes à la manière londonienne.",
+ "usage": "texte",
+ "mots": [
+  "Maison Hôtel Ashby",
+  "Chambre avec vue sur le parc"
+ ],
+ "base_de": "serif",
+ "recipes": "brumell_recettes",
+ "xh": 530,
+ "cap": 716,
+ "asc": 716,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.08,
+ "w_ref": 88,
+ "weights": {
+  "300": 62,
+  "400": 88,
+  "500": 108,
+  "600": 128,
+  "700": 150,
+  "800": 172
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "spacing": 1.0,
+ "hair0": 11.0,
+ "hair_k": 0.055,
+ "hair_cap": 1.06,
+ "serif0": 30.0,
+ "serif_k": 0.18,
+ "ball0": 14.0,
+ "ball_k": 0.4,
+ "stress": 2.0,
+ "roundness": 0.68,
+ "kern_open": true,
+ "roundness_uc": 0.61,
+ "kern_floor": 0.05,
+ "spacing_mode": "optique",
+ "sb_depth": 0.15,
+ "kern_strength": 0.8,
+ "sb_overhang": 1.0,
+ "sb_depth_fig": 0.55,
+ "contrast": true,
+ "variantes": {
+  "R": "queue",
+  "g": "deux-etages"
+ },
+ "width": 1.06
+}

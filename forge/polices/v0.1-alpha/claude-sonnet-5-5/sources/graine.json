@@ -1,0 +1,54 @@
+{
+ "family": "Graine",
+ "brief": "Pour une épicerie bio (prix, titres, fiches produits du site ; titres ET paragraphes, donc très lisible). Ton : chaleureux, naturel, clair. Signatures : 1) tête des fûts du bas de casse coupée en coin de plume (b d h i j k l m n p r, t) : lecture de la ligne facilitée ; 2) points, virgule et tréma en graines, ellipses penchées de 35° ; 3) l à pied, I à empattements, 0 barré, chiffres tabulaires pour les prix (lisibilité). Base sans : j'en garde le trait constant et j'ajoute le coin de plume et la graine.",
+ "usage": "texte",
+ "mots": [
+  "Épicerie bio",
+  "Pain au levain 4,50 € — Lentilles vertes 3,20 €/kg"
+ ],
+ "base_de": "sans",
+ "recipes": "graine_recettes",
+ "xh": 520,
+ "cap": 700,
+ "asc": 740,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.08,
+ "squareness": 0.63,
+ "squareness_uc": 0.6,
+ "w_ref": 58,
+ "weights": {
+  "100": 24,
+  "250": 48,
+  "400": 72,
+  "550": 96,
+  "700": 120
+ },
+ "default_wght": 400,
+ "slant_max": 12,
+ "spacing": 1.04,
+ "dot": 1.15,
+ "taper": 0.0,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.5,
+ "sb_stem": [
+  76,
+  58
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "tabular_figures": true,
+ "variantes": {
+  "l": "pied",
+  "I": "empattements",
+  "0": "barre",
+  "a": "deux-etages",
+  "y": "queue-courbe"
+ }
+}
