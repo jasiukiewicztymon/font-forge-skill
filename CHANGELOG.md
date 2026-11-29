@@ -1,16 +1,40 @@
 # Journal des versions
 
-## Non publié
+## v0.2-alpha — 2026-11-29
 
-- **Skill generate-font** : cadrer la direction artistique avant de dessiner (description détaillée vérifiée, fiche à
-  compléter ou brainstorming guidé ; une question par ambiguïté ; l'outil, l'effet et les lettres-clés montrés ;
-  « aller loin » ; une fiche DA par police, aussi sans personne pour répondre), avec trois cas d'essai.
-- **`forge/nuancier.py`** : esquisses de directions pour un projet, avec ses mots (neuf univers, directions sur
-  mesure) ; `nuancier.py variantes` : les formes au choix de chaque lettre.
-- **Règles de dessin 35 et 36** : un pochoir a un pont par contre-forme, large ; un geste appuyé n'est pas une forme
-  par défaut.
-- **Polices** : `forge/polices/v0.1-alpha/` — le prompt de sept briefs confié à trois modèles (21 polices, sources,
-  comptes rendus, `JOURNAL.md`) ; Crampon et Estampe (Opus) retouchées après retour.
+Le cadrage de la direction artistique avant de dessiner, et les premières polices faites par trois modèles sur un même
+prompt. Le moteur et les bases n'ont pas changé depuis la v0.1-alpha.
+
+### Les skills (`skills/`)
+
+- **generate-font** (nouveau) : trouver avec la personne la direction artistique précise avant de dessiner. Trois
+  entrées : une description détaillée qu'on vérifie, une fiche à compléter, ou un brainstorming guidé quand on ne
+  sait pas encore ce qu'on veut. Une question par ambiguïté quand un projet admet plusieurs DA (« Londres, à
+  l'époque », « rock années 80 », « japonais »), l'outil et l'effet, les lettres-clés montrées (le 1, a, g, 0, R…),
+  « aller loin » pour que les polices se ressemblent le moins possible, une fiche DA par police — écrite par le
+  modèle lui-même quand personne ne répond. Gabarit de fiche, lexique des univers et des formes, trois cas d'essai.
+- **font-forge** renvoie vers generate-font ; sans personne pour répondre, une fiche DA par police, et des polices
+  d'une même demande qui diffèrent par la base ou par deux signatures.
+- **font-forge-drawing-rules**, **font-forge-qa** : règles 35 (un pochoir : un pont par contre-forme, large) et 36
+  (un geste appuyé se dose : ce n'est pas une forme par défaut), et les retours qui les ont fait naître.
+
+### La forge (`forge/`)
+
+- **`nuancier.py`** (nouveau) : esquisses de directions pour un projet, avec ses mots — une base, des réglages et des
+  formes de lettres, dessinés depuis les recettes en quelques secondes, et ce qui se dessinera ensuite. Neuf univers
+  (rock, moto, tech, bio, luxe, londres, japon, enfance, institution) et des directions sur mesure.
+  `nuancier.py variantes` : les formes au choix de chaque lettre, dans la direction retenue.
+- Guide 10 : la planche avant / après passe par `planche_construites.py` (le guide citait un script qui n'existait pas).
+
+### Les polices (`forge/polices/`)
+
+- `alpha-test/` : les six polices d'essai du développement (Arpent, Faste, Sillage Texte, Sillage Titre, Encre,
+  Roseau), faites avec plusieurs modèles, quittent `v0.1-alpha/<modèle>/`.
+- `v0.1-alpha/<modèle>/` : le prompt de sept briefs confié tel quel à trois modèles avec les skills de la v0.1-alpha —
+  21 polices LIVRABLE, leurs sources, un compte rendu par modèle, `JOURNAL.md` (comment elles ont été faites) et
+  `comparaison.png`. Crampon et Estampe (Opus) retouchées après le retour de l'auteur : pochoir à une ouverture par
+  contre-forme, large et désaxée ; jambes posées à plat, la vague en variante.
+- La release joint désormais l'archive de toutes les polices (`forge/polices/`) et celle des skills.
 
 ## v0.1-alpha — 2026-11-29
 
@@ -38,8 +62,6 @@ Première version publiée. Alpha : la démarche et les contrôles tiennent, les
 
 ### Les polices (`forge/polices/`)
 
-- `alpha-test/` : Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau, des essais faits pendant le
-  développement, par plusieurs modèles.
-- `v0.1-alpha/<modèle>/` : un même prompt de sept briefs (festival rock, motocross, studio web, magasin bio, hôtel
-  londonien, restaurant de sushi, la police du projet) confié à trois modèles avec les skills de cette version :
-  21 polices livrables, leurs sources et un compte rendu par modèle (`forge/polices/README.md`).
+- Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau : les essais faits pendant le développement. Dans cette
+  version, elles sont rangées sous `v0.1-alpha/claude-fable-5-2/` ; la v0.2-alpha les déplace dans `alpha-test/`
+  (elles ont été faites avec plusieurs modèles).

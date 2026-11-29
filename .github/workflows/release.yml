@@ -2,8 +2,8 @@
 #  - un tag v… poussé : la release est créée ;
 #  - une release publiée depuis l'interface GitHub : les pièces y sont jointes, et ses notes
 #    remplies si elles sont vides.
-# Notes : la section du tag dans CHANGELOG.md. Pièces jointes : les trois skills, et les polices de la
-# version (forge/polices/<tag>/, rangées par modèle) quand ce dossier existe.
+# Notes : la section du tag dans CHANGELOG.md. Pièces jointes : les skills, et toutes les polices
+# (forge/polices/ : par version et par modèle, avec leurs sources, comptes rendus et journaux).
 name: release
 
 on:
@@ -41,14 +41,8 @@ jobs:
       - name: Archives
         run: |
           zip -r "font-forge-skills-$TAG.zip" skills
-          PIECES="font-forge-skills-$TAG.zip"
-          if [ -d "forge/polices/$TAG" ]; then
-            (cd forge/polices && zip -r "../../font-forge-polices-$TAG.zip" "$TAG")
-            PIECES="font-forge-polices-$TAG.zip $PIECES"
-          else
-            echo "::notice::forge/polices/$TAG n'existe pas : pas d'archive de polices"
-          fi
-          echo "PIECES=$PIECES" >> "$GITHUB_ENV"
+          (cd forge && zip -r "../font-forge-polices-$TAG.zip" polices)
+          echo "PIECES=font-forge-polices-$TAG.zip font-forge-skills-$TAG.zip" >> "$GITHUB_ENV"
 
       - name: Release
         run: |

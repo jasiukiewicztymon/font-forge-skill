@@ -52,10 +52,10 @@ Les polices construites sont rangées par version de la forge, puis par modèle 
 
 ## Versions
 
-La version courante est **v0.1 alpha** (`VERSION`, `CHANGELOG.md`). Chaque version publiée est un tag Git `v…` ;
+La version courante est **v0.2 alpha** (`VERSION`, `CHANGELOG.md`). Chaque version publiée est un tag Git `v…` ;
 pousser le tag (ou publier la release depuis l'interface GitHub) déclenche `.github/workflows/release.yml`, qui
-remplit les notes depuis `CHANGELOG.md` et joint l'archive des skills, et celle des polices de la version quand
-`forge/polices/<version>/` existe.
+remplit les notes depuis `CHANGELOG.md` et joint l'archive des skills et celle de toutes les polices (`forge/polices/`,
+avec leurs journaux et leurs sources).
 
 ## Fichiers tiers
 

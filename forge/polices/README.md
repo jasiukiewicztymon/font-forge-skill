@@ -70,4 +70,4 @@ par un dessin lettre à lettre ; Larsen et Crampon (Sonnet) sont proches l'une d
   version-là. `alpha-test/` ne reçoit plus rien.
 - **Les fichiers gardent leur nom** : `<Famille>[axes].ttf` et `.woff2`, tels que `build.py` les produit.
 - `mk_atelier.py` montre les polices du dossier écrit dans sa constante `DOSSIER` : change-la quand une version
-  devient la référence. Le workflow de release joint l'archive de `polices/<version>/` quand ce dossier existe.
+  devient la référence. Le workflow de release joint l'archive de tout ce dossier (`polices/`) à chaque version publiée.
