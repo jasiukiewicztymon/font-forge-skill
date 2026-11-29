@@ -239,3 +239,8 @@ Fichier : `forge/out_enclume/Enclume[wght].ttf`
   (environ 60 u au lieu de 28 à 400, 82 au lieu de 39 à 800) ; arches de n h m r : 0,30 × fût + 14. LIVRABLE,
   33 lettres redessinées. Reste faible : le r se lit encore un peu « ı' » à 400 ; la contre-forme du bas du 8 et du
   B reste fermée. Règle 35 des règles de dessin.
+- **Crampon, second retour** — « désaxer la coupure du centre dans le o, O, Q, 8 ». Le pont quitte l'axe : en haut à
+  droite, vers 1 h, à la même place pour minuscules, capitales et chiffres (o O Q 0 9, 6 retourné, l'œil du haut du 8),
+  bords parallèles le long de la normale à la courbe : avec la pente de 12°, il file dans le sens du mouvement. Pas
+  dans le coin à 45° : au plus gras, la coupe y laissait une écharde. Exceptions : œ et @, soudés à droite, ont leur
+  pont en miroir vers 11 h ; Œ le rapproche de l'axe. LIVRABLE, aucune dent.

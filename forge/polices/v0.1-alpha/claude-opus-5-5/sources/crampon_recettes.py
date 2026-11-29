@@ -101,17 +101,61 @@ class CGlyph(Glyph):
         return self.seg((x0, y), (x1, y), w, self.cutat((x0, y)) if 'l' in free else 'v',
                         self.cutat((x1, y)) if 'r' in free else 'v', hide)
 
-    def ring(self, cx, cy, rx, ry, w, k, pochoir=True, pont='haut'):
-        """SIGNATURE « POCHOIR » : un anneau est ouvert par UN seul pont, en haut (pont='haut') ou en bas, large de
-        gp (une fonction linéaire du trait). L'anneau devient un seul trait, qui finit des deux côtés du pont par une
-        coupe perpendiculaire à sa courbe. Deux ponts coupaient la lettre en deux moitiés : trop de coupures."""
+    def ring(self, cx, cy, rx, ry, w, k, pochoir=True, pont=None, xp=None):
+        """SIGNATURE « POCHOIR » : un anneau est ouvert par UN seul pont, large de gp (une fonction linéaire du trait),
+        posé HORS DE L'AXE, en haut à droite (vers 1 h sur un cadran) : son milieu est à X_PONT du demi-axe à droite du
+        centre, là où le toit commence à tourner. Les deux bords du pont sont parallèles : tous deux suivent la normale
+        à la courbe au milieu du pont, ce qui les penche un peu vers la droite, comme les coupes de vitesse. Plus loin,
+        dans le coin même du rond carré, le virage est trop serré en gras : la coupe oblique y faisait des cornes.
+        pont='bas' pour une lettre retournée (6 = 9) : le pont revient en haut à droite après le retournement.
+        xp = la place du pont pour une contre-forme SOUDÉE à droite (le fût du E de Œ, le e de œ, le fût du a de @), une
+        constante par lettre (une place qui changerait avec la graisse ne s'interpolerait plus) : entre le pont et la
+        soudure, il reste au moins un trait, pas un éclat. Œ : plus près de l'axe (0,15). œ et @ n'ont pas cette place
+        à droite dès les graisses moyennes : leur pont passe en miroir, en haut à gauche (−0,45, vers 11 h)."""
         gp = self.C.gp
         if not pochoir: return super().ring(cx, cy, rx, ry, w, k)
-        if pont == 'haut':
-            a_l = ang_x(cx, cy, rx, ry, k, cx-gp/2, 90.0, 179.0); a_r = ang_x(cx, cy, rx, ry, k, cx+gp/2, 1.0, 90.0)
-            return self.stroke(self.sk().arc(cx, cy, rx, ry, a_l, a_r+360.0, k), w)
-        a_l = ang_x(cx, cy, rx, ry, k, cx-gp/2, 181.0, 270.0); a_r = ang_x(cx, cy, rx, ry, k, cx+gp/2, 270.0, 359.0)
-        return self.stroke(self.sk().arc(cx, cy, rx, ry, a_r-360.0, a_l, k), w)
+        if pont == 'bas':                                            # lettre retournée (6 = 9) : bas gauche avant le retournement
+            a_c = ang_x(cx, cy, rx, ry, k, cx-X_PONT*rx, 180.1, 269.9)
+        else:
+            xp = X_PONT if xp is None else xp
+            a_c = ang_x(cx, cy, rx, ry, k, cx+xp*rx, 0.1, 89.9) if xp > 0 else ang_x(cx, cy, rx, ry, k, cx+xp*rx, 90.1, 179.9)
+        Pc, T = ring_point(cx, cy, rx, ry, k, a_c)                  # milieu du pont et tangente (sens des angles croissants)
+        N = (-T[1], T[0])                                            # la normale : la direction des deux bords
+        E1, E0 = add(Pc, mul(T, gp/2)), sub(Pc, mul(T, gp/2))       # où chaque bord croise l'axe du trait
+        a1 = ang_ligne(cx, cy, rx, ry, k, E1, N, a_c, a_c+80.0)     # le trait repart après le pont...
+        a0 = ang_ligne(cx, cy, rx, ry, k, E0, N, a_c-80.0, a_c)     # ... fait le tour et revient avant lui
+        # Une coupe imposée demande un bout DROIT : l'arc s'arrête avant chaque bord et finit par un segment tangent
+        # jusqu'au bord. Le segment doit porter TOUTE la coupe : si les bords de l'arc (dedans et dehors) atteignent
+        # déjà la ligne de coupe, ils la dépassent en écharde.
+        # - Du côté du milieu du toit, le segment part toujours du sommet (90°, ou 270° pour une lettre retournée) : le
+        #   toit est presque plat jusqu'au pont (moins de 4 u d'écart), et toutes les graisses ont ainsi les mêmes
+        #   morceaux de courbe (le moteur coupe un arc à chaque quart de tour).
+        # - De l'autre côté, l'arc recule juste assez (un angle trouvé par dichotomie, qui varie sans à-coup avec la
+        #   graisse : la police s'interpole fidèlement) pour que ses deux bords restent du bon côté de la ligne.
+        def marge(E, a_edge, sgn, dlt):
+            keep = 1.0 if cross(N, sub(ring_point(cx, cy, rx, ry, k, a_edge+sgn*15.0)[0], E)) > 0 else -1.0
+            Pq, Tq = ring_point(cx, cy, rx, ry, k, a_edge+sgn*dlt); Lq = (-Tq[1], Tq[0])
+            return min(keep*cross(N, sub(add(Pq, mul(Lq, e*w/2)), E)) for e in (1, -1))-3.0
+
+        def recul(E, a_edge, sgn):
+            lo, hi = 2.0, 40.0
+            if marge(E, a_edge, sgn, lo) >= 0: return a_edge+sgn*lo
+            for _ in range(40):
+                m = (lo+hi)/2
+                if marge(E, a_edge, sgn, m) >= 0: hi = m
+                else: lo = m
+            return a_edge+sgn*hi
+        sommet = 270.5 if pont == 'bas' else 90.5
+        if a_c < sommet:                           # pont à droite du sommet : le bord 1 est du côté du sommet
+            b1, b0 = sommet, recul(E0, a0, -1)
+        else:                                      # pont à gauche du sommet (œ @) : c'est le bord 0
+            b1, b0 = recul(E1, a1, 1), sommet-0.0
+        P1, T1 = ring_point(cx, cy, rx, ry, k, b1); P0, T0 = ring_point(cx, cy, rx, ry, k, b0)
+        S1 = sub(P1, mul(T1, cross(N, sub(P1, E1))/cross(N, T1)))
+        S0 = sub(P0, mul(T0, cross(N, sub(P0, E0))/cross(N, T0)))
+        sk = self.sk(); sk.move(*S1); sk.line(*P1); sk.arc(cx, cy, rx, ry, b1, b0+360.0, k); sk.line(*S0)
+        fd = lambda P: (self.f(P), unit(sub(self.f(add(P, N)), self.f(P))))
+        return self.stroke(sk, w, fd(S1), fd(S0))
 
     def spot(self, cx, cy, l, h):
         """Point : un parallélogramme (barre très courte, deux coupes de vitesse)."""
@@ -171,6 +215,26 @@ class CGlyph(Glyph):
             es = [_diag_geom(B, a0, T, a1, w, u) for B, a0, T, a1 in geo]
             for j in range(1, n-1): Fw[j] = max(es[j-1][3], es[j][2])
         return geo, Fw
+
+
+X_PONT = 0.45       # POCHOIR : le milieu du pont d'une contre-forme, à 0,45 du demi-axe à droite du centre (vers 1 h)
+
+
+def ring_point(cx, cy, rx, ry, k, a):
+    """Point du rond carré à l'angle a et sa tangente unitaire (dans le sens des angles croissants)."""
+    Q = super_arc(cx, cy, rx, ry, k, a-10.0, a)[-1]
+    return Q[3], unit(sub(Q[3], Q[2]))
+
+
+def ang_ligne(cx, cy, rx, ry, k, P0, d, lo, hi):
+    """Angle (entre lo et hi) où le rond carré croise la droite passant par P0 de direction d."""
+    side = lambda a: cross(d, sub(ring_point(cx, cy, rx, ry, k, a)[0], P0))
+    s_lo = side(lo)
+    for _ in range(60):
+        m = (lo+hi)/2
+        if (side(m) > 0) == (s_lo > 0): lo = m
+        else: hi = m
+    return (lo+hi)/2
 
 
 def ang_x(cx, cy, rx, ry, k, x, lo, hi):
@@ -359,7 +423,7 @@ def build_glyphs(C):
         g.bar(x0+w+C.gp, xr, yb_e, w, hide='1')                  # POCHOIR : la barre quitte le flanc gauche d'un pont
         C.apertures['bouche du '+name] = (yb_e-w/2)-(bot+w/2)
     g = G('e', 0x65, sb=('R', 0.6), ax=We/2); e_shape(g, 0.0, 'e')
-    g = G('oe', 0x153, sb=('R', 0.6)); g.ring(Wo/2, cy, rx_o, ry, w, k); e_shape(g, Wo-w, 'œ')
+    g = G('oe', 0x153, sb=('R', 0.6)); g.ring(Wo/2, cy, rx_o, ry, w, k, xp=-X_PONT); e_shape(g, Wo-w, 'œ')
 
     # --- s : deux demi-rondes reliées par une épine, bras à plat aux deux bouts.
     def s_shape(g, top_, bot_, Wtot, s, kk, tilt):
@@ -499,8 +563,8 @@ def build_glyphs(C):
         if 't' in arms: g.arm(x_s, Wn_-0.5*W*tc, yt, W, 'r', hide='0')        # son pied détaché le faisait lire « I_ »
         if 'm' in arms: g.arm(x_p, 0.90*Wn_-0.5*W*tc, yE, W, 'r')
         if 'b' in arms: g.arm(x_s, Wn_-0.5*W*tc, yb, W, 'r', hide='0')
-    g = G('OE', 0x152, 'uc', ('R', 0.4)); g.ring(WO/2, cyc, rx_O, ryc, W, kc)
     xo = WO-W; We_ = xo+0.92*WE
+    g = G('OE', 0x152, 'uc', ('R', 0.4)); g.ring(WO/2, cyc, rx_O, ryc, W, kc, xp=0.15)
     g.stem(xo+W/2, 0, CAP, W)
     for yy, xx in ((yt, We_), (yE, xo+0.82*WE), (yb, We_)): g.arm(xo+W/2, xx-0.5*W*tc, yy, W, 'r', hide='0')
 
@@ -657,12 +721,12 @@ def build_glyphs(C):
     ry9 = 0.3025*(topc-yb)                # la ronde occupe 60,5 % du squelette à TOUTES les graisses : la place qu'elle a au plus gras
     cy9 = topc-ry9; ryh = 0.22*CAP+0.2*W; rxh = 0.50*(W9-W)
 
-    def nine(g, pont='haut'):
+    def nine(g, pont=None):
         g.ring(W9/2, cy9, (W9-W)/2, ry9, W, kc, pont=pont)
         g.path([('M', W9-W/2, cy9), ('L', W9-W/2, yb+ryh), ('A', W9-W/2-rxh, yb+ryh, rxh, ryh, 0, -90)], W,
                t1=0.07*W9+0.5*W*tc, hide='0')
     g = fig('nine', 0x39, ('R', 'R')); nine(g)
-    g = fig('six', 0x36, ('R', 'R')); g.pre = lambda q: (W9-q[0], CAP-q[1]); nine(g, 'bas')   # retourné : le pont revient en haut
+    g = fig('six', 0x36, ('R', 'R')); g.pre = lambda q: (W9-q[0], CAP-q[1]); nine(g, 'bas')   # retourné : le pont revient en haut à droite
 
     # 7 : barre + diagonale ; le bout de la barre suit le bord de la diagonale.
     W7 = wid('7', 1)
@@ -760,7 +824,7 @@ def build_glyphs(C):
     r2x = 0.09*(WO-W)+0.62*w; xsa = Wat-w/2-2*r2x
     rya_ = 0.24*(hat-bat)-w/2; rxa_ = 0.5*(xsa-1.5*w-(0.30*(WO-W)-0.40*w))
     g = pun('at', 0x40, (0.6, 0.6))
-    g.ring(xsa-rxa_, cya, rxa_, rya_, w, kc)
+    g.ring(xsa-rxa_, cya, rxa_, rya_, w, kc, xp=-X_PONT)
     g.path([('M', xsa, cya+rya_+0.25*w), ('L', xsa, cya), ('A', xsa+r2x, cya, r2x, 0.80*rya_, 180, 360, KC),
             ('A', 0.5*Wat, cya, Rxa, Rya, 0, 270, kc)], w, t1=0.5*Wat+0.42*Rxa, c0='h')
     # & : un seul geste (signes.py) — la jambe part du pied, entre tangente dans la boucle du haut, en sort par la

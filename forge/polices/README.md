@@ -52,7 +52,7 @@ livrables sur 7 au premier passage, 4 après une relance (« termine les autres 
 donnait une piste par police tirée de ses propres diagnostics.
 
 Retouches après le retour de l'auteur (détail dans `claude-opus-5-5/RAPPORT.md`, version d'origine dans l'historique
-Git) : Crampon (pochoir : une ouverture par contre-forme, plus large, un pont au plus par lettre) et Estampe
+Git) : Crampon (pochoir : une ouverture par contre-forme, plus large, désaxée vers 1 h, un pont au plus par lettre) et Estampe
 (jambes posées à plat, la vague en variante).
 
 Ce que les contrôles ne voient pas : une police LIVRABLE peut rester très proche de sa base, ou répondre mal au brief.
