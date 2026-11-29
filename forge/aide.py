@@ -328,8 +328,9 @@ def accueil():
                 print(f"  guides/{f:38s} {titre}")
     print("""
 Commandes :
-  python3 nuancier.py [out.png "mots" <directions…>]   montrer des directions (pochoir, didone, pinceau…) avec les mots du
-                                           projet, pour choisir la DA avant de dessiner (skill generate-font)
+  python3 nuancier.py [univers | out.png "mots" <univers[:direction]…>]   esquisser 3-4 directions pour un projet, avec ses
+                                           mots (rock, moto, tech, bio, luxe, londres, japon… ou nom=base:clé=valeur)
+  python3 nuancier.py variantes out.png <direction>   les formes au choix de chaque lettre (a g y l I 0 7 t R 4 1)
   python3 nouveau.py                       les bases, puis : python3 nouveau.py <base> "Nom"
   python3 faire.py <style.json> [--comparer]   style + contrôles + identité + construction + épreuves + page d'essai
                                            (--comparer : la page d'essai montre aussi les polices de la forge)

@@ -81,7 +81,7 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 
 | Besoin | Lire |
 |---|---|
-| cadrer la direction artistique : questions à poser, fiche DA, plusieurs DA possibles, plusieurs polices d'un coup | skill **generate-font** ; `python3 nuancier.py` montre des directions avec les mots du projet |
+| cadrer la direction artistique : questions à poser, fiche DA, plusieurs DA possibles, plusieurs polices d'un coup | skill **generate-font** ; `python3 nuancier.py` esquisse des directions pour le projet, avec ses mots, et `nuancier.py variantes` les formes au choix de chaque lettre |
 | la démarche en détail, travailler sans personne pour répondre | `guides/01-demarche.md` |
 | brief, nom, police de référence (« comme X, mais… »), écriture ou culture citée | `guides/02-brief-et-reference.md` |
 | une police libre du même genre à étudier (structure, proportions, espacement) | `python3 inspiration.py`, `guides/11-polices-d-inspiration.md` |
@@ -127,7 +127,7 @@ Lis le guide de l'étape où tu es, pas tous les guides d'avance.
 
 ## 4. Sans personne pour répondre, ou avec un petit modèle
 
-- Écris d'abord la fiche DA de chaque police (skill generate-font, § 9) : la DA choisie et celles écartées, la base,
+- Écris d'abord la fiche DA de chaque police (skill generate-font, § 10) : la DA choisie et celles écartées, la base,
   3 à 5 signatures AVEC les lettres qu'elles touchent. Une signature sans liste de lettres n'est pas décidée. Mets les
   fiches en tête du compte rendu, et avance.
 - Plusieurs polices d'un coup : deux polices diffèrent par la base OU par deux signatures fortes. Ne reprends pas une

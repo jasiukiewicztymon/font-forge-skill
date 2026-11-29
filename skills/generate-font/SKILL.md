@@ -25,7 +25,7 @@ une décision de dessin.
 | une phrase, un nom de projet, ou « je ne sais pas trop » | **C. Brainstorming guidé** (§ 5) |
 
 Si tu hésites, demande-le en une question, avec ces trois réponses, et recommande celle qui colle à la demande.
-Personne pour répondre (agent, essai, tâche de fond) : § 9.
+Personne pour répondre (agent, essai, tâche de fond) : § 10.
 
 ## 2. Comment poser les questions
 
@@ -59,8 +59,9 @@ Donne la fiche courte ci-dessous, à recopier et compléter ; un « ? » veut di
 4. Trois adjectifs pour la personnalité :
 5. Époque, lieu, culture ou univers à évoquer :
 6. Des polices, logos ou lettrages que tu aimes — et un que tu n'aimes pas :
-7. Plutôt : géométrique / technique / à empattements / au pinceau / à la plume / pochoir / autre :
+7. L'outil ou l'effet : géométrique (règle et compas) / technique / à empattements / pinceau / plume / pochoir / autre :
 8. Des formes qui te tiennent à cœur (bouts ronds ou coupés, lettres larges ou étroites, contraste…) :
+   et des lettres : un 1 avec drapeau courbe, en pente, droit ou sans drapeau ; a et g à un ou deux étages ; 0 barré… :
 9. Contraintes : caractères (€ & @ …), chiffres alignés, graisses, italique, langues :
 10. Un nom pour la police (ou « propose ») :
 ```
@@ -79,32 +80,52 @@ Un tour par étape ; saute une étape dont la réponse est déjà là.
    calme ↔ énergique · léger ↔ massif · étroit ↔ large.
 3. **Les références.** Une époque, un lieu, un univers ? Une police ou un lettrage aimé ? Un qu'on déteste (souvent la
    réponse la plus utile) ? Si l'univers admet plusieurs DA, c'est le moment du § 7.
-4. **Les directions, montrées** (§ 6) : 3 ou 4 directions DIFFÉRENTES avec les mots du projet. « Laquelle est la plus
-   proche ? Qu'est-ce qu'il faudrait de plus, de moins ? »
-5. **Les formes**, 2 ou 3 questions sur ce qui distinguera la police, avec des réponses à voir :
+4. **L'outil, l'effet** : avec quoi ces lettres auraient-elles été tracées ? Géométrique, à la règle et au compas
+   (→ base sans) · plume ronde, trait constant, technique (→ sans, course) · plume à contraste, pleins et déliés
+   (→ serif) · pinceau (→ pinceau) · plume plate, calligraphie (→ calame) · marquage, pochoir, plaque (→ course,
+   course-titre) · autre (gravure, néon, tampon, découpe) : la base la plus proche, et ce qui se dessinera en plus.
+5. **Les directions, esquissées** (§ 6) : 3 ou 4 directions qui répondent toutes au projet, par des chemins
+   différents, avec ses mots. « Laquelle est la plus proche ? Qu'est-ce qu'il faudrait de plus, de moins ? »
+6. **Les formes**, 2 ou 3 questions sur ce qui distinguera la police, avec des réponses à voir :
    bouts (coupés droit · en biais · arrondis · en pointe · en boule), rondes (rondes · carrées · brisées en pointe),
-   contraste (aucun · doux · fort), largeur, points (ronds · carrés · losanges), a et g (un ou deux étages).
-6. **Les contraintes** : caractères, chiffres alignés, graisses, pente, langues, et les mots exacts du projet.
-7. **Le nom** : propose 3 noms à toi (jamais celui du client, d'une marque ou d'une police existante).
+   contraste (aucun · doux · fort), largeur, points (ronds · carrés · losanges).
+7. **Les lettres-clés**, montrées dans la direction choisie : `python3 nuancier.py variantes out.png <direction>`
+   dessine chaque lettre qui a plusieurs formes (a, g, y, l, I, 0, 7, t, R, 4, 1), ses formes côte à côte. Pose-les
+   en trois questions au plus : le caractère (a, g, y) ; la lisibilité (l, I, 1, 0 — obligatoire pour du texte) ;
+   les détails (t, R, 4, 7). Une forme voulue qui n'est pas sur la planche (un 1 sans drapeau, un drapeau courbe
+   dans une linéale, un Q à queue détachée) n'est pas refusée : elle devient une SIGNATURE à dessiner, notée dans la
+   fiche avec les lettres qu'elle touche.
+8. **Les contraintes** : caractères, chiffres alignés, graisses, pente, langues, et les mots exacts du projet.
+9. **Le nom** : propose 3 noms à toi (jamais celui du client, d'une marque ou d'une police existante).
 
 Puis la fiche complète (`fiche-da.md`), résumée en 8 lignes, et « je pars là-dessus ? ».
 
 Quand la personne ne sait pas : ne la laisse jamais devant une question vide. Recommande, montre, et fais réagir.
 « Je ne sais pas » à deux questions de suite : propose une DA complète, montre-la, et demande ce qui ne va pas.
 
-## 6. Montrer des directions
+## 6. Montrer des directions : des esquisses pour CE projet
 
-Depuis le dossier `forge/` :
+Le nuancier ne montre pas des polices finies d'autres projets : il ESQUISSE des directions pour celui-ci, avec ses
+mots. Une esquisse est une base de la forge, des réglages (contraste, largeur, hauteur d'x, rondeur, angle du bec,
+coupes, pente) et des formes de lettres, dessinée depuis les recettes en quelques secondes. Depuis le dossier `forge/` :
 
 ```bash
-python3 nuancier.py                                                  # les directions disponibles
-python3 nuancier.py out_<projet>/pistes.png "Les mots du projet" pochoir didone pinceau-japonais
+python3 nuancier.py                                       # les univers (rock, moto, tech, bio, luxe, londres, japon…)
+python3 nuancier.py bio                                   # les directions d'un univers : réglages, et ce qui se dessinera
+python3 nuancier.py out_<projet>/pistes.png "Pommes bio 3,90 €" bio                     # tout l'univers
+python3 nuancier.py out_<projet>/pistes.png "Pommes bio 3,90 €" bio:marche bio:epicerie \
+        "verger=sans:squareness=0.6,xh=540,a=deux-etages,g=deux-etages"                 # + une direction sur mesure
+python3 nuancier.py variantes out_<projet>/lettres.png bio:marche                        # les formes de chaque lettre
 ```
 
-Chaque direction (géométrique, ronde, égyptienne, technique, chanfrein, titrage penché, pochoir, didone, garalde,
-pinceau, pinceau japonais, calame, anguleux) est montrée par une police déjà construite, avec les mots du projet.
-Choisis 3 ou 4 directions **différentes**, pas trois variantes de la même. Montre l'image, nomme chaque piste par sa
-lettre et une phrase, recommande-en une. Ce sont des repères : la police qu'on dessinera s'en écartera.
+- **Compose les directions pour la DA**, ne te contente pas de l'univers le plus proche : pars des presets, change un
+  réglage, ajoute une direction sur mesure (`nom=base:clé=valeur,…` ; les clés : `python3 aide.py reglages
+  <style de la base>.json`, les lettres à variantes, `pente`). Les 3 ou 4 directions répondent TOUTES au brief, par
+  des chemins différents : pas trois variantes d'une même idée, et pas une direction hors sujet pour faire nombre.
+- **Chaque esquisse dit ce qui se dessinera ensuite** (« à dessiner ensuite : pochoir à pont désaxé… ») : l'esquisse
+  montre la texture et l'allure, les signatures feront la police. Dis-le à la personne.
+- Montre l'image, nomme chaque piste par sa lettre et une phrase, recommande-en une. Demande ce qu'il faudrait de
+  plus, de moins, et refais une planche avec ses mots à elle si besoin.
 
 Quand la DA est choisie et la base créée, on peut aller plus loin : 2 à 4 esquisses de la police elle-même sur
 quelques lettres (`n a e g R k` et un mot, skill font-forge, guide 03 § 2), et le choix de la personne.
@@ -134,7 +155,23 @@ ta recommandation en premier. Exemple :
 
 Le `lexique.md` donne ces choix pour les univers fréquents.
 
-## 8. Plusieurs polices dans une même demande
+## 8. Aller loin : une police qui ne ressemble à aucune autre
+
+LIVRABLE ne veut pas dire singulière. Une police prudente ressemble à sa base, et à la police voisine si plusieurs
+sont faites d'un coup. Le cadrage pousse dans l'autre sens :
+
+- **Une idée forte par police**, qui touche toute la famille et se voit à trois mètres : un pochoir, des rondes
+  brisées en ogive, des pans coupés partout, des empattements en enclume, un contraste extrême. Puis on la pousse
+  jusqu'au bout de ce qui reste lisible pour l'usage : le pochoir aux ponts désaxés plutôt que centrés, l'ogive aussi
+  dans les capitales et les chiffres, les pans coupés jusque dans le point.
+- **Dans chaque question de formes, une réponse audacieuse** à côté des réponses sages, décrite honnêtement (ce
+  qu'elle apporte, ce qu'elle coûte en lisibilité). Si la personne hésite, montre les deux.
+- **Contre les polices existantes** : compare la direction retenue aux polices déjà faites par la forge (dossier
+  `forge/polices/`) et à la base. Si on pourrait les confondre, il manque une signature.
+- **Sans personne pour répondre**, prends la version poussée de l'idée, sauf si le brief demande de la sobriété
+  (texte long, institution) ; même alors, une signature au moins se voit.
+
+## 9. Plusieurs polices dans une même demande
 
 - **Une fiche par police.** Regroupe les questions : un tour peut couvrir toutes les polices (une question par police
   au plus par tour), en commençant par celles dont la DA est la plus ouverte.
@@ -144,7 +181,7 @@ Le `lexique.md` donne ces choix pour les univers fréquents.
 - Après la construction, une planche commune (`planche_construites.py` avec la même ligne) montre si elles se
   ressemblent trop.
 
-## 9. Sans personne pour répondre (agent, essai, petit modèle)
+## 10. Sans personne pour répondre (agent, essai, petit modèle)
 
 Ne saute pas ce skill : réponds toi-même aux questions, par écrit, avant de dessiner.
 
@@ -153,10 +190,10 @@ Ne saute pas ce skill : réponds toi-même aux questions, par écrit, avant de d
 - La fiche n'est **précise** que si elle nomme : la base, 3 à 5 signatures avec les lettres qu'elles touchent, deux ou
   trois réglages chiffrés (largeur, hauteur d'x, contraste, graisses), une chose à éviter. Une signature sans liste de
   lettres n'est pas encore une décision.
-- Plusieurs polices : le § 8 s'applique, la comparaison des fiches est écrite.
+- Aller loin (§ 8) et plusieurs polices (§ 9) s'appliquent : la comparaison des fiches est écrite.
 - Les fiches vont en tête du compte rendu (« Lecture du brief »).
 
-## 10. Passer à la forge
+## 11. Passer à la forge
 
 Fiche validée : suis le skill **font-forge** (ou `skills/font-forge/SKILL.md`), étape 2. La fiche remplit le style :
 
@@ -166,7 +203,8 @@ Fiche validée : suis le skill **font-forge** (ou `skills/font-forge/SKILL.md`),
 | usage | `"usage": "texte"` ou `"titrage"` |
 | mots | `"mots"` |
 | personnalité, signatures, base et écart | `"brief"` (gabarit du guide 02) |
-| formes à variantes (a, g, y, l, I, 0, 7, t, R, 4, 1) | `"variantes"` |
+| formes de lettres choisies sur la planche des variantes (a, g, y, l, I, 0, 7, t, R, 4, 1) | `"variantes"` ; une forme hors planche est une signature à dessiner |
+| réglages de l'esquisse retenue (contraste, largeur, hauteur d'x…) | les mêmes clés dans le style : c'est le point de départ |
 | chiffres alignés (prix, horaires, tableaux) | `"tabular_figures": true` |
 | graisses, pente | `"weights"`, `"default_wght"` ; la pente existe sur les bases sans et course-titre |
 

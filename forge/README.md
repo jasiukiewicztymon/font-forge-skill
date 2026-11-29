@@ -762,9 +762,13 @@ ont fini LIVRABLE, mais LIVRABLE ne dit pas si la police répond au brief :
   à compléter ou guide un brainstorming, pose une question par ambiguïté, et écrit une fiche DA par police (base,
   signatures AVEC les lettres touchées, réglages, à éviter). Sans personne pour répondre, le modèle remplit la fiche
   lui-même, DA écartées comprises. Plusieurs polices d'une demande diffèrent par la base ou par deux signatures.
-- **`nuancier.py`** compose les mots du projet dans treize directions déjà dessinées (géométrique, ronde, égyptienne,
-  technique, chanfrein, titrage penché, pochoir, didone, garalde, pinceau, pinceau japonais, calame, anguleux), pour
-  montrer avant de demander.
+- **`nuancier.py`** esquisse des directions pour LE projet, avec ses mots : une base, des réglages (contraste,
+  largeur, hauteur d'x, angle du bec, pente) et des formes de lettres, dessinés depuis les recettes en quelques
+  secondes ; chaque direction dit aussi ce qui se dessinera ensuite. Neuf univers (rock, moto, tech, bio, luxe,
+  londres, japon, enfance, institution) en proposent 3 ou 4, et une direction se compose sur mesure
+  (`nom=base:clé=valeur`). `nuancier.py variantes` dessine les formes au choix de chaque lettre dans la direction
+  retenue. Une première version montrait des polices finies d'autres projets : « des styles pas du tout
+  correspondants » ; on montre maintenant des pistes pour CE projet.
 - **Deux retours de l'auteur sur ces polices** : le pochoir de Crampon avait trop de ponts, trop fins (règle 35 : un
   pont par contre-forme fermée, large) ; Estampe finissait toutes les jambes en bas à droite par une vaguelette (règle
   36 : un geste appuyé se dose, ce n'est pas une forme par défaut). Les deux polices sont retouchées : Crampon n'a plus

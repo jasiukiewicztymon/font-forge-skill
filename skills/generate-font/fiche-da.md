@@ -14,13 +14,15 @@ FICHE DA — <projet> — <nom de la police>
                      géométrique↔fait main, calme↔énergique, léger↔massif, étroit↔large
 5. Références      : <époque, lieu, culture, univers> ; aimé : <…> ; détesté : <…>
 6. DA retenue      : <le nom de la direction, une phrase> ; écartées : <les autres DA possibles et pourquoi>
-7. Outil / base    : <plume ronde, plume à contraste, pinceau, bec plat…> → base <sans | serif | course |
+                     idée forte : <l'idée qui touche toute la famille, et jusqu'où on la pousse>
+7. Outil / base    : <géométrique, plume ronde, plume à contraste, pinceau, bec plat, pochoir…> → base <sans | serif | course |
                      course-titre | pinceau | calame> ; je m'en écarte par <…>
 8. Signatures      : 1) <règle de dessin> — <lettres touchées>
                      2) <…> — <…>
                      3) <…> — <…>   (3 à 5 ; une signature sans liste de lettres n'est pas décidée)
 9. Réglages        : largeur <…> ; hauteur d'x <…> ; contraste <…> ; graisses <…> ; pente <oui / non>
-10. Formes choisies : a <un / deux étages> ; g <…> ; points <ronds / carrés / losanges> ; l, I, 1, 0 (si texte)
+10. Formes choisies : sur la planche des variantes : a <…> ; g <…> ; y <…> ; l, I, 1, 0 <…> ; t, R, 4, 7 <…> ;
+                     points <ronds / carrés / losanges> ; hors planche, à dessiner : <ex. 1 sans drapeau>
 11. Contraintes    : caractères <€ & @ …> ; chiffres alignés <oui / non> ; langues ; italique
 12. À éviter       : <le cliché du genre, la confusion de lettres, ce que la personne déteste>
 13. Nom            : <un mot à toi ; ni le client, ni une marque, ni une police existante>
@@ -39,6 +41,7 @@ FICHE DA — festival de rock années 80 — Fulgure
 5. Références      : pochettes et logos hard rock / metal des années 80. (choisi)
 6. DA retenue      : hard rock / metal — lettres anguleuses, courbes brisées en pointe.
                      Écartées : new wave (trop sage pour un festival rock), punk (pochoir, plus 77 que 80).
+                     Idée forte : l'ogive, jusque dans les capitales, les chiffres et le point.
 7. Outil / base    : bec plat qui taille les angles → base calame ; je m'en écarte par des courbes brisées en ogive
                      là où Roseau garde des courbes de calligraphie.
 8. Signatures      : 1) toute courbe fermée se brise en pointe (ogive) — o b d p q g O Q D 0 6 8 9
