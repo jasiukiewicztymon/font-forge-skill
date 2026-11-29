@@ -1,10 +1,13 @@
 """planche_construites.py — une même ligne de texte dans plusieurs polices CONSTRUITES, côte à côte.
 
     python3 planche_construites.py sortie.png "peut-être 5-3 = 2 − 4" polices/v0.1-alpha/claude-fable-5-2/A.ttf polices/v0.1-alpha/claude-fable-5-2/B.ttf ...
+    python3 planche_construites.py out_<nom>/avant-apres.png "attendre" "polices/v0.1-alpha/claude-fable-5-2/A[wght].ttf" "out_<nom>/A[wght].ttf"
 
-Pour chaque police : la ligne à la graisse par défaut, puis à la plus grasse. Le texte passe par la mise en forme
-complète (ligatures, variantes contextuelles, variantes posées après une lettre, crénage) : c'est la planche à faire
-quand ce qu'on veut montrer dépend d'une substitution — un trait d'union qui descend après une minuscule, un joint.
+Pour chaque police, dans l'ordre des arguments : la ligne à la graisse par défaut, puis à la plus grasse. Le texte passe
+par la mise en forme complète (ligatures, variantes contextuelles, variantes posées après une lettre, crénage) : c'est
+la planche à faire quand ce qu'on veut montrer dépend d'une substitution — un trait d'union qui descend après une
+minuscule, un joint. C'est aussi la planche avant / après : la police livrée d'abord, la nouvelle ensuite ; deux
+polices du même nom se distinguent par leur dossier (« claude-fable-5-2/A 400 », « out_<nom>/A 400 »).
 (planche_texte.py dessine depuis les recettes, sans construire, et n'applique pas les substitutions.)
 """
 import os, sys
@@ -17,12 +20,14 @@ def planche(sortie, texte, ttfs, corps=84):
     if not E.RAQM: print("attention : sans raqm, les substitutions ne sont pas appliquées")
     try: lab = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 20)
     except OSError: lab = ImageFont.load_default()
+    noms = [os.path.basename(t).split('[')[0].replace('.ttf', '') for t in ttfs]
     lignes = []
-    for t in ttfs:
+    for t, nom in zip(ttfs, noms):
+        if noms.count(nom) > 1:                     # avant / après : même famille, l'étiquette dit le dossier
+            nom = os.path.basename(os.path.dirname(os.path.abspath(t))) + '/' + nom
         ax = E.axes(t); wg = [(d, hi) for tag, lo, d, hi in ax if tag == 'wght'] or [(400, 400)]
-        nom = os.path.basename(t).split('[')[0].replace('.ttf', '')
         for w in dict.fromkeys(wg[0]): lignes.append((nom, int(w), E.police(t, corps, w, ax)))
-    lh = int(corps*1.42); xt = 250
+    lh = int(corps*1.42); xt = max(250, 24+max(int(lab.getlength(f"{n} {w}")) for n, w, _ in lignes)+36)
     larg = xt+max(int(f.getlength(texte)) for _, _, f in lignes)+60
     im = Image.new('RGB', (larg, 30+lh*len(lignes)), 'white'); d = ImageDraw.Draw(im)
     for i, (nom, w, f) in enumerate(lignes):

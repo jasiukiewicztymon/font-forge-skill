@@ -75,7 +75,7 @@ python3 check.py <nom>.json | tail -1            # les glyphes nouveaux passent 
 python3 build.py <nom>.json out_<nom>            # la ligne « substitutions : … »
 python3 joints.py "out_<nom>/<Famille>[wght].ttf" "polices/v0.1-alpha/claude-fable-5-2/<Famille>[wght].ttf"
 python3 epreuve.py "out_<nom>/<Famille>[wght].ttf" out_<nom>/epreuve.png
-python3 planche_avant_apres.py "polices/v0.1-alpha/claude-fable-5-2/<Famille>[wght].ttf" "out_<nom>/<Famille>[wght].ttf" out_<nom>/avant-apres.png
+python3 planche_construites.py out_<nom>/avant-apres.png "attendre lettre effort — rare travail" "polices/v0.1-alpha/claude-fable-5-2/<Famille>[wght].ttf" "out_<nom>/<Famille>[wght].ttf"
 ```
 
 - **`check.py`** contrôle les glyphes sans Unicode comme des lettres (fidélité, bouts cachés, trait, contact…). La
@@ -96,8 +96,11 @@ python3 planche_avant_apres.py "polices/v0.1-alpha/claude-fable-5-2/<Famille>[wg
   `python3 epreuve.py police.ttf out.png 150 "400|attendre" "400|attendre|-liga,-calt"`. La **page d'essai** de
   `faire.py` reçoit un texte d'exemple « Joints » : les mots que les recettes proposent (`MOTS_JOINTS = "attendre
   lettre effort — rare travail"`, au niveau du module), sinon ces mêmes suites.
-- **`planche_avant_apres.py`** fait la planche à montrer : la police livrée contre la nouvelle, mots en grand aux trois
-  graisses, puis un paragraphe à 18 px. Regarde-la toi-même d'abord.
+- **`planche_construites.py`** fait la planche à montrer : la même ligne dans la police livrée, puis dans la nouvelle
+  (dans l'ordre des arguments : l'image d'abord, le texte, puis les polices), à la graisse par défaut et à la plus
+  grasse, ligatures et variantes appliquées. Les deux polices portent le même nom : l'étiquette dit leur dossier
+  (`claude-fable-5-2/<Famille>`, `out_<nom>/<Famille>`). Le texte : les mots de `MOTS_JOINTS`, ou d'autres où chaque
+  substitution se pose. Regarde-la toi-même d'abord ; le petit corps se regarde sur `epreuve.py … --petit`.
 - `peek.py` prend les noms de glyphes : `python3 peek.py <nom>.json out_<nom>/j.png "t_t r.rond" 64,122 0.4`.
   Regarde chaque glyphe nouveau aux deux graisses extrêmes, puis la paire en vrai texte, en grand ET en petit corps :
   un canal net à 300 px peut se lire comme une soudure à 16 px.

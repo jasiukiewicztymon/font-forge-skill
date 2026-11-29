@@ -737,7 +737,9 @@ Retours du commanditaire sur les planches de signes et de variantes, et ce qu'il
   plus gras, le trait gardait une petite dent : son bord se replie après le délié, et le trait était coupé dans le repli.
 - **DENT** : `dents.py` repère ces dents (trois coins dans 9 u, dont un demi-tour) ; `check.py` en fait une alerte. Elle
   a trouvé deux dents que personne n'avait vues, au départ du 2 et du ? de Roseau : corrigées (départ juste après le délié).
-- **`planche_construites.py`** : une même ligne dans plusieurs polices construites, substitutions appliquées.
+- **`planche_construites.py`** : une même ligne dans plusieurs polices construites, substitutions appliquées. C'est
+  aussi la planche avant / après du guide 10 (la police livrée, puis la nouvelle) : deux polices du même nom s'y
+  distinguent par leur dossier. Le guide citait un `planche_avant_apres.py` qui n'a jamais existé.
 - **Skills** : le skill font-forge a un § 6 « Retoucher la forge elle-même » (empreinte avant et après, lire chaque
   recette, un regard par modification, tous les styles, règle + contrôle + test, ce qui n'est pas fait) ; le skill de
   contrôle explique les erreurs « squelette anguleux » et « coupe sur repère ».

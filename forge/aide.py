@@ -342,8 +342,9 @@ Commandes :
   (joints entre lettres et variantes selon la voisine : guides/10-joints-et-variantes-contextuelles.md)
   python3 joints.py police.ttf [avant.ttf] sur une police construite : ses ligatures et variantes contextuelles se posent-elles
                                            où il faut, sans changer la longueur des mots ni, features coupées, la police d'avant ?
-  python3 planche_avant_apres.py avant.ttf apres.ttf out.png
-                                           une planche à montrer : la police livrée contre la nouvelle (mots en grand, texte à 18 px)
+  python3 planche_construites.py out.png "texte" avant.ttf apres.ttf
+                                           une planche à montrer : une même ligne dans plusieurs polices construites, substitutions
+                                           appliquées (la police livrée puis la nouvelle : la planche avant / après d'un joint)
   python3 analyse.py REF.ttf "S s 5"       la fiche de structure d'une police de référence
   python3 epreuve.py police.ttf out.png    l'épreuve standard de la police construite (--petit : texte en petit corps)
   python3 epreuve.py police.ttf out.png 160 "700|Le nom du projet" "400,-12|penché"
