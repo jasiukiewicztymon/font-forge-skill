@@ -22,7 +22,10 @@ def planche(sortie, texte, styles):
         P = charger(st if os.path.isabs(st) else os.path.join(ICI, st)); F = Fonte(P)
         wg = sorted(int(k) for k in P['weights'])
         blocs.append((P, F, (wg[0], wg[-1])))
-    marge, h_tete, h_ligne, x_txt, s_txt = 60, 40, 150, 250, 0.125
+    marge, h_tete, h_ligne, s_txt = 60, 40, 150, 0.125
+    larg_eti = lambda txt, corps: E.ligne(400, txt)[1]*corps/E.P['cap']       # largeur d'une étiquette, en pixels
+    x_txt = int(max(250, marge+60+max(max(larg_eti(P['family'], 22),
+                                          larg_eti(' '.join(f'{k} {n}' for k, n in P.get('variantes', {}).items()) or ' ', 11)) for P, F, ws in blocs)))
     larg = max(F.ligne(w_, texte)[1] for P, F, ws in blocs for w_ in ws)
     Wp = int(x_txt+larg*s_txt+marge); Hp = h_tete+len(blocs)*(2*h_ligne+40)+20
     img = Image.new('RGB', (Wp*SS, Hp*SS), 'white'); d = ImageDraw.Draw(img)
