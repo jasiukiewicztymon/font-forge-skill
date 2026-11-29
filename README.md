@@ -46,7 +46,7 @@ Les polices construites sont rangées par version de la forge, puis par modèle 
 | Dossier | Polices |
 |---|---|
 | `alpha-test/` | Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau : les essais faits pendant le développement, par plusieurs modèles ; elles servent de bases et de repères, pas de polices finies |
-| `v0.1-alpha/claude-haiku-5-5/`, `claude-sonnet-5-5/`, `claude-opus-5-5/` | un même prompt de sept briefs confié aux trois modèles : 21 polices, leurs sources et le compte rendu de chaque modèle ; `v0.1-alpha/comparaison.png` les montre brief par brief |
+| `v0.1-alpha/claude-haiku-5-5/`, `claude-sonnet-5-5/`, `claude-opus-5-5/` | un même prompt de sept briefs confié aux trois modèles : 21 polices, leurs sources et le compte rendu de chaque modèle ; `v0.1-alpha/JOURNAL.md` raconte comment elles ont été faites, `v0.1-alpha/comparaison.png` les montre brief par brief |
 
 `python3 forge/mk_atelier.py` fabrique une page pour les essayer toutes.
 

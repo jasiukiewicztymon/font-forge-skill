@@ -1,5 +1,17 @@
 # Journal des versions
 
+## Non publié
+
+- **Skill generate-font** : cadrer la direction artistique avant de dessiner (description détaillée vérifiée, fiche à
+  compléter ou brainstorming guidé ; une question par ambiguïté ; l'outil, l'effet et les lettres-clés montrés ;
+  « aller loin » ; une fiche DA par police, aussi sans personne pour répondre), avec trois cas d'essai.
+- **`forge/nuancier.py`** : esquisses de directions pour un projet, avec ses mots (neuf univers, directions sur
+  mesure) ; `nuancier.py variantes` : les formes au choix de chaque lettre.
+- **Règles de dessin 35 et 36** : un pochoir a un pont par contre-forme, large ; un geste appuyé n'est pas une forme
+  par défaut.
+- **Polices** : `forge/polices/v0.1-alpha/` — le prompt de sept briefs confié à trois modèles (21 polices, sources,
+  comptes rendus, `JOURNAL.md`) ; Crampon et Estampe (Opus) retouchées après retour.
+
 ## v0.1-alpha — 2026-11-29
 
 Première version publiée. Alpha : la démarche et les contrôles tiennent, les bases et les polices bougeront encore.

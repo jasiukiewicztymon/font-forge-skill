@@ -34,8 +34,9 @@ Les six ont le même jeu de 145 caractères (latin de base et français, signes 
 ## v0.1-alpha
 
 Un même prompt, sept briefs de police, confié tel quel à trois modèles avec les trois skills et la forge v0.1-alpha
-(chacun dans sa propre copie du dépôt). `comparaison.png` montre les 21 polices brief par brief ; chaque `RAPPORT.md`
-donne les signatures, les contrôles et les limites de chaque police.
+(chacun dans sa propre copie du dépôt). `JOURNAL.md` raconte comment elles ont été faites, les relances, les
+retouches et ce que cela a changé ; `comparaison.png` les montre brief par brief ; chaque `RAPPORT.md` donne les
+signatures, les contrôles et les limites de chaque police.
 
 | Brief | `claude-haiku-5-5` | `claude-sonnet-5-5` | `claude-opus-5-5` |
 |---|---|---|---|
