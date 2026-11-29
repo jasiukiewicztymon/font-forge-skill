@@ -2,7 +2,7 @@
 
     python3 mk_atelier.py [sortie.html] [polices_en_plus.json]
 
-Sans argument : les six polices de la forge (dossier polices/<version>/<modèle>/, voir polices/README.md), vers
+Sans argument : les six polices de la forge (dossier polices/alpha-test/, voir polices/README.md), vers
 atelier/index.html. Le second argument ajoute d'autres polices (un tableau JSON de {"name", "woff2", "desc", "group"}),
 par exemple une police qu'on vient de faire.
 Chaque police est lue avec fontTools : ses axes, ses graisses et son jeu de caractères viennent du fichier lui-même.
@@ -13,8 +13,8 @@ import base64, json, os, sys
 from fontTools.ttLib import TTFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# les polices de la forge sont rangées par version publiée, puis par modèle qui les a construites (polices/README.md)
-DOSSIER = 'polices/v0.1-alpha/claude-fable-5-2'
+# les six polices d'essai faites pendant le développement, par plusieurs modèles (polices/README.md)
+DOSSIER = 'polices/alpha-test'
 FORGE = [
     dict(name='Arpent', woff2=f'{DOSSIER}/Arpent[slnt,wght].woff2', group='Forge',
          desc="Linéale géométrique à trait constant. La première police de la forge : graisse et pente variables."),

@@ -11,7 +11,7 @@
 On ne repart jamais d'une page blanche : on choisit une base par son OUTIL, on décide 3 à 5 signatures, on règle le
 style, on dessine les signatures dans la copie des recettes, on contrôle, on regarde. Les guides (`guides/01` à `09`)
 tiennent chacun sur une page ; la suite de ce fichier est le journal de ce qui a été appris, police après police.
-Les six polices déjà faites sont dans `polices/`, rangées par version puis par modèle (`polices/README.md`) ;
+Les six polices déjà faites sont des essais de développement, dans `polices/alpha-test/` (`polices/README.md`) ;
 `python3 mk_atelier.py` fabrique la page qui les fait essayer.
 
 ---

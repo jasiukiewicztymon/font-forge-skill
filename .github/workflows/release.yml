@@ -2,8 +2,8 @@
 #  - un tag v… poussé : la release est créée ;
 #  - une release publiée depuis l'interface GitHub : les pièces y sont jointes, et ses notes
 #    remplies si elles sont vides.
-# Notes : la section du tag dans CHANGELOG.md. Pièces jointes : les polices de la version
-# (forge/polices/<tag>/, rangées par modèle) et les trois skills.
+# Notes : la section du tag dans CHANGELOG.md. Pièces jointes : les trois skills, et les polices de la
+# version (forge/polices/<tag>/, rangées par modèle) quand ce dossier existe.
 name: release
 
 on:
@@ -40,15 +40,18 @@ jobs:
 
       - name: Archives
         run: |
-          if [ ! -d "forge/polices/$TAG" ]; then
-            echo "forge/polices/$TAG n'existe pas" >&2; exit 1
-          fi
-          (cd forge/polices && zip -r "../../font-forge-polices-$TAG.zip" "$TAG")
           zip -r "font-forge-skills-$TAG.zip" skills
+          PIECES="font-forge-skills-$TAG.zip"
+          if [ -d "forge/polices/$TAG" ]; then
+            (cd forge/polices && zip -r "../../font-forge-polices-$TAG.zip" "$TAG")
+            PIECES="font-forge-polices-$TAG.zip $PIECES"
+          else
+            echo "::notice::forge/polices/$TAG n'existe pas : pas d'archive de polices"
+          fi
+          echo "PIECES=$PIECES" >> "$GITHUB_ENV"
 
       - name: Release
         run: |
-          PIECES="font-forge-polices-$TAG.zip font-forge-skills-$TAG.zip"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" --clobber $PIECES
             if [ -z "$(gh release view "$TAG" --json body -q .body)" ]; then

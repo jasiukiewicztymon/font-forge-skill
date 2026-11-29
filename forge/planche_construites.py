@@ -1,13 +1,13 @@
 """planche_construites.py — une même ligne de texte dans plusieurs polices CONSTRUITES, côte à côte.
 
-    python3 planche_construites.py sortie.png "peut-être 5-3 = 2 − 4" polices/v0.1-alpha/claude-fable-5-2/A.ttf polices/v0.1-alpha/claude-fable-5-2/B.ttf ...
-    python3 planche_construites.py out_<nom>/avant-apres.png "attendre" "polices/v0.1-alpha/claude-fable-5-2/A[wght].ttf" "out_<nom>/A[wght].ttf"
+    python3 planche_construites.py sortie.png "peut-être 5-3 = 2 − 4" polices/alpha-test/A.ttf polices/alpha-test/B.ttf ...
+    python3 planche_construites.py out_<nom>/avant-apres.png "attendre" "polices/alpha-test/A[wght].ttf" "out_<nom>/A[wght].ttf"
 
 Pour chaque police, dans l'ordre des arguments : la ligne à la graisse par défaut, puis à la plus grasse. Le texte passe
 par la mise en forme complète (ligatures, variantes contextuelles, variantes posées après une lettre, crénage) : c'est
 la planche à faire quand ce qu'on veut montrer dépend d'une substitution — un trait d'union qui descend après une
 minuscule, un joint. C'est aussi la planche avant / après : la police livrée d'abord, la nouvelle ensuite ; deux
-polices du même nom se distinguent par leur dossier (« claude-fable-5-2/A 400 », « out_<nom>/A 400 »).
+polices du même nom se distinguent par leur dossier (« alpha-test/A 400 », « out_<nom>/A 400 »).
 (planche_texte.py dessine depuis les recettes, sans construire, et n'applique pas les substitutions.)
 """
 import os, sys

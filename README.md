@@ -8,7 +8,7 @@ Ce dépôt contient deux choses :
 
 | Dossier | Contenu |
 |---|---|
-| `forge/` | la boîte à outils Python : le moteur, six bases complètes qui passent tous les contrôles, les contrôles automatiques, les guides (`forge/guides/`), les six polices déjà faites (`forge/polices/`, par version et par modèle) |
+| `forge/` | la boîte à outils Python : le moteur, six bases complètes qui passent tous les contrôles, les contrôles automatiques, les guides (`forge/guides/`), les six polices d'essai (`forge/polices/alpha-test/`) |
 | `skills/` | trois skills pour Claude : `font-forge` (point d'entrée et démarche), `font-forge-drawing-rules` (règles de dessin), `font-forge-qa` (contrôle et corrections) |
 
 ## Démarrer
@@ -37,12 +37,12 @@ ce qui les a gênés a été corrigé dans la forge et dans les guides (voir « 
 
 ## Les polices
 
-Les polices construites sont rangées par version publiée, puis par modèle qui les a construites :
-`forge/polices/<version>/<modèle>/` (règles dans `forge/polices/README.md`).
+`forge/polices/alpha-test/` : Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau (polices variables, `.ttf` et
+`.woff2`). Ce sont des essais faits pendant le développement de la forge, par plusieurs modèles : elles servent de bases
+et de repères, pas de polices finies.
 
-| Version | Modèle | Polices |
-|---|---|---|
-| `v0.1-alpha` | `claude-fable-5-2` | Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau (polices variables, `.ttf` et `.woff2`) |
+Les polices des versions publiées suivantes seront rangées par version, puis par modèle qui les a construites :
+`forge/polices/<version>/<modèle>/` (règles dans `forge/polices/README.md`).
 
 `python3 forge/mk_atelier.py` fabrique une page pour les essayer toutes.
 
@@ -50,7 +50,8 @@ Les polices construites sont rangées par version publiée, puis par modèle qui
 
 La version courante est **v0.1 alpha** (`VERSION`, `CHANGELOG.md`). Chaque version publiée est un tag Git `v…` ;
 pousser le tag (ou publier la release depuis l'interface GitHub) déclenche `.github/workflows/release.yml`, qui
-remplit les notes depuis `CHANGELOG.md` et joint l'archive des polices de la version et celle des skills.
+remplit les notes depuis `CHANGELOG.md` et joint l'archive des skills, et celle des polices de la version quand
+`forge/polices/<version>/` existe.
 
 ## Fichiers tiers
 
