@@ -83,6 +83,7 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 |---|---|
 | la démarche en détail, travailler sans personne pour répondre | `guides/01-demarche.md` |
 | brief, nom, police de référence (« comme X, mais… »), écriture ou culture citée | `guides/02-brief-et-reference.md` |
+| une police libre du même genre à étudier (structure, proportions, espacement) | `python3 inspiration.py`, `guides/11-polices-d-inspiration.md` |
 | choisir la base, décider les signatures, régler le `.json` | `guides/03-reglages-et-signatures.md` |
 | lire et modifier une recette (vocabulaire, règles, exemples) | `guides/04-modifier-une-recette.md` |
 | ce qui est bien ou mal dessiné, cohérence, goût | skill **font-forge-drawing-rules** (ou `guides/05-regles-de-dessin.md`) |

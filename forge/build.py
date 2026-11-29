@@ -353,11 +353,14 @@ def substitutions(P, glyphes=None):
     Les glyphes d'arrivée se dessinent dans les recettes comme les autres, sans code Unicode : G('t_t', None).
     Les lettres accentuées assemblées (COMPOSITES) suivent leur lettre de base dans la liste « devant » : r devient
     r.rond devant é comme devant e. Renvoie (ligatures, contextuelles) ; deux listes vides si rien n'est déclaré.
-    `glyphes` (les noms dessinés) : s'il est donné, tout nom déclaré doit exister — sinon on s'arrête en le nommant."""
+    `glyphes` (les noms dessinés) : s'il est donné, tout nom déclaré doit exister — sinon on s'arrête en le nommant.
+    Chacune des deux déclarations peut être une FONCTION du style (def CONTEXTUELLES(P): return [...]) quand la liste
+    dépend d'un choix du style : une variante de lettre qui retire une lettre de la liste « devant » (guide 10)."""
     R = recipes(P)
-    lig = [(tuple(src.split()), dst) for src, dst in getattr(R, 'LIGATURES', [])]
+    decl = lambda nom: (lambda v: v(P) if callable(v) else v)(getattr(R, nom, []))
+    lig = [(tuple(src.split()), dst) for src, dst in decl('LIGATURES')]
     ctx = []
-    for src, devant, dst in getattr(R, 'CONTEXTUELLES', []):
+    for src, devant, dst in decl('CONTEXTUELLES'):
         dv = devant.split()
         dv += [c[0] for c in getattr(R, 'COMPOSITES', []) if c[2] in dv and c[0] not in dv]
         ctx.append((src, tuple(dv), dst))
@@ -463,6 +466,16 @@ def family(P):
         if m['slant'] == 0:
             kerns[m['wght']] = kerning(fins[m['name']], U, C, P.get('kern_open', False), P.get('kern_floor', 0.0), P.get('kern_strength', 0.6),
                                        P.get('kern_tip', 1.0), P.get('kern_ouvert_droit', '').split(), P.get('kern_ouvert_gauche', '').split())
+            for src, dv, dst in substitutions(P)[1]:
+                # UNE VARIANTE QUI GARDE LA PLACE DE SA LETTRE (g.chasse_de) garde aussi son crénage devant les lettres pour
+                # lesquelles elle est dessinée : la voisine reste exactement où elle était, la longueur des mots ne change
+                # pas. Mesuré sur sa propre forme, un bras allongé donnerait un crénage plus lâche de 5 u ici ou là. La
+                # distance à la voisine est donc celle du DESSIN ; c'est le contrôle CONTACT qui dit si elle est trop courte.
+                if getattr(gl.get(dst), 'chasse_de', None) == src:
+                    k = kerns[m['wght']]
+                    for R_ in dv:
+                        k.pop((dst, R_), None)
+                        if (src, R_) in k: k[(dst, R_)] = k[(src, R_)]
     return ms, fins, kerns, topo, bad, raw
 
 

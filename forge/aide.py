@@ -6,7 +6,8 @@
                                                  le code qui dessine une lettre (nom de glyphe : n, a, A, two, comma,
                                                  eacute...) avec les variables dont il dépend
     python3 aide.py outils <style.json>          les fonctions de dessin disponibles dans les recettes de ce style
-    python3 aide.py glyphes <style.json>         la liste des glyphes et leur casse
+    python3 aide.py glyphes <style.json>         la liste des glyphes et leur casse, ceux qui n'ont pas de code Unicode,
+                                                 et les substitutions déclarées (ligatures, variantes contextuelles)
     python3 aide.py variantes <style.json>       les lettres qui existent en plusieurs formes (a à un ou deux étages) :
                                                  leurs noms, leur description, celle que le style a choisie
 
@@ -239,6 +240,37 @@ def glyphes(path):
     if comp:
         noms = [c if isinstance(c, str) else c[0] for c in comp]
         print(f"\ncomposés (lettre + accent, assemblés par build.py : on ne les dessine pas) : {len(noms)} — {' '.join(noms)}")
+    # Les glyphes sans code Unicode : on ne peut pas les taper. Les uns servent à assembler (accents des capitales,
+    # .notdef) ; les autres sont posés par la police à la place d'autres glyphes (ligatures, variantes contextuelles).
+    import build as B
+    sans = [n for n, g in gl.items() if not g.uni]
+    lig, ctx = B.substitutions(P)
+    arrivee = {d for _, d in lig} | {d for _, _, d in ctx}
+    if sans:
+        autres = [n for n in sans if n not in arrivee]
+        print(f"\nsans code Unicode (on ne les tape pas) : {len(sans)}"
+              + (f" — pièces d'assemblage : {' '.join(autres)}" if autres else '')
+              + (f" — posés par substitution : {' '.join(n for n in sans if n in arrivee)}" if arrivee else ''))
+    if lig or ctx:
+        print(f"\nsubstitutions déclarées par {P.get('recipes', 'glyphs')}.py (guides/10-joints-et-variantes-contextuelles.md) : "
+              f"{len(lig)} ligature(s), {len(ctx)} variante(s) contextuelle(s)")
+        if lig:
+            print("  ligatures (feature liga) — cette suite de lettres devient ce glyphe, la plus longue d'abord :")
+            lg = sorted(lig, key=lambda x: -len(x[0]))
+            for i in range(0, len(lg), 6): print('    ' + ' ; '.join(f"{' '.join(c)} → {d}" for c, d in lg[i:i+6]))
+        if ctx:
+            print("  variantes contextuelles (feature calt) — la lettre change DEVANT une de ces lettres :")
+            bases = {c[0]: c[2] for c in (comp or []) if not isinstance(c, str)}
+            for src, dv, dst in ctx:
+                nus = [n for n in dv if bases.get(n) not in dv]; acc = [n for n in dv if bases.get(n) in dv]
+                print(f"    {src} → {dst} devant {' '.join(nus)}" + (f" (et leurs accents : {' '.join(acc)})" if acc else ''))
+                garde = getattr(gl.get(dst), 'chasse_de', None)
+                if garde: print(f"      {dst} garde la chasse et le crénage de {garde} : la lettre qui suit ne bouge pas")
+        pas_dessines = sorted(n for n in arrivee if n not in gl)
+        if pas_dessines: print(f"  ✗ déclaré(s) mais pas dessiné(s) : {' '.join(pas_dessines)} — build.py s'arrêtera")
+        print("  Les voir : python3 peek.py " + os.path.basename(path) + " out_" + os.path.splitext(os.path.basename(path))[0]
+              + "/joints.png \"" + ' '.join([d for _, d in lig][:3]+[d for _, _, d in ctx][:2]) + "\"\n  À l'usage, sur la police construite : "
+              "l'épreuve standard (epreuve.py) et le texte « Joints » de la page d'essai (faire.py).")
 
 
 def variantes_(path):
@@ -301,8 +333,13 @@ Commandes :
                                            aperçu direct de lettres, sans construire (noms de glyphes ou caractères : "Il1 0O")
   python3 rythme.py <style.json> <wght>    les côtés de lettres et les paires les plus lâches / serrées
   python3 blancs.py police.ttf [graisses]  sur une police construite (ou une référence) : fût, espace, plus petits blancs
+  python3 inspiration.py [genre | --prendre <nom>]   polices libres d'inspiration par genre ; --prendre télécharge dans ref/<nom>/ et affiche la fiche (guide 11)
   python3 paire.py                         où le crénage pose la seconde lettre d'une paire, et le blanc réel entre elles
   (joints entre lettres et variantes selon la voisine : guides/10-joints-et-variantes-contextuelles.md)
+  python3 joints.py police.ttf [avant.ttf] sur une police construite : ses ligatures et variantes contextuelles se posent-elles
+                                           où il faut, sans changer la longueur des mots ni, features coupées, la police d'avant ?
+  python3 planche_avant_apres.py avant.ttf apres.ttf out.png
+                                           une planche à montrer : la police livrée contre la nouvelle (mots en grand, texte à 18 px)
   python3 analyse.py REF.ttf "S s 5"       la fiche de structure d'une police de référence
   python3 epreuve.py police.ttf out.png    l'épreuve standard de la police construite (--petit : texte en petit corps)
   python3 epreuve.py police.ttf out.png 160 "700|Le nom du projet" "400,-12|penché"

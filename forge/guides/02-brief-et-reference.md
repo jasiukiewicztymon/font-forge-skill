@@ -40,7 +40,9 @@ on en garde l'ESPRIT, traduit en règles qui valent pour toutes les lettres.
 
 Cela veut dire : garder la CHARPENTE de X (comment ses lettres sont bâties), changer la plume. On ne copie aucun contour.
 
-1. Trouver un fichier LIBRE de X ou de son équivalent (licence OFL). Le dossier `ref/` en contient deux (Liberation Sans,
+1. Trouver un fichier LIBRE de X ou de son équivalent (licence OFL). Le catalogue des références libres, par genre :
+   `python3 inspiration.py` ; `python3 -I inspiration.py --prendre <nom>` télécharge la police et sa licence dans
+   `ref/<nom>/` et affiche sa fiche (guide 11). Le dossier `ref/` en contient deux (Liberation Sans,
    aux mêmes chasses qu'Arial ; Titillium Web). D'autres se prennent sur le dépôt `google/fonts` de GitHub, dossier
    `ofl/<nom en minuscules sans espace>/`, avec leur `OFL.txt` :
 

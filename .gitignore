@@ -3,3 +3,8 @@ out/
 out_*/
 *.pyc
 atelier/
+
+# polices d'inspiration téléchargées à la demande (inspiration.py --prendre) : seules les deux références d'origine sont suivies
+forge/ref/*/
+!forge/ref/liberation/
+!forge/ref/titillium/

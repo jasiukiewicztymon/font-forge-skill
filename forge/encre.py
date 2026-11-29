@@ -17,11 +17,18 @@ Ce que la police reprend du pinceau, ce sont ses gestes, tenus par trois règles
      t, J en bas) fait un quart de tour puis file à plat. Jamais l'un en haut et l'autre en bas.
 Le point est un carré un peu penché, dans le biais de la tête des fûts ; la virgule part de ce carré.
 
+Deux gestes ENTRE les lettres (guides/10-joints-et-variantes-contextuelles.md), que la police fait seule à l'usage :
+  - BARRE COMMUNE : quand des t et des f se suivent (tt, ff, ft, tf, fi, ffi...), une seule barre traverse les lettres
+    (ligatures, feature `liga`) ;
+  - BOUT TAILLÉ : devant une ronde (a c d e g o q œ), le bras du r va jusqu'à elle et se coupe le long de sa panse, à
+    distance constante ; la ronde ne bouge pas (variante r.rond, feature `calt`).
+Là où ces features ne s'activent pas, le texte sort avec les lettres ordinaires, inchangées.
+
 w = épaisseur d'un fût. Les contrôles TRAIT, PINCEAU et FÛT de check.py vérifient ces règles à chaque graisse.
 """
 import math
 import gestes
-from pen import unit, sub, add, mul, left, bez, KC
+from pen import unit, sub, add, mul, left, bez, dbez, KC
 from glyphs import COMPOSITES  # noqa
 import variantes
 
@@ -31,6 +38,36 @@ VARIANTES = {
     'a': {'un-etage': "la panse et le fût du d, arrêté à la hauteur d'x (tête en biais)",
           'deux-etages': "tête et fût d'un seul geste (fin de courbe, épaule du n, fût plein), petite panse en bas"},
 }
+
+# Joints et variantes contextuelles (guides/10-joints-et-variantes-contextuelles.md). build.py traduit ces déclarations
+# en features OpenType : `liga` pour les ligatures, `calt` pour les variantes. Les glyphes d'arrivée sont dessinés en
+# fin de build_glyphs, sans code Unicode.
+#
+# JOINTS — BARRE COMMUNE : quand des t et des f se suivent, une seule barre, d'un seul geste, traverse les lettres ;
+# devant un i, la barre d'un f lui fait un toit. Les suites de deux lettres, puis celles de trois qu'on rencontre dans
+# des mots (allemand surtout : Betttuch, trifft, Schifffahrt, Lufttemperatur, Luftfahrt, Bettfedern). Une suite qui
+# n'est pas ici se découpe en ligatures et lettres voisines, crénées comme des lettres (« tft » donne t_f puis t).
+# Chaque ligature coûte un glyphe et 120 à 130 paires de crénage : on n'ajoute que ce qui se rencontre.
+LIGATURES = [(' '.join(s_), '_'.join(s_)) for s_ in ('tt', 'ff', 'ft', 'tf', 'fi', 'ffi')]
+# Des mots où les joints et le r taillé apparaissent : faire.py les met sur la page d'essai (texte d'exemple « Joints »).
+MOTS_JOINTS = "attendre lettre effort fictif office — rare travail ration carte forêt"
+
+# BOUT TAILLÉ : devant une ronde, le bras du r va jusqu'à elle et se coupe le long de sa panse (r.rond). « Devant e »
+# vaut devant é è ê ë : build.py ajoute les lettres accentuées. RONDES : les lettres dont le côté GAUCHE est une panse
+# qui monte jusqu'à la hauteur d'x (c et e, ouverts à droite, ont cette panse à gauche).
+RONDES = 'a c d e g o q oe'
+# Une variante de lettre peut retirer une lettre des rondes : {lettre: les formes qui n'ont PAS de panse en haut à
+# gauche}. Le a à deux étages a là le départ de sa tête, une fin de courbe en retrait : il n'y a pas de panse à
+# longer, et le bras ordinaire du r lui convient (comme devant s ou z).
+SANS_PANSE = {'a': ('deux-etages',)}
+
+
+def CONTEXTUELLES(P):
+    """Les variantes contextuelles POUR CE STYLE (build.py accepte une liste ou, comme ici, une fonction du style) :
+    [(lettre, "lettres devant lesquelles elle change", variante)]. La liste dépend des variantes de lettres choisies."""
+    var = variantes.acces(P, VARIANTES, __name__)
+    rondes = [n for n in RONDES.split() if n not in SANS_PANSE or var(n) not in SANS_PANSE[n]]
+    return [('r', ' '.join(rondes), 'r.rond')]
 
 
 class Ctx(gestes.Ctx):
@@ -241,13 +278,18 @@ def build_glyphs(C):
             ((xr, 0.44*X), (0.50, 1.0), thin)], c0=g.cutd((xs0-0.5*W, X), HEAD))
     shu(g, xr, X, 0)
     Wr = 330
-    g = G('r', 0x72); shu(g, xs0, X, 0)
 
-    def r_bras(dy):
-        t = (xs0+0.56*(Wr-xs0), X+ov-0.29*W+dy); e = (Wr-0.36*W, X-0.56*W+dy)     # sommet, puis fin du bras
-        a2 = 2.0*math.atan2(e[1]-t[1], e[0]-t[0])                                 # la fin reste sur l'arc : pas de coude
-        return g.flow([((xs0, 0.56*X), (0.50, 1.0), thin), (t, (1, 0.0), 0.58*W), (e, (math.cos(a2), math.sin(a2)), TERM*W)])
-    g.cale(r_bras, X+ov, 'max')
+    def r_bras(g, fin=None):
+        """Le bras du r : il sort du fût (léger), culmine, et finit sur l'arc parti de son sommet (pas de coude), coupé
+        d'équerre. fin : fonction (sommet) -> point où finit le bras ; sans elle, la fin ordinaire du r."""
+        def trace(dy):
+            t = (xs0+0.56*(Wr-xs0), X+ov-0.29*W+dy)                               # sommet, puis fin du bras
+            e = (Wr-0.36*W, X-0.56*W+dy) if fin is None else fin(t)
+            a2 = 2.0*math.atan2(e[1]-t[1], e[0]-t[0])                             # la fin reste sur l'arc : pas de coude
+            return g.flow([((xs0, 0.56*X), (0.50, 1.0), thin), (t, (1, 0.0), 0.58*W), (e, (math.cos(a2), math.sin(a2)), TERM*W)])
+        return g.cale(trace, X+ov, 'max')
+
+    g = G('r', 0x72); shu(g, xs0, X, 0); r_bras(g)
     g = G('i', 0x69); shu(g, xs0, X, 0); point(g, 0, CAP-PH()); g.ax = xs0   # sommet du point sur la hauteur de capitale
     g = G('dotlessi', 0x131); shu(g, xs0, X, 0)
     g = G('l', 0x6C); shu(g, xs0, ASC, 0)
@@ -263,7 +305,7 @@ def build_glyphs(C):
         bowl(g, 0, Wa2, -ov, 0.585*X-0.10*dw, wl=0.90)        # petite panse : son flanc s'allège un peu, son toit descend en gras
     else:
         g = G('a', 0x61); bowl(g, 0, Wa, -ov, X+ov); shu(g, Wa-xs0, X, 0); g.ax = Wa/2      # un étage (défaut)
-    g = G('d', 0x64); bowl(g, 0, Wa, -ov, X+ov); shu(g, Wa-xs0, ASC, 0)
+    g = G('d', 0x64); st_d = bowl(g, 0, Wa, -ov, X+ov); shu(g, Wa-xs0, ASC, 0)      # st_d : la panse, lue par r.rond (fin de fichier)
     g = G('b', 0x62); shu(g, xs0, ASC, 0); bowl(g, 0, Wa, -ov, X+ov)
     g = G('p', 0x70); shu(g, xs0, X, DSC); bowl(g, 0, Wa, -ov, X+ov)       # fût plein jusqu'en bas, comme b et d
     g = G('q', 0x71); bowl(g, 0, Wa, -ov, X+ov); shu(g, Wa-xs0, X, DSC)
@@ -290,15 +332,26 @@ def build_glyphs(C):
                ((0.105*Ws+0.2*W, 0.745*X), (0, -1), 0.78*W), ((0.50*Ws, 0.515*X), (1.0, -0.42), W),
                ((0.895*Ws-0.2*W, 0.262*X), (0, -1), 0.82*W)], (0.49*Ws, -1), ((0.12*Ws, 0.215*X), TERM*W), arc0=True)
 
+    # --- t et f, en PIÈCES (fût, barre) : les ligatures à barre commune (plus bas) réutilisent les mêmes fonctions, avec
+    # un décalage. La lettre et la ligature ne peuvent donc pas diverger.
     y_t = X+(ASC-X)*0.6
-    g = G('t', 0x74); xt = 0.30*X
-    crochet(g, xt, y_t, 0.0, xt+0.58*X, 0.24*X)                             # le pied tourne puis file à plat sur la ligne
-    heng_t(g, xt-0.30*X, xt+0.40*X, X+0.10*X*r)
-    g = G('f', 0x66); xf = 0.27*X; Rf = 0.24*X; xe = xf+0.42*X      # même crochet que j, g, t — mais en haut
-    g.cale(lambda dy: g.flow([((xe, ASC-0.5*FIN*W+dy), (-1, 0), FIN*W), ((xf+Rf, ASC-0.5*FIN*W+dy), (-1, 0), FIN*W, 0.42),
-                              ((xf, ASC-0.5*FIN*W+dy-Rf), (0, -1), W, 0.42), ((xf, 0.0), (0, -1), W)],
-                             c0=g.cutd((xe, ASC-0.5*FIN*W+dy), -54.0), c1=plat(0.0)), ASC, 'max')
-    heng_t(g, xf-0.27*X, xf+0.42*X, X+0.10*X*r)
+    xt = 0.30*X; xf = 0.27*X; Rf = 0.24*X      # axes des fûts du t et du f ; rayon du crochet du f
+    Yb = X+0.10*X*r                            # le repère des barres de t et de f : coin haut de leur bout droit
+    xbt, xbf = xt+0.40*X, xf+0.42*X            # bout droit de la barre d'un t, d'un f (leur bout gauche est à 0)
+
+    def t_fut(g, xo=0.0):
+        """Le fût du t : son pied tourne puis file à plat sur la ligne. xo : décalage de la lettre dans une ligature."""
+        return crochet(g, xo+xt, y_t, 0.0, xo+xt+0.58*X, 0.24*X)
+
+    def f_fut(g, xo=0.0):
+        """Le fût du f : même crochet que j, g, t — mais en haut. xo : décalage de la lettre dans une ligature."""
+        xe = xo+xf+0.42*X
+        return g.cale(lambda dy: g.flow([((xe, ASC-0.5*FIN*W+dy), (-1, 0), FIN*W), ((xo+xf+Rf, ASC-0.5*FIN*W+dy), (-1, 0), FIN*W, 0.42),
+                                         ((xo+xf, ASC-0.5*FIN*W+dy-Rf), (0, -1), W, 0.42), ((xo+xf, 0.0), (0, -1), W)],
+                                        c0=g.cutd((xe, ASC-0.5*FIN*W+dy), -54.0), c1=plat(0.0)), ASC, 'max')
+
+    g = G('t', 0x74); t_fut(g); heng_t(g, 0.0, xbt, Yb)
+    g = G('f', 0x66); f_fut(g); heng_t(g, 0.0, xbf, Yb)
 
     def bras_jambe(g, Wd, top, a_top=0.93, a_stem=0.40, t_j=0.38, x_foot=0.98):
         """k, K : le bras est une montée légère qui entre dans le fût ; la jambe, pleine, naît à fleur de l'axe du bras."""
@@ -576,6 +629,99 @@ def build_glyphs(C):
     g = G('cedilla', 0xB8, 'mark', ax=0.0)                                   # cédille : un petit crochet, à la graisse des barres
     pc0, pc1 = (0.03*X, 10.0), (-0.12*X, -0.19*X)                            # un seul arc, qui finit presque à plat vers la gauche
     g.flow([(pc0, sur_arc(pc0, pc1, (-1.0, 0.10)), 0.60*W), (pc1, (-1.0, 0.10), 0.60*W)])
+
+    # ======================================================================== JOINTS : la barre commune (LIGATURES, liga)
+    # Une ligature se dessine comme une lettre, avec les pièces des lettres (t_fut, f_fut), sans code Unicode. Le PAS
+    # entre deux lettres est celui qu'elles ont côte à côte dans la police (chasse + crénage de la paire, relevés aux
+    # cinq graisses avec paire.py et écrits en formule linéaire, à 4 u près) : le joint change, pas le rythme du mot.
+    PAS = {'tt': 0.88*X-0.14*W,                 # t → t : 431 u en maigre, 423 en gras
+           'tf': 0.87*X-0.05*W,                 # t → f : 431, 428
+           'ff': 0.71*X+0.38*W,                 # f → f : 379, 401
+           'ft': 0.71*X+0.38*W,                 # f → t : 379, 401
+           'fi': xbf+0.11*X+0.05*W}             # f → bord gauche du fût du i : il reste 0,11 X après le bout de la barre du f
+    FUT = {'t': t_fut, 'f': f_fut}; BOUT = {'t': xbt, 'f': xbf}
+
+    def axe_de(g, n0):
+        """Axe de la barre qu'on vient de tracer (segments g.skel[n0:]) : la fonction x -> y, lue sur le tracé."""
+        a, b = g.skel[n0][1], g.skel[-1][-1]
+        return lambda x: a[1]+(x-a[0])*(b[1]-a[1])/(b[0]-a[0])
+
+    def barre_commune(g):
+        """Dessine la ligature g, dont le nom dit les lettres (« t_t », « f_f_i »...) : les fûts de ses lettres, au pas
+        de la police, et UNE barre, d'un seul geste, du bout gauche de la première lettre (0) au bout droit de la dernière.
+        Entre deux lettres à barre, elle passe à la hauteur nominale au MILIEU des deux fûts : 22 u plus bas que
+        d'habitude sur la première lettre, 22 u plus haut sur la seconde (un demi-pas × tan 6°). À trois lettres, ce
+        sont les deux DERNIÈRES qui la reçoivent ainsi ; la première la reçoit encore un pas plus bas. La barre finit
+        donc toujours à la même hauteur : plus haut, son bout sortirait de la hauteur d'x en maigre, et l'approche ne
+        le verrait plus (la lettre suivante viendrait 90 u trop près).
+        Devant un i, elle finit sur son repère (Yb) et passe PAR-DESSUS le fût du i, qui naît dans la barre (bout
+        caché, sans sa tête en biais) et qu'elle dépasse d'un dixième de fût, comme la barre du 7."""
+        L = g.name.split('_'); pos = [0.0]
+        for a, b in zip(L, L[1:]): pos.append(pos[-1]+PAS[a+b])
+        for c, xo in zip(L, pos):
+            if c != 'i': FUT[c](g, xo)
+        if L[-1] == 'i': x1, ytop = pos[-1]+1.10*W, Yb
+        else: x1 = pos[-1]+BOUT[L[-1]]; ytop = Yb+0.5*(x1-(pos[-2]+BOUT[L[-2]]))*r
+        n0 = len(g.skel); heng_t(g, 0.0, x1, ytop)
+        if L[-1] == 'i':
+            xi = pos[-1]+xs0; shu(g, xi, axe_de(g, n0)(xi), 0, head=False, hide='0'); point(g, pos[-1], CAP-PH())
+        return g
+
+    g = G('t_t', None); barre_commune(g)
+    g = G('f_f', None); barre_commune(g)
+    g = G('f_t', None); barre_commune(g)
+    g = G('t_f', None); barre_commune(g)
+    g = G('f_i', None); barre_commune(g)
+    g = G('f_f_i', None); barre_commune(g)
+    # Les suites de trois (ttt, fft, fff… : « Schifffahrt », « Betttuch ») ne sont pas livrées : la barre y part bas sur
+    # la première lettre et peut se lire comme une rature. Pour les ajouter : une entrée dans LIGATURES et une ligne
+    # « g = G('f_f_t', None); barre_commune(g) » par suite.
+
+    # ======================================================================== BOUT TAILLÉ : r devant une ronde (CONTEXTUELLES, calt)
+    # r.rond remplace r DEVANT une ronde (RONDES, en tête de fichier). Il est dessiné en regardant la ronde qui suit :
+    # le contour extérieur de la panse de a d g q (o et œ ont ce flanc à 2 u près ; c et e, dont l'épaule fuit, gardent
+    # 5 à 11 u de blanc en plus), LU sur le tracé du d (st_d) et posé là où le crénage place la ronde, bord gauche à
+    # l'abscisse D_r. Le bras garde son geste : un arc parti de son sommet, prolongé jusqu'à un canal constant devant
+    # la ronde, où il finit d'équerre, donc parallèle à la panse. La ronde ne bouge pas : r.rond garde la place de r.
+    _, sg_d = st_d.contours[0]                                   # contour extérieur, depuis le flanc droit, sens anti-horaire
+    Q_haut = (sg_d[0][-1], sg_d[1][1], sg_d[1][2], sg_d[1][3])   # le quart qui va du sommet au flanc gauche : l'épaule
+
+    def le_long_de(quart, D, d, u):
+        """Le point situé à la distance d du contour de la ronde (bord gauche en D), au paramètre u du quart, et la
+        direction du contour en ce point : un bout posé là et coupé dans cette direction est parallèle à la panse."""
+        q = bez(quart, u); t = unit(dbez(quart, u))
+        return (q[0]+D+d*t[1], q[1]-d*t[0]), t                    # contour anti-horaire : l'extérieur est à sa droite
+
+    def cherche(f):
+        """Le u de [0, 1] où f change de signe (dichotomie : le même point exact à toutes les graisses)."""
+        a, b = 0.0, 1.0; haut = f(a) > 0
+        for _ in range(48):
+            m = 0.5*(a+b)
+            if (f(m) > 0) == haut: a = m
+            else: b = m
+        return 0.5*(a+b)
+
+    # Où le crénage pose la ronde après un r (bord gauche de sa panse, dans les cotes du r) : relevé sur la police aux
+    # cinq graisses (python3 paire.py encre.json "r a" "r o" "r e"), puis écrit en formule linéaire — à 7 u près devant
+    # a d g q, le crénage avançant par pas de 5 u. À RELEVER DE NOUVEAU si l'approche ou le crénage du style changent
+    # (spacing, sb_*, kern_*) : r.rond garde la chasse ET le crénage de r devant les rondes (g.chasse_de), la ronde est
+    # donc là où elle serait après un r, et c'est ce dessin qui fixe le blanc. Trop court, le contrôle CONTACT le dit.
+    D_r = 381.4-0.730*W
+    # Le canal entre le bout et la ronde. C'est la boîte de contact du crénage (guide 07) : la fin du bras, parallèle à
+    # la panse, est un petit flanc ; elle reste à un demi-fût — avec une part fixe, car en maigre un blanc plus fin que
+    # 30 u ne se lit plus et le bout paraît soudé à la ronde. Mesuré (paire.py) : 42 à 62 u devant a d g o q œ.
+    d_face = 24.0+0.28*W
+
+    def fin_taillee(t):
+        """La fin du bras du r devant une ronde, pour un bras de sommet t : sur la parallèle à la panse (à d_face), le
+        point où l'arc parti de t arrive EN TRAVERS d'elle. Sa fin ordinaire, d'équerre, est alors parallèle à la ronde.
+        (Une coupe posée sur un bras court et gras mangerait la courbe : guide 10.)"""
+        def travers(u_):                                          # 0 quand la fin de l'arc est perpendiculaire à la panse
+            E, tg = le_long_de(Q_haut, D_r, d_face, u_); a2 = 2.0*math.atan2(E[1]-t[1], E[0]-t[0])
+            return math.cos(a2)*tg[0]+math.sin(a2)*tg[1]
+        return le_long_de(Q_haut, D_r, d_face, cherche(travers))[0]
+
+    g = G('r.rond', None); shu(g, xs0, X, 0); r_bras(g, fin_taillee); g.chasse_de = 'r'
 
     g = G('.notdef', None, 'uc'); g.poly([(0, 0), (420, 0), (420, CAP), (0, CAP)])
     return C.glyphs

@@ -67,6 +67,11 @@ FORME.update({n: (un, zero_) for n in ('C E F G H I J K L M N S T U V W X Y Z c 
                                        'quotesingle quoteleft quoteright periodcentered').split()})
 FORME.update({n: ({2}, zero_) for n in 'i j colon semicolon exclam question dieresis quotedbl quotedblleft quotedblright equal guillemotleft guillemotright'.split()})
 FORME.update({'g': (un, {1, 2}), 'zero': ({1, 2}, {1, 2}), 'four': (un, {0, 1}), 'Q': (un, {1, 2}), 'Euro': (un, {0, 1, 2})})
+# Ligatures à barre commune et variantes contextuelles (guide 10) : la barre tient toutes les lettres en UN morceau,
+# sans rien fermer (le pied d'un t ne rejoint pas le fût suivant, le bras d'un f non plus) ; devant un i, son point
+# reste à part. Une variante a la forme de sa lettre.
+FORME.update({n: (un, zero_) for n in 't_t f_f f_t t_f t_t_t t_t_f f_t_t f_t_f f_f_t f_f_f r.rond'.split()})
+FORME.update({n: ({2}, zero_) for n in 'f_i f_f_i'.split()})
 
 
 # JEU : les caractères que toute police de la forge doit avoir (ceux des six bases).

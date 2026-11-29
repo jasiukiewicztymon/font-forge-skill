@@ -12,12 +12,15 @@ Dans l'ordre :
      Une police qui est la base renommée, ou la base avec d'autres proportions, n'est pas une police.
      Les variantes de lettres choisies par le style ("variantes": {"a": "un-etage"}) sont affichées ici. Ce sont des
      réglages : la base est tracée avec le même choix, la lettre ne compte donc pas parmi les lettres redessinées.
-  3. CONSTRUCTION (build.py) : out_<nom>/<Famille>[wght].ttf et .woff2 (police variable).
+  3. CONSTRUCTION (build.py) : out_<nom>/<Famille>[wght].ttf et .woff2 (police variable). Si les recettes déclarent
+     des ligatures ou des variantes contextuelles (guide 10), une ligne « substitutions : … » le rappelle.
   4. ÉPREUVES : out_<nom>/epreuve.png (grand corps, toutes les graisses, la pente s'il y en a une) et
      out_<nom>/epreuve-petit.png (texte en petit corps, à l'échelle 1) — à REGARDER en entier. Les "mots" du style
      (le nom du projet, un titre type) sont en tête de l'épreuve ; un caractère qu'ils demandent et que la police n'a
      pas empêche LIVRABLE.
-  5. PAGE D'ESSAI : out_<nom>/page.html — la police seule ; avec --comparer, à côté de celles de la forge.
+  5. PAGE D'ESSAI : out_<nom>/page.html — la police seule ; avec --comparer, à côté de celles de la forge. Une police
+     à ligatures ou à variantes contextuelles y reçoit un texte d'exemple « Joints » (les mots MOTS_JOINTS de ses
+     recettes, sinon les suites de lettres lues dans la police) ; l'épreuve standard les montre déjà, avec puis sans.
 
 La dernière ligne dit LIVRABLE ou PAS ENCORE LIVRABLE, et pourquoi. On ne livre jamais une police « pas encore livrable »
 sans le dire : on corrige, ou on explique ce qui reste.
@@ -97,6 +100,27 @@ def variantes_du_style(P):
     except V.VarianteInconnue as e: return [], str(e)
     ch = V.choisies(P, VAR)
     return [f"{l} = {n}" + ('' if d else f" (forme par défaut de ces recettes : {V.defaut(VAR, l)})") for l, (n, d) in ch.items()], None
+
+
+def joints_de_la_page(page, P, ttf):
+    """Si la police a des ligatures ou des variantes contextuelles, ajoute à la page d'essai un texte d'exemple
+    « Joints » où elles apparaissent : les mots que les recettes proposent (MOTS_JOINTS, au niveau du module), sinon les
+    suites de lettres lues dans la police. Rend le texte ajouté ('' si la police n'a pas de joints, ou si le gabarit de
+    la page n'a plus sa liste d'exemples : on le dit alors, on ne casse pas la page)."""
+    import importlib, epreuve
+    suites = epreuve.joints(ttf)
+    if not suites: return ''
+    try: mots = getattr(importlib.import_module(P.get('recipes', 'glyphs')), 'MOTS_JOINTS', '')
+    except Exception: mots = ''
+    texte = mots or suites
+    html = open(page, encoding='utf-8').read()
+    i = html.find('const SAMPLES = ['); j = html.find('\n];', i)
+    if i < 0 or j < 0:
+        print("(le gabarit de la page d'essai n'a plus sa liste SAMPLES : texte « Joints » non ajouté — tape dans la page : " + texte + ")")
+        return ''
+    html = html[:j] + ',\n  ["Joints", ' + json.dumps(texte, ensure_ascii=False) + ']' + html[j:]
+    open(page, 'w', encoding='utf-8').write(html)
+    return texte
 
 
 def valider(P):
@@ -181,6 +205,8 @@ def main(style_path, extra_args):
     print('\n── 3. CONSTRUCTION ' + '─'*57)
     r = subprocess.run([sys.executable, '-I', os.path.join(ICI, 'build.py'), style_path, out], capture_output=True, text=True, cwd=ICI)
     print((r.stdout.strip() or r.stderr[-3000:]).splitlines()[-1] if (r.stdout.strip() or r.stderr.strip()) else '')
+    subs = re.search(r'^substitutions : .+$', r.stdout, re.M)     # ligatures et variantes contextuelles (guide 10) : build.py les annonce
+    if subs: print(subs.group(0))
     m = re.search(r'^OK (.+?\.ttf)', r.stdout, re.M)
     if not m:
         print(r.stderr[-3000:]); print('\nPAS ENCORE LIVRABLE : la construction a échoué (erreur ci-dessus).'); sys.exit(1)
@@ -211,9 +237,14 @@ def main(style_path, extra_args):
     json.dump([dict(name=P['family'], woff2=ttf.replace('.ttf', '.woff2'), group='Nouvelle',
                     desc=P.get('brief', '')[:220])], open(man, 'w', encoding='utf-8'), ensure_ascii=False)
     mk_atelier.main(os.path.join(out, 'page.html'), man, devant=True, seule=not comparer)
+    jt = joints_de_la_page(os.path.join(out, 'page.html'), P, ttf)
+    if jt: print(f"texte d'exemple « Joints » ajouté à la page (ligatures et variantes contextuelles) : {jt}")
 
     print('\n' + '═'*76)
     print(f"police : {ttf}\n         {ttf.replace('.ttf', '.woff2')}")
+    if subs:
+        print(subs.group(0).split(' | ')[0] + " — à dire en livrant : actives par défaut dans les navigateurs ; un interlettrage ou un\n"
+              "  logiciel qui ignore liga / calt redonnent les lettres ordinaires (guides/10-joints-et-variantes-contextuelles.md, « Les limites »)")
     if raisons:
         print('PAS ENCORE LIVRABLE :\n  - ' + '\n  - '.join(raisons)); sys.exit(1)
     print('LIVRABLE : aucun contrôle en alerte. Reste à REGARDER les épreuves (out_%s/epreuve.png et epreuve-petit.png) avant de livrer.' % nom)

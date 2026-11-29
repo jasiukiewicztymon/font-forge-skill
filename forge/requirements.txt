@@ -5,3 +5,4 @@ skia-pathops>=0.8
 numpy>=1.26
 Pillow>=10
 brotli>=1.1
+uharfbuzz
