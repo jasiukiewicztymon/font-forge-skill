@@ -232,3 +232,10 @@ Fichier : `forge/out_enclume/Enclume[wght].ttf`
   une variante non par défaut (`"variantes": {"k": "harai"}`, de même pour A, K, X, x, R), montrée par
   `sources/essai-estampe-harai.json`. Seuls A (et ses accents), K, R, X, k, x ont changé (empreinte). LIVRABLE,
   33 lettres redessinées. Règle 36 des règles de dessin.
+- **Crampon** — « les trous doivent être plus larges et il doit y en avoir moins par lettre, par exemple le o avec
+  qu'une ouverture en haut, le Q la même chose ». Une seule ouverture par contre-forme, en haut : o O Q 0 6 9 œ Œ @
+  (2 ponts → 1), 8 (4 → 1). Un pont au plus par lettre : H, A (2 → 1), E (3 → 1), F (2 → 1) ; L, u et % redeviennent
+  pleins (« I_ », « ıı », petits zéros vidés). Ponts plus larges : 0,45 × fût + 22 au lieu de 0,22 × fût + 10
+  (environ 60 u au lieu de 28 à 400, 82 au lieu de 39 à 800) ; arches de n h m r : 0,30 × fût + 14. LIVRABLE,
+  33 lettres redessinées. Reste faible : le r se lit encore un peu « ı' » à 400 ; la contre-forme du bas du 8 et du
+  B reste fermée. Règle 35 des règles de dessin.

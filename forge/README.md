@@ -767,8 +767,9 @@ ont fini LIVRABLE, mais LIVRABLE ne dit pas si la police répond au brief :
   montrer avant de demander.
 - **Deux retours de l'auteur sur ces polices** : le pochoir de Crampon avait trop de ponts, trop fins (règle 35 : un
   pont par contre-forme fermée, large) ; Estampe finissait toutes les jambes en bas à droite par une vaguelette (règle
-  36 : un geste appuyé se dose, ce n'est pas une forme par défaut). Estampe est retouchée (jambes posées à plat, la
-  vague en variante).
+  36 : un geste appuyé se dose, ce n'est pas une forme par défaut). Les deux polices sont retouchées : Crampon n'a plus
+  qu'une ouverture par contre-forme, en haut, deux fois plus large, et un pont au plus par lettre ; les jambes
+  d'Estampe se posent à plat, la vague devient une variante.
 
 ## Sources lues
 

@@ -70,6 +70,8 @@ class Ctx(G0.Ctx):
         self.hw, self.hW = self.w/2/self.cos, self.W/2/self.cos   # demi-largeurs horizontales d'un fût
         self.l_tail = P.get('l_tail', False)
         self.gp = P.get('pont', (0.28, 12.0))[0]*self.w+P.get('pont', (0.28, 12.0))[1]   # largeur d'un pont de pochoir
+        # le pont d'une ARCHE (n h m r) est plus étroit : large comme les autres, l'arche se détache trop et n se lit « ı ı »
+        self.gj = P.get('pont_arche', (0.30, 14.0))[0]*self.w+P.get('pont_arche', (0.30, 14.0))[1]
 
     def wid(self, ch, ns=2.0):
         """Largeur d'encre d'une lettre : celle de la base, où les `ns` traits verticaux prennent notre épaisseur ;
@@ -99,15 +101,17 @@ class CGlyph(Glyph):
         return self.seg((x0, y), (x1, y), w, self.cutat((x0, y)) if 'l' in free else 'v',
                         self.cutat((x1, y)) if 'r' in free else 'v', hide)
 
-    def ring(self, cx, cy, rx, ry, w, k, pochoir=True):
-        """SIGNATURE « POCHOIR » : un anneau est coupé en deux moitiés par deux ponts, en haut et en bas, larges de
-        gp (une fonction linéaire du trait). Chaque moitié finit par une coupe perpendiculaire à sa courbe."""
+    def ring(self, cx, cy, rx, ry, w, k, pochoir=True, pont='haut'):
+        """SIGNATURE « POCHOIR » : un anneau est ouvert par UN seul pont, en haut (pont='haut') ou en bas, large de
+        gp (une fonction linéaire du trait). L'anneau devient un seul trait, qui finit des deux côtés du pont par une
+        coupe perpendiculaire à sa courbe. Deux ponts coupaient la lettre en deux moitiés : trop de coupures."""
         gp = self.C.gp
         if not pochoir: return super().ring(cx, cy, rx, ry, w, k)
-        a_tl = ang_x(cx, cy, rx, ry, k, cx-gp/2, 90.0, 179.0); a_tr = ang_x(cx, cy, rx, ry, k, cx+gp/2, 1.0, 90.0)
-        a_bl = ang_x(cx, cy, rx, ry, k, cx-gp/2, 181.0, 270.0); a_br = ang_x(cx, cy, rx, ry, k, cx+gp/2, 270.0, 359.0)
-        self.stroke(self.sk().arc(cx, cy, rx, ry, a_tl, a_bl, k), w)
-        return self.stroke(self.sk().arc(cx, cy, rx, ry, a_br-360.0, a_tr, k), w)
+        if pont == 'haut':
+            a_l = ang_x(cx, cy, rx, ry, k, cx-gp/2, 90.0, 179.0); a_r = ang_x(cx, cy, rx, ry, k, cx+gp/2, 1.0, 90.0)
+            return self.stroke(self.sk().arc(cx, cy, rx, ry, a_l, a_r+360.0, k), w)
+        a_l = ang_x(cx, cy, rx, ry, k, cx-gp/2, 181.0, 270.0); a_r = ang_x(cx, cy, rx, ry, k, cx+gp/2, 270.0, 359.0)
+        return self.stroke(self.sk().arc(cx, cy, rx, ry, a_r-360.0, a_l, k), w)
 
     def spot(self, cx, cy, l, h):
         """Point : un parallélogramme (barre très courte, deux coupes de vitesse)."""
@@ -245,7 +249,7 @@ def build_glyphs(C):
         rx_ = (xe-xs-dj)/2
         # POCHOIR : l'arche ne part plus du fût. Elle commence par un toit droit, à un pont (gp) du bord du fût, coupé
         # parallèlement au fût (le pont reste ouvert à toutes les pentes), puis tourne et descend.
-        x_p = xs+w/2+C.gp
+        x_p = xs+w/2+C.gj
         if not pochoir:                                        # l'arche qui naît d'une autre arche (2e du m) reste soudée
             return g.path([('A', xe-rx_, cy_a, rx_, ry_a, 180, 0, k, JQ(180, w)), ('L', xe, y_end)], c1='h', hide='0')
         if t1 is None:
@@ -257,7 +261,8 @@ def build_glyphs(C):
         g.stem(w/2, 0, ytop, w); arch(g, w/2, Wn-w/2)
     g = G('n', 0x6E); n_like(g, X)
     g = G('h', 0x68); n_like(g, ASC)
-    g = G('u', 0x75); g.pre = lambda q: (Wn-q[0], X-q[1]); n_like(g, X)       # le u est un n retourné
+    g = G('u', 0x75); g.pre = lambda q: (Wn-q[0], X-q[1])       # le u est un n retourné, SANS pont : avec son pont en
+    g.stem(w/2, 0, X, w); arch(g, w/2, Wn-w/2, pochoir=False)     # bas à droite, il se lisait « ıı »
 
     Wm = wid('m', 3)
     g = G('m', 0x6D); g.stem(w/2, 0, X, w); arch(g, w/2, Wm/2); arch(g, Wm/2, Wm-w/2, pochoir=False)
@@ -477,7 +482,7 @@ def build_glyphs(C):
     g.arm(0.50*WG, WG-W/2, yG-W/2, W, 'l', hide='1')
 
     WH = wid('H')
-    g = G('H', 0x48, 'uc'); g.stem(W/2, 0, CAP, W); g.stem(WH-W/2, 0, CAP, W); g.bar(W+C.gp, WH-W-C.gp, 0.5*CAP, W)   # POCHOIR
+    g = G('H', 0x48, 'uc'); g.stem(W/2, 0, CAP, W); g.stem(WH-W/2, 0, CAP, W); g.bar(W+C.gp, WH-W/2, 0.5*CAP, W, hide='1')   # POCHOIR : un pont, la barre quitte le fût gauche
     # --- I : deux formes — "variantes": {"I": "empattements"}.
     if var('I') == 'empattements':
         WI = 0.26*CAP+1.3*W                                    # deux bras du trait des capitales (coupes de vitesse), le fût au milieu
@@ -489,10 +494,11 @@ def build_glyphs(C):
     for name, uni, arms in (('E', 0x45, 'tmb'), ('F', 0x46, 'tm'), ('L', 0x4C, 'b')):
         Wn_ = wid(name, 1)
         g = G(name, uni, 'uc', ('S', 0.4)); g.stem(W/2, 0, CAP, W)
-        x_p = W+C.gp                                              # POCHOIR : les bras partent à un pont du fût
-        if 't' in arms: g.arm(x_p, Wn_-0.5*W*tc, yt, W, 'r')
+        x_p = W+C.gp                                              # POCHOIR : UN pont par lettre — le bras du milieu de E et
+        x_s = W/2                                                 # F ; les autres bras restent soudés au fût. Le L reste plein :
+        if 't' in arms: g.arm(x_s, Wn_-0.5*W*tc, yt, W, 'r', hide='0')        # son pied détaché le faisait lire « I_ »
         if 'm' in arms: g.arm(x_p, 0.90*Wn_-0.5*W*tc, yE, W, 'r')
-        if 'b' in arms: g.arm(x_p, Wn_-0.5*W*tc, yb, W, 'r')
+        if 'b' in arms: g.arm(x_s, Wn_-0.5*W*tc, yb, W, 'r', hide='0')
     g = G('OE', 0x152, 'uc', ('R', 0.4)); g.ring(WO/2, cyc, rx_O, ryc, W, kc)
     xo = WO-W; We_ = xo+0.92*WE
     g.stem(xo+W/2, 0, CAP, W)
@@ -537,8 +543,8 @@ def build_glyphs(C):
     WA = wid('A', 1)
     g = G('A', 0x41, 'uc', (0.2, 0.2))
     L_ = g.zig([(0, 0), (WA/2, CAP), (WA, 0)], W); ybA = 0.27*CAP
-    pA0, pA1 = F((L_[0].xat(ybA, 'e')+C.gp, ybA)), F((L_[1].xat(ybA, 'w')-C.gp, ybA))   # POCHOIR : la barre ne touche
-    g.seg(pA0, pA1, W, (pA0, L_[0].d), (pA1, L_[1].d))                                   # plus les jambes ; coupes parallèles à elles
+    pA0, pA1 = F((L_[0].xat(ybA, 'e')+C.gp, ybA)), F((L_[1].xat(ybA, 'w')+0.5*W, ybA))   # POCHOIR : UN pont, la barre
+    g.seg(pA0, pA1, W, (pA0, L_[0].d), (pA1, L_[1].d), hide='1')                         # quitte la jambe gauche, entre dans la droite
     WV = wid('V', 1)
     g = G('V', 0x56, 'uc', (0.2, 0.2)); g.zig([(0, CAP), (WV/2, 0), (WV, CAP)], W)
     WW = wid('W', 1)+0.6*dW
@@ -651,12 +657,12 @@ def build_glyphs(C):
     ry9 = 0.3025*(topc-yb)                # la ronde occupe 60,5 % du squelette à TOUTES les graisses : la place qu'elle a au plus gras
     cy9 = topc-ry9; ryh = 0.22*CAP+0.2*W; rxh = 0.50*(W9-W)
 
-    def nine(g):
-        g.ring(W9/2, cy9, (W9-W)/2, ry9, W, kc)
+    def nine(g, pont='haut'):
+        g.ring(W9/2, cy9, (W9-W)/2, ry9, W, kc, pont=pont)
         g.path([('M', W9-W/2, cy9), ('L', W9-W/2, yb+ryh), ('A', W9-W/2-rxh, yb+ryh, rxh, ryh, 0, -90)], W,
                t1=0.07*W9+0.5*W*tc, hide='0')
     g = fig('nine', 0x39, ('R', 'R')); nine(g)
-    g = fig('six', 0x36, ('R', 'R')); g.pre = lambda q: (W9-q[0], CAP-q[1]); nine(g)
+    g = fig('six', 0x36, ('R', 'R')); g.pre = lambda q: (W9-q[0], CAP-q[1]); nine(g, 'bas')   # retourné : le pont revient en haut
 
     # 7 : barre + diagonale ; le bout de la barre suit le bord de la diagonale.
     W7 = wid('7', 1)
@@ -671,7 +677,7 @@ def build_glyphs(C):
     W8 = wid('8'); yw8 = 0.535*CAP
     g = fig('eight', 0x38, ('R', 'R'), W8/2)
     g.ring(W8/2, (topc+yw8)/2, 0.92*(W8-W)/2, (topc-yw8)/2, W, kc)
-    g.ring(W8/2, (yw8+botc)/2, (W8-W)/2, (yw8-botc)/2, W, kc)
+    g.ring(W8/2, (yw8+botc)/2, (W8-W)/2, (yw8-botc)/2, W, kc, pochoir=False)   # une seule coupure, en haut (comme le B)
 
     # ======================================================================== PONCTUATION
     pun = lambda name, uni, sb=(0.7, 0.7), ax=None: G(name, uni, 'punct', sb, ax)
@@ -741,7 +747,8 @@ def build_glyphs(C):
     ryp_ = 0.25*CAP-0.5*w; rxp_ = 0.24*rx_O+0.34*w; lp_ = 2*rxp_+w
     dp_ = 0.26*CAP; Wp_ = 2*lp_+dp_+0.5*w-0.02*CAP
     g = pun('percent', 0x25, (0.6, 0.6))
-    g.ring(0.5*lp_, CAP+ovc-w/2-ryp_, rxp_, ryp_, w, kc); g.ring(Wp_-0.5*lp_, -ovc+w/2+ryp_, rxp_, ryp_, w, kc)
+    g.ring(0.5*lp_, CAP+ovc-w/2-ryp_, rxp_, ryp_, w, kc, pochoir=False)   # trop petits pour un pont large (comme le °)
+    g.ring(Wp_-0.5*lp_, -ovc+w/2+ryp_, rxp_, ryp_, w, kc, pochoir=False)
     g.diag((0.5*(Wp_-dp_), 0), 'c', (0.5*(Wp_+dp_), CAP), 'c', w, ('h', 0.0), ('h', CAP))
     # @ : un a à un étage (anneau et fût), dont le fût tourne sous la lettre, remonte à droite et l'entoure d'un seul
     # geste ; comme toute courbe ouverte de cette base, il finit par un bras à plat. Ses trois blancs (à gauche du a,
