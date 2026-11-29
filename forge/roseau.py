@@ -15,6 +15,14 @@ import gestes
 from gestes import Nib
 from pen import unit, sub, add, mul, left, KC
 from glyphs import COMPOSITES  # noqa (le compilateur lit la liste dans glyphs)
+import variantes
+
+# Variantes de lettres : {lettre: {nom: description}}. La PREMIÈRE entrée est la forme par défaut de ces recettes ;
+# le style en choisit une autre avec "variantes": {"a": "deux-etages"} (python3 aide.py variantes <style>.json).
+VARIANTES = {
+    'a': {'un-etage': "la panse et la hampe du d, arrêtée à la hauteur d'x, couchée sur la ligne",
+          'deux-etages': "tête et hampe d'un seul geste (épaule du n, sortie sur la ligne), cuve du u fermée par la barre montante du e"},
+}
 
 
 class Ctx(gestes.Ctx):
@@ -35,6 +43,7 @@ def build_glyphs(C):
     ov = C.ov; K = P.get('roundness', 0.585)
     G = C.glyph
     dw = w-C.w0
+    var = variantes.acces(C.P, VARIANTES, __name__)           # var('a') -> la forme choisie par le style (ou la forme par défaut)
     R = 0.34*S+0.36*hy                  # rayon du virage qui couche un fût sur la ligne
     reach = 104-0.30*dw                 # avancée de la liaison au-delà de l'axe du fût : elle ne grandit pas avec la graisse
     TL = reach-R                        # (sinon le blanc entre deux fûts s'étire dans les gras)
@@ -120,7 +129,28 @@ def build_glyphs(C):
     Wo = 500; Wa = 468; Wn = 446
     g = G('o', 0x6F); bowl(g, 0, Wo)
 
-    g = G('a', 0x61); bowl(g, 0, Wa); hampe(g, Wa-vx, X)
+    # --- a : deux formes, choisies par le style — "variantes": {"a": "deux-etages"} (voir VARIANTES en tête de fichier).
+    if var('a') == 'deux-etages':
+        # deux étages, écrits en trois traits :
+        #   1. la tête et la hampe d'UN geste : une attaque en délié (comme le 2 et le 3), l'épaule du n, puis la hampe
+        #      du d, couchée sur la ligne ;
+        #   2. la cuve : le bas du u, en plus petit — elle part du flanc gauche et remonte dans la hampe ;
+        #   3. la barre : le délié montant du e (même pente), du haut du flanc gauche jusqu'à l'axe de la hampe.
+        # Une panse fermée à toit plat aurait trois pleins horizontaux sur la hauteur d'x : en gras, deux fentes.
+        Wa2 = 440; xr2 = Wa2-vx; ax_a = 0.5*Wa2               # un peu plus étroit que a d b p q
+        g = G('a', 0x61)
+        yc2 = X+ov-hy; cx2 = 0.50*Wa2; ryh = 0.20*X           # la tête : le bras du r retourné (même hauteur d'arc)
+        sk = g.sk().arc(cx2, yc2-ryh, cx2-0.10*Wa2-hx, ryh, 122.0, 90, K).arc(cx2, 0.56*X, xr2-cx2, yc2-0.56*X, 90, 0, K)
+        g.nib(couche(sk, xr2))
+        yh2 = 0.63*X+0.25*dw; pb2 = (vx, yh2-0.31*(xr2-vx))    # la barre monte vers la hampe (pente du e) ; son pied est le haut du flanc
+        ybu2 = hy-ov; cxb2 = vx+0.46*(xr2-vx)
+        # la remontée dans la hampe est celle du u, à la même hauteur (0,50 X) : plus serrée, le bord intérieur du trait
+        # se replie à partir d'une certaine graisse et la police ne s'interpole plus (alerte FIDÉLITÉ, 3,2 u à 550)
+        g.nib(g.sk().move(*pb2).line(vx, 0.26*X).arc(cxb2, 0.26*X, cxb2-vx, 0.26*X-ybu2, 180, 270, K)
+              .arc(cxb2, 0.50*X, xr2-cxb2, 0.50*X-ybu2, 270, 360, K), hide='1')
+        trait(g, pb2, (xr2, yh2), hide='1')
+    else:
+        g = G('a', 0x61); bowl(g, 0, Wa); hampe(g, Wa-vx, X); ax_a = Wa/2                 # un étage (défaut)
     g = G('d', 0x64); bowl(g, 0, Wa); hampe(g, Wa-vx, ASC)
     g = G('b', 0x62); fut(g, vx, 0, ASC); bowl(g, 0, Wa)
     g = G('p', 0x70); fut(g, vx, DSC, X); bowl(g, 0, Wa)
@@ -194,7 +224,7 @@ def build_glyphs(C):
     g = G('oe', 0x153); bowl(g, 0, Wo); xo = Wo-2*vx+0.16*vx
     g.nib(g.sk().arc(xo+We/2, X/2, rxe, rye, a0, 318, K))
     pe2 = (xo+pe[0], pe[1]); g.nib(g.sk().move(xo+1.5*vx, pe[1]-0.31*(pe[0]-1.5*vx)).line(*pe2)); g.pose(pe2)
-    for n_, ax_ in (('a', Wa/2), ('u', Wn/2), ('i', vx), ('dotlessi', vx), ('e', We/2), ('c', Wc/2), ('o', Wo/2)):
+    for n_, ax_ in (('a', ax_a), ('u', Wn/2), ('i', vx), ('dotlessi', vx), ('e', We/2), ('c', Wc/2), ('o', Wo/2)):
         C.glyphs[n_].ax = ax_
 
     # ======================================================================== CAPITALES

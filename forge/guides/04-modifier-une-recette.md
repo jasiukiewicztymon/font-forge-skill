@@ -8,6 +8,7 @@ Une recette est le code qui écrit une lettre. On ne modifie que SA copie (`<nom
 python3 aide.py recette <nom>.json n a e      # le code de ces lettres + les variables dont il dépend
 python3 aide.py outils <nom>.json             # les fonctions de dessin disponibles pour ce style
 python3 aide.py glyphes <nom>.json            # tous les glyphes ; les lettres accentuées sont assemblées, pas dessinées
+python3 aide.py variantes <nom>.json          # les lettres qui existent déjà en plusieurs formes (a à un ou deux étages)
 ```
 
 Une ligne de recette se lit ainsi : `g = G('n', 0x6E)` crée le glyphe (nom, code Unicode), puis chaque appel pose UN
@@ -65,6 +66,8 @@ lettres de la famille, en haut comme en bas, puis `peek.py … "c e s a r 2 3 5 
 **Changer la forme d'une lettre** (a à un étage, g simple, y à queue droite, G sans barre). Lis la recette d'une lettre
 VOISINE qui a déjà la forme voulue (un a à un étage est un o + un fût, comme le d sans son ascendante ; voir `q`, `d`).
 Récris la recette avec les mêmes fonctions et les mêmes variables de largeur, garde la ligne `G('a', 0x61, ...)`.
+Vérifie d'abord que la forme n'existe pas déjà : le a à un étage et le a à deux étages sont dans toutes les bases, il
+suffit de choisir (section « Variantes de lettres », plus bas).
 
 **Changer le point, la ponctuation, les accents.** Ils forment UNE famille : point du i et du j, `.` `:` `;` `!` `?`,
 tréma, et la virgule qui part du point. Change la fonction du point une fois, pour toute la famille. Elle s'appelle
@@ -104,6 +107,108 @@ g.seg((W0/2-0.60*rx0, cyC-0.80*ryC), (W0/2+0.60*rx0, cyC+0.80*ryC), 0.7*W, hide=
 Premier essai de ce zéro, avec des bouts posés à l'œil à l'intérieur de l'anneau : deux alertes (BOUT CACHÉ, MORCEAUX),
 parce qu'en maigre la barre ne touchait plus l'anneau. C'est le cas d'école : une cote posée à l'œil marche à UNE
 graisse ; une cote calculée depuis la géométrie voisine marche à toutes.
+
+## Variantes de lettres
+
+Une même lettre peut exister en plusieurs formes dans les recettes. Aujourd'hui : le **a**, à deux étages ou à un étage,
+dans toutes les bases. La forme se CHOISIT dans le style ; on ne touche pas aux recettes.
+
+```
+python3 aide.py variantes <nom>.json      # les lettres à variantes, leurs noms, leur description, celle qui est choisie
+```
+
+```json
+"variantes": {"a": "un-etage"}
+```
+
+| Base | Forme par défaut | L'autre forme |
+|---|---|---|
+| `sans` | `deux-etages` | `un-etage` : l'anneau et le fût du d, arrêté à la hauteur d'x |
+| `serif` | `deux-etages` (épaule à goutte) | `un-etage` : la panse du d, l'empattement du d au pied, tête nue comme le q |
+| `course`, `course-titre` | `deux-etages` (bras à plat, toit plat) | `un-etage` : le rond carré pincé du d, fût coupé à plat |
+| `pinceau` | `un-etage` | `deux-etages` : tête et fût d'un seul geste, petite panse en bas |
+| `calame` | `un-etage` | `deux-etages` : tête et hampe d'un geste, cuve du u, barre du e |
+
+Ce qu'il faut savoir :
+
+- **Sans la clé, rien ne change** : chaque lettre garde la forme par défaut de ses recettes (la première de la liste).
+- **Le choix vaut pour toutes les graisses.** Il dépend du style, jamais de l'épaisseur du trait : une forme en maigre et
+  une autre en gras ne s'interpolent pas (alerte STRUCTURE).
+- **Les lettres accentuées suivent** : à â ä sont assemblées depuis le a, les accents se posent sur la forme choisie.
+- **Un nom inconnu arrête tout**, avec la liste des noms possibles (`"a": "un-etages"` → « Formes possibles :
+  deux-etages (défaut), un-etage »). Une faute de frappe ne passe jamais en silence.
+- **Une variante est un réglage, pas un dessin** : pour `faire.py`, elle ne compte pas parmi les 12 lettres redessinées
+  (la base est tracée avec le même choix). Elle déplace seulement l'« écart à la base ».
+- **Après le choix, regarde et contrôle** : `python3 peek.py <nom>.json out_<nom>/a.png "a d q o n e"` aux graisses
+  extrêmes, puis `python3 check.py <nom>.json`. Une lettre dessinée avec les fonctions de ses voisines reste dans leur
+  famille ; elle ne se juge quand même qu'à l'œil, dans un mot.
+- **Si le style nomme une police de référence** (`reference_ttf`), un a qui n'a plus la structure de la référence
+  déclenche l'alerte RÉFÉRENCE : c'est son rôle. L'écart voulu se déclare, avec sa raison :
+  `"reference_ecarts": {"a": "variante un-etage"}`.
+
+### Ajouter une variante à tes recettes
+
+Trois endroits, dans TA copie des recettes (`<nom>_recettes.py`). L'exemple est le vrai a de la base `sans`.
+
+1. **Déclare-la en tête du fichier.** La première entrée est la forme par défaut : celle que la recette dessine
+   aujourd'hui. Les noms sont en minuscules, avec des tirets, et disent la forme (`un-etage`, `queue-droite`,
+   `sans-barre`) — jamais un nom de marque ni de police.
+
+```python
+VARIANTES = {
+    'a': {'deux-etages': "fût et épaule d'un seul geste, petite panse tangente au fût",
+          'un-etage': "la panse et le fût du d, arrêté à la hauteur d'x (même anneau que b d p q)"},
+}
+```
+
+2. **L'accès existe déjà** au début de `build_glyphs` : `var = variantes.acces(C.P, VARIANTES, __name__)`.
+   `var('a')` rend le nom choisi par le style, ou la forme par défaut. (Recettes copiées avant l'arrivée des variantes :
+   ajoute `import variantes` en tête du fichier, le dictionnaire `VARIANTES`, et cette ligne.)
+
+3. **Entoure la recette.** La forme par défaut passe telle quelle dans le `else`, décalée d'un cran, sans qu'on y
+   change un caractère ; la nouvelle forme s'écrit au-dessus, avec les fonctions et les largeurs des lettres voisines :
+
+```python
+    if var('a') == 'un-etage':
+        cxa = rxb+w/2; xsa = cxa+rxb                       # rxb : le rayon de la panse de b d p q
+        g = G('a', 0x61, sb=('R', 'S'), ax=cxa)            # côté gauche rond, côté droit fût ; ax : l'axe des accents
+        g.ring(cxa, cy, rxb, ry, w, sq); g.stem(xsa, 0, X) # l'anneau du d, tangent au fût ; le fût s'arrête à la hauteur d'x
+    else:
+        c_ab = C.cnt(200, 1.3)                             # ... la recette d'avant, inchangée
+        ...
+```
+
+Les règles qui évitent les pièges rencontrés en ajoutant le a aux cinq bases :
+
+- **Le `if` porte sur `var(...)`, jamais sur la graisse.** Dans chaque branche, les règles habituelles : cotes linéaires
+  de l'épaisseur du trait, même nombre de traits à toutes les graisses.
+- **Une variante est une lettre de la famille, pas un collage.** Le a à un étage reprend la FONCTION de panse du d
+  (`g.ring` avec `rxb`, `bowl(g, 0)`, `bowl_l(g)`), son raccord et ses terminaisons ; le a à deux étages au pinceau
+  reprend l'épaule du n et la fin de courbe du c. Un rond posé contre un bâton ne passe pas à l'œil, même s'il passe
+  les contrôles.
+- **Des noms de variables à elle.** La nouvelle branche ne réutilise pas les noms de la branche par défaut (`xs`, `Wa`…),
+  et aucune recette placée plus bas ne doit lire une variable que seule une des deux branches définit. La preuve se
+  fait par la mesure, pas à l'œil (ci-dessous).
+- **`sb` et `ax` sont ceux de la nouvelle forme** : ses côtés (`'R'` rond, `'S'` fût) et l'axe où se posent les accents.
+  Regarde à â ä : `peek.py` ne montre pas les lettres composées, `planche_variantes.py` oui.
+- **Les mesures propres à une forme restent dans sa branche** (`C.apertures['gorge du a']` n'a de sens qu'à deux étages).
+- **Plume plate : compte les pleins horizontaux.** Un a à deux étages avec une panse fermée à toit plat en empile trois
+  sur la hauteur d'x ; en gras, les deux contre-formes deviennent des fentes. Celui de la base `calame` est écrit
+  autrement : la cuve du u, fermée par le délié montant du e. Et sa remontée dans la hampe est exactement celle du u :
+  plus serrée, le bord intérieur du trait se repliait à partir d'une certaine graisse (alerte FIDÉLITÉ, 3,2 u).
+- **Une lettre dessinée dans une boucle** (b d p q de la base `sans`) : teste le nom dans la boucle
+  (`if name == 'q' and var('q') == '...'`) ou sors la lettre de la boucle.
+
+Prouve ensuite que la forme par défaut n'a pas bougé d'un point, et que la variante ne touche qu'à sa lettre :
+
+```
+python3 empreinte.py --ecrire out_<nom>/avant.json <nom>.json      # AVANT de modifier les recettes
+python3 empreinte.py --comparer out_<nom>/avant.json <nom>.json    # après : « IDENTIQUE », ou la liste des glyphes changés
+```
+
+Avec `"variantes": {"a": "un-etage"}` dans le style, la même comparaison doit nommer `a aacute acircumflex adieresis
+agrave` et rien d'autre. Puis `aide.py variantes`, `peek.py` aux graisses extrêmes, `check.py`, et une planche à
+montrer : `python3 planche_variantes.py out_<nom>/planche.png a "hamac à la plage" <nom>.json`.
 
 ## Ajouter un signe qui manque
 

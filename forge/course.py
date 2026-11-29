@@ -19,8 +19,15 @@ from pen import (F, Sk, Stroke, Line, KC, add, sub, mul, cross, dot, unit, left,
                  oval_contour)
 import glyphs as G0
 from glyphs import Glyph, s_geometry, _diag_geom, COMPOSITES
+import variantes
 
 lerp = lambda a, b, t: (a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t)
+# Variantes de lettres : {lettre: {nom: description}}. La PREMIÈRE entrée est la forme par défaut de ces recettes ;
+# le style en choisit une autre avec "variantes": {"a": "un-etage"} (python3 aide.py variantes <style>.json).
+VARIANTES = {
+    'a': {'deux-etages': "fût et épaule qui finit en bras à plat, petite panse à toit plat pincée dans le fût",
+          'un-etage': "la panse et le fût du d, arrêté à la hauteur d'x (même rond carré pincé que b d p q)"},
+}
 # côtés ouverts que check.py mesure (g = gauche, d = droite) : une ouverture ne doit pas devenir une fente
 OUVERTURES = {'a': 'gm', 'e': 'dm', 's': 'gdm', 'c': 'd', 'g': 'm', 'S': 'gdm', 'C': 'd', 'G': 'dm', 'two': 'g', 'three': 'gm',
               'five': 'gdm', 'six': 'dm', 'nine': 'gm'}
@@ -158,6 +165,7 @@ def build_glyphs(C):
     k, kc, dw, dW = C.k, C.kc, C.dw, C.dW
     G = C.glyph; wid = C.wid
     tc = math.tan(math.radians(C.P.get('cut_angle', 8.0)))    # avancée d'une coupe de vitesse, par unité de hauteur
+    var = variantes.acces(C.P, VARIANTES, __name__)           # var('a') -> la forme choisie par le style (ou la forme par défaut)
 
     def JQ(side, s):
         """Largeurs d'un trait aux 4 cardinaux d'un ovale : uniforme, pincé du côté qui entre dans le fût."""
@@ -224,15 +232,22 @@ def build_glyphs(C):
     g.path([('M', Wb-w/2, X), ('L', Wb-w/2, DSC+w/2+ry_g), ('A', Wb-w/2-rx_g, DSC+w/2+ry_g, rx_g, ry_g, 0, -90)],
            c0='h', t1=0.07*Wb+0.5*w*tc)
 
-    # --- a : fût + épaule qui finit en bras à plat ; petite panse à toit plat, pincée dans le fût.
-    Wa = 0.95*wid('a'); xax = Wa-w/2
-    rx_s = 0.40*(Wa-w); ry_s = 0.30*X
-    g = G('a', 0x61, sb=(0.7, 'S'))
-    g.path([('A', xax-rx_s, top-ry_s, rx_s, ry_s, 90, 0), ('L', xax, 0)], t0=0.11*Wa-0.5*w*tc, c1='h')
-    ybt = 0.575*X-0.52*dw                                     # toit de la panse : descend quand la graisse monte
-    xl_a = w/2; xr_a = xax-dj
-    g.stroke(g.sk().arc((xl_a+xr_a)/2, (ybt+bot)/2, (xr_a-xl_a)/2, (ybt-bot)/2, 0, 360, k, **JQ(0, w)).close(), None)
-    C.apertures['gorge du a'] = (top-w/2)-(ybt+w/2)
+    # --- a : deux formes, choisies par le style — "variantes": {"a": "un-etage"} (voir VARIANTES en tête de fichier).
+    if var('a') == 'un-etage':
+        # un étage : la panse du d (le même rond carré, pincé là où il entre dans le fût) et son fût, arrêté à la
+        # hauteur d'x et coupé à plat comme celui du q.
+        g = G('a', 0x61, sb=('R', 'S'), ax=Wb/2)
+        g.stem(Wb-w/2, 0, X, w); bowl(g, 0)
+    else:
+        # deux étages (défaut) : fût + épaule qui finit en bras à plat ; petite panse à toit plat, pincée dans le fût.
+        Wa = 0.95*wid('a'); xax = Wa-w/2
+        rx_s = 0.40*(Wa-w); ry_s = 0.30*X
+        g = G('a', 0x61, sb=(0.7, 'S'))
+        g.path([('A', xax-rx_s, top-ry_s, rx_s, ry_s, 90, 0), ('L', xax, 0)], t0=0.11*Wa-0.5*w*tc, c1='h')
+        ybt = 0.575*X-0.52*dw                                     # toit de la panse : descend quand la graisse monte
+        xl_a = w/2; xr_a = xax-dj
+        g.stroke(g.sk().arc((xl_a+xr_a)/2, (ybt+bot)/2, (xr_a-xl_a)/2, (ybt-bot)/2, 0, 360, k, **JQ(0, w)).close(), None)
+        C.apertures['gorge du a'] = (top-w/2)-(ybt+w/2)
 
     # --- c e : la ronde ouverte à droite, bras à plat.
     Wc = wid('c', 1); rx_c = 0.86*rx_o

@@ -7,6 +7,8 @@
                                                  eacute...) avec les variables dont il dépend
     python3 aide.py outils <style.json>          les fonctions de dessin disponibles dans les recettes de ce style
     python3 aide.py glyphes <style.json>         la liste des glyphes et leur casse
+    python3 aide.py variantes <style.json>       les lettres qui existent en plusieurs formes (a à un ou deux étages) :
+                                                 leurs noms, leur description, celle que le style a choisie
 
 Les recettes d'un style sont dans le module nommé par "recipes" dans le .json (glyphs.py si absent).
 """
@@ -24,6 +26,9 @@ REGLAGES = {
     'mots': ("ce que la police devra écrire : le nom du projet tel qu'il s'écrira, un titre ou une ligne type",
              "une liste de 2 ou 3 textes courts ; faire.py vérifie que la police a tous leurs caractères et les met en tête de l'épreuve", '*'),
     'nom_demande': ("le client a demandé que la police porte le nom du projet", "true seulement dans ce cas ; sinon la police a un nom à elle", '*'),
+    'variantes': ("la forme choisie pour les lettres qui en ont plusieurs : {lettre: nom de la forme}, par exemple {\"a\": \"un-etage\"}",
+                  "les noms que donne `python3 aide.py variantes <style>.json` ; sans la clé, chaque lettre garde la forme par défaut "
+                  "de ses recettes. Un choix de style, le même à toutes les graisses", '*'),
     'usage': ("à quoi sert la police : \"texte\" (lecture courante, interface, petits corps) ou \"titrage\" (enseigne, affiche)",
               "à décider d'après le brief ; \"texte\" active le contrôle CONFUSION (l, I, 1 et 0, O distincts)", '*'),
     'recipes': ("module des recettes (le fichier .py qui dessine les lettres)", "posé par nouveau.py", '*'),
@@ -105,6 +110,7 @@ def reglages(path):
     P = json.load(open(path, encoding='utf-8')); mod = P.get('recipes', 'glyphs')
     src = open(os.path.join(ICI, mod+'.py'), encoding='utf-8').read()
     lus = set(re.findall(r"P\.get\('([a-zA-Z_0-9]+)'", src)) | set(re.findall(r"P\['([a-zA-Z_0-9]+)'\]", src))
+    if re.search(r"^VARIANTES\s*=", src, re.M): lus.add('variantes')      # lu par variantes.acces, pas par P.get
     print(f"Style {os.path.basename(path)} — recettes : {mod}.py")
     print("Les plages sont des CONSEILS (lisibilité, équilibre), pas des limites techniques : tu peux en sortir si le brief\n"
           "le demande, les contrôles diront si quelque chose casse. À respecter tels quels : « ne pas changer », « laisser ».\n")
@@ -126,6 +132,7 @@ def _bloc(lines, i):
     while j < len(lines) and not creation.match(lines[j]) and not re.match(r"^\s*# [=\-]{6,}", lines[j]) \
             and not re.match(r"^(?:def|class) ", lines[j]):
         l = lines[j]; meme = l.strip() and len(l)-len(l.lstrip()) == ind
+        if l.strip() and len(l)-len(l.lstrip()) < ind: break            # on sort de la branche (if / else d'une variante) ou de la fonction
         # une fonction ou un commentaire de section au même retrait, après une ligne vide : la recette est finie
         if meme and (l.lstrip().startswith('def ') or (l.lstrip().startswith('#') and not lines[j-1].strip())): break
         j += 1
@@ -141,11 +148,18 @@ def recette(path, noms):
             M = module(P); gl = M.build_glyphs(M.Ctx(P, P['weights'][str(P['default_wght'])], 0.0))
             par_code = {u: n for n, g in gl.items() for u in g.uni}
         except Exception: pass
+    VAR = re.search(r"^VARIANTES\s*=", '\n'.join(lines), re.M) and getattr(module(P), 'VARIANTES', {}) or {}
     for nom in noms:
         if len(nom) == 1 and ord(nom) in par_code and par_code[ord(nom)] != nom:
             print(f"(« {nom} » est le glyphe {par_code[ord(nom)]})"); nom = par_code[ord(nom)]
         pat = re.compile(r"(?:G|fig|pun|C\.glyph)\(\s*'"+re.escape(nom)+r"'")
         hits = [i for i, l in enumerate(lines) if pat.search(l)]
+        if nom in VAR and hits:                                   # une lettre à variantes : une branche par forme
+            d0 = next(iter(VAR[nom])); dem = P.get('variantes', {}); choix = dem.get(nom, d0) if isinstance(dem, dict) else d0
+            print(f"\n── {nom} : {len(VAR[nom])} formes dans ces recettes (VARIANTES) — "
+                  + ', '.join(n + (' (défaut)' if n == d0 else '') for n in VAR[nom])
+                  + f". Ce style choisit : {choix}.\n   Chaque bloc ci-dessous est une branche de « if var('{nom}') » ; "
+                  f"pour changer de forme : python3 aide.py variantes {os.path.basename(path)}")
         if not hits:
             boucle = [i for i, l in enumerate(lines) if re.search(r"\(\s*['\"]"+re.escape(nom)+r"['\"]\s*,", l) and re.match(r"^\s*for ", l)]
             if not boucle:                                # tuple sur une ligne de suite de la boucle
@@ -169,7 +183,12 @@ def recette(path, noms):
             for k, l in enumerate(bloc): print(f"{i+1+k:4d}  {l}")
             continue
         for i in hits:
-            j = _bloc(lines, i); bloc = lines[i:j]
+            j = _bloc(lines, i)
+            if nom in VAR:                                        # remonter à l'en-tête de la branche (if var(...) / else)
+                ind = len(lines[i])-len(lines[i].lstrip()); b = i-1
+                while b >= 0 and (not lines[b].strip() or len(lines[b])-len(lines[b].lstrip()) >= ind): b -= 1
+                if b >= 0 and re.match(r"\s*(?:(?:if|elif)\s+var\(|else\s*:)", lines[b]): i = b
+            bloc = lines[i:j]
             while bloc and not bloc[-1].strip(): bloc.pop()
             print(f"\n── {nom} — {mod}.py, lignes {i+1} à {i+len(bloc)} " + '─'*30)
             for k, l in enumerate(bloc): print(f"{i+1+k:4d}  {l}")
@@ -222,6 +241,46 @@ def glyphes(path):
         print(f"\ncomposés (lettre + accent, assemblés par build.py : on ne les dessine pas) : {len(noms)} — {' '.join(noms)}")
 
 
+def variantes_(path):
+    """Les variantes de lettres des recettes de ce style : lettre, noms, description, laquelle est choisie."""
+    import variantes as V
+    P = json.load(open(path, encoding='utf-8')); mod = P.get('recipes', 'glyphs'); nom = os.path.basename(path)
+    VAR = getattr(module(P), 'VARIANTES', {})
+    print(f"Style {nom} — recettes : {mod}.py")
+    if not VAR:
+        print("Ces recettes n'ont pas de variantes de lettres. Pour en ajouter une : guides/04-modifier-une-recette.md, « Variantes de lettres ».")
+        return
+    erreur = None
+    try: V.verifier(P, VAR, mod)
+    except V.VarianteInconnue as e: erreur = str(e)
+    dem = P.get('variantes', {}) if isinstance(P.get('variantes', {}), dict) else {}
+    print("Variantes de lettres — une même lettre, plusieurs formes ; le style en choisit une, pour toutes les graisses :\n")
+    larg = max(len(n) for d in VAR.values() for n in d)
+    for lettre, formes in VAR.items():
+        d = V.defaut(VAR, lettre); choix = dem.get(lettre, d)
+        for i, (n, desc) in enumerate(formes.items()):
+            marque = '← choisie' if n == choix else ''
+            print(f"  {(lettre if i == 0 else ''):3s} {n:{larg}s}  {'(défaut)' if n == d else '':8s}  {marque:9s}  {desc}")
+        if choix not in formes:
+            print(f"  {'':3s} ✗ le style demande « {choix} », qui n'existe pas pour cette lettre")
+        print()
+    if erreur: print(f"✗ {erreur}\n")
+    choisi = {l: dem.get(l, V.defaut(VAR, l)) for l in VAR}
+    ex = {l: next(n for n in f if n != choisi[l]) for l, f in VAR.items() if len(f) > 1 and choisi[l] == V.defaut(VAR, l)}
+    actuel = json.dumps({'variantes': dem}, ensure_ascii=False)[1:-1] if dem else 'pas de clé "variantes" : toutes les lettres ont leur forme par défaut'
+    print(f"Dans {nom} : {actuel}")
+    if ex: print("Pour choisir une autre forme, écris dans le style : " + json.dumps({'variantes': ex}, ensure_ascii=False)[1:-1])
+    if any(choisi[l] != V.defaut(VAR, l) for l in VAR):
+        print('Pour revenir à la forme par défaut d\'une lettre, retire-la de "variantes".')
+    if P.get('reference_ttf'):
+        print('Ce style compare ses lettres à une police de référence : une variante qui s\'en écarte se déclare, avec sa raison, dans\n'
+              '"reference_ecarts": {"a": "variante un-etage"} — sinon le contrôle RÉFÉRENCE la signale (c\'est son rôle).')
+    dossier = 'out_'+os.path.splitext(nom)[0]
+    print(f"Regarde ensuite la lettre à côté de ses voisines, à toutes les graisses : python3 peek.py {nom} {dossier}/variantes.png \"{' '.join(VAR)} d q o n e\"\n"
+          f"puis relance les contrôles : python3 check.py {nom}. Une variante est un réglage : pour faire.py, elle ne compte pas\n"
+          "parmi les lettres redessinées. Ajouter une variante à tes recettes : guides/04-modifier-une-recette.md, « Variantes de lettres ».")
+
+
 def accueil():
     print(__doc__)
     g = os.path.join(ICI, 'guides')
@@ -242,10 +301,16 @@ Commandes :
                                            aperçu direct de lettres, sans construire (noms de glyphes ou caractères : "Il1 0O")
   python3 rythme.py <style.json> <wght>    les côtés de lettres et les paires les plus lâches / serrées
   python3 blancs.py police.ttf [graisses]  sur une police construite (ou une référence) : fût, espace, plus petits blancs
+  python3 paire.py                         où le crénage pose la seconde lettre d'une paire, et le blanc réel entre elles
+  (joints entre lettres et variantes selon la voisine : guides/10-joints-et-variantes-contextuelles.md)
   python3 analyse.py REF.ttf "S s 5"       la fiche de structure d'une police de référence
   python3 epreuve.py police.ttf out.png    l'épreuve standard de la police construite (--petit : texte en petit corps)
   python3 epreuve.py police.ttf out.png 160 "700|Le nom du projet" "400,-12|penché"
-                                           des lignes au choix, en grand : « graisse|texte » ou « graisse,pente|texte »""")
+                                           des lignes au choix, en grand : « graisse|texte » ou « graisse,pente|texte »
+  python3 planche_variantes.py out.png [lettre "texte" styles...]
+                                           une planche à montrer : les formes d'une lettre à variantes, police par police
+  python3 empreinte.py --ecrire avant.json <style.json> ... puis --comparer avant.json <style.json> ...
+                                           prouver qu'une modification n'a pas déplacé un point des formes existantes""")
 
 
 if __name__ == '__main__':
@@ -254,4 +319,5 @@ if __name__ == '__main__':
     elif len(a) >= 4 and a[1] == 'recette': recette(a[2], a[3:])
     elif len(a) >= 3 and a[1] == 'outils': outils(a[2])
     elif len(a) >= 3 and a[1] == 'glyphes': glyphes(a[2])
+    elif len(a) >= 3 and a[1] == 'variantes': variantes_(a[2])
     else: accueil()

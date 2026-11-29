@@ -20,8 +20,16 @@ from pen import (F, Sk, Stroke, Line, KC, add, sub, mul, cross, dot, unit, left,
                  oval_contour, width_law)
 import glyphs as G0
 from glyphs import Glyph, s_geometry, _diag_geom, COMPOSITES
+import variantes
 
 lerp = lambda a, b, t: (a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t)
+
+# Variantes de lettres : {lettre: {nom: description}}. La PREMIÈRE entrée est la forme par défaut de ces recettes ;
+# le style en choisit une autre avec "variantes": {"a": "un-etage"} (python3 aide.py variantes <style>.json).
+VARIANTES = {
+    'a': {'deux-etages': "fût et épaule à goutte, petite panse en bas (plein à gauche)",
+          'un-etage': "la panse et le fût du d, arrêté à la hauteur d'x : empattement au pied, tête nue comme le q"},
+}
 
 
 class Ctx(G0.Ctx):
@@ -173,6 +181,7 @@ def build_glyphs(C):
     k, kc, p, sl, slc, br, dS = C.k, C.kc, C.p, C.sl, C.slc, C.br, C.dS
     G = C.glyph; cnt = C.cnt
     fS = dS/84.0                                              # 0 au Regular, 1 au plus gras
+    var = variantes.acces(C.P, VARIANTES, __name__)           # var('a') -> la forme choisie par le style (ou la forme par défaut)
 
     def Q(r=None, t=None, l=None, b=None, h=H):
         """Largeurs aux quatre cardinaux d'un ovale : délié partout sauf là où on demande un plein."""
@@ -264,20 +273,28 @@ def build_glyphs(C):
     st = g.stroke(sk, None, 'h', None, hide='1')
     g.ball(st, 1, 'L', 0.92*br)
 
-    # --- a : fût + épaule (goutte au départ) ; petite panse en bas, plein à gauche.
-    c_a = cnt(228, 0.42); Sb = 0.95*S
-    xs = Sb+c_a; Wa = xs+S; xax = xs+S/2
-    ry_s = 0.29*X; xl_s = 0.13*Wa; rx_s = (xax-xl_s)/2
-    r_a = 0.32*S+15
-    g = G('a', 0x61, sb=('R', 'S'))
-    sk = g.sk().arc(xl_s+rx_s, top-ry_s, rx_s, ry_s, 150, 0, k, Q(r=S), p).line(xax, 0, S)
-    st = g.stroke(sk, None, None, 'h', hide='0')
-    ca = g.ball(st, 0, 'L', r_a)
-    g.serif(xs, Wa, 0, 'r', L=0.85*sl)
-    ybt = 0.585*X-0.20*dS                                     # haut de la panse : descend un peu en gras
-    rx_ab = (xax-Sb/2)/2
-    g.stroke(g.sk().arc(Sb/2+rx_ab, (ybt+bot)/2, rx_ab, (ybt-bot)/2, 0, 360, k, Q(l=Sb), p).close())
-    C.apertures['gorge du a'] = (ca[1]-r_a)-(ybt+H/2)
+    # --- a : deux formes, choisies par le style — "variantes": {"a": "un-etage"} (voir VARIANTES en tête de fichier).
+    if var('a') == 'un-etage':
+        # un étage : la panse du d (plein à gauche, délié caché dans le fût) et son fût, arrêté à la hauteur d'x. Le
+        # pied porte l'empattement du d, à droite ; la tête est nue, comme celle du q : un empattement de tête
+        # tomberait dans le délié de la panse.
+        g = G('a', 0x61, sb=('R', 'S'), ax=Wb/2)
+        g.vstem(Wb-S, 0, X, S, 'r', ''); bowl_l(g)
+    else:
+        # deux étages (défaut) : fût + épaule (goutte au départ) ; petite panse en bas, plein à gauche.
+        c_a = cnt(228, 0.42); Sb = 0.95*S
+        xs = Sb+c_a; Wa = xs+S; xax = xs+S/2
+        ry_s = 0.29*X; xl_s = 0.13*Wa; rx_s = (xax-xl_s)/2
+        r_a = 0.32*S+15
+        g = G('a', 0x61, sb=('R', 'S'))
+        sk = g.sk().arc(xl_s+rx_s, top-ry_s, rx_s, ry_s, 150, 0, k, Q(r=S), p).line(xax, 0, S)
+        st = g.stroke(sk, None, None, 'h', hide='0')
+        ca = g.ball(st, 0, 'L', r_a)
+        g.serif(xs, Wa, 0, 'r', L=0.85*sl)
+        ybt = 0.585*X-0.20*dS                                     # haut de la panse : descend un peu en gras
+        rx_ab = (xax-Sb/2)/2
+        g.stroke(g.sk().arc(Sb/2+rx_ab, (ybt+bot)/2, rx_ab, (ybt-bot)/2, 0, 360, k, Q(l=Sb), p).close())
+        C.apertures['gorge du a'] = (ca[1]-r_a)-(ybt+H/2)
 
     # --- s : petite panse, épine, grande panse — un seul geste, plein sur l'épine.
     #     Les bouts vont aussi loin que dans la référence et restent SUR la courbe :

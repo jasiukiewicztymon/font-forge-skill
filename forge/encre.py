@@ -23,6 +23,14 @@ import math
 import gestes
 from pen import unit, sub, add, mul, left, bez, KC
 from glyphs import COMPOSITES  # noqa
+import variantes
+
+# Variantes de lettres : {lettre: {nom: description}}. La PREMIÈRE entrée est la forme par défaut de ces recettes ;
+# le style en choisit une autre avec "variantes": {"a": "deux-etages"} (python3 aide.py variantes <style>.json).
+VARIANTES = {
+    'a': {'un-etage': "la panse et le fût du d, arrêté à la hauteur d'x (tête en biais)",
+          'deux-etages': "tête et fût d'un seul geste (fin de courbe, épaule du n, fût plein), petite panse en bas"},
+}
 
 
 class Ctx(gestes.Ctx):
@@ -39,6 +47,7 @@ def build_glyphs(C):
     ov, ovc = C.ov, C.ovc; K = P.get('roundness', 0.60)
     G = C.glyph; H = CAP
     dw = W-C.w0
+    var = variantes.acces(C.P, VARIANTES, __name__)           # var('a') -> la forme choisie par le style (ou la forme par défaut)
     C.sb = dict(lc_S=70-0.42*dw, lc_R=40-0.25*dw, uc_S=82-0.42*dw, uc_R=48-0.25*dw)
     C.H = C.HC = 0.46*W                 # délié des panses (contrôle CONTRASTE)
     thin = 0.46*W                       # graisse du haut et du bas des courbes
@@ -243,7 +252,17 @@ def build_glyphs(C):
     g = G('dotlessi', 0x131); shu(g, xs0, X, 0)
     g = G('l', 0x6C); shu(g, xs0, ASC, 0)
     g = G('j', 0x6A, lref=0.0); crochet(g, xs0, X, DSC, xs0-0.44*X, 0.24*X); point(g, 0, CAP-PH())
-    g = G('a', 0x61); bowl(g, 0, Wa, -ov, X+ov); shu(g, Wa-xs0, X, 0); g.ax = Wa/2
+    # --- a : deux formes, choisies par le style — "variantes": {"a": "deux-etages"} (voir VARIANTES en tête de fichier).
+    if var('a') == 'deux-etages':
+        # deux étages : UN geste pour la tête et le fût — il part d'une fin de courbe (comme c, s, 6), passe l'épaule
+        # du n et redescend en fût plein jusqu'à la ligne, coupé net ; puis la panse de a d b p q, en plus petit.
+        Wa2 = 438; xr2 = Wa2-xs0; xt2 = 0.14*Wa2+0.2*W        # un peu plus étroit que a d b p q ; la tête rentre de 14 %
+        g = G('a', 0x61); g.ax = 0.52*Wa2
+        g.flow(depart([((xt2, 0.76*X), (0.5, 1.0), TERM*W), ((xt2+0.50*(xr2-xt2), X+ov-0.27*W), (1, 0.0), 0.54*W),
+                       ((xr2, 0.60*X), (0, -1), W, 0.42), ((xr2, 0.0), (0, -1), W)]), c1=plat(0.0))
+        bowl(g, 0, Wa2, -ov, 0.585*X-0.10*dw, wl=0.90)        # petite panse : son flanc s'allège un peu, son toit descend en gras
+    else:
+        g = G('a', 0x61); bowl(g, 0, Wa, -ov, X+ov); shu(g, Wa-xs0, X, 0); g.ax = Wa/2      # un étage (défaut)
     g = G('d', 0x64); bowl(g, 0, Wa, -ov, X+ov); shu(g, Wa-xs0, ASC, 0)
     g = G('b', 0x62); shu(g, xs0, ASC, 0); bowl(g, 0, Wa, -ov, X+ov)
     g = G('p', 0x70); shu(g, xs0, X, DSC); bowl(g, 0, Wa, -ov, X+ov)       # fût plein jusqu'en bas, comme b et d

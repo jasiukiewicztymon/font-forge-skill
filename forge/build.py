@@ -3,7 +3,8 @@
     python3 build.py arpent.json out/
 
 Étapes : masters (graisse × pente) -> soudure des traits droits -> approche (blancs latéraux) ->
-crénage -> accents composés -> UFO -> designspace -> fontmake -> drapeaux de chevauchement.
+crénage -> accents composés -> substitutions (ligatures, variantes contextuelles) -> UFO -> designspace ->
+fontmake -> drapeaux de chevauchement.
 
 Aucune étape ne « répare » les contours : ils sortent compatibles du moteur, par construction.
 """
@@ -200,6 +201,13 @@ def spacing(P, C, gl, topo):
                     lsb += min(overhang*pl, 0.6*T); rsb += min(overhang*pr, 0.6*T)
         dx = lsb-(lref if lref is not None else xl)
         sp[n] = dict(dx=dx, width=round(xr+dx+rsb), ax=(g.ax if g.ax is not None else (x0+x1)/2)+dx)
+    for n, g in gl.items():
+        # UNE VARIANTE PEUT GARDER LA PLACE DE SA LETTRE : g.chasse_de = 'r' dans la recette de r.rond. Elle prend alors
+        # l'approche gauche et la chasse de r, quoi que fasse son bout : la lettre qui suit reste où elle était, et c'est
+        # le crénage (boîtes de contact) qui règle la paire. Sans cela l'approche suit le bout : un bras qu'on allonge
+        # vers sa voisine la repousse d'autant.
+        ref = getattr(g, 'chasse_de', None)
+        if ref: sp[n] = dict(dx=sp[ref]['dx'], width=sp[ref]['width'], ax=sp[n]['ax']-sp[n]['dx']+sp[ref]['dx'])
     if P.get('tabular_figures'):
         # CHIFFRES TABULAIRES : les dix chiffres ont la même chasse (la plus large), chacun centré dans la sienne. Des
         # colonnes de nombres s'alignent, une heure ou une altitude qui change ne fait pas bouger la ligne.
@@ -307,6 +315,7 @@ def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6, tip=1.0, lplus=
     for L in prof:
         for R in prof:
             bl, br = fin[L].get('base', L), fin[R].get('base', R)
+            bl, br = fin[L].get('cote_d', bl), fin[R].get('cote_g', br)   # variante, ligature : la lettre dont elle a le côté
             if not (bl in LS or br in RS): continue
             cl, cr = case(L), case(R)
             if cl == 'lc' and cr == 'uc': continue
@@ -334,8 +343,78 @@ def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6, tip=1.0, lplus=
     return out
 
 
+# ----------------------------------------------------------------------------- substitutions (ligatures, variantes)
+def substitutions(P, glyphes=None):
+    """Les substitutions de glyphes que DÉCLARENT les recettes du style, au niveau du module, à côté de COMPOSITES :
+
+        LIGATURES = [("t t", "t_t"), ("f f i", "f_f_i")]            # cette suite de lettres devient ce glyphe
+        CONTEXTUELLES = [("r", "a c d e g o q", "r.rond")]          # r devient r.rond DEVANT une de ces lettres
+
+    Les glyphes d'arrivée se dessinent dans les recettes comme les autres, sans code Unicode : G('t_t', None).
+    Les lettres accentuées assemblées (COMPOSITES) suivent leur lettre de base dans la liste « devant » : r devient
+    r.rond devant é comme devant e. Renvoie (ligatures, contextuelles) ; deux listes vides si rien n'est déclaré.
+    `glyphes` (les noms dessinés) : s'il est donné, tout nom déclaré doit exister — sinon on s'arrête en le nommant."""
+    R = recipes(P)
+    lig = [(tuple(src.split()), dst) for src, dst in getattr(R, 'LIGATURES', [])]
+    ctx = []
+    for src, devant, dst in getattr(R, 'CONTEXTUELLES', []):
+        dv = devant.split()
+        dv += [c[0] for c in getattr(R, 'COMPOSITES', []) if c[2] in dv and c[0] not in dv]
+        ctx.append((src, tuple(dv), dst))
+    if glyphes is not None:
+        connus = set(glyphes) | {c[0] for c in getattr(R, 'COMPOSITES', [])}     # dessinés, ou assemblés (lettre + accent)
+        for quoi, noms, dst in [('LIGATURES', c, d) for c, d in lig]+[('CONTEXTUELLES', (s_,)+dv, d) for s_, dv, d in ctx]:
+            manque = [n for n in noms+(dst,) if n not in connus]
+            if manque:
+                sys.exit(f"{quoi} : glyphe(s) déclaré(s) mais pas dessiné(s) : {' '.join(manque)} (règle « {' '.join(noms)} -> {dst} »). "
+                         f"Dessine-le dans les recettes (G('{manque[0]}', None)) ou retire la règle.")
+        for comps, dst in lig:
+            if len(comps) < 2: sys.exit(f"LIGATURES : « {' '.join(comps)} -> {dst} » : une ligature remplace au moins deux glyphes")
+    return lig, ctx
+
+
+def cotes(P):
+    """{glyphe: (lettre dont il a le côté GAUCHE, lettre dont il a le côté DROIT)} pour les glyphes d'arrivée des
+    substitutions : une ligature a le côté gauche de sa première lettre et le côté droit de sa dernière, une variante
+    les côtés de la lettre qu'elle remplace. Le crénage les traite alors comme ces lettres (r.rond comme r : un bras
+    qui s'avance ; t_t comme t des deux côtés) : ils sont espacés et crénés sans rien déclarer de plus."""
+    lig, ctx = substitutions(P); out = {}
+    for comps, dst in lig:
+        out[dst] = (out.get(comps[0], (comps[0],)*2)[0], out.get(comps[-1], (comps[-1],)*2)[1])
+    for src, _, dst in ctx:
+        out[dst] = out.get(src, (src, src))
+    return out
+
+
+def features_fea(P, glyphes):
+    """Le texte de features OpenType (syntaxe .fea) des substitutions déclarées ; '' si les recettes ne déclarent rien.
+
+    `liga` porte les ligatures, `calt` les variantes contextuelles : toutes deux sont actives par défaut (navigateurs,
+    traitements de texte, logiciels de mise en page). Les ligatures passent d'abord : une variante contextuelle voit
+    donc le glyphe de ligature, pas ses lettres (pour qu'une ligature change elle aussi devant une ronde, déclare
+    ("t_t", "a c d e g o q", "t_t.rond")). La feature `kern` n'est pas écrite ici : fontmake la tire du crénage des
+    UFO, comme avant, et l'ajoute à ce texte."""
+    lig, ctx = substitutions(P, glyphes)
+    if not lig and not ctx: return ''
+    L = ['# écrit par build.py depuis LIGATURES et CONTEXTUELLES des recettes — ne pas modifier à la main',
+         'languagesystem DFLT dflt;', 'languagesystem latn dflt;', '']
+    if lig:
+        L.append('feature liga {')
+        for comps, dst in sorted(lig, key=lambda x: -len(x[0])):          # la plus longue d'abord : f f i avant f f
+            L.append(f"    sub {' '.join(comps)} by {dst};")
+        L += ['} liga;', '']
+    if ctx:
+        for i, (src, dv, dst) in enumerate(ctx):
+            L.append(f"@devant_{i+1} = [{' '.join(dv)}];")
+        L.append('feature calt {')
+        for i, (src, dv, dst) in enumerate(ctx):
+            L.append(f"    sub {src}' @devant_{i+1} by {dst};")
+        L += ['} calt;', '']
+    return '\n'.join(L)
+
+
 # ----------------------------------------------------------------------------- fichiers
-def write_ufo(path, P, m, fin, kern, order):
+def write_ufo(path, P, m, fin, kern, order, fea=''):
     f = ufoLib2.Font(); i = f.info
     i.familyName = P['family']; i.styleName = m['name']; i.unitsPerEm = 1000
     i.ascender, i.descender, i.xHeight, i.capHeight = P['asc'], P['dsc'], P['xh'], P['cap']
@@ -360,6 +439,7 @@ def write_ufo(path, P, m, fin, kern, order):
             pen.closePath()
     f.lib['public.glyphOrder'] = order
     f.kerning.update(kern)
+    if fea: f.features.text = fea                  # liga, calt ; fontmake y ajoute kern (crénage ci-dessus)
     if os.path.exists(path): shutil.rmtree(path)
     f.save(path)
 
@@ -377,6 +457,9 @@ def family(P):
         sp, U = spacing(P, Cu, glu, topo)
         C, gl = raw[m['name']]
         fins[m['name']] = assemble(gl, topo, sp, recipes(P).COMPOSITES)
+        for n, (cg, cd) in cotes(P).items():          # variantes et ligatures : crénées comme la lettre dont elles ont le côté
+            if n in fins[m['name']]: fins[m['name']][n].update(cote_g=fins[m['name']].get(cg, {}).get('base', cg),
+                                                               cote_d=fins[m['name']].get(cd, {}).get('base', cd))
         if m['slant'] == 0:
             kerns[m['wght']] = kerning(fins[m['name']], U, C, P.get('kern_open', False), P.get('kern_floor', 0.0), P.get('kern_strength', 0.6),
                                        P.get('kern_tip', 1.0), P.get('kern_ouvert_droit', '').split(), P.get('kern_ouvert_gauche', '').split())
@@ -395,6 +478,7 @@ def main(sp, out):
     print(f"{len(ms)} masters, {len(first)} glyphes | traits droits soudés : {len(welded)} lettres"
           +(f" | soudures refusées (traits laissés superposés) : {sorted(set(bad))}" if bad else ''))
     keys = sorted(set().union(*[set(k) for k in kerns.values()]))
+    fea = features_fea(P, first)                      # '' si les recettes ne déclarent aucune substitution
     order = ['.notdef', 'space']+sorted(n for n in first if n not in ('.notdef', 'space'))
     ds = DesignSpaceDocument()
     wgs = sorted({m['wght'] for m in ms}); sls = sorted({m['slnt'] for m in ms})
@@ -412,7 +496,7 @@ def main(sp, out):
     for m in ms:
         path = os.path.join(out, f"{fam}-{m['name'].replace(' ', '')}.ufo")
         k = kerns[m['wght']]
-        write_ufo(path, P, m, fins[m['name']], {kk: k.get(kk, 0) for kk in keys}, order)
+        write_ufo(path, P, m, fins[m['name']], {kk: k.get(kk, 0) for kk in keys}, order, fea)
         s = SourceDescriptor(); s.path = path; s.familyName = fam; s.styleName = m['name']
         s.location = {'Weight': m['wght'], **({'Slant': m['slnt']} if len(sls) > 1 else {})}
         ds.addSource(s)
@@ -436,6 +520,11 @@ def main(sp, out):
     prep.program.fromAssembly(['PUSHW[ ]', '511', 'SCANCTRL[ ]', 'PUSHB[ ]', '4', 'SCANTYPE[ ]']); f['prep'] = prep
     f['maxp'].maxStackElements = max(2, getattr(f['maxp'], 'maxStackElements', 0))
     f.save(ttf); f.flavor = 'woff2'; f.save(ttf.replace('.ttf', '.woff2'))
+    if fea:
+        lig, ctx = substitutions(P)
+        sans = sorted(n for n in first if not first[n]['uni'] and n in {d for _, d in lig} | {d for _, _, d in ctx})
+        print(f"substitutions : {len(lig)} ligature(s) (liga), {len(ctx)} variante(s) contextuelle(s) (calt) | "
+              f"glyphes sans code Unicode : {' '.join(sans)}")
     print('OK', ttf, '| paires de crénage', len(keys))
     return ttf
 

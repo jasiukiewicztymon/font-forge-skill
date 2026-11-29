@@ -17,8 +17,16 @@ rend les graisses intermédiaires exactes.
 import math
 from pen import (F, Sk, Stroke, Line, KC, add, sub, mul, cross, dot, unit, left, dist, line_x,
                  super_arc, oval_contour)
+import variantes
 
 OVH = 10.0      # recouvrement d'un bout caché quand il affleure un repère (unités)
+
+# Variantes de lettres : {lettre: {nom: description}}. La PREMIÈRE entrée est la forme par défaut de ces recettes ;
+# le style en choisit une autre avec "variantes": {"a": "un-etage"} (python3 aide.py variantes <style>.json).
+VARIANTES = {
+    'a': {'deux-etages': "fût et épaule d'un seul geste, petite panse tangente au fût",
+          'un-etage': "la panse et le fût du d, arrêté à la hauteur d'x (même anneau que b d p q)"},
+}
 
 # coins d'un fût (tracé de bas en haut) : bas-droite, haut-droite, haut-gauche, bas-gauche
 BR = lambda st: F(st.corners[0])
@@ -197,6 +205,7 @@ def build_glyphs(C):
     sq, sqc, fw = C.sq, C.sqc, C.fw
     G = C.glyph
     vd = C.vdir
+    var = variantes.acces(C.P, VARIANTES, __name__)          # var('a') -> la forme choisie par le style (ou la forme par défaut)
 
     # ======================================================================== BAS DE CASSE
     top, bot = X+ov-w/2, -ov+w/2            # squelette des rondes : dépassent les repères de `ov`
@@ -265,16 +274,24 @@ def build_glyphs(C):
     rh = (xs-0.3*w)/2; yh = -0.02*X; ryh = yh-(DSC-ov+w/2)
     g.stroke(g.sk().move(xs, X).line(xs, yh).arc(xs-rh, yh, rh, ryh, 0, -152, sq), w, c0='h')
 
-    # --- a : fût + épaule d'UN geste, puis une petite panse tangente au fût (comme le d, en plus petit).
-    c_ab = C.cnt(200, 1.3)
-    xs = w+c_ab+w/2
-    rx_b = (c_ab+w)/2; ybt = 0.60*X+0.3*C.dw-w/2            # le haut de la panse monte un peu en gras (garde la contre-forme)
-    g = G('a', 0x61, sb=(0.8, 'S'), ax=xs/2+w/4)
-    g.ring(xs-rx_b, (ybt+bot)/2, rx_b, (ybt-bot)/2, w, sq)
-    x_end = 0.9*w; a_end = 150-14*fw                       # l'épaule s'enroule un peu moins en gras
-    rx_s = (xs-x_end)/(1-math.cos(math.radians(a_end))); ry_s = 0.9*rx_s
-    st = g.stroke(g.sk().move(xs, 0).line(xs, top-ry_s).arc(xs-rx_s, top-ry_s, rx_s, ry_s, 0, a_end, sq), w, c0='h')
-    C.apertures['gorge du a'] = min(st.ends[1][0][1], st.ends[1][1][1])-(ybt+w/2)
+    # --- a : deux formes, choisies par le style — "variantes": {"a": "un-etage"} (voir VARIANTES en tête de fichier).
+    if var('a') == 'un-etage':
+        # un étage : la panse et le fût du d — le même anneau, tangent au fût côté intérieur — avec le fût arrêté à la
+        # hauteur d'x comme celui du q. Même largeur que b d p q : la lettre entre dans leur famille.
+        cxa = rxb+w/2; xsa = cxa+rxb
+        g = G('a', 0x61, sb=('R', 'S'), ax=cxa)
+        g.ring(cxa, cy, rxb, ry, w, sq); g.stem(xsa, 0, X)
+    else:
+        # deux étages (défaut) : fût + épaule d'UN geste, puis une petite panse tangente au fût (comme le d, en plus petit).
+        c_ab = C.cnt(200, 1.3)
+        xs = w+c_ab+w/2
+        rx_b = (c_ab+w)/2; ybt = 0.60*X+0.3*C.dw-w/2            # le haut de la panse monte un peu en gras (garde la contre-forme)
+        g = G('a', 0x61, sb=(0.8, 'S'), ax=xs/2+w/4)
+        g.ring(xs-rx_b, (ybt+bot)/2, rx_b, (ybt-bot)/2, w, sq)
+        x_end = 0.9*w; a_end = 150-14*fw                       # l'épaule s'enroule un peu moins en gras
+        rx_s = (xs-x_end)/(1-math.cos(math.radians(a_end))); ry_s = 0.9*rx_s
+        st = g.stroke(g.sk().move(xs, 0).line(xs, top-ry_s).arc(xs-rx_s, top-ry_s, rx_s, ry_s, 0, a_end, sq), w, c0='h')
+        C.apertures['gorge du a'] = min(st.ends[1][0][1], st.ends[1][1][1])-(ybt+w/2)
 
     # --- s : petite panse, épine, grande panse — un seul geste.
     def s_shape(g, top_, bot_, c_bottom, ww, k):

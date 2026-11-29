@@ -10,6 +10,8 @@ Dans l'ordre :
      police comparée à ce que les recettes de la base donneraient avec les mêmes réglages). Changer une largeur ou une
      hauteur d'x déplace toutes les lettres sans en redessiner aucune : la première mesure monte, la seconde reste à zéro.
      Une police qui est la base renommée, ou la base avec d'autres proportions, n'est pas une police.
+     Les variantes de lettres choisies par le style ("variantes": {"a": "un-etage"}) sont affichées ici. Ce sont des
+     réglages : la base est tracée avec le même choix, la lettre ne compte donc pas parmi les lettres redessinées.
   3. CONSTRUCTION (build.py) : out_<nom>/<Famille>[wght].ttf et .woff2 (police variable).
   4. ÉPREUVES : out_<nom>/epreuve.png (grand corps, toutes les graisses, la pente s'il y en a une) et
      out_<nom>/epreuve-petit.png (texte en petit corps, à l'échelle 1) — à REGARDER en entier. Les "mots" du style
@@ -74,10 +76,27 @@ def identite(P):
     A, _ = _formes(PB); N, xh = _formes(P)
     ecart = len(_differents(A, N, xh))/max(len(N), 1)
     Q = dict(P); Q['recipes'] = PB.get('recipes', 'glyphs')          # les recettes de la base, avec les réglages de la police
+    if 'variantes' in Q:
+        # ... y compris ses VARIANTES : la base est dessinée avec le même choix (a à un étage contre a à un étage), donc
+        # une variante choisie ne compte pas comme une lettre redessinée. Une variante que la police a ajoutée à SES
+        # recettes et que la base ne connaît pas est retirée : la base garde sa forme, la lettre compte comme redessinée.
+        import importlib, variantes as V
+        Q['variantes'] = V.connues(Q, getattr(importlib.import_module(Q['recipes']), 'VARIANTES', {}))
     try: D, _ = _formes(Q)
     except Exception: return ecart, None, []
     redessines = set(_differents(D, N, xh))
     return ecart, [n for n in LETTRES if n in redessines], [n for n in LETTRES if n in N and n not in redessines]
+
+
+def variantes_du_style(P):
+    """(lignes à afficher, erreur ou None) : les variantes de lettres que le style choisit, parmi celles de ses recettes."""
+    import importlib, variantes as V
+    try: VAR = getattr(importlib.import_module(P.get('recipes', 'glyphs')), 'VARIANTES', {})
+    except Exception: return [], None
+    try: V.verifier(P, VAR, P.get('recipes', 'glyphs'))
+    except V.VarianteInconnue as e: return [], str(e)
+    ch = V.choisies(P, VAR)
+    return [f"{l} = {n}" + ('' if d else f" (forme par défaut de ces recettes : {V.defaut(VAR, l)})") for l, (n, d) in ch.items()], None
 
 
 def valider(P):
@@ -86,6 +105,8 @@ def valider(P):
     for k in ('family', 'weights', 'default_wght', 'xh', 'cap', 'asc', 'dsc'):
         if k not in P: pb.append(f'il manque "{k}" dans le style')
     if pb: return pb
+    _, err = variantes_du_style(P)
+    if err: pb.append(err + ' (python3 aide.py variantes <style>.json)')
     cles = list(P['weights'])
     if str(P['default_wght']) not in cles:
         pb.append(f'"default_wght" vaut {P["default_wght"]} mais ce n\'est pas une des graisses de "weights" ({", ".join(cles)}) : '
@@ -146,6 +167,14 @@ def main(style_path, extra_args):
             raisons.append(f"la police est la base avec d'autres réglages : {len(dessin)} lettres ou chiffres redessinés, il en faut {SEUIL_DESSIN}. "
                            "Une signature se DESSINE dans les recettes (guides/04-modifier-une-recette.md) : une terminaison, un "
                            "raccord, une forme de point, une lettre repensée, appliqués à toute la famille de lettres concernée")
+    vs, _ = variantes_du_style(P)
+    if vs:
+        print("variantes de lettres : " + ' ; '.join(vs))
+        if P.get('variantes'):
+            print("  une variante est un réglage, pas un dessin : elle ne compte pas parmi les lettres redessinées (pour la mesure "
+                  "« dessin », la base\n  est tracée avec le même choix). Les autres formes : python3 aide.py variantes " + os.path.basename(style_path))
+        else:
+            print("  (formes par défaut ; les autres formes : python3 aide.py variantes " + os.path.basename(style_path) + ")")
     if 'À ÉCRIRE' in P.get('brief', ''):
         raisons.append('le "brief" du style n\'est pas écrit (projet, usage, signatures)')
 

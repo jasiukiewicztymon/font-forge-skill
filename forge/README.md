@@ -496,6 +496,74 @@ large pour Roseau, et les contrôles `SERRÉ` et `ESPACE`.
 Ce que ces essais ne disent pas : ils jugent si la démarche tient debout et si les contrôles attrapent les défauts, pas
 si la police est belle. Ce jugement-là reste celui de la personne qui la commande.
 
+## Variantes de lettres : le a à un ou à deux étages (29 novembre 2026)
+
+Une même lettre peut maintenant exister en plusieurs formes dans les recettes ; le style en choisit une. Première
+lettre : le **a**, dans les cinq modules de recettes.
+
+```json
+"variantes": {"a": "un-etage"}
+```
+
+| Recettes | Polices | Forme par défaut (inchangée) | Variante ajoutée |
+|---|---|---|---|
+| `glyphs.py` | base sans, Arpent | `deux-etages` | `un-etage` : l'anneau et le fût du d, arrêté à la hauteur d'x |
+| `serif.py` | Faste | `deux-etages` | `un-etage` : la panse du d (plein à gauche), empattement du d au pied, tête nue comme le q |
+| `course.py` | Sillage Texte, Sillage Titre | `deux-etages` | `un-etage` : le rond carré pincé du d, fût coupé à plat |
+| `encre.py` | Encre | `un-etage` | `deux-etages` : tête et fût d'un seul geste (fin de courbe du c, épaule du n, fût plein), petite panse |
+| `roseau.py` | Roseau | `un-etage` | `deux-etages` : tête et hampe d'un geste, cuve du u, barre du e, sortie sur la ligne |
+
+**Ce qui a été ajouté.**
+
+- `variantes.py` : le mécanisme. Chaque module de recettes déclare `VARIANTES = {'a': {nom: description, ...}}` (la
+  première entrée est sa forme par défaut) et lit le choix par `var('a')` dans `build_glyphs`. Un nom ou une lettre
+  inconnus lèvent `VarianteInconnue`, en français, avec la liste des noms possibles. Le choix dépend du style, jamais
+  de la graisse.
+- `python3 aide.py variantes <style>.json` : lettres, noms, descriptions, forme choisie. `aide.py reglages` connaît la
+  clé `variantes` ; `aide.py recette <style>.json a` montre les deux branches, chacune avec son en-tête.
+- `nouveau.py` cite la commande à la création ; `faire.py` vérifie la clé dès l'étape STYLE et affiche les variantes
+  choisies dans IDENTITÉ. Une variante est un réglage : pour la mesure « dessin », la base est tracée avec le même
+  choix, la lettre ne compte donc pas parmi les lettres redessinées (vérifié sur des copies des bases sans et pinceau :
+  0 lettre redessinée avec la variante choisie ; 1 si la police ajoute à ses recettes une variante que la base n'a pas).
+- `empreinte.py` : un hash de tous les contours, chasses et crénages d'un style, à tous ses masters, pour PROUVER qu'un
+  changement n'a pas déplacé un point. Les sept styles de la forge ont la même empreinte avant et après ce chantier, et
+  `check.py` rend la même sortie, ligne « fidélité » comprise. Avec la variante, seuls `a aacute acircumflex adieresis
+  agrave` changent.
+- `planche_variantes.py` : la planche à montrer (les deux formes, maigre et gras, puis un texte avec à â ä), dessinée
+  depuis les recettes.
+- Sept styles d'essai, `essai-<police>-un-etage.json` et `essai-<police>-deux-etages.json` : le style de la police avec
+  l'autre forme du a. Tous passent `check.py` sans alerte (celui d'Arpent garde les 13 alertes connues d'Arpent, les
+  mêmes, aucune sur le a).
+- Guides 03 (une ligne) et 04 (section « Variantes de lettres » : choisir, puis ajouter une variante à ses recettes).
+
+**Les pièges rencontrés.**
+
+- **Une variante ne doit toucher qu'à sa lettre.** Dans `glyphs.py`, les noms `xs` et `rx_b` du a servent aussi à
+  d'autres recettes (g, s, Œ) : la branche de la variante a ses propres noms (`cxa`, `xsa`), et la preuve se fait par
+  l'empreinte, glyphe par glyphe — pas en relisant le code.
+- **Police de référence.** Faste et Sillage comparent leurs lettres à une référence dont le a est à deux étages : le a à
+  un étage déclenche l'alerte RÉFÉRENCE, à juste titre. Les styles d'essai déclarent l'écart
+  (`"reference_ecarts": {"a": "variante …"}`), comme Sillage Texte le fait déjà pour son g. `check.py` n'a pas été
+  touché ; il pourrait un jour lire lui-même la clé `variantes`.
+- **Calame : trois pleins horizontaux ne tiennent pas dans une hauteur d'x.** Un a à deux étages avec une panse fermée à
+  toit plat (comme le 6 et le 9) laisse, en gras, environ 56 unités de contre-forme pour un fût de 86 : une fente. Le a de
+  Roseau est donc écrit comme le ferait la plume : la cuve du u, fermée par le délié montant du e (même logique que la
+  barre du e : une pente, donc un trait plus fin qu'une horizontale).
+- **Calame : un virage serré se replie à partir d'une certaine graisse.** Première cuve, remontée dans la hampe à
+  0,34 X : alerte FIDÉLITÉ, 3,2 u à 550. Le bord intérieur du trait se repliait entre deux masters (le moteur pose alors
+  un coin net, et le dessin n'est plus linéaire). Remède : la remontée exacte du u (0,50 X) ; écart retombé à 0,2 u.
+- **Pinceau : pas de tête en biais sur un fût qui vient d'une courbe.** Le a à deux étages d'Encre n'a pas la tête du
+  fût du d : son fût est la fin d'un geste (fin de courbe, épaule, fût), comme l'arche du n. Le flanc de la petite
+  panse est allégé à 0,9 pinceau, sinon elle fait tache en gras.
+- **Sérif : pas d'empattement de tête sur le a à un étage.** Celui du d (à gauche, en haut de l'ascendante) tomberait
+  dans le délié de la panse ; la tête reste nue, comme celle du q.
+- **`peek.py` ne montre pas les lettres composées** (« agrave » y est lu comme six lettres). Pour voir où tombent les
+  accents sur une variante : `planche_variantes.py`, qui passe par `build.family` (approche, crénage, accents).
+- **`aide.py recette`** : dans une branche `if`, le bloc d'une lettre courait jusqu'à la lettre suivante (toute la
+  fonction du s). Un bloc s'arrête maintenant quand le retrait diminue.
+
+Ce qui reste à faire : les autres lettres à variantes (g, y, t, G, R, 1, 4, 7…), une par une, avec la même preuve.
+
 ## Sources lues
 
 - Glyphs, *Creating a variable font* — https://glyphsapp.com/learn/creating-a-variable-font
