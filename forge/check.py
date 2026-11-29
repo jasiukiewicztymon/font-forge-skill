@@ -45,6 +45,8 @@ Chaque test répond à une erreur réellement rencontrée en dessinant cette fam
                ou en petit corps, les lettres « bavent » l'une sur l'autre (surtout en gras). Hors styles à empattements.
   ESPACE       le blanc visible entre deux mots (sorties et bras compris) vaut plus de 2,1 fois le blanc entre deux fûts.
   CONFUSION    (styles qui déclarent "usage": "texte") l, I et 1 ont trois dessins distincts, 0 et O aussi.
+  SIGNES       & @ % # ont le plein des lettres (au moins 0,8 fût de capitale) : un signe ne s'allège pas pour tenir en gras,
+               il s'élargit.
   CHIFFRES     (styles qui déclarent "tabular_figures": true) les dix chiffres ont la même chasse et ne sont pas crénés.
 """
 import os, sys
@@ -67,6 +69,9 @@ FORME.update({n: (un, zero_) for n in ('C E F G H I J K L M N S T U V W X Y Z c 
                                        'quotesingle quoteleft quoteright periodcentered').split()})
 FORME.update({n: ({2}, zero_) for n in 'i j colon semicolon exclam question dieresis quotedbl quotedblleft quotedblright equal guillemotleft guillemotright'.split()})
 FORME.update({'g': (un, {1, 2}), 'zero': ({1, 2}, {1, 2}), 'four': (un, {0, 1}), 'Q': (un, {1, 2}), 'Euro': (un, {0, 1, 2})})
+# Les signes des noms et des prix : % a trois morceaux et deux petits zéros ; # ferme un carreau ; @ ferme l'œil de son a
+# (deux contre-formes si son grand tour se referme) ; & ferme sa boucle et sa panse (trois si le bras ferme un triangle).
+FORME.update({'percent': ({3}, {2}), 'numbersign': (un, {1}), 'multiply': (un, zero_), 'at': (un, {1, 2}), 'ampersand': (un, {2, 3})})
 # Ligatures à barre commune et variantes contextuelles (guide 10) : la barre tient toutes les lettres en UN morceau,
 # sans rien fermer (le pied d'un t ne rejoint pas le fût suivant, le bras d'un f non plus) ; devant un i, son point
 # reste à part. Une variante a la forme de sa lettre.
@@ -74,8 +79,16 @@ FORME.update({n: (un, zero_) for n in 't_t f_f f_t t_f t_t_t t_t_f f_t_t f_t_f f
 FORME.update({n: ({2}, zero_) for n in 'f_i f_f_i'.split()})
 
 
+# OUVERTURES : les lettres et les chiffres dont un côté est ouvert, et où mesurer leur ouverture — 'g' / 'd' près du bord
+# gauche / droit, 'm' au milieu (la fente entre deux horizontales : le cou du 5, la gorge du a, la bouche du e). Un
+# module de recettes peut donner sa propre table (OUVERTURES = {...}) ; sinon celle-ci vaut pour toutes les bases.
+# Retour d'usage : le 5 d'une base gardait 20 u de blanc entre son drapeau et sa panse au plus gras, pour un trait de
+# 130 — la table n'existait que pour une base, et personne ne mesurait ce blanc-là dans les autres.
+OUVERTURES = {'a': 'gm', 'e': 'dm', 's': 'gdm', 'c': 'd', 'g': 'm', 'S': 'gdm', 'C': 'd', 'G': 'dm', 'two': 'g', 'three': 'gm',
+              'five': 'gdm', 'six': 'dm', 'nine': 'gm'}
+
 # JEU : les caractères que toute police de la forge doit avoir (ceux des six bases).
-JEU = ('!"\'()+,-./0123456789:;=?ABCDEFGHIJKLMNOPQRSTUVWXYZ`abcdefghijklmnopqrstuvwxyz¨«°´·¸»ÀÁÂÄÇÈÉÊËÌÍÎÏÓÔÖÙÚÛÜ'
+JEU = ('!"#%&\'()+,-./0123456789:;=?@ABCDEFGHIJKLMNOPQRSTUVWXYZ`abcdefghijklmnopqrstuvwxyz¨«°´·¸»ÀÁÂÄÇÈÉÊËÌÍÎÏÓÔÖ×ÙÚÛÜ'
        'àáâäçèéêëìíîïóôöùúûüÿıŒœŸˆ–—‘’“”€')
 
 
@@ -267,7 +280,7 @@ def run(P, verbose=True):
     # ---------------- MORCEAUX, CONTRE-FORME
     base = {}
     hole_min = P.get('hole_min', 0.0); ap_min = P.get('aperture_min', 0.22)     # seuils propres au style
-    OUV = getattr(B.recipes(P), 'OUVERTURES', {})                               # {lettre: côtés ouverts 'g' / 'd'}
+    OUV = getattr(B.recipes(P), 'OUVERTURES', OUVERTURES)                               # {lettre: côtés ouverts 'g' / 'd'}
     for w, s in samples:
         wst = B.stroke_at(P, w)
         C, gl = direct[(w, s)]
@@ -390,6 +403,51 @@ def run(P, verbose=True):
             ko = len(union(at(w, s, 'zero'))[1])+len(union(at(w, s, 'zero'))[0])
             if w0 > 0.93*wo and ko <= 2:
                 alerts.append(('CONFUSION', 'zero', f'{w}', f'0 et O ont presque la même largeur ({w0:.0f} et {wo:.0f} u) : un zéro plus étroit, barré ou pointé'))
+
+    # ---------------- SIGNES (les signes des noms et des prix ont le trait des lettres : c'est leur largeur qui s'adapte)
+    def _plein(w, s, n, centile=85, pas=2.0):
+        """Le plein d'un glyphe : l'épaisseur de ses traits les plus pleins. On peint le glyphe (1 pixel = `pas` unités) ;
+        l'épaisseur en un point est la plus courte des quatre cordes d'encre qui y passent (horizontale, verticale, les
+        deux diagonales) ; le plein est le 85e centile de cette épaisseur sur toute l'encre : un délié ne le déplace pas
+        (c'est l'encre qui vote, pas la longueur du trait). Pour le fût de référence (H), on prend la MÉDIANE : en gras,
+        les deux carrés où sa barre rencontre ses fûts pèsent plus de 15 % de l'encre et gonfleraient la mesure."""
+        import numpy as np
+        from PIL import Image, ImageDraw
+        outs, holes = union(at(w, s, n), 16)
+        pts = [p for q in outs for p in q]
+        if not pts: return 0.0
+        x0, y0 = min(p[0] for p in pts)-pas, min(p[1] for p in pts)-pas
+        Wp, Hp = int((max(p[0] for p in pts)-x0)/pas)+3, int((max(p[1] for p in pts)-y0)/pas)+3
+        im = Image.new('L', (Wp, Hp), 0); dr = ImageDraw.Draw(im)
+        aire = lambda q: abs(sum(q[i][0]*q[(i+1) % len(q)][1]-q[(i+1) % len(q)][0]*q[i][1] for i in range(len(q))))
+        for q, noir in sorted([(o, 1) for o in outs]+[(h, 0) for h in holes], key=lambda t: -aire(t[0])):
+            dr.polygon([((p[0]-x0)/pas, (p[1]-y0)/pas) for p in q], fill=noir)
+        A = np.array(im, dtype=bool)
+
+        def cordes(M):                                             # longueur de la suite d'encre qui passe en chaque pixel, ligne par ligne
+            out = np.zeros(M.shape, np.float32)
+            for i in range(M.shape[0]):
+                d = np.diff(np.concatenate(([0], M[i].astype(np.int8), [0])))
+                for a_, b_ in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)): out[i, a_:b_] = b_-a_
+            return out
+
+        def biais(M, sens):                                        # la même chose le long d'une diagonale : on cisaille, on mesure, on recale
+            h_, w_ = M.shape; S = np.zeros((h_, w_+h_), bool); idx = np.arange(h_) if sens > 0 else np.arange(h_)[::-1]
+            for i in range(h_): S[i, idx[i]:idx[i]+w_] = M[i]
+            Cc = cordes(S.T).T; out = np.zeros(M.shape, np.float32)
+            for i in range(h_): out[i] = Cc[i, idx[i]:idx[i]+w_]
+            return out*math.sqrt(2.0)
+        ep = np.minimum(np.minimum(cordes(A), cordes(A.T).T), np.minimum(biais(A, 1), biais(A, -1)))
+        return float(np.percentile(ep[A], centile))*pas if A.any() else 0.0
+    for w, s in samples:
+        if s != 0 or 'H' not in names: continue
+        ref_ = _plein(w, s, 'H', 50)
+        for n in ('ampersand', 'at', 'percent', 'numbersign'):
+            if n in names and ref_ > 0:
+                t_ = _plein(w, s, n)
+                if 0 < t_ < 0.80*ref_:
+                    alerts.append(('SIGNES', n, f'{w}', f'plein de {t_:.0f} u pour un fût de capitale de {ref_:.0f} u : un signe a le trait des '
+                                   'lettres ; en gras, c\'est sa largeur et ses blancs qui s\'adaptent, pas son épaisseur'))
 
     # ---------------- FAUX POINT (une boule au pied droit d'une lettre se lit comme un point final)
     # Retour : des « ronds » au bout du t, du c, du e, du s, pris pour un défaut de rendu. C'était une signature (une
@@ -534,7 +592,16 @@ def run(P, verbose=True):
     if ref_path and os.path.exists(ref_path):
         import analyse as A
         ours, nm = A.our_polys(P, B.stroke_at(P, P['default_wght']))
-        rows, al = A.structure_report(A.ref_polys(ref_path), ours, nm, assumes=P.get('reference_ecarts', {}))
+        # Écarts voulus : ceux que le style déclare, et les lettres dont il a CHOISI une autre forme que celle des
+        # recettes ("variantes") — c'est une décision de dessin, pas une dérive ; leurs lettres accentuées suivent.
+        voulus = dict(P.get('reference_ecarts', {}))
+        VAR = getattr(B.recipes(P), 'VARIANTES', {})
+        for lettre, forme in P.get('variantes', {}).items():
+            if lettre in VAR and forme != next(iter(VAR[lettre])):
+                voulus.setdefault(lettre, f'variante {forme}')
+                for cn, cu, base, _ in getattr(B.recipes(P), 'COMPOSITES', []):
+                    if base == lettre: voulus.setdefault(chr(cu), f'variante {forme}')
+        rows, al = A.structure_report(A.ref_polys(ref_path), ours, nm, assumes=voulus)
         for t_, p_, n, ch, det in al:
             alerts.append(('RÉFÉRENCE', n, '', f'structure différente de la référence ({t_} lignes, décalage {p_:.1f} %) ' + '; '.join(det[:2])))
         if verbose: print(f"référence : {os.path.basename(ref_path)} — {len(rows)} lettres comparées, {len(P.get('reference_ecarts', {}))} écart(s) voulu(s)")
@@ -565,7 +632,7 @@ def cede(P, w):
     except Exception as e:
         return f'tracé impossible ({type(e).__name__} : {e})'
     hole_min = P.get('hole_min', 0.0); ap_min = P.get('aperture_min', 0.22)
-    OUV = getattr(B.recipes(P), 'OUVERTURES', {})
+    OUV = getattr(B.recipes(P), 'OUVERTURES', OUVERTURES)
     import analyse as A
     for n, g in gl.items():
         cs = B.contours_of(g, {})

@@ -21,11 +21,17 @@ from pen import (F, Sk, Stroke, Line, KC, add, sub, mul, cross, dot, unit, left,
 import glyphs as G0
 from glyphs import Glyph, s_geometry, _diag_geom, COMPOSITES, angle_tangente
 import variantes
+import signes
 
 lerp = lambda a, b, t: (a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t)
 
 # Variantes de lettres : {lettre: {nom: description}}. La PREMIÈRE entrée est la forme par défaut de ces recettes ;
 # le style en choisit une autre avec "variantes": {"a": "un-etage"} (python3 aide.py variantes <style>.json).
+# Ouvertures que check.py mesure (contrôle CONTRE-FORME). Ici seulement AU MILIEU de la lettre ('m' : le blanc entre deux
+# traits superposés — cou du 5, bouche du e, gorge du a) : près des bords, une goutte ou un bec est toujours à quelques
+# unités de son propre délié, et ce n'est pas une ouverture qui se ferme (les gouttes ont leur contrôle, GOUTTE).
+OUVERTURES = {'a': 'm', 'e': 'm', 's': 'm', 'g': 'm', 'S': 'm', 'G': 'm', 'three': 'm', 'five': 'm', 'six': 'm', 'nine': 'm'}
+
 VARIANTES = {
     'a': {'deux-etages': "fût et épaule à goutte, petite panse en bas (plein à gauche)",
           'un-etage': "la panse et le fût du d, arrêté à la hauteur d'x : empattement au pied, tête nue comme le q"},
@@ -33,6 +39,9 @@ VARIANTES = {
           'deux-etages': "un œil à deux pleins, une oreille en délié à goutte, un lien en délié et une cuvette ouverte à gauche : plein à droite, goutte au bout"},
     'y': {'queue-droite': "le délié file tout droit sous la ligne et finit en goutte",
           'queue-courbe': "le délié tourne à gauche sous la ligne : le crochet du j, sa goutte au bout"},
+    '0': {'plein': "un ovale à deux pleins", 'barre': "l'ovale traversé par un délié oblique, caché dans l'anneau à ses deux bouts",
+          'pointe': "l'ovale avec le point de la police au centre"},
+    '7': {'simple': "une barre en délié et une diagonale", 'barre': "la diagonale porte une courte barre en délié à mi-hauteur"},
 }
 
 
@@ -643,8 +652,15 @@ def build_glyphs(C):
     fig = lambda name, uni, sb=(0.75, 0.75), ax=None: G(name, uni, 'fig', sb, ax)
 
     c_0 = ccap(292); W0 = c_0+2*SF
+    # --- 0 : trois formes — "variantes": {"0": "barre"} ou "pointe". L'ovale ne change pas.
     g = fig('zero', 0x30, ('R', 'R'), W0/2)
     g.stroke(g.sk().arc(W0/2, cyc, (W0-SF)/2, ryc, 0, 360, kc, QC(r=SF, l=SF), p).close())
+    if var('0') == 'barre':
+        # un délié « / » (ce qui monte est un délié), d'un point de l'AXE de l'anneau à son opposé : bouts cachés
+        o0_ = (W0/2, cyc, (W0-SF)/2, ryc); q0_ = signes.sur_rayon(o0_, kc, (o0_[2]-SF/2, ryc-HF/2))
+        g.seg((W0-q0_[0], 2*cyc-q0_[1]), q0_, 1.7*HF, hide='01')
+    elif var('0') == 'pointe':
+        g.dot(W0/2, cyc, 0.40*S+24, KC)
 
     x1_ = 0.36*W0
     g = fig('one', 0x31)
@@ -731,6 +747,9 @@ def build_glyphs(C):
     dg = g.taper((0.36*W7, 0), (W7-0.9*HF, CAP), 0.95*SF, 1.3*HF, 'h', 'h')
     g.seg((0, CAP-HF/2), (W7+40, CAP-HF/2), HF, 'v', dg.side('e'))
     g.abeak(0, CAP, -1, 0.22*CAP, 'l')
+    if var('7') == 'barre':                                   # "variantes": {"7": "barre"} : une courte barre en délié, centrée sur la diagonale
+        x7 = 0.36*W7+0.47*(0.64*W7-0.9*HF); l7 = 0.17*CAP+0.3*SF
+        g.bar(x7-l7, x7+l7, 0.47*CAP, 1.7*HF)
 
     # 8 : deux anneaux qui partagent leur délié à la taille.
     W8 = c_0+2*SF; yw8 = 0.535*CAP
@@ -792,6 +811,55 @@ def build_glyphs(C):
     lp = 0.74*X; tp = 1.7*H
     g = pun('plus', 0x2B, (0.7, 0.7)); g.bar(0, lp, 0.46*CAP, tp); g.stem(lp/2-tp/2, 0.46*CAP-lp/2, 0.46*CAP+lp/2, tp, at='l')
     g = pun('equal', 0x3D, (0.7, 0.7)); g.bar(0, lp, 0.46*CAP+0.13*X, tp); g.bar(0, lp, 0.46*CAP-0.13*X, tp)
+    # --- × # % @ & : les signes des noms et des prix, avec la plume de la police — plein sur ce qui descend et sur
+    # les flancs des rondes, délié sur ce qui monte et sur les horizontales. Les pleins des cinq signes sont ceux des
+    # capitales (SC), leurs déliés aussi : quand la graisse monte, ce sont les largeurs qui s'adaptent.
+    sx_ = 0.36*lp
+    g = pun('multiply', 0xD7, (0.7, 0.7))                       # × : le + tourné, même trait
+    g.seg((0, 0.46*CAP-sx_), (2*sx_, 0.46*CAP+sx_), tp); g.seg((0, 0.46*CAP+sx_), (2*sx_, 0.46*CAP-sx_), tp)
+    # # : deux fûts penchés en plein, deux barres dans le trait du signe =.
+    pn_ = 0.15*CAP; en_ = 0.30*CAP+0.30*SC                    # fûts écartés comme ceux de la référence
+    Wn_ = 0.26*CAP+pn_+en_+1.1*SC; xn_ = 0.5*(Wn_-pn_-en_)
+    g = pun('numbersign', 0x23, (0.6, 0.6))
+    for x_ in (xn_, xn_+en_): g.diag((x_, 0), 'c', (x_+pn_, CAP), 'c', SC, ('h', 0.0), ('h', CAP))
+    for y_ in (0.5*CAP-0.5*en_, 0.5*CAP+0.5*en_): g.bar(0, Wn_, y_, tp)
+    # % : deux petits zéros hauts (pleins sur les flancs, ils s'élargissent avec la graisse) et une barre oblique en
+    # délié — le trait de la barre oblique —, dans le couloir entre eux.
+    ryp_ = 0.275*CAP-HC/2; rxp_ = 0.085*CAP+0.33*S; lp_ = 2*rxp_+SC
+    dp_ = 0.26*CAP; Wp_ = 2*lp_+dp_-0.02*CAP
+    g = pun('percent', 0x25, (0.6, 0.6))
+    for cx_, cy_ in ((0.5*lp_, CAP+ovc-HC/2-ryp_), (Wp_-0.5*lp_, -ovc+HC/2+ryp_)):
+        g.stroke(g.sk().arc(cx_, cy_, rxp_, ryp_, 0, 360, kc, QC(r=SC, l=SC), p).close())
+    g.diag((0.5*(Wp_-dp_), 0), 'c', (0.5*(Wp_+dp_), CAP), 'c', 0.30*S+8, ('h', 0.0), ('h', CAP))
+    # @ : un a à un étage (panse à plein gauche, fût), dont le fût tourne sous la lettre en délié, remonte à droite et
+    # l'entoure d'un seul geste : pleins sur les deux flancs, déliés en haut et en bas. Quatre pleins se suivent dans
+    # la largeur : c'est elle qui grandit avec la graisse.
+    Wat = 0.90*CAP+1.9*S; hat, bat = 0.97*CAP, 0.55*DSC
+    cya = 0.5*(hat+bat); Rya = 0.5*(hat-bat)-HC/2
+    xla, xra = SC/2, Wat-SC/2                                  # axes des deux flancs du grand tour
+    r2x = 0.085*CAP+0.32*S; xsa = xra-2*r2x                    # le fût du a ; r2x : demi-largeur du retour sous la lettre
+    rya_ = 0.255*(hat-bat)-HC/2; rxa_ = 0.5*(xsa-1.5*SC-(0.19*CAP-0.35*S))
+    g = pun('at', 0x40, (0.6, 0.6))
+    g.stroke(g.sk().arc(xsa-rxa_, cya, rxa_, rya_, 0, 360, kc, QC(l=SC), p).close())
+    g.stroke(g.sk().move(xsa, cya+rya_+HC/2, SC).line(xsa, cya, SC)
+             .arc(xsa+r2x, cya, r2x, 0.80*rya_, 180, 360, kc, QC(l=SC, r=SC), p)
+             .arc(0.5*(xla+xra), cya, 0.5*(xra-xla), Rya, 0, 300, kc, QC(r=SC, l=SC), p), None, 'h', None)
+    # & : un seul geste (signes.py). La jambe, qui descend vers la droite, est le plein ; elle entre tangente dans la
+    # boucle du haut (plein à gauche, délié en haut et à droite), dont sort la traverse en délié ; la panse du bas a
+    # son plein à gauche ; le bras monte en délié et finit par un plein interrompu, comme les courbes des capitales.
+    He = topc-botc
+    rxb_e = 0.60*rx_O+0.10*SC; rxt_e = 0.40*rx_O+0.05*SC       # les panses s'élargissent avec le plein (sinon son bord se replie)
+    panse_e = (SC/2+rxb_e, botc+0.270*He, rxb_e, 0.270*He)
+    boucle_e = (SC/2+rxb_e+0.06*He, topc-0.192*He, rxt_e, 0.192*He)
+    pied_e = (SC/2+2.42*rxb_e+0.30*SC, 0.0)                  # le pied s'écarte quand la jambe grossit : le bras reste visible
+    t1e, t2e, b1e = signes.esperluette(pied_e, boucle_e, panse_e, kc)
+    pb_, tb_ = signes.sur_ovale(panse_e, kc, -32.0, 1); lb_ = 0.25*He+0.55*SC
+    g = pun('ampersand', 0x26, (0.6, 0.5))
+    g.stroke(g.sk().move(pied_e[0], pied_e[1], SC)
+             .arc(*boucle_e, t1e, 90.0, kc, {180: 0.92*SC, 270: SC, 90: HC, 0: HC}, p)
+             .arc(*boucle_e, 90.0, t2e, kc, {90: HC, 0: 1.5*HC, 270: 1.5*HC, 180: HC}, p)
+             .arc(*panse_e, b1e, 328.0, kc, {90: 1.5*HC, 180: 0.94*SC, 270: HC, 0: 2.0*HC}, p)
+             .line(pb_[0]+lb_*tb_[0], pb_[1]+lb_*tb_[1], flC), None, 'h', None)
     g = G('Euro', 0x20AC, 'fig', (0.5, 0.45))                 # € : un C étroit et deux barres en délié
     rxE = 0.80*rx_C; cxE = 0.22*rx_C+SC/2+rxE
     g.stroke(g.sk().arc(cxE, cyc, rxE, ryc, 30, 270, kc, QC(r=flC, l=SC), p).arc(cxE, cyc, rxE, ryc, 270, 328, kc, QC(r=0.6*flC), p))

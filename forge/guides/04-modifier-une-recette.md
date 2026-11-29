@@ -87,6 +87,10 @@ def losange(g, cx, cy, rr):
 g = G('i', 0x69); g.stem(w/2, 0, X); losange(g, w/2, ydot-0.12*dd, 0.62*dd)   # avant : g.dot(w/2, ydot, dd/2)
 ```
 
+(Le l à pied et le zéro barré qui suivent existent aussi comme VARIANTES dans les bases — `"variantes": {"l": "pied",
+"0": "barre"}`, voir plus bas : choisis-les là si tu veux seulement lever une confusion. Les écrire toi-même, avec la
+main de ta police, est un dessin : il compte parmi les lettres redessinées.)
+
 Un l à pied (il ne se confond plus avec I) — le pied est le crochet du t, déjà dessiné dans la base : mêmes variables
 `r` et `cyt`. Le côté droit devient un côté ouvert, d'où `sb=('S', 0.3)` :
 
@@ -97,13 +101,17 @@ g.stroke(g.sk().move(w/2, ASC).line(w/2, cyt).arc(w/2+r, cyt, r, r, 180, 322), w
 
 Un zéro barré (il ne se confond plus avec O) — un trait AJOUTÉ à une recette. Ses deux bouts sont déclarés cachés
 (`hide='01'`) : ils doivent tomber sur l'AXE de l'anneau à toutes les graisses, donc on les calcule depuis les rayons
-de l'anneau (0,6² + 0,8² = 1 : le point est sur l'ellipse), jamais « à l'œil » :
+de l'anneau (0,6² + 0,8² = 1 : le point est sur l'ellipse), jamais « à l'œil ». La barre a le trait du chiffre (`W`) :
+on ne l'allège pas pour qu'elle tienne, on élargit le zéro d'un demi-trait :
 
 ```python
-g = fig('zero', 0x30, ('R', 'R'), W0/2); g.ring(W0/2, cyC, (W0-W)/2, ryC, W, sqc)
-rx0 = (W0-W)/2
-g.seg((W0/2-0.60*rx0, cyC-0.80*ryC), (W0/2+0.60*rx0, cyC+0.80*ryC), 0.7*W, hide='01')
+W0b = W0+0.5*W; rx0 = (W0b-W)/2
+g = fig('zero', 0x30, ('R', 'R'), W0b/2); g.ring(W0b/2, cyC, rx0, ryC, W, sqc)
+g.seg((W0b/2-0.60*rx0, cyC-0.80*ryC), (W0b/2+0.60*rx0, cyC+0.80*ryC), W, hide='01')
 ```
+
+Sur un rond carré (bases `course`), la formule de l'ellipse ne tombe plus sur l'axe de l'anneau : le point se lit sur le
+tracé, `signes.sur_rayon((cx, cy, rx, ry), k, direction)` (c'est ce que font les variantes des bases).
 
 Premier essai de ce zéro, avec des bouts posés à l'œil à l'intérieur de l'anneau : deux alertes (BOUT CACHÉ, MORCEAUX),
 parce qu'en maigre la barre ne touchait plus l'anneau. C'est le cas d'école : une cote posée à l'œil marche à UNE
@@ -112,8 +120,10 @@ graisse ; une cote calculée depuis la géométrie voisine marche à toutes.
 ## Variantes de lettres
 
 Une même lettre peut exister en plusieurs formes dans les recettes. Aujourd'hui : le **a** (à deux étages ou à un
-étage), le **g** (simple ou à deux étages) et le **y** (queue droite ou queue courbe), dans toutes les bases. La forme
-se CHOISIT dans le style ; on ne touche pas aux recettes. Les variantes se combinent librement.
+étage), le **g** (simple ou à deux étages) et le **y** (queue droite ou queue courbe), dans toutes les bases ; le **0**
+(plein, barré ou pointé) et le **7** (simple ou barré), dans toutes aussi ; le **l** (droit ou à pied) et le **I**
+(bâton ou à empattements) dans les bases où ils se confondent (`sans`, `course`, `pinceau`). La forme se CHOISIT dans
+le style ; on ne touche pas aux recettes. Les variantes se combinent librement.
 
 ```
 python3 aide.py variantes <nom>.json      # les lettres à variantes, leurs noms, leur description, celle qui est choisie
@@ -153,6 +163,24 @@ Le **y** :
 | `pinceau` | `queue-droite` (la montée légère file jusqu'aux descendantes) | `queue-courbe` : la montée tourne sous la ligne et file à plat, coupée en biais — la fin du j |
 | `calame` | `queue-courbe` (la cuve du u, la cuvette du g) | `queue-droite` : le v, dont le délié file jusqu'aux descendantes |
 
+Le **l**, le **I**, le **0**, le **7** — les formes qui lèvent une confusion (contrôle CONFUSION des polices de texte :
+l ≠ I ≠ 1, 0 ≠ O) ou qui servent un usage (code, tableaux, écriture à la main du 7) :
+
+| Lettre | Forme par défaut | Autres formes | Bases |
+|---|---|---|---|
+| `l` | `droit` : un fût nu | `pied` : le fût tourne sur la ligne et repart à droite — le pied du t de la base | `sans`, `course`, `pinceau` (le l de `serif` a ses empattements, celui de `calame` se couche déjà sur la ligne) |
+| `I` | `baton` : un fût nu | `empattements` : le fût entre deux barres (des bras à coupe de vitesse en `course`, deux barres qui montent au `pinceau`) | `sans`, `course`, `pinceau` (`serif` et `calame` les ont déjà) |
+| `0` | `plein` | `barre` : une barre oblique dans l'œil, ses deux bouts cachés sur l'axe de l'anneau ; `pointe` : le point de la police au centre | toutes |
+| `7` | `simple` | `barre` : une courte barre à mi-hauteur, centrée sur la diagonale | toutes |
+
+```json
+"variantes": {"l": "pied", "I": "empattements", "0": "barre", "7": "barre"}
+```
+
+Dans `course`, l'ancien réglage `"l_tail": true` choisit toujours le l à pied (Sillage Texte l'écrit maintenant
+`"variantes": {"l": "pied"}`). Le zéro barré des bases à trait constant est plus large d'un demi-trait que le zéro
+plein : sa barre a le trait des chiffres, elle n'est pas allégée.
+
 Ce qu'il faut savoir :
 
 - **Sans la clé, rien ne change** : chaque lettre garde la forme par défaut de ses recettes (la première de la liste).
@@ -167,9 +195,10 @@ Ce qu'il faut savoir :
 - **Après le choix, regarde et contrôle** : `python3 peek.py <nom>.json out_<nom>/a.png "a d q o n e"` aux graisses
   extrêmes, puis `python3 check.py <nom>.json`. Une lettre dessinée avec les fonctions de ses voisines reste dans leur
   famille ; elle ne se juge quand même qu'à l'œil, dans un mot.
-- **Si le style nomme une police de référence** (`reference_ttf`), un a qui n'a plus la structure de la référence
-  déclenche l'alerte RÉFÉRENCE : c'est son rôle. L'écart voulu se déclare, avec sa raison :
-  `"reference_ecarts": {"a": "variante un-etage"}`. Dans l'autre sens, une variante peut RAMENER la lettre à la
+- **Si le style nomme une police de référence** (`reference_ttf`), une lettre qui n'a plus la structure de la référence
+  déclenche l'alerte RÉFÉRENCE : c'est son rôle. Une variante CHOISIE dans le style est une décision de dessin : le
+  contrôle la compte comme un écart voulu, sans rien déclarer (ses lettres accentuées aussi). Les autres écarts se
+  déclarent, avec leur raison, dans `"reference_ecarts"`. Dans l'autre sens, une variante peut RAMENER la lettre à la
   référence : la base `course` a un g simple alors que sa police de base a un g à deux étages (écart déclaré dans le
   style) ; avec `"g": "deux-etages"`, retire `"g"` de `reference_ecarts` — l'écart n'existe plus.
 
@@ -293,20 +322,32 @@ plage" <nom>.json` (une lettre), ou `python3 planche_variantes_gy.py out_<nom>/p
 
 ## Ajouter un signe qui manque
 
-Les bases ont le même jeu de 137 caractères (latin de base, français, chiffres, ponctuation). Il n'a pas `&`, `@`, `%`,
-`#`, `×`. Si le projet en a besoin (un nom « Mie & Croûte », des prix en %), `faire.py` le dit dès que le texte est dans
-`"mots"`. Un signe se dessine comme une lettre : une ligne qui le crée, puis ses traits. Exemple vérifié, le signe × :
+Les bases ont le même jeu de 142 caractères : latin de base, français, chiffres, ponctuation, et les signes des noms
+et des prix `&`, `@`, `%`, `#`, `×`. Si le projet a besoin d'un autre signe (`§`, `÷`, `™`), `faire.py` le dit dès que
+le texte est dans `"mots"`. Un signe se dessine comme une lettre : une ligne qui le crée, puis ses traits.
+
+**Un signe a le trait des lettres.** Retour d'usage sur `& @ % # ×` : dessinés un par un, chacun allégé « pour tenir
+en gras » (de 1,0 à 0,72 trait), ils n'avaient plus la même épaisseur entre eux ni celle des lettres, et cela se voit
+avant tout le reste. La règle : le plein d'un signe est celui des lettres (leurs pleins ET leurs déliés dans une police
+à contraste, le bec des lettres au calame) ; quand la graisse monte, c'est la LARGEUR du signe et ses blancs qui
+s'adaptent, écrits un par un comme un budget (le `@` : à gauche du a, dans son œil, sous son fût). Le contrôle SIGNES
+le vérifie. Seuls restent allégés les très petits signes qui se boucheraient (le `°`, les chevrons des guillemets).
+
+Exemple, tel qu'il est écrit dans la base `sans` — le signe × :
 
 ```python
-cx_ = 0.30*X; hx_ = 0.26*X; my_ = 0.46*CAP                    # un carré posé à mi-hauteur des capitales
-g = pun('multiply', 0xD7, (0.7, 0.7))                         # nom du glyphe, code Unicode, approche (gauche, droite)
-g.seg((cx_-hx_, my_-hx_), (cx_+hx_, my_+hx_), w); g.seg((cx_-hx_, my_+hx_), (cx_+hx_, my_-hx_), w)
+sx = 0.36*pwid                                                # le + tourné d'un huitième de tour, bras un peu plus courts
+g = pun('multiply', 0xD7, (0.8, 0.8))                         # nom du glyphe, code Unicode, approche (gauche, droite)
+g.seg((0, pc-sx), (2*sx, pc+sx), w); g.seg((0, pc+sx), (2*sx, pc-sx), w)   # pc : la hauteur du centre du +, w : le trait
 ```
 
-Une esperluette est un vrai dessin (une boucle, un croisement, une queue) : commence par sa forme la plus simple pour
-ton outil, regarde-la aux graisses extrêmes (`peek.py … "ampersand"`), et si tu n'arrives pas à une forme propre en
-quelques essais, ne livre pas un signe bancal : dis dans le compte rendu que le « & » manque et que le nom s'écrit
-« et » en attendant. Un signe absent déclaré vaut mieux qu'un pavé noir découvert par le client.
+L'esperluette des bases est UN geste : la jambe part du pied, entre tangente dans la boucle du haut, en sort par la
+traverse qui la croise, fait la panse du bas et finit par le bras. Les points de tangence ne se posent pas à l'œil (un
+coude se voit en gras) : `signes.esperluette(pied, boucle, panse, k)` les cherche sur le tracé des ovales, et le
+squelette n'a plus qu'à enchaîner `move → arc → arc → line` (lis `aide.py recette <nom>.json ampersand`). Pour lui donner
+la main de ta police, change ses proportions, ses coupes, son bras — pas sa mécanique. Un signe que tu n'arrives pas à
+rendre propre en quelques essais : garde celui de la base, ou dis clairement qu'il manque ; un signe absent déclaré
+vaut mieux qu'un pavé noir découvert par le client.
 
 ## Deux détails d'outillage
 

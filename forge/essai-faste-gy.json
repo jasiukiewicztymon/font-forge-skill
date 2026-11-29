@@ -36,7 +36,9 @@
   "1": "Liberation a un pied, Arial non",
   "J": "Liberation a une barre en haut, Arial non",
   "Q": "queue droite qui traverse, comme Arial (Liberation : queue courbe)",
-  "g": "variante deux-etages (la référence a un g simple)"
+  "g": "variante deux-etages (la référence a un g simple)",
+  "%": "petits zéros étroits, à pleins et déliés (ceux de Liberation sont larges, à trait constant)",
+  "#": "fûts en plein, barres en délié (dans Liberation, les quatre traits ont la même épaisseur)"
  },
  "reference_ttf": "ref/liberation/LiberationSans-Regular.ttf",
  "kern_floor": 0.05,

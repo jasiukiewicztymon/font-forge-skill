@@ -20,6 +20,7 @@ from pen import (F, Sk, Stroke, Line, KC, add, sub, mul, cross, dot, unit, left,
 import glyphs as G0
 from glyphs import Glyph, s_geometry, _diag_geom, COMPOSITES, angle_tangente
 import variantes
+import signes
 
 lerp = lambda a, b, t: (a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t)
 # Variantes de lettres : {lettre: {nom: description}}. La PREMIÈRE entrée est la forme par défaut de ces recettes ;
@@ -31,6 +32,13 @@ VARIANTES = {
           'deux-etages': "un œil en rond carré, une oreille qui est un bras à plat, un lien à gauche, une boucle fermée large et plate"},
     'y': {'queue-droite': "le trait de droite file tout droit jusqu'à la ligne des descendantes",
           'queue-courbe': "le trait de droite tourne à gauche sous la ligne : le crochet à plat du j"},
+    'l': {'droit': "un fût nu, de la ligne de base à l'ascendante",
+          'pied': "le fût tourne sur la ligne et finit par un bras à plat (ne se confond plus avec I ni avec 1)"},
+    'I': {'baton': "un fût nu",
+          'empattements': "le fût entre deux bras à plat, en haut et en bas (ne se confond plus avec l ni avec 1)"},
+    '0': {'plein': "un rond carré", 'barre': "le rond carré, un peu élargi, traversé par une barre oblique cachée dans l'anneau à ses deux bouts",
+          'pointe': "le rond carré avec un point (le parallélogramme du i) au centre"},
+    '7': {'simple': "un bras et une diagonale", 'barre': "la diagonale porte un court bras à mi-hauteur"},
 }
 # côtés ouverts que check.py mesure (g = gauche, d = droite) : une ouverture ne doit pas devenir une fente
 OUVERTURES = {'a': 'gm', 'e': 'dm', 's': 'gdm', 'c': 'd', 'g': 'm', 'S': 'gdm', 'C': 'd', 'G': 'dm', 'two': 'g', 'three': 'gm',
@@ -328,8 +336,10 @@ def build_glyphs(C):
            t1=0.26*(Wj-w)+0.5*w*tc)                           # bras plus court : il ne mange pas l'espace devant le j
     g.spot(xs_j, yd, ld, hd)
 
-    g = G('l', 0x6C, sb=('S', 0.3 if C.l_tail else 'S'))
-    if C.l_tail:                                              # un pied : le l ne se confond ni avec I ni avec 1
+    # --- l : deux formes — "variantes": {"l": "pied"} (l'ancien réglage "l_tail": true le choisit aussi).
+    l_pied = C.l_tail or var('l') == 'pied'
+    g = G('l', 0x6C, sb=('S', 0.3 if l_pied else 'S'))
+    if l_pied:                                                # un pied : le l ne se confond ni avec I ni avec 1
         Wl = w+0.20*X; ry_l = 0.15*X+0.2*w
         g.path([('M', w/2, ASC), ('L', w/2, w/2+ry_l), ('A', w/2+0.62*(Wl-w/2), w/2+ry_l, 0.62*(Wl-w/2), ry_l, 180, 270)],
                c0='h', t1=Wl-0.5*w*tc)
@@ -408,7 +418,12 @@ def build_glyphs(C):
 
     WH = wid('H')
     g = G('H', 0x48, 'uc'); g.stem(W/2, 0, CAP, W); g.stem(WH-W/2, 0, CAP, W); g.bar(W/2, WH-W/2, 0.5*CAP, W, hide='01')
-    g = G('I', 0x49, 'uc'); g.stem(W/2, 0, CAP, W)
+    # --- I : deux formes — "variantes": {"I": "empattements"}.
+    if var('I') == 'empattements':
+        WI = 0.26*CAP+1.3*W                                    # deux bras du trait des capitales (coupes de vitesse), le fût au milieu
+        g = G('I', 0x49, 'uc', ax=WI/2); g.stem(WI/2, 0, CAP, W); g.arm(0, WI, CAP-W/2, W, 'lr'); g.arm(0, WI, W/2, W, 'lr')
+    else:
+        g = G('I', 0x49, 'uc'); g.stem(W/2, 0, CAP, W)
 
     WE = wid('E', 1); yE = 0.5*CAP
     for name, uni, arms in (('E', 0x45, 'tmb'), ('F', 0x46, 'tm'), ('L', 0x4C, 'b')):
@@ -490,7 +505,17 @@ def build_glyphs(C):
     # ======================================================================== CHIFFRES
     fig = lambda name, uni, sb=(0.75, 0.75), ax=None: G(name, uni, 'fig', sb, ax)
     W0 = wid('0')
-    g = fig('zero', 0x30, ('R', 'R'), W0/2); g.ring(W0/2, cyc, (W0-W)/2, ryc, W, kc)
+    # --- 0 : trois formes — "variantes": {"0": "barre"} ou "pointe".
+    if var('0') == 'barre':
+        # barré : le rond s'élargit d'un demi-trait (la barre a le trait des chiffres), et la barre va d'un point de
+        # l'AXE de l'anneau à son opposé, dans la diagonale de l'œil : ses deux bouts sont cachés.
+        W0b = W0+0.5*W; rx0_ = (W0b-W)/2
+        q0_ = signes.sur_rayon((W0b/2, cyc, rx0_, ryc), kc, (rx0_-W/2, ryc-W/2))
+        g = fig('zero', 0x30, ('R', 'R'), W0b/2); g.ring(W0b/2, cyc, rx0_, ryc, W, kc)
+        g.seg((W0b-q0_[0], 2*cyc-q0_[1]), q0_, W, hide='01')
+    else:
+        g = fig('zero', 0x30, ('R', 'R'), W0/2); g.ring(W0/2, cyc, (W0-W)/2, ryc, W, kc)
+        if var('0') == 'pointe': g.spot(W0/2, cyc, 1.10*W+4, 1.06*W+2)
 
     # 1 : le haut est un seul biseau, du bout du drapeau au coin droit du fût.
     W1 = wid('1', 1)
@@ -562,6 +587,9 @@ def build_glyphs(C):
     g = fig('seven', 0x37)
     dg = g.diag((0.22*W7, 0), 'l', (W7, CAP), 'r', W)
     g.seg((0.5*W*tc, yt), (W7+40, yt), W, g.cutat((0.5*W*tc, yt)), dg.side('e'))
+    if var('7') == 'barre':                                   # "variantes": {"7": "barre"} : un court bras, centré sur la diagonale
+        l7 = 0.19*CAP+0.5*W; x7 = 0.593*W7+0.04*W             # l'axe de la diagonale à cette hauteur (elle va de 0,22 W7 à W7)
+        g.arm(x7-l7, x7+l7, 0.47*CAP, W, 'lr')
 
     # 8 : deux rondes, celle du haut plus petite.
     W8 = wid('8'); yw8 = 0.535*CAP
@@ -604,17 +632,60 @@ def build_glyphs(C):
             ('A', xsq+rb, topc-ryq-ryb_-ryc_, rb, ryc_, 90, 180), ('L', xsq, ysb)], w, t0=0.05*Wq+0.5*w*tc, c1='h')
     g.spot(xsq, hp/2, lp, hp)
 
-    th = 0.92*w
+    th = w                                                    # tirets, + = × : le trait des lettres
     g = pun('hyphen', 0x2D, (0.6, 0.6)); g.arm(0, 0.52*X, 0.44*X, th, 'lr')
     g = pun('endash', 0x2013, (0.5, 0.5)); g.arm(0, 500, 0.44*X, th, 'lr')
     g = pun('emdash', 0x2014, (0.3, 0.3)); g.arm(0, 900, 0.44*X, th, 'lr')
     g = pun('periodcentered', 0xB7); g.spot(lp/2, 0.44*X, lp, hp)
     rdg = 0.105*CAP+0.25*w; wdg = 0.80*w                        # degré : un petit rond carré posé sous la hauteur des capitales
     g = pun('degree', 0xB0, (0.6, 1.1)); g.ring(rdg+wdg/2, CAP-rdg-wdg/2, rdg, rdg, wdg, k)
-    g = pun('slash', 0x2F, (0.2, 0.2)); g.diag((0, 0.4*DSC), 'l', (0.40*X+0.6*w, ASC), 'r', 0.9*w, ('h', 0.4*DSC), ('h', ASC))
+    g = pun('slash', 0x2F, (0.2, 0.2)); g.diag((0, 0.4*DSC), 'l', (0.40*X+0.6*w, ASC), 'r', w, ('h', 0.4*DSC), ('h', ASC))
     lpl = 0.80*X
     g = pun('plus', 0x2B, (0.6, 0.6)); g.bar(0, lpl, 0.46*CAP, th); g.stem(lpl/2, 0.46*CAP-lpl/2, 0.46*CAP+lpl/2, th)
     g = pun('equal', 0x3D, (0.6, 0.6)); g.arm(0, lpl, 0.46*CAP+0.5*th+0.07*X, th, 'lr'); g.arm(0, lpl, 0.46*CAP-0.5*th-0.07*X, th, 'lr')
+    # --- × # % @ & : les signes des noms et des prix. UN SEUL TRAIT, celui des lettres (w), pour les cinq : quand la
+    # graisse monte, c'est la largeur du signe et ses blancs qui s'adaptent. Les largeurs suivent celle du O (la police
+    # peut être large) ; les traits horizontaux libres sont des bras (coupe de vitesse), comme ceux du signe =.
+    sx_ = 0.36*lpl
+    g = pun('multiply', 0xD7, (0.6, 0.6))
+    g.seg((0, 0.46*CAP-sx_), (2*sx_, 0.46*CAP+sx_), w); g.seg((0, 0.46*CAP+sx_), (2*sx_, 0.46*CAP-sx_), w)
+    # # : deux fûts penchés, deux bras ; la grille s'élargit avec la graisse, ses quatre blancs restent ouverts.
+    pn_ = 0.17*CAP; en_ = 0.215*CAP+0.55*w
+    Wn_ = 0.36*CAP+pn_+en_+1.1*w; xn_ = 0.5*(Wn_-pn_-en_)
+    g = pun('numbersign', 0x23, (0.6, 0.6))
+    for x_ in (xn_, xn_+en_): g.diag((x_, 0), 'c', (x_+pn_, CAP), 'c', w, ('h', 0.0), ('h', CAP))
+    for y_ in (0.5*CAP-0.5*en_, 0.5*CAP+0.5*en_): g.arm(0, Wn_, y_, w, 'lr')
+    # % : deux petits zéros en rond carré (hauts d'une demi-capitale, ils s'élargissent avec le trait) et une barre
+    # oblique raide, dans le couloir entre eux.
+    ryp_ = 0.25*CAP-0.5*w; rxp_ = 0.24*rx_O+0.34*w; lp_ = 2*rxp_+w
+    dp_ = 0.26*CAP; Wp_ = 2*lp_+dp_+0.5*w-0.02*CAP
+    g = pun('percent', 0x25, (0.6, 0.6))
+    g.ring(0.5*lp_, CAP+ovc-w/2-ryp_, rxp_, ryp_, w, kc); g.ring(Wp_-0.5*lp_, -ovc+w/2+ryp_, rxp_, ryp_, w, kc)
+    g.diag((0.5*(Wp_-dp_), 0), 'c', (0.5*(Wp_+dp_), CAP), 'c', w, ('h', 0.0), ('h', CAP))
+    # @ : un a à un étage (anneau et fût), dont le fût tourne sous la lettre, remonte à droite et l'entoure d'un seul
+    # geste ; comme toute courbe ouverte de cette base, il finit par un bras à plat. Ses trois blancs (à gauche du a,
+    # dans son œil, sous son fût) sont écrits un par un.
+    Wat = 1.24*WO+0.7*w; hat, bat = 0.97*CAP, 0.55*DSC
+    cya = 0.5*(hat+bat); Rya = 0.5*(hat-bat)-w/2; Rxa = 0.5*Wat-w/2
+    r2x = 0.09*(WO-W)+0.42*w; xsa = Wat-w/2-2*r2x
+    rya_ = 0.24*(hat-bat)-w/2; rxa_ = 0.5*(xsa-1.5*w-(0.30*(WO-W)-0.40*w))
+    g = pun('at', 0x40, (0.6, 0.6))
+    g.ring(xsa-rxa_, cya, rxa_, rya_, w, kc)
+    g.path([('M', xsa, cya+rya_+w/2), ('L', xsa, cya), ('A', xsa+r2x, cya, r2x, 0.80*rya_, 180, 360, KC),
+            ('A', 0.5*Wat, cya, Rxa, Rya, 0, 270, kc)], w, t1=0.5*Wat+0.42*Rxa, c0='h')
+    # & : un seul geste (signes.py) — la jambe part du pied, entre tangente dans la boucle du haut, en sort par la
+    # traverse qui la croise, fait la panse du bas et finit par un bras coupé d'équerre (une coupe de vitesse sur un
+    # trait qui monte aussi raide ferait une pointe).
+    He = CAP+2*ovc-w; y0e = -ovc+w/2
+    rxb_e = 0.74*rx_O; rxt_e = 0.50*rx_O
+    panse_e = (w/2+rxb_e, y0e+0.270*He, rxb_e, 0.270*He)
+    boucle_e = (w/2+rxb_e+0.038*He, y0e+He-0.192*He, rxt_e, 0.192*He)
+    pied_e = (w/2+2.60*rxb_e, 0.0)
+    t1e, t2e, b1e = signes.esperluette(pied_e, boucle_e, panse_e, kc)
+    g = pun('ampersand', 0x26, (0.6, 0.5))
+    pb_, tb_ = signes.sur_ovale(panse_e, kc, -32.0, 1); lb_ = 0.24*He+0.22*w
+    g.path([('M', pied_e[0], pied_e[1]), ('A',)+boucle_e+(t1e, t2e, kc), ('A',)+panse_e+(b1e, 328.0, kc),
+            ('L', pb_[0]+lb_*tb_[0], pb_[1]+lb_*tb_[1])], w, c0='h')
 
     xE = 0.16*WC; rxE = 0.74*rx_O
     g = G('Euro', 0x20AC, 'fig', (0.5, 0.4))                  # € : un C et deux barres

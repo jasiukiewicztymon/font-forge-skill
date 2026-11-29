@@ -16,6 +16,9 @@ python3 check.py <nom>.json            # les contrôles seuls
 python3 check.py <nom>.json --limite   # la graisse maximale du dessin, et la lettre qui cède (quelques secondes)
 ```
 
+Lis toujours la DERNIÈRE ligne de `check.py` : « OK — aucune alerte. » ou le nombre d'alertes. Une sortie sans « ⚠ »
+qui finit par une erreur Python n'est pas une police propre.
+
 Une alerte nomme tout ce qu'il faut : `⚠ TEST  glyphe  n×  ex. [graisse] message`. Regarde la lettre à cette graisse
 avant de toucher au code : `python3 peek.py <nom>.json out_<nom>/x.png "k" 122 0.8 --raw` (122 = l'épaisseur du fût à
 cette graisse, lue dans `"weights"` ; `--mesure` écrit les bords de la lettre en chiffres).
@@ -36,7 +39,7 @@ Corrige dans cet ordre : ce qui plante → STRUCTURE et FIDÉLITÉ → le dessin
 | MORCEAUX | un morceau se décolle, un trou apparaît ou se bouche selon la graisse | recouvrement trop court en maigre, contre-forme trop petite en gras | allonger le recouvrement ; faire bouger la géométrie avec la graisse |
 | JEU | un caractère du jeu commun manque : il s'affichera comme un pavé noir | glyphe supprimé ou renommé | le redessiner (la recette d'une base sert de modèle) |
 | FORME | une lettre n'a pas le nombre de morceaux ou de trous que sa forme exige (o : 1 et 1 ; i : 2 et 0) | un trait qui déborde et bouche tout, ouverture refermée, point soudé | regarder la lettre ; rouvrir, raccourcir ou décoller le trait fautif ; forme voulue (pochoir) : la déclarer dans `"formes_voulues"` |
-| CONTRE-FORME | trou ou ouverture trop petits | gras trop gras pour ce dessin, lettre trop étroite | baisser le gras (`--limite`), élargir la lettre avec la graisse |
+| CONTRE-FORME | trou ou ouverture trop petits (cou du 5, gorge du a, bouche du e compris) | gras trop gras pour ce dessin, lettre trop étroite, blanc qui n'est que le reste d'une soustraction | écrire ce blanc comme une cote, la panse voisine cède ; baisser le gras (`--limite`) ; élargir la lettre avec la graisse |
 | REPÈRE | haut ou bas d'une lettre hors de son repère | bout coupé en biais ou ventre de courbe calculés de tête | tracer, mesurer, retracer (`g.cale`) |
 | ÉPAISSEUR, PLUME, CONTRASTE | l'anneau du o n'a pas l'épaisseur attendue | panse faite d'un squelette décalé | donner la largeur aux quatre points cardinaux |
 | ÉQUILIBRE | une ronde penche | sommet et point bas pas sur le même axe | recentrer le nœud du haut ou du bas |
@@ -46,7 +49,8 @@ Corrige dans cet ordre : ce qui plante → STRUCTURE et FIDÉLITÉ → le dessin
 | PINCEAU | un trait plus large que l'outil | pied ou point gonflé | plafonner à la largeur du fût |
 | FÛT | le fût de p ou q s'effile | fût en aiguille | le même fût que b et d |
 | POINT | le point final est plus fin que le fût | point réduit comme un accent | au moins 0,9 × le fût |
-| CONFUSION | (usage « texte ») l et I, ou 1 et l / I, même silhouette ; 0 et O aussi | fûts nus ; zéro large comme le O | pied ou tête au l, empattements au I, drapeau net au 1 ; zéro étroit, barré ou pointé |
+| CONFUSION | (usage « texte ») l et I, ou 1 et l / I, même silhouette ; 0 et O aussi | fûts nus ; zéro large comme le O | réglage : `"variantes": {"l": "pied"}`, `{"I": "empattements"}`, `{"0": "barre"}` ; ou dessin : pied ou tête au l, empattements au I, drapeau net au 1, zéro étroit, barré ou pointé |
+| SIGNES | `&`, `@`, `%` ou `#` a un plein plus fin que 0,8 fût de capitale | signe allégé pour tenir en gras (un facteur 0,7 ou 0,8 sur le trait) | le trait des lettres ; élargir le signe, écrire ses blancs un par un |
 | CHIFFRES | (`"tabular_figures": true`) chasses inégales ou chiffres crénés | retouche d'approche sur un chiffre | retirer la retouche |
 | SERRÉ | plus de 5 % des paires de minuscules ont moins d'un tiers de fût entre deux flancs : de loin, elles bavent | en gras, l'approche rétrécit plus vite que le blanc des rondes | boîtes de contact : `"kern_floor": 0.5`, `"kern_tip": 0.5`, `"sb_flanc": 0.25` (guide 07) |
 | ESPACE | le blanc visible entre deux mots est sous 2,1 fois le blanc entre deux fûts | sorties ou bras qui entrent dans l'espace | élargir l'espace dans les recettes |
@@ -79,7 +83,10 @@ entier, puis quelques lettres en grand aux graisses extrêmes :
   chiffres portent-ils aussi la main de la police, ou sont-ils restés ceux de la base ?
 - **Les fins de traits.** Aucune pointe, aucun cheveu, aucune ondulation, la même fin partout.
 - **Les extrêmes.** Le maigre tient-il ? Le gras se bouche-t-il (a e s g 8 B) ?
+- **Les proportions.** Chiffres et lettres à boucle (2 3 5 6 9 a e g) ont-ils la même allure au plus maigre et au plus
+  gras ? `python3 proportions.py <nom>.json` liste ceux dont un trait intermédiaire se déplace.
 - **Accents et ponctuation.** À la graisse du texte ? Le point aussi large que le fût ? Rien ne touche ?
+- **Les signes.** `& @ % # × + =` à côté d'un H et d'un n : ont-ils le trait des lettres, et le même entre eux ?
 
 Les règles qui servent de mesure sont dans le skill font-forge-drawing-rules.
 

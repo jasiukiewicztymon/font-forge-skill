@@ -8,7 +8,7 @@
     python3 aide.py outils <style.json>          les fonctions de dessin disponibles dans les recettes de ce style
     python3 aide.py glyphes <style.json>         la liste des glyphes et leur casse, ceux qui n'ont pas de code Unicode,
                                                  et les substitutions déclarées (ligatures, variantes contextuelles)
-    python3 aide.py variantes <style.json>       les lettres qui existent en plusieurs formes (a et g à un ou deux étages, y à queue droite ou courbe) :
+    python3 aide.py variantes <style.json>       les lettres qui existent en plusieurs formes (a, g, y, l, I, 0, 7) :
                                                  leurs noms, leur description, celle que le style a choisie
 
 Les recettes d'un style sont dans le module nommé par "recipes" dans le .json (glyphs.py si absent).
@@ -78,7 +78,7 @@ REGLAGES = {
     'cut_angle': ("angle de la coupe en biais au bout des traits horizontaux, en degrés", "0 = coupe droite ; 6-16", 'course'),
     'joint': ("épaisseur du trait au fond d'une jonction courbe/fût, en part du trait", "0.4 (entaille marquée) à 1.0 (aucune)", 'course'),
     'joint_p': ("progressivité du pincement", "laisser 1.0", 'course'),
-    'l_tail': ("le l a un pied (ne se confond ni avec I ni avec 1)", "true pour du texte", 'course'),
+    'l_tail': ("ancien nom du l à pied — écris plutôt \"variantes\": {\"l\": \"pied\"}", "true pour du texte", 'course'),
     'hair0': ("épaisseur du délié : hair0 + hair_k × plein", "8-20 ; plus haut = moins de contraste, plus lisible en petit", 'serif'),
     'hair_k': ("part du plein ajoutée au délié", "0.04-0.12", 'serif'),
     'hair_cap': ("délié des capitales / celui des minuscules", "1.0-1.10", 'serif'),
@@ -305,8 +305,8 @@ def variantes_(path):
     if any(choisi[l] != V.defaut(VAR, l) for l in VAR):
         print('Pour revenir à la forme par défaut d\'une lettre, retire-la de "variantes".')
     if P.get('reference_ttf'):
-        print('Ce style compare ses lettres à une police de référence : une variante qui s\'en écarte se déclare, avec sa raison, dans\n'
-              '"reference_ecarts": {"a": "variante un-etage"} — sinon le contrôle RÉFÉRENCE la signale (c\'est son rôle).')
+        print('Ce style compare ses lettres à une police de référence : une variante choisie ici compte comme un écart voulu\n'
+              '(le contrôle RÉFÉRENCE ne la signale pas). Les autres écarts se déclarent dans "reference_ecarts".')
     dossier = 'out_'+os.path.splitext(nom)[0]
     print(f"Regarde ensuite la lettre à côté de ses voisines, à toutes les graisses : python3 peek.py {nom} {dossier}/variantes.png \"{' '.join(VAR)} d q o n e\"\n"
           f"puis relance les contrôles : python3 check.py {nom}. Une variante est un réglage : pour faire.py, elle ne compte pas\n"
@@ -348,6 +348,10 @@ Commandes :
                                            une planche à montrer : les formes d'une lettre à variantes, police par police
   python3 planche_variantes_gy.py out.png ["g y" "texte" styles...]
                                            la même planche pour plusieurs lettres à la fois
+  python3 planche_texte.py out.png "Il1 O0 & @ %" <style.json> ...
+                                           un texte écrit par plusieurs styles, au plus maigre et au plus gras (signes, chiffres, variantes)
+  python3 proportions.py <style.json> ["5 6 a e"]
+                                           les lettres dont les proportions dérivent entre le plus maigre et le plus gras
   python3 empreinte.py --ecrire avant.json <style.json> ... puis --comparer avant.json <style.json> ...
                                            prouver qu'une modification n'a pas déplacé un point des formes existantes""")
 

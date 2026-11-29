@@ -5,7 +5,8 @@
  "base": "base_titillium.json",
  "reference_ttf": "ref/titillium/TitilliumWeb-Regular.ttf",
  "reference_ecarts": {
-  "y": "variante queue-courbe (la référence a une queue droite)"
+  "y": "variante queue-courbe (la référence a une queue droite)",
+  "%": "zéros plus larges que ceux de la référence, comme toute la police (elle est large) : à plume égale, ils restent ouverts"
  },
  "xh": 500,
  "cap": 690,
@@ -29,7 +30,6 @@
  "cut_angle": 14.0,
  "joint": 0.62,
  "joint_p": 1.0,
- "l_tail": false,
  "spacing": 1.0,
  "slant_mid": true,
  "hole_min": 0.3,

@@ -26,7 +26,6 @@
  "cut_angle": 9.0,
  "joint": 0.4,
  "joint_p": 1.0,
- "l_tail": true,
  "spacing": 1.0,
  "reference_ecarts": {
   "l": "pied ajouté : le l ne se confond ni avec I ni avec 1",
@@ -48,6 +47,7 @@
  "sb_flanc": 0.25,
  "variantes": {
   "g": "deux-etages",
-  "y": "queue-courbe"
+  "y": "queue-courbe",
+  "l": "pied"
  }
 }

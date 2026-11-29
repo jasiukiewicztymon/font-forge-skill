@@ -13,6 +13,9 @@ sauf demande contraire explicite du brief.
 ## Le trait
 
 1. **Uniforme sauf demande contraire.** Sans indication, le trait a la même épaisseur partout.
+   Cela vaut pour les SIGNES (`& @ % # × + = −`) : ils ont le trait des lettres — leurs pleins et leurs déliés dans une
+   police à contraste — et le même entre eux. On n'allège pas un signe pour qu'il tienne en gras : on l'élargit, et ses
+   blancs s'écrivent comme un budget. Seuls les très petits signes (`°`, chevrons) restent allégés. Contrôle : SIGNES.
 2. **Un outil a une largeur maximale.** Rien n'est plus large que la pleine pression : ni un pied, ni un point, ni une goutte.
 3. **Un trait droit garde sa graisse.** Jamais une moitié grosse et une moitié fine le long d'un même axe. La variation
    vient du RÔLE du trait (fût plein, barre légère) ou se fait DANS un virage. Petite variation locale tolérée (25 % au plus).
@@ -41,6 +44,11 @@ sauf demande contraire explicite du brief.
     (seule leur hauteur se réduit). Repères : aigu et grave 0,78 fût ; bras du circonflexe 0,6 à 0,7 fût.
 12. **Les contre-formes restent ouvertes en gras.** Une contre-forme qui devient une fente est un défaut même si son
     aire est suffisante. La géométrie a le droit de bouger avec la graisse (une lettre s'élargit, une panse descend).
+    **Un blanc entre deux traits d'une même lettre s'écrit, il ne se subit pas** : le cou du 5 (entre son drapeau et sa
+    panse), la gorge du a, la bouche du e sont des cotes à eux, fonctions du trait. Un blanc qui n'est que le reste
+    d'une soustraction (hauteur − panse − deux traits) fond en gras : un 5 n'avait plus que 20 u de cou pour un trait
+    de 130, son fût court avait disparu. C'est la forme voisine (la panse) qui cède. Contrôle : CONTRE-FORME, qui
+    mesure ces ouvertures dans toutes les bases.
 13. **M : jambes presque droites, jamais rentrantes** ; ses deux blancs, comme ceux du W, du m et du w, ont la même largeur.
 14. **Rien ne dépasse, tout est vraiment joint**, à toutes les graisses : un trait posé à côté de l'encre, un petit
     carré qui dépasse d'une jonction, une goutte posée à côté de sa courbe sont des erreurs.
@@ -56,4 +64,14 @@ sauf demande contraire explicite du brief.
 
 19. **Chaque dessin a sa graisse maximale** : celle où la première contre-forme cède. On la mesure (`--limite`), on ne
     la devine pas, et on règle le gras en dessous.
+19 bis. **Les proportions se fixent au plus gras, et sont les mêmes à toutes les graisses.** La hauteur d'une boucle, la
+    place d'une taille, d'une barre, d'un cou s'écrivent en parts de la hauteur du SQUELETTE (de l'axe du trait du bas
+    à l'axe du trait du haut), pas en parts de la capitale avec un terme de graisse, ni liées à une autre dimension.
+    On les règle au plus gras — c'est là que le dessin est le plus contraint, et c'est souvent sa meilleure version —,
+    puis les maigres reprennent ces parts. Retour d'usage : une boucle de 6 écrite « 1,02 × son rayon » valait 51 % du
+    squelette en maigre et 62 % en gras ; la panse d'un 5, 64 % et 59 %. Outil : `python3 proportions.py <nom>.json`
+    (il montre les lettres dont un trait intermédiaire se déplace entre le plus maigre et le plus gras).
+19 ter. **Un 2 se lit à sa diagonale.** Le trait qui relie sa boucle à sa base est raide (autour de 56°) et la courbe
+    finit haut (vers 60 % de la capitale) : la boucle ne prend qu'un quart du squelette. Une grande boucle couche la
+    diagonale (48°), la courbe descend sous la mi-hauteur et le chiffre « tourne trop tôt ».
 20. **Les points sont les mêmes à toutes les graisses** ; les contours se chevauchent (c'est normal dans une police variable).

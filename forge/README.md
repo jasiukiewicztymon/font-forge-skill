@@ -637,6 +637,75 @@ module reçoit la forme qu'il n'avait pas (`encre.py` en dernier, à la main, av
 
 **Ce qui reste à faire.** Les autres lettres à variantes (t, G, R, 1, 4, 7…). `check.py` pourrait lire lui-même la clé `variantes` pour les écarts à la référence.
 
+## Signes des noms et des prix, trait des signes, variantes l I 0 7, Arpent (29 novembre 2026)
+
+**Les 13 alertes d'Arpent.** Arpent avait gardé l'espacement des débuts (approche fixe, pas de crénage des contacts) :
+12 alertes CONTACT (accents du i, crochet du j) et une alerte APPROCHE (blanc entre deux fûts qui grandit avec la
+graisse). Son style reçoit l'approche optique et les boîtes de contact de la base `sans` (`spacing_mode`, `sb_stem`,
+`sb_depth`, `sb_flanc`, `kern_open`, `kern_floor`, `kern_tip`…) : « OK — aucune alerte ». Aucun dessin n'a changé.
+
+**Les signes `& @ % # ×`** sont dans les cinq modules de recettes ; le jeu commun (contrôle JEU) passe de 137 à 142
+caractères. Un essai avait buté sur un nom « … & … » : la police ne savait pas l'écrire.
+
+- `signes.py` : la géométrie commune. L'esperluette est UN geste (jambe, boucle du haut, traverse, panse du bas, bras) ;
+  les droites doivent être tangentes aux ovales, ce qui ne se pose pas à l'œil. `signes.esperluette(pied, boucle,
+  panse, k)` cherche les trois angles sur le tracé des ovales (dichotomie : le même point à toutes les graisses, ronds
+  carrés compris). `signes.sur_rayon` pose le bout d'une barre sur l'axe d'un anneau (zéro barré).
+- Chaque base écrit les signes avec son outil : trait constant (`glyphs.py`), bras à coupe de vitesse et rond carré
+  (`course.py`), pleins et déliés (`serif.py` : la jambe de l'esperluette est le plein, la traverse le délié), pinceau
+  (`encre.py`), calame (`roseau.py` : le bec fait le contraste tout seul).
+- Le `@` : un a à un étage dont le fût tourne sous la lettre, remonte à droite et l'entoure d'un seul geste.
+
+**Retour d'usage : « les symboles spéciaux n'ont pas la même épaisseur entre eux ».** Premier jet : chaque signe allégé
+à part pour tenir en gras (`&` 1,0 trait, `×` 0,88, `%` et `#` 0,80, `@` 0,72). Règle (guide 05, règle 1 ; skill
+font-forge-drawing-rules) : **un signe a le trait des lettres** — leurs pleins et leurs déliés dans une police à
+contraste, le bec des lettres au calame —, le même pour tous ; en gras, c'est la largeur du signe et ses blancs qui
+s'adaptent (le `@` et le `%` s'élargissent avec le trait). Dans les bases à trait constant, `+ = − – — /` passent eux
+aussi au trait plein (ils étaient à 0,88 ou 0,92) ; le fût du `+` d'Encre devient un plein. Restent allégés, par
+nécessité : le `°` et les chevrons des guillemets (ils se bouchent sinon), les barres du `€`.
+Contrôle : **SIGNES** (`check.py`). Le plein d'un glyphe se mesure sur son encre : en chaque point, la plus courte des
+quatre cordes (horizontale, verticale, diagonales) ; le plein est le 85e centile. `& @ % #` doivent atteindre 0,8 fût
+de capitale (médiane du H : en gras, les carrés où sa barre croise ses fûts gonflent un centile haut). Vérifié : des
+signes allégés à 0,72 et 0,80 lèvent l'alerte, les sept styles n'en lèvent aucune. Deux premières mesures (longueurs
+traversées par des lignes horizontales) ne valaient rien : elles rataient le `@` allégé et accusaient Roseau à tort.
+
+**Variantes `l`, `I`, `0`, `7`** (guide 04) : `l` à pied et `I` à empattements dans les bases où ils se confondent
+(`sans`, `course`, `pinceau`), `0` barré ou pointé et `7` barré dans les cinq. Avec `"usage": "texte"`, les styles
+d'essai `essai-<police>-texte.json` passent le contrôle CONFUSION par simple réglage. `empreinte.py` : les sept styles
+IDENTIQUES sans la clé `variantes`. Dans `course`, l'ancien réglage `l_tail` devient la variante `l: pied`.
+Le zéro barré à trait constant est plus large d'un demi-trait : sa barre a le trait des chiffres.
+
+**Outillage corrigé en route.**
+
+- `peek.py` et `planche_variantes.py` peignaient les contre-formes par-dessus tout : le point d'un zéro pointé
+  disparaissait de l'aperçu alors qu'il était dans la police. Ils peignent maintenant du plus grand au plus petit.
+- `check.py` : une variante choisie dans le style compte comme écart voulu à la référence (plus besoin de la déclarer).
+- Un contrôle ajouté au mauvais endroit a fait planter `check.py` sans que je le voie : je ne lisais que le nombre de
+  « ⚠ ». Depuis : lire aussi la DERNIÈRE ligne (« OK — aucune alerte. »).
+
+**Retour d'usage : « la barre verticale du 5 est trop petite, le blanc est trop petit en haut ».** Au plus gras, le 5
+de la base `sans` ne gardait que 20 u de blanc entre son drapeau et sa panse, pour un trait de 130 : le cou valait
+« 280 − 2 traits », le reste d'une soustraction. Aucun contrôle ne le voyait : la table des ouvertures à mesurer
+n'existait que dans `course.py`. Elle est maintenant dans `check.py` (`OUVERTURES`) et vaut pour toutes les bases ;
+`serif.py` donne la sienne (au milieu des lettres seulement : près des bords, une goutte est toujours à quelques unités
+de son délié). Règle 12 du guide 05 : un blanc entre deux traits d'une même lettre s'écrit, il ne se subit pas.
+
+**Retour d'usage : « les proportions sont les meilleures au plus gras ; je les veux partout ».** Mesuré sur les chiffres
+de la base `sans` : la boucle du 6 et du 9 valait 51 % de la hauteur du squelette en maigre et 62 % en gras (elle était
+écrite « 1,02 × son rayon »), la panse du 5 64 % et 59 %, la boucle du 2 25 % et 36 %. Règle 19 bis : les proportions
+s'écrivent en parts de la hauteur du squelette, les mêmes à toutes les graisses, et se règlent au plus gras. Les
+recettes de 5, 6 et 9 sont récrites ainsi (parts du plus gras). Le 2 est le contre-exemple, signalé juste après :
+avec la grande boucle du gras, « il tourne trop tôt » — sa diagonale doit rester raide et la courbe finir haut ;
+sa boucle prend un quart du squelette à toutes les graisses (diagonale à 56°, règle 19 ter).
+Outil : `proportions.py`. Il lit, sur la lettre finie, la place des traits intermédiaires entre l'axe du trait du bas
+et l'axe du trait du haut, au plus maigre et au plus gras. Une première version lisait les niveaux du squelette et
+accusait toutes les lettres à fût (un fût finit sur un repère, pas sur un axe) : inutilisable. Dérives encore
+présentes dans les autres bases, relevées et non corrigées : 6 et 9 de `course` (68 → 62 %), son 5 (59 → 54 %), son a
+(61 → 54 %) ; 6, 9 et 5 de `roseau` (4 %) ; le a de `serif` (4 %).
+
+**Ce qui reste à faire.** Les variantes de t, G, R, 4 et 1. Le `÷`, le `§`. Aligner les proportions des chiffres des
+autres bases (liste ci-dessus).
+
 ## Sources lues
 
 - Glyphs, *Creating a variable font* — https://glyphsapp.com/learn/creating-a-variable-font

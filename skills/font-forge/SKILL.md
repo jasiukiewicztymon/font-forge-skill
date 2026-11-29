@@ -71,7 +71,7 @@ python3 faire.py <nom>.json                          # style + contrôles + iden
 `faire.py` finit par LIVRABLE ou PAS ENCORE LIVRABLE avec les raisons. Il vérifie cinq choses : le STYLE (usage
 décidé, mots du projet donnés, graisse par défaut parmi les graisses), les CONTRÔLES de dessin et d'espacement,
 l'IDENTITÉ, la construction, et que la police sait ÉCRIRE les mots du projet (un caractère absent, un « & » par
-exemple, s'afficherait comme un pavé noir : voir guide 04, « Ajouter un signe »).
+exemple, s'afficherait comme un pavé noir : voir guide 04, « Ajouter un signe » ; les bases ont déjà `& @ % # ×`).
 L'identité a deux mesures : l'écart à la base (40 % des lettres), que de simples réglages atteignent, et le DESSIN —
 au moins 12 lettres ou chiffres dont la recette est redessinée. Changer une largeur, une hauteur d'x ou une rondeur
 déplace la base sans la redessiner : cela ne fait pas une police. Ce sont les signatures, dessinées dans les recettes,
@@ -90,8 +90,11 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 | une alerte, un défaut signalé, la revue avant livraison | skill **font-forge-qa** (ou `guides/06-controles.md`) |
 | graisses, graisse maximale, pente, approche, crénage | `guides/07-graisses-et-approche.md` |
 | lettres qui bavent, mots qui se collent : les boîtes de contact | `guides/07-graisses-et-approche.md`, `python3 blancs.py police.ttf` |
-| choisir une autre forme d'une lettre (a et g à un ou deux étages, y à queue droite ou courbe) | `python3 aide.py variantes <nom>.json`, clé `"variantes"` du style (guide 04) |
+| choisir une autre forme d'une lettre (a et g à un ou deux étages, y à queue droite ou courbe, l à pied, I à empattements, 0 barré ou pointé, 7 barré) | `python3 aide.py variantes <nom>.json`, clé `"variantes"` du style (guide 04) |
+| les signes `& @ % # ×` (ils sont dans toutes les bases), ajouter un autre signe | `guides/04-modifier-une-recette.md`, « Ajouter un signe » ; `signes.py` |
 | joints entre lettres (barres de t communes) et bouts qui changent selon la voisine | `guides/10-joints-et-variantes-contextuelles.md` |
+| comparer des signes, des chiffres ou des variantes entre styles, sans construire | `python3 planche_texte.py out.png "texte" <styles…>` |
+| vérifier que les proportions tiennent du plus maigre au plus gras | `python3 proportions.py <nom>.json` (guide 05, règle 19 bis) |
 | quoi livrer, le compte rendu | `guides/08-livrer.md` |
 | transformer un retour en règle et en contrôle | `guides/09-retour-regle-controle.md` |
 | l'histoire de chaque décision du moteur | `README.md` de la forge |
@@ -121,13 +124,16 @@ Lis le guide de l'étape où tu es, pas tous les guides d'avance.
 
 - Prends la lecture la plus raisonnable du brief, écris-la en tête du compte rendu, et avance. Choisis toi-même la
   piste que tu aurais recommandée.
-- Suis les étapes dans l'ordre. Ne saute jamais `faire.py`. Une modification à la fois.
+- Suis les étapes dans l'ordre. Ne saute jamais `faire.py`. Une modification à la fois. Quand tu lances `check.py`
+  seul, lis sa DERNIÈRE ligne (« OK — aucune alerte. ») : une sortie sans « ⚠ » peut aussi être une erreur Python.
 - Les réglages d'abord (proportions, graisses, rondeur), mais ils ne comptent pas comme signatures. Dessine ensuite les
   signatures les plus simples : le point et la ponctuation (une fonction, toute la famille), puis une signature à fort
   rendement — la fin des courbes ouvertes ou la tête des fûts, une dizaine de lettres d'un coup (tableau du guide 03) —,
   puis les lettres repensées. Vise 15 à 20 lettres redessinées, capitales et chiffres compris, pas 12 tout juste.
 - Le guide 04 contient des exemples écrits et vérifiés (point en losange, l à pied, zéro barré, ajouter un signe) :
   pars d'eux. Garde les changements de structure d'une lettre pour la fin.
+- Police de texte : l, I, 1 et 0, O ne doivent pas se confondre. Le plus court est un réglage — `"variantes": {"l":
+  "pied", "0": "barre"}` — mais une variante ne compte pas parmi les lettres redessinées.
 - Calcule chaque cote depuis la géométrie voisine (l'axe d'un fût, le rayon d'une panse), jamais « à l'œil » : une cote
   à l'œil marche à une graisse et casse aux autres.
 - Trois essais sans progrès sur la même alerte : reviens à la recette de la base pour cette lettre et applique la

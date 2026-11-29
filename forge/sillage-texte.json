@@ -26,7 +26,6 @@
  "cut_angle": 9.0,
  "joint": 0.4,
  "joint_p": 1.0,
- "l_tail": true,
  "spacing": 1.0,
  "reference_ecarts": {
   "g": "g simple (la base a un g à deux étages)",
@@ -45,5 +44,8 @@
  "kern_strength": 0.7,
  "kern_tip": 0.5,
  "kern_ouvert_droit": "t z c e E C Z",
- "sb_flanc": 0.25
+ "sb_flanc": 0.25,
+ "variantes": {
+  "l": "pied"
+ }
 }

@@ -54,8 +54,10 @@ def main(a):
             d.line([(0, y0-gy*s), (Wd, y0-gy*s)], fill=(205, 225, 245), width=1)
         for n, cs, dx in items:
             outs, holes = K.union(cs, 16)
-            for o in outs: d.polygon([T(p, dx) for p in o], fill=(20, 20, 20))
-            for h in holes: d.polygon([T(p, dx) for p in h], fill='white')
+            # du plus grand au plus petit : un morceau posé DANS une contre-forme (le point d'un zéro pointé) reste visible
+            aire = lambda q: abs(sum(q[i][0]*q[(i+1) % len(q)][1]-q[(i+1) % len(q)][0]*q[i][1] for i in range(len(q))))
+            for q, noir in sorted([(o, True) for o in outs]+[(h, False) for h in holes], key=lambda t: -aire(t[0])):
+                d.polygon([T(p, dx) for p in q], fill=(20, 20, 20) if noir else 'white')
             if raw:
                 for c in cs:
                     pts = [T(p, dx) for p in flat(c, 12)]; d.line(pts+[pts[0]], fill=(230, 40, 40), width=SS)

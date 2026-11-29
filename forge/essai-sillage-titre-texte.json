@@ -1,0 +1,56 @@
+{
+ "family": "Essai Sillage Titre l I 0 7",
+ "recipes": "course",
+ "brief": "La version de titrage de Sillage : même dessin, plus large, plus carré, coupes de vitesse plus franches, approche serrée. Axes : graisse et pente (0 à 12°).",
+ "base": "base_titillium.json",
+ "reference_ttf": "ref/titillium/TitilliumWeb-Regular.ttf",
+ "reference_ecarts": {
+  "g": "g simple (la base a un g à deux étages)",
+  "%": "zéros plus larges que ceux de la référence, comme toute la police (elle est large) : à plume égale, ils restent ouverts"
+ },
+ "xh": 500,
+ "cap": 690,
+ "asc": 720,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.03,
+ "w_ref": 77,
+ "weights": {
+  "400": 84,
+  "500": 97,
+  "600": 110,
+  "700": 122,
+  "800": 134
+ },
+ "default_wght": 700,
+ "slant_max": 12,
+ "width": 1.26,
+ "roundness": 0.76,
+ "roundness_uc": 0.74,
+ "cut_angle": 14.0,
+ "joint": 0.62,
+ "joint_p": 1.0,
+ "spacing": 1.0,
+ "slant_mid": true,
+ "hole_min": 0.3,
+ "aperture_min": 0.28,
+ "sb_stem": [
+  58,
+  40
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "kern_strength": 0.85,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "variantes": {
+  "l": "pied",
+  "I": "empattements",
+  "0": "barre",
+  "7": "barre"
+ },
+ "usage": "texte"
+}

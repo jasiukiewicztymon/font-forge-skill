@@ -58,8 +58,10 @@ def ecrire(d, F, wght, texte, x, y, s, fill=NOIR):
     items, larg = F.ligne(wght, texte)
     for n, gx in items:
         outs, holes = F.forme(wght, n)
-        for o in outs: d.polygon([(x+(gx+p[0])*s, y-p[1]*s) for p in o], fill=fill)
-        for h in holes: d.polygon([(x+(gx+p[0])*s, y-p[1]*s) for p in h], fill='white')
+        # du plus grand au plus petit : un morceau posé DANS une contre-forme (le point d'un zéro pointé) reste visible
+        aire = lambda q: abs(sum(q[i][0]*q[(i+1) % len(q)][1]-q[(i+1) % len(q)][0]*q[i][1] for i in range(len(q))))
+        for q, noir in sorted([(o, True) for o in outs]+[(h, False) for h in holes], key=lambda t: -aire(t[0])):
+            d.polygon([(x+(gx+p[0])*s, y-p[1]*s) for p in q], fill=fill if noir else 'white')
     return larg*s
 
 

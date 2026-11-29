@@ -1,0 +1,55 @@
+{
+ "family": "Essai Sillage Texte l I 0 7",
+ "recipes": "course",
+ "brief": "Linéale de course pour le texte courant : charpente relevée sur Titillium Web, rondes en superellipse, bras à plat, coupes de vitesse discrètes, jonctions pincées pour rester claire en petit corps, l à pied. Axe : graisse.",
+ "base": "base_titillium.json",
+ "reference_ttf": "ref/titillium/TitilliumWeb-Regular.ttf",
+ "xh": 500,
+ "cap": 690,
+ "asc": 720,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.03,
+ "w_ref": 77,
+ "weights": {
+  "300": 54,
+  "400": 76,
+  "500": 92,
+  "600": 107,
+  "700": 122
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "width": 1.03,
+ "roundness": 0.72,
+ "roundness_uc": 0.7,
+ "cut_angle": 9.0,
+ "joint": 0.4,
+ "joint_p": 1.0,
+ "spacing": 1.0,
+ "reference_ecarts": {
+  "g": "g simple (la base a un g à deux étages)",
+  "l": "pied ajouté : le l ne se confond ni avec I ni avec 1"
+ },
+ "hole_min": 0.45,
+ "aperture_min": 0.4,
+ "sb_stem": [
+  79,
+  60
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "variantes": {
+  "l": "pied",
+  "I": "empattements",
+  "0": "barre",
+  "7": "barre"
+ },
+ "usage": "texte"
+}

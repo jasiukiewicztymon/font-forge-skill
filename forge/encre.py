@@ -31,6 +31,7 @@ import gestes
 from pen import unit, sub, add, mul, left, bez, dbez, KC
 from glyphs import COMPOSITES  # noqa
 import variantes
+import signes
 
 # Variantes de lettres : {lettre: {nom: description}}. La PREMIÈRE entrée est la forme par défaut de ces recettes ;
 # le style en choisit une autre avec "variantes": {"a": "deux-etages"} (python3 aide.py variantes <style>.json).
@@ -41,6 +42,13 @@ VARIANTES = {
           'deux-etages': "un œil, une boucle large et plate sous la ligne, un lien léger entre les deux, une oreille qui monte comme une barre"},
     'y': {'queue-droite': "le v, dont la montée légère descend tout droit jusqu'aux descendantes",
           'queue-courbe': "la montée légère, moins couchée, tourne sous la ligne et file à plat vers la gauche (la fin du j)"},
+    'l': {'droit': "un fût plein à tête en biais",
+          'pied': "le fût tourne sur la ligne puis file à plat : le pied du t (ne se confond plus avec I)"},
+    'I': {'baton': "un fût plein à tête en biais",
+          'empattements': "le fût entre deux barres légères qui montent, en haut et en bas (ne se confond plus avec l ni avec 1)"},
+    '0': {'plein': "une panse", 'barre': "la panse traversée par une montée légère, cachée dans l'anneau à ses deux bouts",
+          'pointe': "la panse avec le point de la police (le carré penché) au centre"},
+    '7': {'simple': "une barre et une jambe", 'barre': "la jambe porte une courte barre légère à mi-hauteur"},
 }
 
 # Joints et variantes contextuelles (guides/10-joints-et-variantes-contextuelles.md). build.py traduit ces déclarations
@@ -297,7 +305,11 @@ def build_glyphs(C):
     g = G('r', 0x72); shu(g, xs0, X, 0); r_bras(g)
     g = G('i', 0x69); shu(g, xs0, X, 0); point(g, 0, CAP-PH()); g.ax = xs0   # sommet du point sur la hauteur de capitale
     g = G('dotlessi', 0x131); shu(g, xs0, X, 0)
-    g = G('l', 0x6C); shu(g, xs0, ASC, 0)
+    # --- l : deux formes — "variantes": {"l": "pied"}.
+    if var('l') == 'pied':
+        g = G('l', 0x6C); crochet(g, xs0, ASC, 0.0, xs0+0.46*X, 0.24*X)      # le pied du t (même rayon), un peu plus court
+    else:
+        g = G('l', 0x6C); shu(g, xs0, ASC, 0)
     g = G('j', 0x6A, lref=0.0); crochet(g, xs0, X, DSC, xs0-0.44*X, 0.24*X); point(g, 0, CAP-PH())
     # --- a : deux formes, choisies par le style — "variantes": {"a": "deux-etages"} (voir VARIANTES en tête de fichier).
     if var('a') == 'deux-etages':
@@ -487,7 +499,14 @@ def build_glyphs(C):
         for x1, ytop, k_ in specs:
             heng_t(g, xl, x1, ytop, k_, c0=False)
 
-    g = G('I', 0x49, 'uc'); shu(g, xs0, H, 0); g.ax = xs0
+    # --- I : deux formes — "variantes": {"I": "empattements"}.
+    if var('I') == 'empattements':
+        # la barre du T en haut, la barre du pied d'un E en bas (toutes deux montent de 6°), le fût entre les deux
+        WI = 0.30*H+0.9*W
+        g = G('I', 0x49, 'uc'); g.ax = WI/2
+        heng_t(g, 0, WI, H, 1.0); shu(g, WI/2, H-0.5*WI*r-0.2*Wh, 0, head=False); heng_t(g, 0, WI, 1.1*Wh+WI*r, 1.1)
+    else:
+        g = G('I', 0x49, 'uc'); shu(g, xs0, H, 0); g.ax = xs0
     We_c = 450; top_l = H-(We_c-xs0)*r                       # hauteur du coin haut-gauche d'un E : la barre monte vers H
     g = G('E', 0x45, 'uc'); shu(g, xs0, top_l, 0, head=False); g.ax = 0.5*We_c
     barres(g, xs0, [(We_c, H, 1.0), (0.80*We_c, 0.52*H+0.5*Wh, 1.0), (1.04*We_c, 1.1*Wh+(1.04*We_c-xs0)*r, 1.1)])
@@ -572,7 +591,15 @@ def build_glyphs(C):
     # ======================================================================== CHIFFRES
     Wf = 490
     fig = lambda name, uni, sb=('S', 'S'): G(name, uni, 'fig', sb)
+    # --- 0 : trois formes — "variantes": {"0": "barre"} ou "pointe". La panse ne change pas.
     g = fig('zero', 0x30); bowl_c(g, 0, Wf)
+    if var('0') == 'barre':
+        # une montée légère « / », d'un point de l'AXE de la panse à son opposé, dans la diagonale de l'œil (bouts cachés)
+        cy0_ = 0.5*((-ovc+0.54*thin)+(H+ovc-0.5*thin)); o0_ = (Wf/2, cy0_, (Wf-W)/2, (H+ovc-0.5*thin)-cy0_)
+        q0_ = signes.sur_rayon(o0_, Kc, (o0_[2]-W/2, o0_[3]-0.5*thin))
+        leger(g, q0_, (Wf-q0_[0], 2*cy0_-q0_[1]), hide='01')
+    elif var('0') == 'pointe':
+        point(g, Wf/2-W/2, 0.5*H-0.5*PH())
     g = fig('one', 0x31); x1 = 0.50*Wf
     shu(g, x1, H, 0, head=False); leger(g, (x1-0.36*Wf, 0.745*H), (x1-0.10*W, H-0.28*W), 0.86)   # le petit trait d'attaque
     g = fig('two', 0x32); yb2 = 0.50*1.12*Wh; x2 = 0.04*Wf; d2 = 0.11*Wf
@@ -602,6 +629,9 @@ def build_glyphs(C):
     g = fig('seven', 0x37, sb=(0.6, 0.6)); y7 = lambda x_: H-0.4698*Wh-(0.98*Wf-x_)*r
     heng_t(g, 0.02*Wf, 0.98*Wf, H); p0 = (0.82*Wf, y7(0.82*Wf))
     gras(g, p0, (0.36*Wf, 0.0), 0.95, c0=le_long(p0, (1, r)), c1=plat(0.0), vers=(0.36*Wf, H), libre='1')   # jambe née à fleur de la barre
+    if var('7') == 'barre':                                    # "variantes": {"7": "barre"} : une courte barre légère, qui monte
+        x7 = 0.36*Wf+0.46*0.47*Wf; l7 = 0.21*Wf
+        heng(g, x7-l7, x7+l7, 0.47*H-l7*r)
     g = fig('eight', 0x38); ym8 = 0.545*H
     bowl(g, 0.05*Wf, 0.95*Wf, ym8-0.5*thin, H+ovc, Kc, wl=0.90, wr=0.90); bowl(g, 0, Wf, -ovc, ym8+0.5*thin, Kc)
 
@@ -648,9 +678,56 @@ def build_glyphs(C):
     g = pun('slash', 0x2F, (0.3, 0.3)); leger(g, (0.50*X, ASC), (0.04*X, DSC*0.45), c0=plat(ASC), c1=plat(DSC*0.45))
     Wpl = 0.84*X; ypl = 0.36*H
     g = pun('plus', 0x2B, (0.6, 0.6)); heng(g, 0, Wpl, ypl, 1.0, flat=True, c0=False, c1=False)
-    droit(g, (Wpl/2, ypl+Wpl/2), (Wpl/2, ypl-Wpl/2), Wh)
+    droit(g, (Wpl/2, ypl+Wpl/2), (Wpl/2, ypl-Wpl/2), W)       # le fût du + est un plein, sa barre est légère : comme dans les lettres
     g = pun('equal', 0x3D, (0.6, 0.6))
     for y_ in (ypl-0.115*H, ypl+0.115*H): heng(g, 0, Wpl, y_, 0.86, flat=True, c0=False, c1=False)
+    # --- × # % @ & : les signes des noms et des prix, au pinceau — pleins sur les flancs et sur ce qui descend, légers en
+    # haut, en bas et sur ce qui monte. Les cinq signes ont les pleins et les légers des lettres : quand la graisse
+    # monte, ce sont leurs largeurs qui s'adaptent. Rien ne dépasse la largeur du pinceau, rien ne finit en pointe.
+    sx_ = 0.36*Wpl
+    g = pun('multiply', 0xD7, (0.6, 0.6))                      # × : un petit x — descente pleine, montée légère, à plat
+    gras(g, (0, ypl+sx_), (2*sx_, ypl-sx_), c0=plat(ypl+sx_), c1=plat(ypl-sx_))
+    leger(g, (2*sx_, ypl+sx_), (0, ypl-sx_), c0=plat(ypl+sx_), c1=plat(ypl-sx_))
+    # # : deux fûts penchés, pleins ; deux barres légères à plat (leurs bouts libres sont coupés en biais, comme un tiret).
+    pn_ = 0.15*H; en_ = 0.215*H+0.55*W; Wn_ = 0.34*H+pn_+en_+1.1*W; xn_ = 0.5*(Wn_-pn_-en_)
+    g = pun('numbersign', 0x23, (0.5, 0.5))
+    for x_ in (xn_, xn_+en_): droit(g, (x_+pn_, H), (x_, 0.0), W, plat(H), plat(0.0))
+    for y_ in (0.5*H-0.5*en_, 0.5*H+0.5*en_): heng(g, 0, Wn_, y_, 1.0, flat=True)
+    # % : deux petites panses (elles s'élargissent avec le pinceau) et une montée légère, dans le couloir entre elles.
+    lz_ = 0.12*H+2.0*W; hz_ = 0.52*H; dz_ = 0.26*H; Wz_ = 2*lz_+dz_-0.02*H
+    g = pun('percent', 0x25, (0.5, 0.5))
+    bowl(g, 0, lz_, H+ovc-hz_, H+ovc, Kc); bowl(g, Wz_-lz_, Wz_, -ovc, hz_-ovc, Kc)
+    leger(g, (0.5*(Wz_+dz_), H), (0.5*(Wz_-dz_), 0.0), c0=plat(H), c1=plat(0.0))
+    # @ : un a à un étage (panse et fût), dont le fût tourne sous la lettre, remonte à droite et l'entoure d'un seul
+    # geste : plein sur les flancs, léger en haut et en bas, comme une panse. Quatre pleins se suivent dans la largeur.
+    Wat = 0.98*H+0.6*W; hat, bat = 0.97*H, 0.55*DSC
+    cya = 0.5*(hat+bat); Rya = 0.5*(hat-bat)-thin/2
+    xla, xra = W/2, Wat-W/2                                    # axes des deux flancs du grand tour
+    r2x = 0.075*H+0.425*W; xsa = xra-2*r2x                     # le fût du a ; r2x : demi-largeur du retour sous la lettre
+    rya_ = 0.255*(hat-bat)-thin/2; rxa_ = 0.5*(xsa-1.5*W-(0.19*H-0.40*W))
+    g = pun('at', 0x40, (0.5, 0.5))
+    g.stroke(g.sk().arc(xsa-rxa_, cya, rxa_, rya_, 0, 360, Kc, wq={0: W, 90: thin, 180: W, 270: 1.08*thin}).close())
+    ya_ = cya+rya_+thin/2
+    g.stroke(g.sk().move(xsa, ya_, W).line(xsa, cya, W)
+             .arc(xsa+r2x, cya, r2x, 0.80*rya_, 180, 360, KC, wq={180: W, 270: thin, 0: W, 90: thin})
+             .arc(0.5*(xla+xra), cya, 0.5*(xra-xla), Rya, 0, 300, Kc, wq={0: W, 90: thin, 180: W, 270: 1.08*thin}),
+             None, g.cutd((xsa-0.5*W, ya_), HEAD), None)
+    # & : un seul geste (signes.py). La jambe, pleine, part du pied coupé à plat et entre tangente dans la boucle du
+    # haut ; la traverse qui en sort est légère ; la panse du bas est pleine à gauche ; le bras monte et finit comme
+    # une fin de courbe ouverte (c, s).
+    He = (H+ovc-thin/2)-(-ovc+0.54*thin)
+    rxb_e = 0.5*(380+0.45*W-0.85*W); rxt_e = 0.5*(250+0.50*W-0.805*W)
+    panse_e = (W/2+rxb_e, -ovc+0.54*thin+0.270*He, rxb_e, 0.270*He)
+    boucle_e = (W/2+rxb_e+0.045*He, H+ovc-thin/2-0.192*He, rxt_e, 0.192*He)
+    pied_e = (W/2+2.45*rxb_e+0.30*W, 0.0)
+    t1e, t2e, b1e = signes.esperluette(pied_e, boucle_e, panse_e, Kc)
+    pb_, tb_ = signes.sur_ovale(panse_e, Kc, -32.0, 1); lb_ = 0.24*He+0.45*W
+    g = pun('ampersand', 0x26, (0.5, 0.4))
+    g.stroke(g.sk().move(pied_e[0], pied_e[1], W)
+             .arc(*boucle_e, t1e, 90.0, Kc, wq={180: 0.95*W, 270: W, 90: thin, 0: thin})
+             .arc(*boucle_e, 90.0, t2e, Kc, wq={90: thin, 0: 0.66*W, 270: 0.60*W, 180: thin})
+             .arc(*panse_e, b1e, 328.0, Kc, wq={90: 0.62*W, 180: W, 270: 1.08*thin, 0: 0.70*W})
+             .line(pb_[0]+lb_*tb_[0], pb_[1]+lb_*tb_[1], TERM*W), None, plat(0.0), None)
     g = G('Euro', 0x20AC, 'fig'); c_cap(g, 0.92*Wc_c)
     for y_ in (0.585*H, 0.415*H): heng(g, -0.07*Wc_c, 0.56*Wc_c, y_, 0.80, flat=True, c1=False)
     yp0, yp1 = DSC*0.55, ASC; rxp = 0.24*H

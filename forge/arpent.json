@@ -19,7 +19,21 @@
  },
  "default_wght": 400,
  "slant_max": 12,
- "spacing": 1.15,
+ "spacing": 1.0,
  "dot": 1.15,
- "taper": 0.0
+ "taper": 0.0,
+ "spacing_mode": "optique",
+ "sb_stem": [
+  76,
+  58
+ ],
+ "sb_depth": 0.14,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.5,
+ "sb_flanc": 0.25,
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z"
 }

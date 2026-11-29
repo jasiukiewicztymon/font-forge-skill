@@ -17,6 +17,7 @@ from pen import unit, sub, add, mul, left, KC
 from glyphs import COMPOSITES  # noqa (le compilateur lit la liste dans glyphs)
 from glyphs import x_sur_ovale
 import variantes
+import signes
 
 # Variantes de lettres : {lettre: {nom: description}}. La PREMIÈRE entrée est la forme par défaut de ces recettes ;
 # le style en choisit une autre avec "variantes": {"a": "deux-etages"} (python3 aide.py variantes <style>.json).
@@ -27,6 +28,9 @@ VARIANTES = {
           'deux-etages': "un petit œil et une boucle large qui partagent le plein de la taille, une oreille à plat"},
     'y': {'queue-courbe': "la cuve du u, et un fût qui descend dans la cuvette du g",
           'queue-droite': "le v, dont le délié file tout droit sous la ligne jusqu'aux descendantes"},
+    '0': {'plein': "une panse", 'barre': "la panse traversée par un délié oblique, caché dans l'anneau à ses deux bouts",
+          'pointe': "la panse avec le losange de la police au centre"},
+    '7': {'simple': "une barre et une diagonale", 'barre': "la diagonale porte une courte barre à mi-hauteur"},
 }
 
 
@@ -353,7 +357,14 @@ def build_glyphs(C):
     # ======================================================================== CHIFFRES (alignés sur les capitales)
     Wf = 480; rxf_ = Wf/2-vx
     fig = lambda name, uni, sb=('S', 'S'): G(name, uni, 'fig', sb)
+    # --- 0 : trois formes — "variantes": {"0": "barre"} ou "pointe". La panse ne change pas.
     g = fig('zero', 0x30); bowl_c(g, 0, Wf)
+    if var('0') == 'barre':
+        # un trait « / », d'un point de l'AXE de la panse à son opposé : presque dans l'angle du bec, il sort en délié
+        o0_ = (Wf/2, H/2, Wf/2-vx, H/2+ovc-hy); q0_ = signes.sur_rayon(o0_, Kc, (o0_[2]-vx, o0_[3]-hy))
+        trait(g, (Wf-q0_[0], H-q0_[1]), q0_, hide='01')
+    elif var('0') == 'pointe':
+        nuqta(g, Wf/2, H/2)
     g = fig('one', 0x31); x1 = 0.46*Wf; T1 = (x1, H-hy)
     trait(g, libre(T1, x1-0.36*Wf, 0.68*H), T1); trait(g, T1, (x1, vy)); g.pose(T1)
     g = fig('two', 0x32); pb = (hx+0.03*Wf, hy)
@@ -375,6 +386,9 @@ def build_glyphs(C):
     bowl(g, 0, Wf, 0.37*H, H+ovc, Kc); g.nib(g.sk().arc(Wf/2, cy9, rxf_, cy9-(hy-ovc), 0, -120, Kc))
     g = fig('seven', 0x37, sb=(0.6, 0.6)); T7 = (Wf-hx, H-hy)
     trait(g, (hx, H-hy), T7); trait(g, T7, libre(T7, 0.36*Wf, 0)); g.pose(T7)
+    if var('7') == 'barre':                                    # "variantes": {"7": "barre"} : une courte barre, centrée sur la diagonale
+        x7 = 0.36*Wf+0.47*(0.64*Wf-hx); l7 = 0.20*Wf
+        trait(g, (x7-l7, 0.47*H), (x7+l7, 0.47*H))
     g = fig('eight', 0x38); ym8 = 0.545*H
     bowl(g, 0.045*Wf, 0.955*Wf, ym8-hy, H+ovc, Kc); bowl(g, 0, Wf, -ovc, ym8+hy, Kc)
 
@@ -421,6 +435,49 @@ def build_glyphs(C):
     g = pun('plus', 0x2B, (0.6, 0.6)); trait(g, (hx, ypl), (Wpl-hx, ypl)); fut(g, Wpl/2, ypl-Wpl/2+hy*0.2, ypl+Wpl/2-hy*0.2)
     g = pun('equal', 0x3D, (0.6, 0.6)); hp = petit.sup((0, 1))
     for y_ in (ypl-0.115*H, ypl+0.115*H): trait(g, (hp[0], y_), (Wpl-hp[0], y_), nb=petit)
+    # --- × # % @ & : les signes des noms et des prix, au calame. Le bec ne tourne pas : ce qui descend vers la droite
+    # sort plein, ce qui monte sort en délié, sans rien régler. Les cinq signes sont écrits avec le bec des lettres :
+    # quand la graisse monte, ce sont leurs largeurs et leurs blancs qui s'adaptent.
+    sx_ = 0.34*Wpl
+    g = pun('multiply', 0xD7, (0.6, 0.6))
+    trait(g, (0, ypl+sx_), (2*sx_, ypl-sx_)); trait(g, (2*sx_, ypl+sx_), (0, ypl-sx_))
+    # # : deux fûts penchés, deux barres ; l'écart entre les barres compte leur épaisseur (une horizontale est un plein).
+    pn_ = 0.15*H; en_ = 0.15*H+2.2*hy; Wn_ = 0.34*H+pn_+en_+2*vx; xn_ = 0.5*(Wn_-pn_-en_)
+    g = pun('numbersign', 0x23, (0.5, 0.5))
+    for x_ in (xn_, xn_+en_):
+        q0 = libre((x_+pn_, H), x_, 0.0); trait(g, libre(q0, x_+pn_, H), q0)
+    for y_ in (0.5*H-0.5*en_, 0.5*H+0.5*en_): trait(g, (hx, y_), (Wn_-hx, y_))
+    # % : deux petites panses (leur œil garde sa largeur à toutes les graisses) et une barre oblique en délié, dans le
+    # couloir entre elles.
+    rxz_ = 0.065*H+vx; ryz_ = 0.26*H-hy; lz_ = 2*(rxz_+vx); dz_ = 0.26*H; Wz_ = 2*lz_+dz_-0.02*H
+    g = pun('percent', 0x25, (0.5, 0.5))
+    g.nib(g.sk().arc(0.5*lz_, H+ovc-hy-ryz_, rxz_, ryz_, 0, 360, Kc).close())
+    g.nib(g.sk().arc(Wz_-0.5*lz_, -ovc+hy+ryz_, rxz_, ryz_, 0, 360, Kc).close())
+    q0 = libre((0.5*(Wz_+dz_), H), 0.5*(Wz_-dz_), 0.0); trait(g, libre(q0, 0.5*(Wz_+dz_), H), q0)
+    # @ : un a à un étage (panse et fût), dont le fût tourne sous la lettre, remonte à droite et l'entoure d'un seul geste.
+    Wat = 0.98*H+1.6*vx; hat, bat = 0.97*H, 0.55*DSC
+    cya = 0.5*(hat+bat); Rya = 0.5*(hat-bat)-hy
+    r2x = 0.065*H+1.15*vx; xsa = Wat-vx-2*r2x                  # le fût du a ; r2x : demi-largeur du retour sous la lettre
+    rya_ = 0.235*(hat-bat)-hy; rxa_ = 0.5*(xsa-3*vx-(0.17*H-0.6*vx))
+    g = pun('at', 0x40, (0.5, 0.5))
+    g.nib(g.sk().arc(xsa-rxa_, cya, rxa_, rya_, 0, 360, Kc).close())
+    g.nib(g.sk().move(xsa, cya+rya_-vy).line(xsa, cya).arc(xsa+r2x, cya, r2x, 0.80*rya_, 180, 360, KC)   # le fût part de l'axe du haut de la panse :
+          .arc(0.5*Wat, cya, 0.5*Wat-vx, Rya, 0, 300, Kc))                                              # plus haut, le coin de son bec touche le grand tour en gras
+    # & : un seul geste (signes.py) — la jambe part du pied et entre tangente dans la boucle du haut ; la traverse qui
+    # en sort, presque dans l'angle du bec, est un délié ; puis la panse du bas et le bras.
+    He = H+2*ovc-2*hy; y0e = -ovc+hy
+    rxb_e = 0.5*(400+0.5*S)-vx; rxt_e = 0.5*(262+0.5*S)-vx
+    panse_e = (vx+rxb_e, y0e+0.270*He, rxb_e, 0.270*He)
+    boucle_e = (vx+rxb_e+0.045*He, y0e+He-0.192*He, rxt_e, 0.192*He)
+    pied_e = (vx+2.32*rxb_e+0.6*vx, 0.0)
+    for _ in range(3):                                         # le bout visible du pied arrive sur la ligne de base
+        t1e = signes.tangente_depuis(pied_e, boucle_e, Kc, -1, 180.0, 270.0)
+        pied_e = (pied_e[0], abs(ext(sub(signes.sur_ovale(boucle_e, Kc, t1e, -1)[0], pied_e))[1]))
+    t1e, t2e, b1e = signes.esperluette(pied_e, boucle_e, panse_e, Kc)
+    pb_, tb_ = signes.sur_ovale(panse_e, Kc, -32.0, 1); lb_ = 0.30*He+1.6*vx      # le bras dépasse la jambe à toutes les graisses
+    g = pun('ampersand', 0x26, (0.5, 0.4))
+    g.nib(g.sk().move(*pied_e).arc(*boucle_e, t1e, t2e, Kc).arc(*panse_e, b1e, 328.0, Kc)
+          .line(pb_[0]+lb_*tb_[0], pb_[1]+lb_*tb_[1]))
     g = G('Euro', 0x20AC, 'fig'); hp = petit.sup((0, 1))
     g.nib(g.sk().arc(Wc_c/2+0.04*Wc_c, H/2, 0.86*(Wc_c/2+0.04*Wc_c-vx), H/2+ovc-hy, 50, 312, Kc))
     for y_ in (0.585*H, 0.415*H): trait(g, (hp[0]-0.02*Wc_c, y_), (0.60*Wc_c, y_), nb=petit)

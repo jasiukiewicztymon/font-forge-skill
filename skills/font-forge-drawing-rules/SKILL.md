@@ -29,6 +29,10 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
 ## Le trait
 
 1. **Uniforme sauf demande contraire.** Sans indication, la même épaisseur partout.
+1 bis. **Un signe a le trait des lettres.** `& @ % # × + = −` ont le plein des lettres — leurs pleins et leurs déliés
+   dans une police à contraste — et le même entre eux. On n'allège pas un signe pour qu'il tienne en gras : on
+   l'élargit, et ses blancs s'écrivent un par un. Des signes allégés chacun à sa façon (1,0 ; 0,88 ; 0,8 ; 0,72) se
+   remarquent avant tout le reste. Seuls les très petits signes qui se boucheraient restent allégés (`°`, chevrons).
 2. **Un outil a une largeur maximale.** Rien n'est plus large que sa pleine pression : ni un pied, ni un point, ni une
    goutte. Un point plus gros que le fût fait tache dans le gris du texte.
 3. **Un trait droit garde sa graisse.** Jamais une moitié grosse et l'autre fine le long d'un même axe : l'œil lit un
@@ -66,6 +70,10 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
     et grave 0,78 fût ; bras du circonflexe 0,6 à 0,7 fût ; points du tréma un peu plus petits que celui du i.
 13. **Les contre-formes restent ouvertes en gras.** Une contre-forme devenue fente est un défaut même si son aire
     suffit. La géométrie a le droit de bouger avec la graisse : une lettre s'élargit, une panse descend, une bouche s'ouvre.
+13 bis. **Un blanc entre deux traits d'une même lettre s'écrit, il ne se subit pas.** Le cou du 5 (entre son drapeau et
+    sa panse), la gorge du a, la bouche du e sont des cotes à eux, fonctions du trait. Un blanc qui n'est que le reste
+    d'une soustraction (hauteur − panse − deux traits) fond en gras : un 5 n'avait plus que 20 u de cou pour un trait
+    de 130, son fût court avait disparu. C'est la panse voisine qui cède de la hauteur.
 14. **M : jambes presque droites, jamais rentrantes.** Ses deux blancs, comme ceux du W, du m et du w, ont la même
     largeur : la pointe du milieu se centre entre les bords intérieurs, pas au milieu de la lettre.
 15. **Rien ne dépasse, tout est vraiment joint**, à toutes les graisses. Un trait qui en rejoint un autre part de l'AXE
@@ -103,6 +111,14 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
     pas. Pour aller plus gras, on change le dessin (lettres plus larges, horizontales plus fines), pas le réglage.
 24. **Tout est fonction linéaire de l'épaisseur du trait** : c'est ce qui rend une graisse intermédiaire identique au
     dessin direct. Pas de seuil, pas de `min`, pas de trait qui n'existe qu'en gras.
+25. **Les proportions se fixent au plus gras, et sont les mêmes à toutes les graisses.** La hauteur d'une boucle, la
+    place d'une taille, d'une barre, d'un cou s'écrivent en parts de la hauteur du squelette (de l'axe du trait du bas
+    à l'axe du trait du haut) — pas en parts de la capitale avec un terme de graisse, ni liées à une autre dimension.
+    Le plus gras est le dessin le plus contraint et souvent le meilleur : on règle là, les maigres reprennent les
+    mêmes parts. Une boucle de 6 écrite « 1,02 × son rayon » valait 51 % du squelette en maigre et 62 % en gras.
+    `python3 proportions.py <nom>.json` montre les lettres qui dérivent.
+26. **Un 2 se lit à sa diagonale** : raide (autour de 56°), la courbe finit haut (vers 60 % de la capitale), la boucle
+    ne prend qu'un quart du squelette. Une grande boucle couche la diagonale et le chiffre « tourne trop tôt ».
 
 ## Ce que chaque outil impose
 

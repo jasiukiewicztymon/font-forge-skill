@@ -95,7 +95,7 @@ fichiers et recommence avec un autre.
   1. dans {s}.json : écris le "brief" (projet, public, usage, 3 à 5 signatures), choisis "usage" : "texte" ou "titrage",
      et mets dans "mots" ce que la police devra écrire (le nom du projet, un titre type) : faire.py vérifie qu'elle le peut
   2. python3 aide.py reglages {s}.json       ce que chaque réglage change, et dans quelle plage
-     python3 aide.py variantes {s}.json      les lettres qui existent déjà en plusieurs formes (a et g à un ou deux étages, y à queue droite ou courbe) :
+     python3 aide.py variantes {s}.json      les lettres qui existent déjà en plusieurs formes (a, g, y, l, I, 0, 7) :
                                              un choix à écrire dans le style, "variantes": {{"a": "…"}} — un réglage, pas un dessin
   3. python3 aide.py recette {s}.json n       lire la recette d'une lettre avant de la modifier dans {mod}.py
   4. python3 faire.py {s}.json                style + contrôles + identité + construction + épreuves + page d'essai
