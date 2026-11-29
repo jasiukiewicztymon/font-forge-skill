@@ -6,6 +6,11 @@
 > parts restées libres (pied du t, crochet du f, point du i). Le mot raccourcit donc un peu : c'est voulu, et
 > `joints.py` le signale comme « resserré par le joint ». Relevé à faire à chaque nouveau joint (crénage compris, aux
 > graisses extrêmes), puis écrit en formule linéaire de l'épaisseur du trait.
+>
+> **Un joint ne change pas la lettre qu'il rejoint.** Une barre qui arrive sur un fût meurt DANS son flanc, sous sa tête
+> (bout caché) : elle ne le coiffe pas, ne le raccourcit pas, ne le dépasse pas de l'autre côté. Premier dessin du
+> « fi » d'Encre : la barre du f passait par-dessus le fût du i et le dépassait à droite ; le i se lisait comme un T.
+> Corrigé : le i garde sa hauteur, sa tête en biais et son point, et la barre entre dans son flanc gauche.
 
 Deux lettres peuvent se dessiner ENSEMBLE : une barre commune à deux t (une **ligature**), un r dont le bras change
 devant une ronde (une **variante contextuelle**). La police fait la substitution toute seule, à l'usage : on tape

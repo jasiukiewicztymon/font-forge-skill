@@ -91,6 +91,9 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
     plus à se tenir à distance : le second fût vient là où se placerait un fût nu après la première lettre, sans
     passer sous la boîte de contact des parts restées libres. Le pas d'une ligature se relève, il ne se recopie pas
     de la paire.
+21 ter. **Un joint ne change pas la lettre qu'il rejoint.** Une barre qui arrive sur un fût meurt dans son flanc, sous sa
+    tête : elle ne le coiffe pas et ne le dépasse pas, sinon un i joint à un f se lit comme un T. Chaque lettre d'un
+    joint doit rester reconnaissable seule.
 22. **Les mots restent séparés** : le blanc visible entre deux mots vaut un peu plus de deux fois le blanc entre deux
     fûts, sorties et bras compris.
 

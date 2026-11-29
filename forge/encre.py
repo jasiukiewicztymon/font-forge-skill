@@ -659,17 +659,25 @@ def build_glyphs(C):
         sont les deux DERNIÈRES qui la reçoivent ainsi ; la première la reçoit encore un pas plus bas. La barre finit
         donc toujours à la même hauteur : plus haut, son bout sortirait de la hauteur d'x en maigre, et l'approche ne
         le verrait plus (la lettre suivante viendrait 90 u trop près).
-        Devant un i, elle finit sur son repère (Yb) et passe PAR-DESSUS le fût du i, qui naît dans la barre (bout
-        caché, sans sa tête en biais) et qu'elle dépasse d'un dixième de fût, comme la barre du 7."""
+        Devant un i, elle se prolonge sur son axe et finit cachée dans le fût du i, qui garde sa hauteur, sa tête et
+        son point : le i reste une barre verticale."""
         L = g.name.split('_'); pos = [0.0]
         for a, b in zip(L, L[1:]): pos.append(pos[-1]+PAS[a+b])
         for c, xo in zip(L, pos):
             if c != 'i': FUT[c](g, xo)
-        if L[-1] == 'i': x1, ytop = pos[-1]+1.10*W, Yb
-        else: x1 = pos[-1]+BOUT[L[-1]]; ytop = Yb+0.5*(x1-(pos[-2]+BOUT[L[-2]]))*r
-        n0 = len(g.skel); heng_t(g, 0.0, x1, ytop)
         if L[-1] == 'i':
-            xi = pos[-1]+xs0; shu(g, xi, axe_de(g, n0)(xi), 0, head=False, hide='0'); point(g, pos[-1], CAP-PH())
+            # la barre entre de 0,2 fût dans le fût du i, et son coin haut reste juste sous la tête en biais du i
+            x1 = pos[-1]+0.20*W; ytop = X-0.20*W*math.tan(math.radians(-HEAD))-0.02*W
+        else: x1 = pos[-1]+BOUT[L[-1]]; ytop = Yb+0.5*(x1-(pos[-2]+BOUT[L[-2]]))*r
+        if L[-1] == 'i':
+            # Le i reste un i : un fût entier, avec sa tête en biais à la hauteur d'x, et son point. La barre du f vient
+            # mourir DANS le flanc gauche de ce fût (bout caché), juste sous la tête : elle ne le coiffe pas et ne le
+            # dépasse pas. Elle passe pour cela 16 à 21 u plus bas que la barre d'un f seul, dont le bout monte
+            # au-dessus de la hauteur d'x. (Premier dessin : la barre passait par-dessus le fût, raccourci, et le
+            # dépassait à droite ; le i se lisait comme un T.)
+            heng_t(g, 0.0, x1, ytop, hide='1'); shu(g, pos[-1]+xs0, X, 0); point(g, pos[-1], CAP-PH())
+        else:
+            heng_t(g, 0.0, x1, ytop)
         return g
 
     g = G('t_t', None); barre_commune(g)
