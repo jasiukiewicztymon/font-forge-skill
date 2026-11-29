@@ -50,7 +50,6 @@ VARIANTES = {
           'pointe': "la panse avec le point de la police (le carré penché) au centre"},
     '7': {'simple': "une barre et une jambe", 'barre': "la jambe porte une courte barre légère à mi-hauteur"},
     't': {'crochet': "le fût tourne sur la ligne et file à plat vers la droite", 'droit': "un fût droit coupé net sur la ligne : une croix"},
-    'G': {'barre': "la courbe remonte en plein et porte une barre légère", 'sans-barre': "la courbe remonte en plein, sans barre"},
     'R': {'jambe-droite': "une jambe pleine, droite, de la barre au pied", 'jambe-courbe': "la jambe sort de la barre en léger, tourne et descend droit, en plein"},
     '4': {'ferme': "le trait léger rejoint le haut du fût", 'ouvert': "le trait léger monte seul ; le fût, plus court, ne le touche pas"},
     '1': {'attaque': "un fût et un petit trait d'attaque", 'pied': "le fût et son attaque, posés sur une barre légère (ne se confond plus avec l)"},
@@ -546,7 +545,7 @@ def build_glyphs(C):
     g.cale(lambda dy: g.flow(depart([((0.90*Wg_c, 0.775*H), (-0.30, 1.0), TERM*W), ((0.54*Wg_c, H+ovc-0.5*thin), (-1, 0), thin),
                                      ((xs0, 0.50*H), (0, -1), W), ((0.55*Wg_c, 0.54*thin-ovc+dy), (1, 0), 1.08*thin),
                                      ((xg, ybg+0.5*Wh), (0, 1), 0.96*W, 0.45)]), c1=plat(ybg+0.5*Wh)), -ovc)
-    if var('G') != 'sans-barre': heng(g, 0.57*Wg_c, xg, ybg, flat=True, c1=False)     # "variantes": {"G": "sans-barre"}
+    heng(g, 0.57*Wg_c, xg, ybg, flat=True, c1=False)
     Wd_c = 620
     g = G('D', 0x44, 'uc'); shu(g, xs0, H, 0, head=False); panse(g, xs0, H, 0, Wd_c, 0.36)
     Wp_c = 500; ymp = 0.43*H

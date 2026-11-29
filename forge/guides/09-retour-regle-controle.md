@@ -17,3 +17,20 @@ géométrique »), le travail a quatre temps. Sauter le troisième, c'est refair
 
 Quand un retour contredit une règle existante, c'est la demande explicite qui gagne — pour cette police. La règle
 générale reste, avec « sauf demande contraire ».
+
+## Le test qui garde la règle (`tests.py`)
+
+Un contrôle peut se dérégler sans bruit : un seuil retouché, une fonction du moteur réécrite, et il ne voit plus le
+défaut pour lequel il a été écrit. Chaque retour devenu règle a donc un test dans `tests.py` : une fonction
+`test_<nom>` qui FABRIQUE le défaut (un trait de bec arrêté dix degrés après son délié), vérifie que la mesure le voit,
+vérifie qu'elle se tait sur le cas propre, et vérifie que les bases de la forge ne l'ont pas.
+
+    python3 tests.py              tous les tests (une à deux minutes)
+    python3 tests.py dent         ceux dont le nom contient « dent »
+
+Exemple complet, la petite dent du e de Roseau (29 novembre 2026). Le retour : « une petite imperfection dans la version
+grosse, vers la fin ». La cause : le trait finissait à 334°, quatorze degrés après son délié, au milieu du repli de son
+bord. La mesure : `dents.py` (trois coins dans 9 u, dont un demi-tour). Le contrôle : l'alerte DENT de `check.py` — elle
+a trouvé le même défaut sur le 2 et le ?, que personne n'avait signalés. La correction : finir à 342°, partir juste
+après le délié. La règle : guide 05, règle 34. Le test : `test_dent_trait_coupe_dans_son_repli` et
+`test_dent_aucune_dans_les_bases`.

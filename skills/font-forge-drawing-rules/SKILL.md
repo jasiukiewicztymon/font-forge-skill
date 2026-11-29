@@ -146,6 +146,16 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
     haut du fût à la verticale : le dessus est creux, comme un trait d'attaque écrit, et c'est presque un quart
     d'ovale. Bombé vers le haut, il fait un chapeau posé ; trop tendu, il redevient un trait droit. Avant de dessiner
     une courbe demandée en mots, dis son sens (creuse ou bombée, de quel côté) : c'est là qu'on se trompe.
+33. **Une variante est une autre FORME de la lettre, pas la lettre moins un morceau.** Un G dont on retire la barre
+    n'est pas une variante : il perd ce qui le sépare du C et paraît inachevé. Une variante redessine quelque chose
+    (un autre pied, une queue, un étage de plus, un drapeau courbe) ; si elle ne fait qu'enlever, c'est la lettre
+    abîmée. Une variante refusée se retire du code, des styles d'essai et des guides : une piste écartée ne reste pas.
+34. **Un trait de bec ne se coupe pas dans son repli.** Juste après son délié (là où le trait file dans la direction du
+    bec), le bord intérieur d'un trait de calame ou de plume plate se replie. Fini dix degrés après le délié, ou parti
+    dix degrés avant, le trait garde un morceau de ce repli : une petite dent, visible en gras. On s'arrête AU délié
+    ou franchement après (une vingtaine de degrés au plus gras) ; on part juste après le délié. Le bas d'un e de
+    calame va donc à 318° (au délié) ou à 342° et plus, jamais entre les deux. `python3 dents.py <nom>.json` les
+    trouve, `check.py` lève DENT, `tests.py` garde la mesure.
 
 ## Ce que chaque outil impose
 

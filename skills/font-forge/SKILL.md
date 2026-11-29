@@ -90,11 +90,13 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 | une alerte, un défaut signalé, la revue avant livraison | skill **font-forge-qa** (ou `guides/06-controles.md`) |
 | graisses, graisse maximale, pente, approche, crénage | `guides/07-graisses-et-approche.md` |
 | lettres qui bavent, mots qui se collent : les boîtes de contact | `guides/07-graisses-et-approche.md`, `python3 blancs.py police.ttf` |
-| choisir une autre forme d'une lettre (a et g à un ou deux étages, y à queue droite ou courbe, l à pied, I à empattements, 0 barré ou pointé, 7 barré, t droit, G sans barre, R à jambe courbe ou à queue, 4 ouvert ou fermé, 1 à pied ou à bec) | `python3 aide.py variantes <nom>.json`, clé `"variantes"` du style (guide 04) |
+| choisir une autre forme d'une lettre (a et g à un ou deux étages, y à queue droite ou courbe, l à pied, I à empattements, 0 barré ou pointé, 7 barré, t droit, R à jambe courbe ou à queue, 4 ouvert ou fermé, 1 à pied ou à bec) | `python3 aide.py variantes <nom>.json`, clé `"variantes"` du style (guide 04) |
 | les signes `& @ % # ×` (ils sont dans toutes les bases), ajouter un autre signe | `guides/04-modifier-une-recette.md`, « Ajouter un signe » ; `signes.py` |
 | joints entre lettres (barres de t communes), bouts qui changent selon la voisine, signe qui se règle sur la lettre d'avant (trait d'union : `APRES`) | `guides/10-joints-et-variantes-contextuelles.md` |
 | comparer des signes, des chiffres ou des variantes entre styles, sans construire | `python3 planche_texte.py out.png "texte" <styles…>` |
 | vérifier que les proportions tiennent du plus maigre au plus gras | `python3 proportions.py <nom>.json` (guide 05, règle 19 bis) |
+| une petite dent au bout d'un trait, en gras (alerte DENT) | `python3 dents.py <nom>.json` : où elle est, et quels angles de fin sont propres |
+| après avoir modifié la forge elle-même (moteur, contrôles, recettes de base) | `python3 tests.py` : les tests automatisés des règles |
 | quoi livrer, le compte rendu | `guides/08-livrer.md` |
 | transformer un retour en règle et en contrôle | `guides/09-retour-regle-controle.md` |
 | l'histoire de chaque décision du moteur | `README.md` de la forge |

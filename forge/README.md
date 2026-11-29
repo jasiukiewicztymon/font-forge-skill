@@ -726,11 +726,18 @@ Retours du commanditaire sur les planches de signes et de variantes, et ce qu'il
   mesuré sur les axes des traits). Base course : le toit du a, le haut de la panse du 5, la ronde du 6 et du 9 sont
   écrits en parts du squelette (52 %, 53 %, 60,5 %). La barre du G reste au-dessus du milieu : sa courbe finit à
   mi-hauteur et un fût court monte jusqu'à elle (dérive voulue).
-- **Variantes** (clé `"variantes"`, caractères `t G R 4 1`) : t droit ; G sans barre ; R à jambe courbe (sans, course,
+- **Variantes** (clé `"variantes"`, caractères `t R 4 1`) : t droit ; R à jambe courbe (sans, course,
   pinceau, calame) ou à queue (empattements : la jambe droite garde sa naissance, seul le pied change) ; 4 ouvert
   (fermé dans la base course, dont le 4 est ouvert par défaut) ; 1 à pied, ou à bec dans la base à empattements (un
   quart d'ovale creux dessus, fin à la pointe, large au fût). Les formes par défaut n'ont pas bougé (empreinte.py).
-  Styles d'essai : `essai-<police>-tgr41.json`.
+  Styles d'essai : `essai-<police>-tgr41.json`. Le G sans barre, essayé puis refusé (« un flop » : la lettre moins un
+  morceau, règle 33), a été retiré des cinq bases.
+- **e de Roseau** : le bas de la courbe revient jusqu'à 342° (il s'arrêtait à 318°, au délié). Entre 320° et 337°, au
+  plus gras, le trait gardait une petite dent : son bord se replie après le délié, et le trait était coupé dans le repli.
+- **DENT** : `dents.py` repère ces dents (trois coins dans 9 u, dont un demi-tour) ; `check.py` en fait une alerte. Elle
+  a trouvé deux dents que personne n'avait vues, au départ du 2 et du ? de Roseau : corrigées (départ juste après le délié).
+- **`tests.py`** : les tests automatisés de la forge (dent, axe des signes, trait d'union après une minuscule, amplitude
+  du e, variantes). À relancer après toute modification du moteur, des contrôles ou d'une recette de base (guide 09).
 
 ## Sources lues
 

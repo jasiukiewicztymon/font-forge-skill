@@ -40,7 +40,6 @@ VARIANTES = {
           'pointe': "le rond carré avec un point (le parallélogramme du i) au centre"},
     '7': {'simple': "un bras et une diagonale", 'barre': "la diagonale porte un court bras à mi-hauteur"},
     't': {'crochet': "le fût tourne sur la ligne et repart vers la droite", 'droit': "un fût droit coupé net sur la ligne : une croix"},
-    'G': {'barre': "la courbe finit par un fût court, fermé par un bras", 'sans-barre': "la courbe finit par le fût court, sans bras"},
     'R': {'jambe-droite': "une diagonale droite, de la panse au pied", 'jambe-courbe': "la jambe sort de la panse à l'horizontale, tourne et descend droit"},
     '4': {'ouvert': "la diagonale monte seule ; le fût, court, ne la touche pas", 'ferme': "la diagonale rejoint le haut d'un fût entier"},
     '1': {'drapeau': "un fût et un drapeau", 'pied': "le fût et le drapeau, posés sur un bras (ne se confond plus avec l)"},
@@ -432,8 +431,7 @@ def build_glyphs(C):
     # et un fût court monte jusqu'à la barre — la barre ne peut donc pas descendre sous le milieu (sa place dérive : voulu)
     g = G('G', 0x47, 'uc', ('R', 0.8), ax=WG/2)
     g.path([('A', WG/2, cyc, (WG-W)/2, ryc, 90, 360), ('L', WG-W/2, yG)], W, t0=0.955*WG-0.5*W*tc, c1='h')
-    if var('G') != 'sans-barre':                              # "variantes": {"G": "sans-barre"}
-        g.arm(0.50*WG, WG-W/2, yG-W/2, W, 'l', hide='1')
+    g.arm(0.50*WG, WG-W/2, yG-W/2, W, 'l', hide='1')
 
     WH = wid('H')
     g = G('H', 0x48, 'uc'); g.stem(W/2, 0, CAP, W); g.stem(WH-W/2, 0, CAP, W); g.bar(W/2, WH-W/2, 0.5*CAP, W, hide='01')

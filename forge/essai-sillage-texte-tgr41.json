@@ -1,5 +1,5 @@
 {
- "family": "Sillage Texte essai t G R 4 1",
+ "family": "Sillage Texte essai t R 4 1",
  "recipes": "course",
  "brief": "Linéale de course pour le texte courant : charpente relevée sur Titillium Web, rondes en superellipse, bras à plat, coupes de vitesse discrètes, jonctions pincées pour rester claire en petit corps, l à pied. Axe : graisse.",
  "base": "base_titillium.json",
@@ -48,7 +48,6 @@
  "variantes": {
   "l": "pied",
   "t": "droit",
-  "G": "sans-barre",
   "R": "jambe-courbe",
   "4": "ferme",
   "1": "pied"

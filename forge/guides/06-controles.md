@@ -46,6 +46,13 @@ cohérent (usage décidé, `default_wght` parmi les graisses, repères dans l'or
 autre chose que sa base — 40 % de lettres différentes de la base livrée, ET au moins 12 lettres ou chiffres dont la
 recette est redessinée (guide 03) ? La seconde mesure ne se contourne pas par un réglage : il faut dessiner.
 
+**DENT** : une petite dent au bout d'un trait — son bord s'est replié et le trait a été coupé dans le repli (un trait de
+bec fini juste après son délié, ou parti juste avant). `python3 dents.py <nom>.json` dit où, et quels angles de fin
+sont propres à toutes les graisses ; remède : finir au délié ou franchement après (guide 05, règle 34).
+
+Les contrôles eux-mêmes sont gardés par `python3 tests.py` (guide 09) : à relancer quand on touche au moteur, à
+`check.py` ou à une recette de base.
+
 ## Ce que les contrôles ne voient pas : regarder les épreuves
 
 Ouvre `out_<nom>/epreuve.png` (grand corps ; si la police a une pente, les lignes penchées sont là, l'axe étant droit

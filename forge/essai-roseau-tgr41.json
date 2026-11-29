@@ -1,5 +1,5 @@
 {
- "family": "Roseau essai t G R 4 1",
+ "family": "Roseau essai t R 4 1",
  "recipes": "roseau",
  "brief": "Lettres latines écrites au calame : un bec plat tenu à 58°, qui ne tourne jamais. Pleins à l'horizontale, fûts plus fins, bouts taillés dans l'angle du bec, lettres couchées sur la ligne de base, cuvettes profondes, points en losange. Axe : graisse (la largeur du bec).",
  "xh": 500,
@@ -33,7 +33,6 @@
  "sb_flanc": 0.25,
  "variantes": {
   "t": "droit",
-  "G": "sans-barre",
   "R": "jambe-courbe",
   "4": "ouvert",
   "1": "pied"

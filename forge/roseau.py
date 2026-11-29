@@ -32,7 +32,6 @@ VARIANTES = {
           'pointe': "la panse avec le losange de la police au centre"},
     '7': {'simple': "une barre et une diagonale", 'barre': "la diagonale porte une courte barre à mi-hauteur"},
     't': {'couche': "le fût se couche sur la ligne et file vers la droite", 'droit': "un fût droit, coupé par le bec sur la ligne : une croix"},
-    'G': {'barre': "la courbe remonte jusqu'à mi-hauteur et porte une barre", 'sans-barre': "la courbe remonte jusqu'à mi-hauteur, sans barre"},
     'R': {'jambe-droite': "une diagonale droite, de la barre au pied", 'jambe-courbe': "la jambe sort de la barre à l'horizontale, tourne et descend droit"},
     '4': {'ferme': "la diagonale rejoint le haut du fût", 'ouvert': "la diagonale monte seule ; le fût, plus court, ne la touche pas"},
     '1': {'drapeau': "un fût et un drapeau", 'pied': "le fût et le drapeau, posés sur une barre (ne se confond plus avec l)"},
@@ -230,8 +229,12 @@ def build_glyphs(C):
     g = G('c', 0x63)
     g.nib(g.sk().arc(Wc/2+0.04*Wc, X/2, Wc/2+0.04*Wc-vx, X/2+ov-hy, 44, 316, K))
     We = 462
+    # le bas de la courbe REVIENT, jusqu'à 18° sous l'horizontale : arrêté à 42°, au délié, le e reste ouvert comme un c et
+    # paraît inachevé à côté des e des autres polices. UN TRAIT DE BEC NE S'ARRÊTE PAS JUSTE APRÈS SON DÉLIÉ : là, le point
+    # de contact court d'un bout du bec à l'autre et le bord intérieur se replie ; coupé au milieu de ce repli (de 320° à
+    # 337° au plus gras), le trait garde une petite dent. On s'arrête au délié, ou franchement après.
     g = G('e', 0x65); rxe = We/2-vx; rye = X/2+ov-hy; a0 = 14.0
-    g.nib(g.sk().arc(We/2, X/2, rxe, rye, a0, 318, K))
+    g.nib(g.sk().arc(We/2, X/2, rxe, rye, a0, 342, K))
     pe = (We/2+rxe*math.cos(math.radians(a0)), X/2+rye*math.sin(math.radians(a0)))
     g.nib(g.sk().move(vx+0.5*vx, pe[1]-0.31*(pe[0]-1.5*vx)).line(*pe)); g.pose(pe)
 
@@ -299,7 +302,7 @@ def build_glyphs(C):
     Wg_c = 640
     g = G('G', 0x47, 'uc'); cxg = Wg_c/2; rxg = Wg_c/2-vx
     g.nib(g.sk().arc(cxg, H/2, rxg, H/2+ovc-hy, 48, 360, Kc))
-    if var('G') != 'sans-barre': barre(g, cxg+0.14*rxg, cxg+rxg, H/2+hy); g.pose((cxg+rxg, H/2))     # "variantes": {"G": "sans-barre"}
+    barre(g, cxg+0.14*rxg, cxg+rxg, H/2+hy); g.pose((cxg+rxg, H/2))
     Wh_c = 600
     g = G('H', 0x48, 'uc'); fut(g, vx, 0, H); fut(g, Wh_c-vx, 0, H); barre(g, vx, Wh_c-vx, 0.52*H+hy)
     Wi_c = 300
@@ -388,7 +391,9 @@ def build_glyphs(C):
     trait(g, libre(T1, x1-0.36*Wf, 0.68*H), T1); trait(g, T1, (x1, vy)); g.pose(T1)
     if var('1') == 'pied': barre(g, x1-0.30*Wf, x1+0.30*Wf, 2*hy)        # "variantes": {"1": "pied"}
     g = fig('two', 0x32); pb = (hx+0.03*Wf, hy)
-    g.pl([((0.09*Wf, 0.745*H), (0.34, 1.0)), ((0.50*Wf, H+ovc-hy), (1, 0)), ((Wf-vx-0.03*Wf, 0.705*H), (0, -1)),
+    # le départ est pris juste APRÈS le délié (direction 53°, le bec est à 58°) : parti à 71°, le trait traversait son
+    # délié treize degrés plus loin et gardait une petite dent au départ (contrôle DENT)
+    g.pl([((0.09*Wf, 0.745*H), (0.75, 1.0)), ((0.50*Wf, H+ovc-hy), (1, 0)), ((Wf-vx-0.03*Wf, 0.705*H), (0, -1)),
           (pb, (-0.74, -1.0), 0.30)])
     trait(g, pb, (Wf-hx+0.02*Wf, hy)); g.pose(pb)
     g = fig('three', 0x33); ym3 = 0.535*H; yt3, yb3 = H+ovc-hy, hy-ovc; cx3 = 0.47*Wf
@@ -444,7 +449,8 @@ def build_glyphs(C):
     g = pun('exclam', 0x21, (0.7, 0.7)); fut(g, dn/2, 0.29*H, H); nuqta(g, dn/2, dn/2)
     Wq = 400
     g = pun('question', 0x3F, (0.6, 0.6)); cxq = 0.47*Wq; rxq = Wq-vx-cxq; ryq = 0.185*H; cyq = H+ovc-hy-ryq; aq = -58.0
-    g.nib(g.sk().arc(cxq, cyq, rxq, ryq, 150, aq, Kc))                       # crochet, puis un court fût vers le point
+    aq0 = 180-math.degrees(math.atan2(ryq, rxq*math.tan(math.radians(nib.deg-12.0))))     # départ juste après le délié (voir le 2)
+    g.nib(g.sk().arc(cxq, cyq, rxq, ryq, aq0, aq, Kc))                       # crochet, puis un court fût vers le point
     pq_ = (cxq+rxq*math.cos(math.radians(aq)), cyq+ryq*math.sin(math.radians(aq)))
     trait(g, pq_, (pq_[0], 0.30*H+vy)); g.pose(pq_)
     nuqta(g, pq_[0], dn/2)

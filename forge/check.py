@@ -587,6 +587,17 @@ def run(P, verbose=True):
                 if abs(xt-xb-lean_)/(max(xs)-min(xs)) > 0.06:                    # bec impose (haut à droite), pas plus
                     alerts.append(('ÉQUILIBRE', n, f'{w}', f'sommet à {xt-xb:+.0f} u du point bas'+(f' (le bec en impose {lean_:+.0f})' if lean_ else '')))
 
+    # ---------------- DENT : trois virages serrés dans un mouchoir de 9 u, dont un demi-tour — le bord d'un trait s'est
+    # replié et le trait a été coupé EN PLEIN REPLI (un trait de bec arrêté juste après son délié : le e de Roseau en
+    # gras). À l'œil : une petite imperfection au bout du trait. Remède : arrêter le trait au délié, ou franchement après.
+    import dents as _D
+    for w, s in samples:
+        for n in names:
+            dent = next((d_ for d_ in (_D.dent(c) for c in at(w, s, n)) if d_), None)
+            if dent:
+                alerts.append(('DENT', n, f'{w}/{-s:g}', f'bord replié puis coupé près de ({dent[0]:.0f},{dent[1]:.0f}) : une petite dent au bout du trait '
+                               f'(python3 dents.py <style>.json "{n}")'))
+
     # ---------------- RÉFÉRENCE : si le style nomme une police de référence, nos lettres doivent en avoir la structure
     ref_path = P.get('reference_ttf')
     if ref_path and os.path.exists(ref_path):

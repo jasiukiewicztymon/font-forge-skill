@@ -49,6 +49,7 @@ Corrige dans cet ordre : ce qui plante → STRUCTURE et FIDÉLITÉ → le dessin
 | PINCEAU | un trait plus large que l'outil | pied ou point gonflé | plafonner à la largeur du fût |
 | FÛT | le fût de p ou q s'effile | fût en aiguille | le même fût que b et d |
 | POINT | le point final est plus fin que le fût | point réduit comme un accent | au moins 0,9 × le fût |
+| DENT | une petite dent au bout d'un trait (trois coins serrés, dont un demi-tour), surtout en gras | trait coupé dans un repli de son bord : trait de bec fini juste après son délié, ou parti juste avant | finir AU délié ou franchement après, partir juste après ; `python3 dents.py <nom>.json "e"` dit quels angles sont propres à toutes les graisses |
 | CONFUSION | (usage « texte ») l et I, ou 1 et l / I, même silhouette ; 0 et O aussi | fûts nus ; zéro large comme le O | réglage : `"variantes": {"l": "pied"}`, `{"I": "empattements"}`, `{"0": "barre"}` ; ou dessin : pied ou tête au l, empattements au I, drapeau net au 1, zéro étroit, barré ou pointé |
 | SIGNES | `&`, `@`, `%` ou `#` a un plein plus fin que 0,8 fût de capitale | signe allégé pour tenir en gras (un facteur 0,7 ou 0,8 sur le trait) | le trait des lettres ; élargir le signe, écrire ses blancs un par un |
 | CHIFFRES | (`"tabular_figures": true`) chasses inégales ou chiffres crénés | retouche d'approche sur un chiffre | retirer la retouche |
@@ -99,7 +100,9 @@ Les règles qui servent de mesure sont dans le skill font-forge-drawing-rules.
 3. **En faire une règle et un contrôle** : une phrase avec son pourquoi dans le README de la forge et dans
    `guides/05-regles-de-dessin.md`, puis une mesure dans `check.py` (ou dans `gestes._regles_du_trait` pour la forme
    d'un trait) qui lèvera une alerte la prochaine fois. Vérifie qu'elle attrape l'ancien défaut et ne lève rien sur
-   les autres styles de la forge. Voir `guides/09-retour-regle-controle.md`.
+   les autres styles de la forge. Voir `guides/09-retour-regle-controle.md`. Ajoute enfin un TEST dans `tests.py` :
+   une fonction qui fabrique le défaut, vérifie que la mesure le voit et que les bases ne l'ont pas
+   (`python3 tests.py` — à relancer après toute modification de la forge elle-même).
 4. **Ne pas sur-corriger.** Si la correction rend la police plus fade, c'est un nouveau défaut : propose 2 à 4 pistes
    sur quelques lettres et laisse choisir.
 5. **Montrer avant / après** sur les mêmes mots, aux mêmes graisses, et dire ce qui reste à juger.
@@ -114,6 +117,9 @@ Retours déjà reçus, et où était la cause (règles du skill font-forge-drawi
 - « l'arrondi est dans le mauvais sens », « pas assez rond » → redire le sens de la courbe en mots, puis montrer la
   lettre seule, en grand, aux deux graisses extrêmes (règle 32) ;
 - « la base n'est pas sur la ligne » → une barre qui porte la lettre est à plat (règle 28) ;
+- « une petite imperfection vers la fin, en gras » → un trait coupé dans son repli (règle 34, alerte DENT) ; cherche-la
+  toi-même sur toute la police avec `python3 dents.py <nom>.json` : celle qu'on te montre en cache souvent d'autres ;
+- « cette variante est un flop » → elle ne faisait qu'enlever un morceau (règle 33) ; retire-la partout ;
 - une loi coudée (`min`, `max`) pour borner un réglage lève FIDÉLITÉ : écrire une droite qui passe par les deux
   valeurs voulues, et gagner le blanc ailleurs.
 

@@ -1,5 +1,5 @@
 {
- "family": "Encre essai t G R 4 1",
+ "family": "Encre essai t R 4 1",
  "recipes": "encre",
  "brief": "Lettres latines construites avec la logique du pinceau de l'écriture régulière chinoise et japonaise, sans ses pointes : fûts pleins à tête en biais, horizontales légères qui montent de 6° vers la droite, courbes pleines sur les flancs, diagonales en gestes cambrés qui s'appuient à un bout. Rien ne finit en pointe ; le point est un carré un peu penché. Axe : graisse.",
  "xh": 500,
@@ -42,7 +42,6 @@
  "sb_flanc": 0.25,
  "variantes": {
   "t": "droit",
-  "G": "sans-barre",
   "R": "jambe-courbe",
   "4": "ouvert",
   "1": "pied"

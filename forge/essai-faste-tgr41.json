@@ -1,5 +1,5 @@
 {
- "family": "Faste essai t G R 4 1",
+ "family": "Faste essai t R 4 1",
  "recipes": "serif",
  "brief": "Arial, mais en sérif de luxe : la charpente de chaque lettre est relevée sur la référence (analyse.py), puis redessinée avec une plume à pleins et déliés, des empattements filiformes et des gouttes. Axe : graisse (seul le plein change).",
  "xh": 519,
@@ -50,7 +50,6 @@
  "contrast": true,
  "variantes": {
   "t": "droit",
-  "G": "sans-barre",
   "R": "queue",
   "4": "ouvert",
   "1": "bec"

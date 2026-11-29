@@ -1,5 +1,5 @@
 {
- "family": "Sillage Titre essai t G R 4 1",
+ "family": "Sillage Titre essai t R 4 1",
  "recipes": "course",
  "brief": "La version de titrage de Sillage : même dessin, plus large, plus carré, coupes de vitesse plus franches, approche serrée. Axes : graisse et pente (0 à 12°).",
  "base": "base_titillium.json",
@@ -48,7 +48,6 @@
  "sb_flanc": 0.25,
  "variantes": {
   "t": "droit",
-  "G": "sans-barre",
   "R": "jambe-courbe",
   "4": "ferme",
   "1": "pied"

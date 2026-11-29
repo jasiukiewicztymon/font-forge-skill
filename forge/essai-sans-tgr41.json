@@ -1,5 +1,5 @@
 {
- "family": "Essai Sans t G R 4 1",
+ "family": "Essai Sans t R 4 1",
  "brief": "Linéale géométrique à trait constant : la base « sans » de la forge (les recettes d'Arpent, avec l'approche optique). Point de départ d'une nouvelle police, pas une police à livrer.",
  "xh": 500,
  "cap": 700,
@@ -38,7 +38,6 @@
  "sb_flanc": 0.25,
  "variantes": {
   "t": "droit",
-  "G": "sans-barre",
   "R": "jambe-courbe",
   "4": "ouvert",
   "1": "pied"

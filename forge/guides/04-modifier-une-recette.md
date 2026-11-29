@@ -63,7 +63,7 @@ Un nœud suivi d'une empreinte se place donc à `repère − hy`, pas à `repèr
 (`aide.py recette … c s e`) : souvent un angle d'arrêt d'arc ou une coupe. Change-le au même endroit pour toutes les
 lettres de la famille, en haut comme en bas, puis `peek.py … "c e s a r 2 3 5 6 9"` aux graisses extrêmes.
 
-**Changer la forme d'une lettre** (a à un étage, g simple, y à queue droite, G sans barre). Lis la recette d'une lettre
+**Changer la forme d'une lettre** (a à un étage, g simple, y à queue droite, R à queue). Lis la recette d'une lettre
 VOISINE qui a déjà la forme voulue (un a à un étage est un o + un fût, comme le d sans son ascendante ; voir `q`, `d`).
 Récris la recette avec les mêmes fonctions et les mêmes variables de largeur, garde la ligne `G('a', 0x61, ...)`.
 Vérifie d'abord que la forme n'existe pas déjà : le a à un étage et le a à deux étages sont dans toutes les bases ; le
@@ -208,7 +208,7 @@ Trois endroits, dans TA copie des recettes (`<nom>_recettes.py`). L'exemple est 
 
 1. **Déclare-la en tête du fichier.** La première entrée est la forme par défaut : celle que la recette dessine
    aujourd'hui. Les noms sont en minuscules, avec des tirets, et disent la forme (`un-etage`, `queue-droite`,
-   `sans-barre`) — jamais un nom de marque ni de police.
+   `jambe-courbe`) — jamais un nom de marque ni de police.
 
 ```python
 VARIANTES = {

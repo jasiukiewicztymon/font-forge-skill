@@ -43,7 +43,6 @@ VARIANTES = {
           'pointe': "l'ovale avec le point de la police au centre"},
     '7': {'simple': "une barre en délié et une diagonale", 'barre': "la diagonale porte une courte barre en délié à mi-hauteur"},
     't': {'crochet': "le fût tourne sur la ligne et repart vers la droite", 'droit': "un fût droit posé sur un empattement : une croix"},
-    'G': {'barre': "le fût court est coiffé d'une barre qui rentre dans la lettre", 'sans-barre': "le fût court ne porte qu'un empattement"},
     'R': {'jambe-droite': "une diagonale droite, de la panse au pied, sur un empattement", 'queue': "la même jambe, sans empattement : elle finit par une queue en délié qui file à droite et se relève"},
     '4': {'ferme': "la diagonale rejoint le haut du fût", 'ouvert': "la diagonale monte seule ; le fût, plus court, ne la touche pas"},
     '1': {'drapeau': "un fût et un drapeau droit, en délié", 'bec': "le drapeau est un bec : un trait courbe, large au fût, fin à la pointe"},
@@ -515,10 +514,7 @@ def build_glyphs(C):
     sk = (g.sk().arc(cx_G, cyc, rx_G, ryc, 28, 270, kc, QC(r=flC, l=SC), p)
           .arc(cx_G, botc+ry2, rx2, ry2, 270, 360, kc, QC(r=SC), p).line(cx_G+rx2, yG, SC))
     st = g.stroke(sk, None, None, 'h')
-    if var('G') == 'sans-barre':                              # "variantes": {"G": "sans-barre"} : un empattement des deux côtés, rien de plus
-        g.bar(cx_G+rx2-SC/2-0.55*slc, cx_G+rx2+SC/2+0.55*slc, yG-HC/2, HC)
-    else:
-        g.bar(cx_G+rx2-SC/2-0.48*rx_G, cx_G+rx2+SC/2+0.55*slc, yG-HC/2, HC)
+    g.bar(cx_G+rx2-SC/2-0.48*rx_G, cx_G+rx2+SC/2+0.55*slc, yG-HC/2, HC)
 
     # H I : fûts, barre en délié.
     c_H = ccap(373); WH = c_H+2*SC

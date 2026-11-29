@@ -39,7 +39,6 @@ VARIANTES = {
           'pointe': "l'ovale avec un point au centre"},
     '7': {'simple': "une barre et une diagonale", 'barre': "la diagonale porte une courte barre à mi-hauteur"},
     't': {'crochet': "le fût tourne sur la ligne et repart vers la droite", 'droit': "un fût droit coupé net sur la ligne : une croix"},
-    'G': {'barre': "la courbe finit par un fût court, fermé par une barre", 'sans-barre': "la courbe finit par le fût court, sans barre"},
     'R': {'jambe-droite': "une diagonale droite, de la panse au pied", 'jambe-courbe': "la jambe sort de la panse à l'horizontale, tourne et descend droit"},
     '4': {'ferme': "la diagonale rejoint le haut du fût", 'ouvert': "la diagonale monte seule ; le fût, plus court, ne la touche pas"},
     '1': {'drapeau': "un fût et un drapeau", 'pied': "le fût et le drapeau, posés sur une barre (ne se confond plus avec l)"},
@@ -495,8 +494,7 @@ def build_glyphs(C):
     g = G('G', 0x47, 'uc', ('R', 0.88), ax=cx)
     st = g.stroke(g.sk().arc(cx, cyC, rx, ryC, 40, 360, sqc).line(cx+rx, bar_uc+W/2), W, c1='h')
     inner = st.ends[1][1]
-    if var('G') != 'sans-barre':                              # "variantes": {"G": "sans-barre"} : la courbe et son fût court, sans barre
-        g.seg((cx, bar_uc), (cx+rx, bar_uc), W, 'v', ((inner[0]+OVH, inner[1]), vd), hide='1')
+    g.seg((cx, bar_uc), (cx+rx, bar_uc), W, 'v', ((inner[0]+OVH, inner[1]), vd), hide='1')
     # Q : le O + une queue qui traverse la panse.
     g = G('Q', 0x51, 'uc', ('R', 'R'), ax=cxO); g.ring(cxO, cyC, rxO, ryC, W, sqc)
     a = math.radians(-58)
