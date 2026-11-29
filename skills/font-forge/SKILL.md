@@ -97,7 +97,7 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 | vérifier que les proportions tiennent du plus maigre au plus gras | `python3 proportions.py <nom>.json` (guide 05, règle 19 bis) |
 | une petite dent au bout d'un trait, en gras (alerte DENT) | `python3 dents.py <nom>.json` : où elle est, et quels angles de fin sont propres |
 | après avoir modifié la forge elle-même (moteur, contrôles, recettes de base) | `python3 tests.py` : les tests automatisés des règles |
-| montrer une même ligne dans plusieurs polices CONSTRUITES (ligatures et substitutions appliquées) | `python3 planche_construites.py out.png "texte" polices/*.ttf` |
+| montrer une même ligne dans plusieurs polices CONSTRUITES (ligatures et substitutions appliquées) | `python3 planche_construites.py out.png "texte" polices/v0.1-alpha/claude-fable-5-2/*.ttf` |
 | prouver qu'un changement n'a déplacé aucun point des autres lettres | `python3 empreinte.py --ecrire avant.json <styles…>` avant, `--comparer avant.json <styles…>` après |
 | quoi livrer, le compte rendu | `guides/08-livrer.md` |
 | transformer un retour en règle et en contrôle | `guides/09-retour-regle-controle.md` |
@@ -175,8 +175,10 @@ changer un contrôle, le travail n'est plus « une police » mais « l'outil de 
    au-delà : hors de ses graisses, une recette peut ne plus se tracer). Puis `check.py` du style — lis sa dernière ligne.
 4. **Tous les styles** : `check.py` sur les sept styles et sur les styles d'essai, `python3 tests.py`.
 5. **Règle, contrôle, test** pour chaque retour (guide 09), dans les guides ET dans les trois skills.
-6. **Reconstruire et montrer** : les polices dans `polices/`, une planche avant / après (`planche_texte.py` sans
-   construire ; `planche_construites.py` dès qu'une substitution est en jeu), et la liste de ce qui n'est PAS fait.
+6. **Reconstruire et montrer** : les polices dans `polices/<version>/<modèle>/` — la version en cours (jamais un
+   dossier de version déjà publiée) et le nom du modèle qui les construit (`polices/README.md`) —, une planche avant /
+   après (`planche_texte.py` sans construire ; `planche_construites.py` dès qu'une substitution est en jeu), et la
+   liste de ce qui n'est PAS fait.
 
 **Ajouter une variante de lettre** (clé `"variantes"`, guide 04) : la forme par défaut est déclarée en premier et ne
 bouge pas d'un point (empreinte). Une variante redessine quelque chose — elle n'enlève pas un morceau (règle 33) — et

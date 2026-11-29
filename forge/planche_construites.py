@@ -1,6 +1,6 @@
 """planche_construites.py — une même ligne de texte dans plusieurs polices CONSTRUITES, côte à côte.
 
-    python3 planche_construites.py sortie.png "peut-être 5-3 = 2 − 4" polices/A.ttf polices/B.ttf ...
+    python3 planche_construites.py sortie.png "peut-être 5-3 = 2 − 4" polices/v0.1-alpha/claude-fable-5-2/A.ttf polices/v0.1-alpha/claude-fable-5-2/B.ttf ...
 
 Pour chaque police : la ligne à la graisse par défaut, puis à la plus grasse. Le texte passe par la mise en forme
 complète (ligatures, variantes contextuelles, variantes posées après une lettre, crénage) : c'est la planche à faire

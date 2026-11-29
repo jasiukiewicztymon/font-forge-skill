@@ -73,9 +73,9 @@ Ce que le moteur fait pour toi :
 python3 aide.py glyphes <nom>.json               # les glyphes sans code Unicode et les substitutions déclarées
 python3 check.py <nom>.json | tail -1            # les glyphes nouveaux passent TOUS les contrôles, comme des lettres
 python3 build.py <nom>.json out_<nom>            # la ligne « substitutions : … »
-python3 joints.py "out_<nom>/<Famille>[wght].ttf" "polices/<Famille>[wght].ttf"
+python3 joints.py "out_<nom>/<Famille>[wght].ttf" "polices/v0.1-alpha/claude-fable-5-2/<Famille>[wght].ttf"
 python3 epreuve.py "out_<nom>/<Famille>[wght].ttf" out_<nom>/epreuve.png
-python3 planche_avant_apres.py "polices/<Famille>[wght].ttf" "out_<nom>/<Famille>[wght].ttf" out_<nom>/avant-apres.png
+python3 planche_avant_apres.py "polices/v0.1-alpha/claude-fable-5-2/<Famille>[wght].ttf" "out_<nom>/<Famille>[wght].ttf" out_<nom>/avant-apres.png
 ```
 
 - **`check.py`** contrôle les glyphes sans Unicode comme des lettres (fidélité, bouts cachés, trait, contact…). La

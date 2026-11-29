@@ -3,7 +3,7 @@
     python3 joints.py police.ttf                 ce que la police substitue, et si tout se comporte comme prévu
     python3 joints.py police.ttf avant.ttf       en plus : features coupées, redonne-t-elle la police d'avant ?
 
-    python3 joints.py "out_encre/Encre[wght].ttf" "polices/Encre[wght].ttf"
+    python3 joints.py "out_encre/Encre[wght].ttf" "polices/v0.1-alpha/claude-fable-5-2/Encre[wght].ttf"
 
 Le texte est mis en forme par HarfBuzz, comme dans un navigateur. Lu dans la police elle-même (table GSUB), puis vérifié :
   SUBSTITUTIONS  chaque suite déclarée donne bien son glyphe ; une variante contextuelle se pose devant chacune de ses

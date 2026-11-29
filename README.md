@@ -8,7 +8,7 @@ Ce dépôt contient deux choses :
 
 | Dossier | Contenu |
 |---|---|
-| `forge/` | la boîte à outils Python : le moteur, six bases complètes qui passent tous les contrôles, les contrôles automatiques, les guides (`forge/guides/`), les six polices déjà faites (`forge/polices/`) |
+| `forge/` | la boîte à outils Python : le moteur, six bases complètes qui passent tous les contrôles, les contrôles automatiques, les guides (`forge/guides/`), les six polices déjà faites (`forge/polices/`, par version et par modèle) |
 | `skills/` | trois skills pour Claude : `font-forge` (point d'entrée et démarche), `font-forge-drawing-rules` (règles de dessin), `font-forge-qa` (contrôle et corrections) |
 
 ## Démarrer
@@ -37,8 +37,20 @@ ce qui les a gênés a été corrigé dans la forge et dans les guides (voir « 
 
 ## Les polices
 
-`forge/polices/` : Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau (polices variables, `.ttf` et `.woff2`).
+Les polices construites sont rangées par version publiée, puis par modèle qui les a construites :
+`forge/polices/<version>/<modèle>/` (règles dans `forge/polices/README.md`).
+
+| Version | Modèle | Polices |
+|---|---|---|
+| `v0.1-alpha` | `claude-fable-5-2` | Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau (polices variables, `.ttf` et `.woff2`) |
+
 `python3 forge/mk_atelier.py` fabrique une page pour les essayer toutes.
+
+## Versions
+
+La version courante est **v0.1 alpha** (`VERSION`, `CHANGELOG.md`). Chaque version publiée est un tag Git `v…` ;
+pousser le tag crée la release GitHub et y joint une archive des polices de cette version
+(`.github/workflows/release.yml`).
 
 ## Fichiers tiers
 
