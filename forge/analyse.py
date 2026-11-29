@@ -19,6 +19,8 @@ gouttes) sont retirés. Ce qui reste, c'est la charpente.
 Deux lettres ont « la même structure » si, ligne par ligne, on traverse le même nombre de traits aux mêmes
 endroits. Un 5 dont la panse fait un rond complet a deux traits là où la référence n'en a qu'un : alerte.
 """
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # marche aussi avec python3 -I (mode isolé)
 import sys, json
 from style import charger
 from fontTools.ttLib import TTFont

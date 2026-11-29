@@ -6,6 +6,8 @@ Sans argument : les six polices de la forge (dossier polices/), vers atelier/ind
 d'autres polices (un tableau JSON de {"name", "woff2", "desc", "group"}), par exemple une police qu'on vient de faire.
 Chaque police est lue avec fontTools : ses axes, ses graisses et son jeu de caractères viennent du fichier lui-même.
 """
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # marche aussi avec python3 -I (mode isolé)
 import base64, json, os, sys
 from fontTools.ttLib import TTFont
 
@@ -43,9 +45,10 @@ def fiche(i, f, base):
                       slnt=[s.minValue, s.maxValue] if s else None, chars=chars)
 
 
-def main(out, extra=None, devant=False):
-    """devant : les polices en plus passent AVANT celles de la forge (la nouvelle police s'ouvre en premier)."""
-    fonts = [(f, HERE) for f in FORGE if os.path.exists(os.path.join(HERE, f['woff2']))]
+def main(out, extra=None, devant=False, seule=False):
+    """devant : les polices en plus passent AVANT celles de la forge (la nouvelle police s'ouvre en premier).
+    seule : la page ne contient QUE les polices en plus (page légère, à remettre à un client)."""
+    fonts = [] if (seule and extra) else [(f, HERE) for f in FORGE if os.path.exists(os.path.join(HERE, f['woff2']))]
     if extra:
         plus = [(f, os.path.dirname(os.path.abspath(extra))) for f in json.load(open(extra, encoding='utf-8'))]
         fonts = plus+fonts if devant else fonts+plus
@@ -55,9 +58,23 @@ def main(out, extra=None, devant=False):
     html = (tpl.replace('__FONT_FACES__', '\n'.join(faces))
                .replace('__FONTS_JSON__', json.dumps(list(data), ensure_ascii=False))
                .replace('__COUNT__', nombres.get(len(data), str(len(data)))))
+    if any(d['group'].startswith('Essais') for d in data):
+        html = html.replace("pour les comparer d'un coup d'œil.</p>",
+                            "pour les comparer d'un coup d'œil. Les « essais » sont des polices dessinées par d'autres modèles, "
+                            "à partir d'un brief fictif, pour éprouver la méthode : ce ne sont pas des polices finies.</p>")
+    if len(data) == 1:                                  # une seule police : pas de comparaison, titre à son nom
+        nom = data[0]['name']
+        html = (html.replace('Une polices variables · dessinées par le code', 'Police variable · dessinée par le code')
+                    .replace("<title>Banc d'essai des polices</title>", f"<title>{nom} — page d'essai</title>")
+                    .replace("<h1>Banc d'essai des polices</h1>", f"<h1>{nom}</h1>")
+                    .replace("Choisis une police, tape ton texte, bouge la graisse. Plus bas, la même phrase dans toutes les polices, pour les comparer d'un coup d'œil.",
+                             "Tape ton texte, bouge la graisse et la taille. Plus bas, toutes les graisses et le jeu de caractères.")
+                    .replace('<section class="card" aria-label="Toutes les polices côte à côte">',
+                             '<section class="card" aria-label="Toutes les polices côte à côte" hidden>')
+                    .replace('<div class="group"><span>Police</span>', '<div class="group" hidden><span>Police</span>'))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     open(out, 'w', encoding='utf-8').write(html)
-    print(f'{len(html)//1024} ko, {len(data)} polices -> {out}')
+    print(f"{len(html)//1024} ko, {len(data)} police{'s' if len(data) > 1 else ''} -> {out}")
 
 
 if __name__ == '__main__':

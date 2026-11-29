@@ -14,6 +14,20 @@ Une ligne de recette se lit ainsi : `g = G('n', 0x6E)` crée le glyphe (nom, cod
 trait : `g.stem(...)` un fût, `arch(g, ...)` une arche. Les noms courts sont des repères : `X` hauteur d'x, `CAP`,
 `ASC`, `DSC`, `ov` dépassement des rondes, `w` ou `W` épaisseur du trait (elle change avec la graisse).
 
+Certaines lettres sont dessinées dans une BOUCLE (`for name, uni in (('i', 0x69), ('dotlessi', 0x131)):`) : la même
+recette sert à plusieurs glyphes. `aide.py recette` le dit et montre la boucle. Pour n'en changer qu'une, ajoute un
+test sur son nom dans la boucle (`if name == 'i': …`) ou sors-la de la boucle avec sa propre ligne `G(...)`.
+
+Les LARGEURS des lettres sont des variables définies avant les recettes, par famille : cherche-les avec
+`aide.py recette <nom>.json o n` (section « dépend de »). Pinceau et calame : `Wo` (largeur du o, d'où partent c e),
+`Wa`, `Wn` (n h u), `Wc`, `Ws`… Sérif et sans : la contre-forme du o, `c_o` (le blanc intérieur ; les autres rondes en
+sont une part : `0.95*c_o`). Course : la fonction `wid('o')`, qui lit les proportions de `"base"` et le réglage
+`"width"`. Pour élargir une famille, change SA variable, par une formule linéaire de `w` — pas chaque lettre.
+
+Plume plate (calame) : le bec a une largeur et une épaisseur. `vx, vy` sont les demi-étendues d'un fût coupé (son bout
+finit à `± vy` de son nœud) ; `hx, hy` celles de l'empreinte du bec posé (`g.pose` : elle monte et descend de `hy`).
+Un nœud suivi d'une empreinte se place donc à `repère − hy`, pas à `repère − vy`.
+
 ## Le vocabulaire commun
 
 | Idée | Ce que c'est | Où |
@@ -53,17 +67,89 @@ VOISINE qui a déjà la forme voulue (un a à un étage est un o + un fût, comm
 Récris la recette avec les mêmes fonctions et les mêmes variables de largeur, garde la ligne `G('a', 0x61, ...)`.
 
 **Changer le point, la ponctuation, les accents.** Ils forment UNE famille : point du i et du j, `.` `:` `;` `!` `?`,
-tréma, et la virgule qui part du point. Change la fonction du point (`g.dot`, `point`, `nuqta`, `spot`…) une fois.
+tréma, et la virgule qui part du point. Change la fonction du point une fois, pour toute la famille. Elle s'appelle
+`g.dot(cx, cy, rayon)` (sans, sérif), `g.spot(cx, cy, largeur, hauteur)` (course), `point(g, x0, ybas)` (pinceau),
+`nuqta(g, cx, cy)` (calame) : `grep -n "dot(\|spot(\|point(\|nuqta(" <nom>_recettes.py` montre tous les appels.
 Un accent a la graisse du texte : mesure son épaisseur EN TRAVERS du trait, pas à l'horizontale.
+
+## Trois exemples écrits, vérifiés sur la base `sans` (à adapter aux noms de ta base)
+
+Un point en losange — une fonction, puis tous les appels du point la prennent. Le losange a le même HAUT que le point
+rond qu'il remplace (sinon alerte REPÈRE) et la même surface (demi-diagonale 0,62 × le diamètre) :
+
+```python
+def losange(g, cx, cy, rr):
+    g.poly([(cx-rr, cy), (cx, cy-rr), (cx+rr, cy), (cx, cy+rr)])          # sens anti-horaire
+g = G('i', 0x69); g.stem(w/2, 0, X); losange(g, w/2, ydot-0.12*dd, 0.62*dd)   # avant : g.dot(w/2, ydot, dd/2)
+```
+
+Un l à pied (il ne se confond plus avec I) — le pied est le crochet du t, déjà dessiné dans la base : mêmes variables
+`r` et `cyt`. Le côté droit devient un côté ouvert, d'où `sb=('S', 0.3)` :
+
+```python
+g = G('l', 0x6C, sb=('S', 0.3))
+g.stroke(g.sk().move(w/2, ASC).line(w/2, cyt).arc(w/2+r, cyt, r, r, 180, 322), w, c0='h')   # avant : g.stem(w/2, 0, ASC)
+```
+
+Un zéro barré (il ne se confond plus avec O) — un trait AJOUTÉ à une recette. Ses deux bouts sont déclarés cachés
+(`hide='01'`) : ils doivent tomber sur l'AXE de l'anneau à toutes les graisses, donc on les calcule depuis les rayons
+de l'anneau (0,6² + 0,8² = 1 : le point est sur l'ellipse), jamais « à l'œil » :
+
+```python
+g = fig('zero', 0x30, ('R', 'R'), W0/2); g.ring(W0/2, cyC, (W0-W)/2, ryC, W, sqc)
+rx0 = (W0-W)/2
+g.seg((W0/2-0.60*rx0, cyC-0.80*ryC), (W0/2+0.60*rx0, cyC+0.80*ryC), 0.7*W, hide='01')
+```
+
+Premier essai de ce zéro, avec des bouts posés à l'œil à l'intérieur de l'anneau : deux alertes (BOUT CACHÉ, MORCEAUX),
+parce qu'en maigre la barre ne touchait plus l'anneau. C'est le cas d'école : une cote posée à l'œil marche à UNE
+graisse ; une cote calculée depuis la géométrie voisine marche à toutes.
+
+## Ajouter un signe qui manque
+
+Les bases ont le même jeu de 137 caractères (latin de base, français, chiffres, ponctuation). Il n'a pas `&`, `@`, `%`,
+`#`, `×`. Si le projet en a besoin (un nom « Mie & Croûte », des prix en %), `faire.py` le dit dès que le texte est dans
+`"mots"`. Un signe se dessine comme une lettre : une ligne qui le crée, puis ses traits. Exemple vérifié, le signe × :
+
+```python
+cx_ = 0.30*X; hx_ = 0.26*X; my_ = 0.46*CAP                    # un carré posé à mi-hauteur des capitales
+g = pun('multiply', 0xD7, (0.7, 0.7))                         # nom du glyphe, code Unicode, approche (gauche, droite)
+g.seg((cx_-hx_, my_-hx_), (cx_+hx_, my_+hx_), w); g.seg((cx_-hx_, my_+hx_), (cx_+hx_, my_-hx_), w)
+```
+
+Une esperluette est un vrai dessin (une boucle, un croisement, une queue) : commence par sa forme la plus simple pour
+ton outil, regarde-la aux graisses extrêmes (`peek.py … "ampersand"`), et si tu n'arrives pas à une forme propre en
+quelques essais, ne livre pas un signe bancal : dis dans le compte rendu que le « & » manque et que le nom s'écrit
+« et » en attendant. Un signe absent déclaré vaut mieux qu'un pavé noir découvert par le client.
+
+## Deux détails d'outillage
+
+- `g.dot(cx, cy, rayon)` (un disque) et `g.poly([...])` (un polygone) existent dans toutes les bases, même celles qui ont
+  leur propre fonction de point : ce sont les formes les plus simples pour un point rond ou anguleux.
+- `g.cale(trace, repère)` appelle ta fonction `trace(dy)` plusieurs fois et ne garde que le dernier tracé : tout ce que
+  `trace` pose (y compris un `g.dot` au bout d'une courbe) est donc refait à chaque appel, sans doublon. Une recette
+  écrite en `lambda` se transforme en fonction (`def trace(dy): …`) dès qu'elle doit poser deux choses.
 
 ## Après chaque modification
 
 ```
-python3 peek.py <nom>.json /tmp/v.png "a n o"                 # toutes les graisses du style
-python3 peek.py <nom>.json /tmp/v.png "a n o" 54,122 0.5      # deux ÉPAISSEURS DE FÛT (les valeurs de "weights",
-                                                                # pas 300 ou 700), en grand ; --raw montre les traits
-python3 check.py <nom>.json | tail                              # les alertes
+python3 peek.py <nom>.json out_<nom>/v.png "a n o"               # toutes les graisses du style
+python3 peek.py <nom>.json out_<nom>/v.png "Il1 0O" 54,122 0.5   # noms de glyphes OU caractères ; deux ÉPAISSEURS DE
+                                                                 # FÛT (les valeurs de "weights", pas 300 ou 700), en
+                                                                 # grand ; --raw montre les traits
+python3 peek.py <nom>.json out_<nom>/v.png "s" --mesure          # où la lettre commence et finit, à chaque graisse
+python3 check.py <nom>.json | tail                               # les alertes
 ```
+
+Écris tes images dans `out_<nom>/` (le dossier de sortie de la police), pas ailleurs.
 
 Une erreur Python (`NameError`, `TypeError`) nomme la ligne : une variable utilisée avant d'être définie, ou une
 fonction appelée avec le mauvais nombre d'arguments. Relis la recette d'une lettre voisine qui marche.
+
+Deux erreurs du moteur reviennent souvent et se lisent ainsi (la ligne fautive est dans la trace, juste au-dessus) :
+
+- « squelette anguleux : un trait courbe doit être lisse » — deux morceaux du squelette se rejoignent en faisant un
+  angle. Un angle voulu = deux traits ; sinon, fais partir le morceau suivant dans la direction où finit le précédent.
+- « coupe sur repère : le trait doit finir par un segment droit » — tu coupes à la verticale ou à l'horizontale
+  (`c0='v'`, `c1='h'`) un trait qui finit en courbe. Ajoute un court segment droit, tangent à la fin de l'arc
+  (`.line(x, y)` dans la direction de sortie), et coupe ce segment.

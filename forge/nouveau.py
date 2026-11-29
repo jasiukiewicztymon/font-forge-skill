@@ -11,23 +11,39 @@ Ce que la commande crée, dans le dossier de la forge :
     <nom>.json            le style : repères, graisses, réglages (voir `python3 aide.py reglages <nom>.json`)
     <nom>_recettes.py     une copie privée des recettes de la base : c'est ce fichier-là qu'on modifie, jamais la base
 """
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # marche aussi avec python3 -I (mode isolé)
 import json, os, re, shutil, sys, unicodedata
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 
 BASES = {
     'sans': dict(style='sans.json', outil='plume ronde, trait constant',
-                 pour="linéale géométrique : interface, texte court, titres sobres ; graisse 100-700 et pente 0-12°"),
+                 pour="linéale géométrique : interface, texte court, titres sobres ; graisse 100-700 et pente 0-12°",
+                 ecarts="la forme des bouts de traits (coupes droites, en biais, arrondies) ; la rondeur des panses (squareness) ; "
+                        "des lettres repensées (a à un étage, g, t, y, pied du l, R, Q, chiffres) ; la forme des points"),
     'serif': dict(style='faste.json', outil='plume à deux largeurs (plein et délié), empattements, gouttes',
-                  pour="sérif à fort contraste : titres, couvertures, luxe, édition ; graisse 300-800"),
+                  pour="sérif à fort contraste : titres, couvertures, luxe, édition ; graisse 300-800",
+                  ecarts="le contraste (hair0, hair_k : bas = didone, haut = garalde) ; la forme des empattements (fins et plats, "
+                         "à congé, en biseau) ; l'axe des rondes (stress) ; gouttes ou terminaisons coupées ; l'œil du e, la queue du Q, du R"),
     'course': dict(style='sillage-texte.json', outil='plume ronde, ronds carrés, bras à plat, coupes en biais',
-                   pour="linéale technique pour le texte courant : sport, industrie, tech, signalétique ; graisse 300-700"),
+                   pour="linéale technique pour le texte courant : sport, industrie, tech, signalétique ; graisse 300-700",
+                   ecarts="l'angle et le sens des coupes (cut_angle) ; les ronds plus ou moins carrés (roundness) ; l'entaille des "
+                          "jonctions (joint) ; des lettres repensées (a, g, t, y, pied du l, 1, 4, 7) ; la forme des points"),
     'course-titre': dict(style='sillage-titre.json', outil='la même, plus large et plus carrée, avec une pente',
-                         pour="titrage large et dynamique : affiches, sport, événement ; graisse 400-800, pente 0-12°"),
+                         pour="titrage large et dynamique : affiches, sport, événement ; graisse 400-800, pente 0-12°",
+                         ecarts="les mêmes que « course », plus : la largeur (width), des capitales à pans coupés, des barres "
+                                "décalées ou interrompues (A, E, F, H), des chiffres de dossard"),
     'pinceau': dict(style='encre.json', outil='pinceau à largeur maximale : fûts pleins, barres légères qui montent',
-                    pour="geste d'écriture, contraste doux, chaleur : marque, restauration, culture ; graisse 300-700"),
+                    pour="geste d'écriture, contraste doux, chaleur : marque, restauration, culture ; graisse 300-700",
+                    ecarts="la montée des barres (rise) et leur épaisseur (h_ratio) ; le biais des têtes (head) ; la cambrure des "
+                           "diagonales (diag_bow) ; la forme des points (carré posé, goutte, trait court) ; les crochets de f g j t ; "
+                           "des panses plus ouvertes ou plus fermées"),
     'calame': dict(style='roseau.json', outil='bec plat tenu à angle fixe : pleins et déliés donnés par le geste',
-                   pour="calligraphie à la plume plate : identité, titres, édition ; graisse 300-700"),
+                   pour="calligraphie à la plume plate : identité, titres, édition ; graisse 300-700",
+                   ecarts="l'angle du bec (nib_angle : 30° = humanistique, 45° = italique, 58° = calame) et son épaisseur (nib_flat) ; "
+                          "les attaques et les sorties des fûts ; la longueur des liaisons sur la ligne ; la profondeur des cuvettes ; "
+                          "la forme du point ; des capitales qui portent le même geste que les minuscules"),
 }
 A_RETIRER = ('reference', 'reference_ttf', 'reference_ecarts', 'brief')
 
@@ -42,7 +58,8 @@ def lister():
     print('Bases disponibles :\n')
     for k, b in BASES.items():
         P = json.load(open(os.path.join(ICI, b['style']), encoding='utf-8'))
-        print(f"  {k:13s} outil : {b['outil']}\n  {'':13s} pour  : {b['pour']}\n  {'':13s} recettes : {P.get('recipes', 'glyphs')}.py\n")
+        print(f"  {k:13s} outil : {b['outil']}\n  {'':13s} pour  : {b['pour']}\n  {'':13s} police de la forge faite avec : {P.get('family', '?')}"
+              f"\n  {'':13s} recettes : {P.get('recipes', 'glyphs')}.py\n")
 
 
 def creer(base, nom):
@@ -53,20 +70,33 @@ def creer(base, nom):
     dst = os.path.join(ICI, s+'.json'); mod = s.replace('-', '_')+'_recettes'
     if os.path.exists(dst): sys.exit(f"{s}.json existe déjà : choisis un autre nom, ou modifie ce style")
     P = json.load(open(os.path.join(ICI, BASES[base]['style']), encoding='utf-8'))
-    src_mod = P.get('recipes', 'glyphs')
+    src_mod = P.get('recipes', 'glyphs'); deja = P.get('brief', ''); famille = P.get('family', base)
     for k in A_RETIRER: P.pop(k, None)
     Q = dict(family=nom, brief='À ÉCRIRE : le projet, le public, l\'usage, les 3 à 5 signatures de la police.',
+             usage='À CHOISIR : texte ou titrage',
+             mots=['À ÉCRIRE : le nom du projet tel qu\'il s\'écrira', 'À ÉCRIRE : un titre ou une ligne type du projet'],
              base_de=base, recipes=mod)
-    Q.update({k: v for k, v in P.items() if k not in ('family', 'recipes')})
+    Q.update({k: v for k, v in P.items() if k not in ('family', 'recipes', 'usage', 'mots', 'nom_demande')})
     shutil.copyfile(os.path.join(ICI, src_mod+'.py'), os.path.join(ICI, mod+'.py'))
     json.dump(Q, open(dst, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     print(f"""Créé : {s}.json (style) et {mod}.py (recettes, copie de {src_mod}.py)
 
+Ce que la base est DÉJÀ (la police « {famille} » de la forge) :
+  {deja[:420] or BASES[base]['pour']}
+Ta police ne doit pas être celle-là. Si ton brief ressemble à cette description, cherche d'abord ce qui l'en distingue.
+Là où une police faite sur cette base peut s'écarter :
+  {BASES[base]['ecarts']}
+
+Le nom « {nom} » : un mot à toi. Pas celui d'une marque ni d'une police existante, et pas celui du client ou du projet
+(son nom est sa marque : c'est à lui de décider de le donner à une police). Si le nom ne convient pas, supprime les deux
+fichiers et recommence avec un autre.
+
 Étapes suivantes :
-  1. python3 aide.py reglages {s}.json       ce que chaque réglage change, et dans quelle plage
-  2. écris le brief et les signatures dans {s}.json ("brief"), puis change les réglages
+  1. dans {s}.json : écris le "brief" (projet, public, usage, 3 à 5 signatures), choisis "usage" : "texte" ou "titrage",
+     et mets dans "mots" ce que la police devra écrire (le nom du projet, un titre type) : faire.py vérifie qu'elle le peut
+  2. python3 aide.py reglages {s}.json       ce que chaque réglage change, et dans quelle plage
   3. python3 aide.py recette {s}.json n       lire la recette d'une lettre avant de la modifier dans {mod}.py
-  4. python3 faire.py {s}.json                contrôle + construction + épreuve + page d'essai, en une commande
+  4. python3 faire.py {s}.json                style + contrôles + identité + construction + épreuves + page d'essai
 """)
 
 

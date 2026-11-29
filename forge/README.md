@@ -6,7 +6,7 @@
     python3 aide.py                            # les guides et les commandes
     python3 nouveau.py                         # les bases (un outil d'écriture + un alphabet complet qui passe les contrôles)
     python3 nouveau.py pinceau "Ma Police"     # crée ma-police.json et ma_police_recettes.py
-    python3 faire.py ma-police.json            # contrôle + identité + construction + épreuve + page d'essai
+    python3 faire.py ma-police.json            # style + contrôles + identité + construction + épreuves + page d'essai
 
 On ne repart jamais d'une page blanche : on choisit une base par son OUTIL, on décide 3 à 5 signatures, on règle le
 style, on dessine les signatures dans la copie des recettes, on contrôle, on regarde. Les guides (`guides/01` à `09`)
@@ -441,6 +441,51 @@ qui dépasse le croisement de deux tangentes presque parallèles), jambes du M m
 
 Résultats : Roseau, 5 masters, écart ≤ 2,4 u, graisse maximale 88 u de fût (au-delà le y se bouche) ; Encre, 5 masters,
 écart ≤ 0,4 u, graisse maximale 148 u de fût mesurée sur la v5 (la police s'arrête à 122). Page d'essai commune : `mk_duo.py`.
+
+## Essais par d'autres modèles : ce que cinq polices fictives ont appris
+
+La forge a été confiée, avec ses trois skills et rien d'autre, à cinq agents de trois tailles de modèle, chacun avec un
+brief fictif (une appli de randonnée, une maison d'édition « comme une garalde », une boulangerie, un festival, une
+librairie-café). Les cinq ont rendu une police qui passait les contrôles. Leurs journaux ont montré ce qui manquait :
+
+- **L'identité se contournait par un réglage.** Deux polices sur cinq n'avaient que 2 lettres redessinées : tout le
+  reste était la base, élargie ou arrondie. `faire.py` mesure maintenant le DESSIN à part : la police est comparée à ce
+  que les recettes de la base donnent avec les mêmes réglages, et il faut au moins 12 lettres ou chiffres redessinés.
+- **Un caractère absent passait.** La base sérif n'avait pas de °, la base sans ni °, ni ·, ni “ ” : l'épreuve montrait
+  un pavé noir et aucun contrôle ne le voyait. Les six bases ont maintenant le même jeu de 137 caractères, le contrôle
+  `JEU` lève une alerte dès qu'il en manque un, et l'épreuve le dit en toutes lettres.
+- **Un signe cassé passerait aussi.** Contrôle `FORME` : chaque lettre a le nombre de morceaux et de contre-formes
+  fermées que sa forme exige (un o bouché, un point soudé à son fût, un trait qui déborde). Une forme voulue (pochoir,
+  barre interrompue) se déclare : `"formes_voulues": {"A": "barre interrompue"}`.
+- **Une police « livrable » ne savait pas écrire le nom de son projet.** « Mie & Croûte » : le jeu commun n'a pas de &,
+  et rien ne le disait. Le style porte maintenant `"mots"` (le nom du projet tel qu'il s'écrira, un titre type) :
+  `faire.py` refuse LIVRABLE si un de leurs caractères manque, et les met en tête de l'épreuve. Le jeu commun n'a
+  toujours ni & ni @ % # × : c'est le prochain chantier des bases.
+- **Le nom du client donné à la police** (« Volt », « Cairn »). `nouveau.py` le rappelle au moment où le nom se choisit,
+  et `faire.py` s'arrête si le nom de la police est un des mots du projet (sauf `"nom_demande": true`).
+- **`"usage"`** (`texte` ou `titrage`) se décide dans le style. « texte » active `CONFUSION` : l, I, 1 se distinguent
+  par leur silhouette (ce qui dépasse du fût en tête et au pied), 0 et O par la largeur ou une barre.
+- **`POINT`** : le point final n'est jamais plus fin que le fût.
+- **Chiffres tabulaires** (`"tabular_figures": true`, contrôle `CHIFFRES`) : même chasse pour les dix chiffres, aucun
+  crénage entre chiffres et ponctuation. Une heure ou une altitude qui change ne fait plus bouger la ligne.
+- **`check.py --limite`** prenait plus de deux minutes (tous les contrôles à chaque pas) : il ne teste plus que ce qui
+  cède (contre-formes, ouvertures, forme) sur le master droit, et répond en quelques secondes.
+- **`faire.py`** vérifie d'abord le style (une `default_wght` absente de `weights` donnait une erreur obscure de
+  fontmake), tire deux épreuves (grand corps, avec les lignes penchées si la police a une pente ; petit corps à
+  l'échelle 1) et une page d'essai avec la police seule (`--comparer` y ajoute celles de la forge).
+- **`peek.py`** accepte des caractères (« Il1 0O »), dit où il a écrit, et `--mesure` donne les bords en chiffres.
+- **`aide.py recette`** montre les lettres dessinées dans une boucle ; **`nouveau.py`** dit ce que la base est déjà et
+  où une police peut s'en écarter.
+- **Guides** : gabarit de brief (02), plages = conseils et non limites, signature limitée à une casse (03), trois
+  exemples écrits et vérifiés — point en losange, l à pied, zéro barré —, largeurs par famille, `vx/vy/hx/hy` (04),
+  seuil de FIDÉLITÉ et calage (06), pente droite par défaut (07).
+
+Une deuxième série a repris, avec la forge corrigée, les trois cas les plus faibles de la première (mêmes modèles) :
+13, 14 et 17 lettres redessinées au lieu de 2, 9 et 2, aucun contrôle en alerte, trois à neuf minutes par police. Elle
+a montré à son tour ce qui manquait (le « & », le nom du client), corrigé ci-dessus.
+
+Ce que ces essais ne disent pas : ils jugent si la démarche tient debout et si les contrôles attrapent les défauts, pas
+si la police est belle. Ce jugement-là reste celui de la personne qui la commande.
 
 ## Sources lues
 

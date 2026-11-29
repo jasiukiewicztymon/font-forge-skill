@@ -34,13 +34,40 @@ Chaque test répond à une erreur réellement rencontrée en dessinant cette fam
   ÉQUILIBRE    0 6 8 9 O o : le sommet et le point bas sont sur le même axe (la lettre ne « tombe » pas).
   RÉFÉRENCE    si le style nomme une police de référence ("reference_ttf"), chaque lettre en a la structure :
                mêmes traits traversés, aux mêmes endroits, à plume égale et sans les ornements (voir analyse.py).
+  JEU          la police a tous les caractères du jeu commun de la forge (latin de base, français, ponctuation,
+               chiffres) : un caractère absent s'affiche comme un pavé noir chez celui qui l'utilise.
+  FORME        chaque lettre a le nombre de morceaux d'encre et de contre-formes fermées qu'on attend d'elle (un o a un
+               trou, un B deux, un n aucun, un i deux morceaux) : un signe devenu un pavé noir, une contre-forme
+               bouchée, un trait décollé ne passent pas, même si la lettre est « la même à toutes les graisses ».
+  POINT        le point n'est jamais plus fin que le fût (au moins 0,9 fût de large).
+  CONFUSION    (styles qui déclarent "usage": "texte") l, I et 1 ont trois dessins distincts, 0 et O aussi.
+  CHIFFRES     (styles qui déclarent "tabular_figures": true) les dix chiffres ont la même chasse et ne sont pas crénés.
 """
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # marche aussi avec python3 -I (mode isolé)
 import json, math, os, sys
 from style import charger
 import pathops
 from fontTools.pens.recordingPen import RecordingPen
 from pen import flat, area, dist, sub, add, mul, unit, dot
 import build as B
+
+
+# FORME : (morceaux possibles, contre-formes fermées possibles) pour les glyphes dont la forme ne se
+# discute pas. g, 0, 4, Q et € admettent plusieurs dessins (g à deux étages, zéro barré ou pointé, 4 ouvert...).
+un, zero_ = {1}, {0}
+FORME = {n: (un, {1}) for n in 'A D O P R a b d e o p q six nine degree OE'.split()}
+FORME.update({n: (un, {2}) for n in 'B eight oe'.split()})
+FORME.update({n: (un, zero_) for n in ('C E F G H I J K L M N S T U V W X Y Z c f h k l m n r s t u v w x y z dotlessi one two '
+                                       'three five seven period comma hyphen endash emdash slash plus parenleft parenright '
+                                       'quotesingle quoteleft quoteright periodcentered').split()})
+FORME.update({n: ({2}, zero_) for n in 'i j colon semicolon exclam question dieresis quotedbl quotedblleft quotedblright equal guillemotleft guillemotright'.split()})
+FORME.update({'g': (un, {1, 2}), 'zero': ({1, 2}, {1, 2}), 'four': (un, {0, 1}), 'Q': (un, {1, 2}), 'Euro': (un, {0, 1, 2})})
+
+
+# JEU : les caractères que toute police de la forge doit avoir (ceux des six bases).
+JEU = ('!"\'()+,-./0123456789:;=?ABCDEFGHIJKLMNOPQRSTUVWXYZ`abcdefghijklmnopqrstuvwxyz¨«°´·¸»ÀÁÂÄÇÈÉÊËÌÍÎÏÓÔÖÙÚÛÜ'
+       'àáâäçèéêëìíîïóôöùúûüÿıŒœŸˆ–—‘’“”€')
 
 
 def interp_cs(a, b, t):
@@ -109,6 +136,14 @@ def run(P, verbose=True):
     wgs = sorted({m['wght'] for m in ms}); sls = sorted({m['slant'] for m in ms})
     rawcs = {m['name']: {n: B.contours_of(g, topo) for n, g in raw[m['name']][1].items()} for m in ms}
     names = list(rawcs[ms[0]['name']])
+
+    # ---------------- JEU (aucun caractère du jeu commun ne manque)
+    a_ = {u for d in fins[ms[0]['name']].values() for u in d['uni']}
+    absents = [ch for ch in JEU if ord(ch) not in a_ and ch not in P.get('jeu_absent', '')]
+    if absents:
+        alerts.append(('JEU', '.notdef', '', 'caractères absents : ' + ' '.join(absents) + " — ils s'afficheront comme un pavé noir. "
+                       "Dessine-les (la recette d'un signe voisin sert de modèle), ou une base de la forge les a : "
+                       "python3 aide.py recette <base>.json <glyphe>"))
 
     # ---------------- STRUCTURE
     ref = rawcs[ms[0]['name']]
@@ -230,6 +265,10 @@ def run(P, verbose=True):
         for n in names:
             outs, holes = union(at(w, s, n))
             key = (len(outs), len(holes))
+            if s == 0 and n in FORME and n not in P.get('formes_voulues', {}) and (key[0] not in FORME[n][0] or key[1] not in FORME[n][1]):
+                dit = lambda e: ' ou '.join(str(v) for v in sorted(e))
+                alerts.append(('FORME', n, f'{w}', f'{key[0]} morceau(x) d\'encre et {key[1]} contre-forme(s) fermée(s) ; on attend '
+                               f'{dit(FORME[n][0])} morceau(x) et {dit(FORME[n][1])} contre-forme(s) : un trou bouché, un trait décollé ou un signe cassé (si c\'est voulu — pochoir, barre interrompue — déclare-le dans le style : "formes_voulues": {{"' + n + '": "la raison"}})'))
             if n not in base: base[n] = (key, w, s)
             elif key != base[n][0]:
                 alerts.append(('MORCEAUX', n, f'{w}/{-s:g}', f'{key[0]} morceaux, {key[1]} trous (au lieu de {base[n][0][0]}, {base[n][0][1]})'))
@@ -308,6 +347,41 @@ def run(P, verbose=True):
                 if ref > 0 and v < 0.85*ref:
                     alerts.append(('FÛT', n, f'{w}', f'fût de {v:.0f} u au milieu de la descendante (celui de b, d : {ref:.0f} u) : il s\'effile'))
 
+    # ---------------- POINT (le point n'est jamais plus fin que le fût) et CONFUSION (police de texte : l, I, 1 ; 0, O)
+    def _polys(w, s, n): return [flat(c_, 10) for c_ in at(w, s, n)]
+    def _larg(w, s, n):
+        xs_ = [p[0] for q in _polys(w, s, n) for p in q]
+        return max(xs_)-min(xs_) if xs_ else 0.0
+    for w, s in samples:
+        if s != 0: continue
+        if 'l' in names and 'period' in names:
+            fut = max((b_-a_ for a_, b_ in A_.runs(_polys(w, s, 'l'), P['xh']/2.0, 1)), default=0.0); pt = _larg(w, s, 'period')
+            if fut > 0 and pt < 0.9*fut:
+                alerts.append(('POINT', 'period', f'{w}', f'point large de {pt:.0f} u pour un fût de {fut:.0f} u : le point est plus fin que le fût'))
+        if P.get('usage') == 'texte' and all(n in names for n in ('l', 'I', 'one', 'O', 'zero')):
+            # silhouette d'un fût : ce qui dépasse du fût, à gauche et à droite, en tête et au pied (en épaisseurs de fût).
+            # Deux lettres se confondent si aucun de ces quatre débords ne les sépare d'au moins un quart de fût.
+            def _debords(n):
+                polys = _polys(w, s, n); ys_ = [p[1] for q in polys for p in q]; y0_, y1_ = min(ys_), max(ys_); H_ = y1_-y0_
+                mil = max(A_.runs(polys, y0_+0.5*H_, 1), key=lambda r_: r_[1]-r_[0], default=None)
+                if not mil: return None
+                ft = max(mil[1]-mil[0], 1.0); out_ = []
+                for za, zb in ((0.66, 0.99), (0.01, 0.14)):          # la tête : tout le tiers haut (le drapeau du 1 descend)
+                    rs = [r_ for k_ in range(9) for r_ in A_.runs(polys, y0_+(za+(zb-za)*k_/8.0)*H_, 1)]
+                    out_ += [(mil[0]-min(r_[0] for r_ in rs))/ft, (max(r_[1] for r_ in rs)-mil[1])/ft] if rs else [0.0, 0.0]
+                return out_
+            sil = {n: _debords(n) for n in ('l', 'I', 'one')}
+            proche = lambda a_, b_: sil[a_] and sil[b_] and max(abs(x_-y_) for x_, y_ in zip(sil[a_], sil[b_])) < 0.25
+            if proche('l', 'I'):
+                alerts.append(('CONFUSION', 'l', f'{w}', 'l et I ont la même silhouette (même tête, même pied) : donne un pied ou une tête au l, ou des empattements au I'))
+            for autre in ('l', 'I'):
+                if proche('one', autre):
+                    alerts.append(('CONFUSION', 'one', f'{w}', f'le 1 a la silhouette du {autre} : donne-lui un drapeau net (et, si le I a des empattements, pas de pied au 1)')); break
+            wo, w0 = _larg(w, s, 'O'), _larg(w, s, 'zero')
+            ko = len(union(at(w, s, 'zero'))[1])+len(union(at(w, s, 'zero'))[0])
+            if w0 > 0.93*wo and ko <= 2:
+                alerts.append(('CONFUSION', 'zero', f'{w}', f'0 et O ont presque la même largeur ({w0:.0f} et {wo:.0f} u) : un zéro plus étroit, barré ou pointé'))
+
     # ---------------- CONTACT et APPROCHE (masters droits : la pente ne change pas les distances rang par rang)
     import numpy as np
     kf = P.get('kern_floor', 0.0); gaps_nn = []
@@ -315,6 +389,14 @@ def run(P, verbose=True):
         if m['slant'] != 0: continue
         fin = fins[m['name']]; kern = kerns[m['wght']]
         names_ = [n for n, d in fin.items() if d['cs'] and d['case'] != 'mark']
+        if P.get('tabular_figures'):                                            # CHIFFRES : même chasse, aucun crénage
+            lw = {n: fin[n]['width'] for n in B.CHIFFRES if n in fin}
+            if len(set(lw.values())) > 1:
+                alerts.append(('CHIFFRES', 'zero', f"{m['wght']}", 'chiffres tabulaires demandés mais chasses inégales : ' + ', '.join(f'{n} {v}' for n, v in lw.items())))
+            kr = [(a_, b_) for a_, b_ in kern if (a_ in B.CHIFFRES or b_ in B.CHIFFRES)
+                  and fin[a_]['case'] in ('fig', 'punct') and fin[b_]['case'] in ('fig', 'punct')]
+            if kr:
+                alerts.append(('CHIFFRES', 'zero', f"{m['wght']}", f'chiffres tabulaires demandés mais un chiffre est créné avec un chiffre ou une ponctuation ({kr[0][0]} {kr[0][1]})'))
         prof = {n: B.profile(fin[n]['cs']) for n in names_}
         Rg = np.stack([fin[n]['width']-prof[n][1] for n in names_]); Lf = np.stack([prof[n][0] for n in names_])
         thr = 0.75*kf*m['w'] if kf else 2.0
@@ -402,27 +484,65 @@ def run(P, verbose=True):
     return alerts, fid
 
 
-def max_stroke(P, step=2, upto=60):
-    """Graisse maximale que CE dessin supporte : on épaissit le master le plus gras jusqu'à la première alerte
-    de contre-forme (ou jusqu'à ce qu'une lettre devienne impossible à tracer)."""
-    wmax = max(P['weights'].values()); kmax = max(P['weights'], key=lambda k: P['weights'][k])
-    last = None
-    for w in range(int(wmax)-10, int(wmax)+upto, step):
-        Q = json.loads(json.dumps(P)); Q['weights'][kmax] = w
-        try:
-            al, _ = run(Q, verbose=False)
-        except ValueError as e:
-            return last, w, f'tracé impossible ({e})'
-        hard = [a for a in al if a[0] in ('CONTRE-FORME', 'MORCEAUX', 'BOUT CACHÉ')]
-        if hard: return last, w, f'{hard[0][0]} {hard[0][1]} : {hard[0][3]}'
-        last = w
-    return last, None, ''
+def cede(P, w):
+    """Ce qui cède en premier si le fût du master le plus gras vaut w, sur le master droit seul (contre-forme trop
+    petite, fente, ouverture, forme inattendue, tracé impossible). None si tout tient. Rapide : une graisse, sans
+    interpolation ni crénage."""
+    try:
+        C, gl = B.raw_master(P, w, 0.0)
+    except Exception as e:
+        return f'tracé impossible ({type(e).__name__} : {e})'
+    hole_min = P.get('hole_min', 0.0); ap_min = P.get('aperture_min', 0.22)
+    OUV = getattr(B.recipes(P), 'OUVERTURES', {})
+    import analyse as A
+    for n, g in gl.items():
+        cs = B.contours_of(g, {})
+        if not cs: continue
+        outs, holes = union(cs)
+        if n in FORME and n not in P.get('formes_voulues', {}) and (len(outs) not in FORME[n][0] or len(holes) not in FORME[n][1]):
+            return f'FORME {n} : {len(outs)} morceau(x), {len(holes)} contre-forme(s) fermée(s)'
+        ww = w*(P.get('cap_ratio', 1.08) if g.case in ('uc', 'fig') else 1.0)
+        for h in holes:
+            if abs(area(h)) < (0.55*ww)**2: return f'CONTRE-FORME {n} : trou de {abs(area(h)):.0f} u² pour un trait de {ww:.0f} u'
+            if hole_min:
+                hx = [p[0] for p in h]; hy = [p[1] for p in h]; th = abs(area(h))/max(max(hx)-min(hx), max(hy)-min(hy))
+                if th < hole_min*ww: return f'CONTRE-FORME {n} : trou épais de {th:.0f} u seulement pour un trait de {ww:.0f} u'
+        if n in OUV:
+            polys = [flat(c_, 10) for c_ in cs]; xs_ = [p[0] for q in polys for p in q]; x0_, x1_ = min(xs_), max(xs_)
+            for side in OUV[n]:
+                col = A.runs(polys, x0_+{'g': 0.12, 'd': 0.88, 'm': 0.5}[side]*(x1_-x0_), 0)
+                gaps = [b_[0]-a_[1] for a_, b_ in zip(col, col[1:])]
+                if gaps and min(gaps) < ap_min*ww: return f'CONTRE-FORME {n} : ouverture de {min(gaps):.0f} u pour un trait de {ww:.0f} u'
+    for k, v in getattr(C, 'apertures', {}).items():
+        if v < ap_min*C.w: return f'CONTRE-FORME {k} : ouverture de {v:.0f} u pour un trait de {C.w:.0f} u'
+    return None
+
+
+def max_stroke(P, pas=6, upto=72):
+    """Graisse maximale que CE dessin supporte : on épaissit le fût le plus gras jusqu'à ce qu'une contre-forme cède.
+    Recherche à grands pas puis à pas de 2, sur le master droit seul : une trentaine de secondes."""
+    wmax = int(max(P['weights'].values()))
+    if cede(P, wmax):                                   # le gras actuel cède déjà : on redescend
+        w = wmax
+        while w > wmax-60 and cede(P, w): w -= 2
+        return w, w+2, cede(P, w+2)
+    bon = wmax; mauvais = None
+    for w in range(wmax+pas, wmax+upto+1, pas):
+        if cede(P, w): mauvais = w; break
+        bon = w
+    if mauvais is None: return bon, None, ''
+    for w in range(bon+2, mauvais, 2):
+        if cede(P, w): mauvais = w; break
+        bon = w
+    return bon, mauvais, cede(P, mauvais)
 
 
 if __name__ == '__main__':
     P = charger(sys.argv[1])
+    if '--limite' in sys.argv:                          # mesure seule, rapide (sans relancer tous les contrôles)
+        ok, fail, why = max_stroke(P); gras = max(P['weights'].values())
+        print(f"graisse maximale de ce dessin : fût de {ok} u" + (f" (à {fail} u : {why})" if fail else ' au moins (rien ne cède dans la plage essayée)'))
+        print(f"le plus gras du style est à {gras:g} u : " + ('au-dessus de la limite, à baisser' if gras > ok else f'il reste {ok-gras:g} u de marge'))
+        sys.exit(0)
     alerts, _ = run(P)
-    if '--limite' in sys.argv:
-        ok, fail, why = max_stroke(P)
-        print(f"graisse maximale de ce dessin : trait de {ok} u" + (f" (à {fail} : {why})" if fail else ''))
     sys.exit(1 if alerts else 0)

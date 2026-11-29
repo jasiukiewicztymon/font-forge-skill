@@ -12,7 +12,8 @@ Elle sort une police variable (`.ttf`, `.woff2`), une épreuve et une page d'ess
 
 Ce skill marche avec n'importe quel modèle parce que le travail est découpé en étapes vérifiables : on ne part jamais
 d'une page blanche (six bases complètes qui passent tous les contrôles), une seule commande dit si la police est
-livrable, et chaque alerte nomme la lettre, la graisse et le défaut.
+livrable, et chaque alerte nomme la lettre, la graisse et le défaut. Il a été essayé sur cinq briefs fictifs avec trois
+tailles de modèle ; ce qui a gêné dans ces essais est corrigé dans les guides.
 
 ## 0. Récupérer la forge (une fois par session)
 
@@ -29,7 +30,8 @@ python3 aide.py                        # les guides et les commandes
 
 - Clone refusé (dépôt privé) : si la session a un outil pour attacher un dépôt GitHub, attache
   `jasiukiewicztymon/font-forge-skill` puis clone. Sinon demande à la personne de joindre `forge.zip`, et décompresse-le.
-- Travaille toujours DANS le dossier `forge/` : ses modules s'importent entre eux.
+- Travaille toujours DANS le dossier `forge/` : ses modules s'importent entre eux. Tout ce que tu produis (aperçus,
+  épreuves, police) va dans `out_<nom>/`, à l'intérieur de la forge : pas de fichiers ailleurs.
 - Pour une nouvelle police, tu ne modifies que deux fichiers : `<nom>.json` et `<nom>_recettes.py`. Les autres fichiers
   sont le moteur et les bases ; les modifier pour faire passer ta police casserait les six polices existantes.
 
@@ -37,12 +39,12 @@ python3 aide.py                        # les guides et les commandes
 
 | # | Étape | Ce que tu fais | Sortie |
 |---|---|---|---|
-| 1 | Lire le brief | usage (texte, titres, les deux), ton, contraintes | 5 lignes |
-| 2 | Choisir l'outil | `python3 nouveau.py` puis `python3 nouveau.py <base> "Nom"` | `<nom>.json` + `<nom>_recettes.py` |
-| 3 | Décider les signatures | 3 à 5 règles de dessin qui font que la police n'est PAS la base ; les écrire dans `"brief"` | le brief rempli |
+| 1 | Lire le brief | usage (texte ou titrage), ton, contraintes | 5 lignes |
+| 2 | Choisir l'outil | `python3 nouveau.py` puis `python3 nouveau.py <base> "Nom"` ; lire ce que la commande dit de la base | `<nom>.json` + `<nom>_recettes.py` |
+| 3 | Décider les signatures | 3 à 5 règles de dessin qui font que la police n'est PAS la base ; les écrire dans `"brief"`, choisir `"usage"` (`"texte"` ou `"titrage"`) et remplir `"mots"` (le nom du projet tel qu'il s'écrira, un titre type) | le style rempli |
 | 4 | Régler le style | `python3 aide.py reglages <nom>.json` puis modifier le `.json` | proportions, graisses, caractère |
-| 5 | Dessiner les signatures | `python3 aide.py recette <nom>.json <glyphe>` puis modifier `<nom>_recettes.py` | les lettres changées |
-| 6 | Contrôler et regarder | `python3 faire.py <nom>.json` jusqu'à LIVRABLE, puis ouvrir `out_<nom>/epreuve.png` | police + épreuve + page |
+| 5 | Dessiner les signatures | `python3 aide.py recette <nom>.json <glyphe>` puis modifier `<nom>_recettes.py` | au moins 12 lettres ou chiffres redessinés |
+| 6 | Contrôler et regarder | `python3 faire.py <nom>.json` jusqu'à LIVRABLE, puis ouvrir `out_<nom>/epreuve.png` et `epreuve-petit.png` | police + épreuves + page |
 | 7 | Livrer | fichiers + compte rendu honnête | voir § 5 |
 
 Les bases (étape 2) se choisissent par l'OUTIL que le brief appelle :
@@ -59,13 +61,21 @@ Les bases (étape 2) se choisissent par l'OUTIL que le brief appelle :
 La boucle des étapes 5 et 6 : **une modification, un regard.**
 
 ```bash
-python3 aide.py recette <nom>.json a            # lire la recette avant d'y toucher
-python3 peek.py <nom>.json /tmp/a.png "a n o"   # 2 secondes : la lettre aux cinq graisses, sans construire
-python3 faire.py <nom>.json                     # contrôle + identité + construction + épreuve + page d'essai
+python3 aide.py recette <nom>.json a                 # lire la recette avant d'y toucher
+python3 peek.py <nom>.json out_<nom>/a.png "a n o"   # 2 secondes : les lettres aux cinq graisses, sans construire
+python3 peek.py <nom>.json out_<nom>/b.png "Il1 0O"  # des noms de glyphes (n, two, period) ou des caractères
+python3 check.py <nom>.json --limite                 # quelques secondes : la graisse maximale que le dessin supporte
+python3 faire.py <nom>.json                          # style + contrôles + identité + construction + épreuves + page
 ```
 
-`faire.py` finit par LIVRABLE ou PAS ENCORE LIVRABLE avec les raisons. Le contrôle IDENTITÉ refuse une police qui
-serait la base renommée : ce sont les signatures, dessinées dans les recettes, qui font la police.
+`faire.py` finit par LIVRABLE ou PAS ENCORE LIVRABLE avec les raisons. Il vérifie cinq choses : le STYLE (usage
+décidé, mots du projet donnés, graisse par défaut parmi les graisses), les CONTRÔLES de dessin et d'espacement,
+l'IDENTITÉ, la construction, et que la police sait ÉCRIRE les mots du projet (un caractère absent, un « & » par
+exemple, s'afficherait comme un pavé noir : voir guide 04, « Ajouter un signe »).
+L'identité a deux mesures : l'écart à la base (40 % des lettres), que de simples réglages atteignent, et le DESSIN —
+au moins 12 lettres ou chiffres dont la recette est redessinée. Changer une largeur, une hauteur d'x ou une rondeur
+déplace la base sans la redessiner : cela ne fait pas une police. Ce sont les signatures, dessinées dans les recettes,
+qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts touche dix lettres d'un coup.
 
 ## 2. Où trouver quoi
 
@@ -88,36 +98,51 @@ Lis le guide de l'étape où tu es, pas tous les guides d'avance.
 
 - **Propriété intellectuelle.** Aucun contour copié d'une police existante. Une police de référence prête sa charpente
   (comment ses lettres sont bâties), jamais ses contours, et son fichier doit être libre (OFL). Un logo n'est pas un
-  alphabet : on n'en reprend ni les lettres ni le nom. Le nom de la police est un mot à toi.
+  alphabet : on n'en reprend ni les lettres ni le nom.
+- **Le nom de la police est un mot à toi.** Pas celui d'une marque ni d'une police existante, et pas celui du client ou
+  du projet (la police de l'app « Cairn » ne s'appelle pas « Cairn ») : son nom est sa marque, c'est à lui de décider
+  de le donner à une police. S'il le demande, écris `"nom_demande": true` dans le style.
 - **Pas de cliché.** Pour une écriture ou une culture citée, on reprend l'outil et la logique du trait, jamais la
   silhouette des lettres d'origine.
 - **Choix ouverts.** Si plusieurs directions sont défendables et que la personne est là, montre 2 à 4 pistes sur
   quelques lettres avant de dessiner l'alphabet, et attends son choix (skill `design-options-first` s'il existe).
-- **Les six polices de la forge sont aussi les bases** (Arpent, Faste, Sillage, Encre, Roseau). Les retoucher change la
-  base : seulement sur demande explicite de leur auteur, et en relançant `check.py` sur tous les styles.
+- **Les six polices de la forge sont aussi les bases** (Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau).
+  Les retoucher change la base : seulement sur demande explicite de leur auteur, et en relançant `check.py` sur tous
+  les styles.
+- **Une base trop proche du brief.** Si le brief recoupe la raison d'être d'une base (« calligraphie arabe » sur
+  `calame`, « course automobile » sur `course`), ses signatures évidentes existent déjà : la police doit s'en distinguer
+  par autre chose. `nouveau.py` liste, pour chaque base, où une police peut s'écarter.
 
 ## 4. Sans personne pour répondre, ou avec un petit modèle
 
 - Prends la lecture la plus raisonnable du brief, écris-la en tête du compte rendu, et avance. Choisis toi-même la
   piste que tu aurais recommandée.
 - Suis les étapes dans l'ordre. Ne saute jamais `faire.py`. Une modification à la fois.
-- Commence par les signatures les plus simples à réaliser (réglages, point et ponctuation, terminaisons) ; garde les
-  changements de structure d'une lettre pour la fin.
+- Les réglages d'abord (proportions, graisses, rondeur), mais ils ne comptent pas comme signatures. Dessine ensuite les
+  signatures les plus simples : le point et la ponctuation (une fonction, toute la famille), puis une signature à fort
+  rendement — la fin des courbes ouvertes ou la tête des fûts, une dizaine de lettres d'un coup (tableau du guide 03) —,
+  puis les lettres repensées. Vise 15 à 20 lettres redessinées, capitales et chiffres compris, pas 12 tout juste. Le guide 04 contient trois exemples écrits et vérifiés (point en losange,
+  l à pied, zéro barré) : pars d'eux. Garde les changements de structure d'une lettre pour la fin.
+- Calcule chaque cote depuis la géométrie voisine (l'axe d'un fût, le rayon d'une panse), jamais « à l'œil » : une cote
+  à l'œil marche à une graisse et casse aux autres.
 - Trois essais sans progrès sur la même alerte : reviens à la recette de la base pour cette lettre et applique la
   signature autrement. Une alerte qui reste se déclare, elle ne se cache pas.
 
 ## 5. Livrer
 
-Après LIVRABLE et l'épreuve regardée en entier : `out_<nom>/<Famille>[wght].ttf`, `.woff2`, `epreuve.png`, `page.html`
-(une page autonome, à publier si l'environnement le permet), plus `<nom>.json` et `<nom>_recettes.py`.
+Après LIVRABLE et les deux épreuves regardées en entier : `out_<nom>/<Famille>[wght].ttf`, `.woff2`, `epreuve.png`,
+`epreuve-petit.png`, `page.html` (une page autonome avec la police seule ; à publier si on te le demande et si
+l'environnement le permet), plus `<nom>.json` et `<nom>_recettes.py`. Pour montrer le nom ou un titre du projet en
+grand : `python3 epreuve.py "out_<nom>/<Famille>[wght].ttf" out_<nom>/titre.png 160 "700|Le titre"`.
 
 ```
 Police : <Famille> — base <base> — graisses <min>-<max>
 Lecture du brief : ce que j'ai compris, les choix faits sans demander
 Signatures : une ligne par signature, avec les lettres concernées
-Contrôles : LIVRABLE, ou les alertes qui restent et pourquoi
-Regardé à l'œil : ce qui a été vérifié sur l'épreuve ; ce qui me paraît encore faible
+Contrôles : LIVRABLE, ou les alertes qui restent et pourquoi ; identité : N lettres redessinées, ce qui est resté celui de la base
+Regardé à l'œil : ce qui a été vérifié sur les épreuves ; ce qui me paraît encore faible
+Usage : graisses utiles ; s'il y a une pente, la ligne CSS qui l'active (l'axe est droit par défaut)
 Limites : ce que la police n'a pas
 ```
 
-Ne dis « terminé » que si `faire.py` a dit LIVRABLE et que l'épreuve a été regardée. Sinon, dis ce qui reste.
+Ne dis « terminé » que si `faire.py` a dit LIVRABLE et que les épreuves ont été regardées. Sinon, dis ce qui reste.

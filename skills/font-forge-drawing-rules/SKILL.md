@@ -1,6 +1,6 @@
 ---
 name: font-forge-drawing-rules
-description: Les règles de dessin d'une police d'écriture (font, typeface) – équilibre du trait, cohérence des terminaisons, lisibilité, accents, point et ponctuation, espacement, graisses – tirées de cinq polices dessinées par le code et des retours de leur commanditaire. Utilise ce skill chaque fois que tu décides ou juges la FORME de lettres – choisir les signatures d'une police, dessiner ou modifier une lettre, une terminaison, un accent, un chiffre, régler le contraste ou l'approche, ou dire pourquoi une lettre « cloche » – même si personne ne prononce le mot règle. À lire avant de modifier une recette de la forge (skill font-forge) et quand on te montre une police à critiquer.
+description: Les règles de dessin d'une police d'écriture (font, typeface) – équilibre du trait, cohérence des terminaisons, lisibilité, accents, point et ponctuation, espacement, graisses – tirées de six polices dessinées par le code et des retours de leur commanditaire. Utilise ce skill chaque fois que tu décides ou juges la FORME de lettres – choisir les signatures d'une police, dessiner ou modifier une lettre, une terminaison, un accent, un chiffre, régler le contraste ou l'approche, ou dire pourquoi une lettre « cloche » – même si personne ne prononce le mot règle. À lire avant de modifier une recette de la forge (skill font-forge) et quand on te montre une police à critiquer.
 ---
 
 # Règles de dessin d'une police
@@ -17,7 +17,14 @@ la famille de lettres, en haut comme en bas, en maigre comme en gras ?*
 
 Une **signature** est une telle règle, propre à la police : « toutes les rondes ouvertes finissent par une coupe
 verticale », « le point est un losange », « a et g à un étage ». Trois à cinq signatures font une police. Une
-fantaisie sur une seule lettre n'en est pas une.
+fantaisie sur une seule lettre n'en est pas une. Un réglage non plus : élargir, arrondir ou rehausser l'alphabet d'une
+base déplace la base, il ne dessine rien. Une signature se voit lettre par lettre, dans au moins une douzaine de lettres.
+
+« Toute la famille » ne veut pas dire « tout l'alphabet » : une signature peut s'arrêter à une casse ou à une famille
+si sa limite est elle-même une règle, et qu'elle est dite (« tête d'attaque sur les fûts du bas de casse »). Et quand
+une signature se heurte à la lisibilité (une tête qui fait lire H comme 11), la lisibilité gagne : on restreint la
+signature. Mais une police dont les capitales et les chiffres sont restés ceux de la base n'a fait que la moitié du
+chemin : cherche ce que la signature devient sur eux (une coupe, une proportion, une forme de point).
 
 ## Le trait
 
@@ -59,9 +66,12 @@ fantaisie sur une seule lettre n'en est pas une.
 14. **M : jambes presque droites, jamais rentrantes.** Ses deux blancs, comme ceux du W, du m et du w, ont la même
     largeur : la pointe du milieu se centre entre les bords intérieurs, pas au milieu de la lettre.
 15. **Rien ne dépasse, tout est vraiment joint**, à toutes les graisses. Un trait qui en rejoint un autre part de l'AXE
-    de l'autre et finit caché dans son encre. Une goutte est tangente au bord de sa courbe, pas posée à côté.
+    de l'autre et finit caché dans son encre. Une goutte est tangente au bord de sa courbe, pas posée à côté. Une cote
+    posée « à l'œil » tient à une graisse et casse aux autres : elle se calcule depuis la géométrie voisine.
 16. **Une barre et la courbe qui la rejoint font un seul bord** (le e) : pas de marche là où la panse arrive sur la barre.
-17. **Texte courant : l ≠ I ≠ 1** (pied au l, drapeau au 1), ouvertures larges, hauteur d'x haute, contraste modéré.
+17. **Texte courant : l ≠ I ≠ 1 et 0 ≠ O** (pied au l, empattements au I, drapeau au 1 ; zéro plus étroit, barré ou
+    pointé), ouvertures larges, hauteur d'x haute, contraste modéré. Interface, tableaux, heures, prix : chiffres
+    tabulaires (même chasse), sinon une valeur qui change fait bouger la ligne.
 
 ## L'espacement
 

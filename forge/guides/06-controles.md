@@ -9,15 +9,21 @@
 
 Corrige dans cet ordre : d'abord ce qui plante, puis STRUCTURE / FIDÉLITÉ (la police ne s'interpole pas), puis le
 dessin (BOUT CACHÉ, POINTE, MORCEAUX, CONTRE-FORME, REPÈRE…), enfin l'espacement (CONTACT, APPROCHE).
-Regarde la lettre à la graisse nommée : `python3 peek.py <nom>.json /tmp/k.png "k" 122 0.8 --raw`.
+Regarde la lettre à la graisse nommée : `python3 peek.py <nom>.json out_<nom>/k.png "k" 122 0.8 --raw`
+(122 = l'épaisseur du fût à cette graisse, lue dans `"weights"`). `--mesure` écrit ses bords en chiffres.
 
 | Alerte | Ce qu'elle dit | Causes habituelles | Remède |
 |---|---|---|---|
 | STRUCTURE | les masters n'ont pas les mêmes points | un trait ou un point qui n'existe qu'à certaines graisses (`if`, seuil) | même recette à toutes les graisses ; aucune condition sur `w` |
-| FIDÉLITÉ | une graisse intermédiaire n'est pas le dessin direct (> 2,5 u) | `min`, `max`, `abs`, `round` ou une cassure dans une formule ; un point lu par échantillons ; trop peu de masters | formule linéaire ; lecture exacte (dichotomie) ; ajouter un master dans `weights` |
+| FIDÉLITÉ | une graisse intermédiaire n'est pas le dessin direct (seuil : 2,5 u) | `min`, `max`, `abs`, `round` ou une cassure dans une formule ; un point lu par échantillons ; `g.cale` sur une forme qui bouge beaucoup (un calage n'est pas linéaire) ; une pente forte sur un trait épais | formule linéaire ; lecture exacte (dichotomie) ; réduire ce que `cale` doit rattraper (une forme qui s'élargit moins vite) ; en penché : `"slant_mid": true`. Cinq masters est la règle ; n'en ajoute un sixième que si tout le reste est linéaire et que l'écart demeure |
 | BOUT CACHÉ | un bout déclaré caché sort de l'encre | le trait part du bord de l'autre au lieu de son axe ; coupe mal orientée ; l'autre trait a rétréci en maigre | faire partir le trait de l'axe ; couper le long du bord de l'autre trait |
 | POINTE | le bord d'une courbe se replie (boucle) | virage plus serré que la plume en gras | agrandir le rayon avec la graisse, ou laisser le moteur poser un coin (ne pas forcer une poignée) |
 | MORCEAUX | un morceau se décolle ou un trou apparaît/disparaît selon la graisse | deux traits qui ne se recouvrent plus en maigre ; contre-forme qui se bouche en gras | allonger le recouvrement ; faire bouger la géométrie avec la graisse |
+| JEU | un caractère du jeu commun manque (il s'affichera comme un pavé noir) | glyphe supprimé ou renommé dans les recettes | le redessiner ; la recette d'une base sert de modèle (`aide.py recette <base>.json degree`) |
+| FORME | une lettre n'a pas le nombre de morceaux ou de contre-formes fermées que sa forme exige (un o : 1 morceau, 1 trou ; un i : 2 morceaux) | un trait qui déborde et bouche tout (signe devenu un pavé noir) ; une ouverture refermée ; un point soudé à son fût | regarder la lettre (`peek.py`) ; rouvrir, raccourcir ou décoller le trait fautif. Forme voulue (pochoir, barre interrompue) : la déclarer, `"formes_voulues": {"A": "barre interrompue"}` |
+| POINT | le point final est plus fin que le fût | point réduit avec les accents | le point a au moins 0,9 × l'épaisseur du fût |
+| CONFUSION | (usage « texte ») l et I, ou 1 et l / I, ont la même silhouette ; 0 et O aussi | fûts nus, zéro de la largeur du O | un pied ou une tête au l, des empattements au I, un drapeau net au 1 ; zéro plus étroit, barré ou pointé (exemples : guide 04) |
+| CHIFFRES | (`"tabular_figures": true`) les chiffres n'ont pas la même chasse, ou sont crénés | une retouche d'approche sur un chiffre | retirer la retouche (`sb_adj`) |
 | CONTRE-FORME | un trou ou une ouverture trop petits | gras trop gras pour ce dessin ; lettre trop étroite | baisser la graisse maximale (`--limite` la mesure) ; élargir la lettre avec la graisse ; ouvrir la bouche |
 | REPÈRE | le haut ou le bas d'une lettre n'est pas sur son repère | un bout coupé en biais ou un ventre de courbe calculé « de tête » | `g.cale(...)` ; donner les cotes par les bords visibles |
 | ÉPAISSEUR / PLUME / CONTRASTE | l'anneau du o n'a pas l'épaisseur attendue | panse faite d'un squelette décalé au lieu de deux ovales | `arc(..., wq={0:…, 90:…, 180:…, 270:…})` : la largeur aux 4 points cardinaux |
@@ -31,10 +37,20 @@ Regarde la lettre à la graisse nommée : `python3 peek.py <nom>.json /tmp/k.png
 | APPROCHE | le blanc entre deux fûts grandit avec la graisse | approche qui suit l'épaisseur du trait | `"sb_stem": [maigre, gras]` avec gras < maigre |
 | RÉFÉRENCE | une lettre n'a pas la structure de la police de référence | recette reprise d'un autre style | refaire la recette depuis la fiche (`analyse.py`) ; ou déclarer l'écart voulu dans `reference_ecarts` |
 
-## Ce que les contrôles ne voient pas : regarder l'épreuve
+`faire.py` ajoute deux vérifications qui ne sont pas des alertes de dessin. **STYLE** : le fichier de style est-il
+cohérent (usage décidé, `default_wght` parmi les graisses, repères dans l'ordre) ? **IDENTITÉ** : la police est-elle
+autre chose que sa base — 40 % de lettres différentes de la base livrée, ET au moins 12 lettres ou chiffres dont la
+recette est redessinée (guide 03) ? La seconde mesure ne se contourne pas par un réglage : il faut dessiner.
 
-Ouvre `out_<nom>/epreuve.png` et passe-la en revue, ligne par ligne :
+## Ce que les contrôles ne voient pas : regarder les épreuves
 
+Ouvre `out_<nom>/epreuve.png` (grand corps ; si la police a une pente, les lignes penchées sont là, l'axe étant droit
+par défaut) et `out_<nom>/epreuve-petit.png` (un paragraphe à 14, 18, 24 px : indispensable pour un usage « texte »).
+Pour voir le nom ou un titre du projet en grand : `python3 epreuve.py "out_<nom>/<Famille>[wght].ttf"
+out_<nom>/titre.png 160 "700|Le titre"`. Passe-les en revue, ligne par ligne :
+
+- **Rien de cassé** : aucun signe n'est un pavé noir, un trou bouché, un morceau qui flotte. Regarde aussi ° € « » ? et
+  les chiffres : c'est là qu'on ne regarde jamais.
 - **Le gris** : à distance, une ligne de texte est-elle d'un gris égal, ou une lettre fait-elle tache (trop noire, trop large) ?
 - **Le rythme** : les blancs entre les lettres sont-ils réguliers ? Un mot se lit-il d'un bloc ?
 - **Les familles** : n h m u ; o c e ; b d p q ; v w y ; les chiffres. Chaque famille a-t-elle l'air d'une famille ?

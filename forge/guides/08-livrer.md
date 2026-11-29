@@ -2,13 +2,13 @@
 
 ## Ce qu'on livre
 
-Après `python3 faire.py <nom>.json` terminé par LIVRABLE, et l'épreuve regardée en entier :
+Après `python3 faire.py <nom>.json` terminé par LIVRABLE, et les épreuves regardées en entier :
 
 | Fichier | Où |
 |---|---|
 | la police variable | `out_<nom>/<Famille>[wght].ttf` et `.woff2` |
-| l'épreuve | `out_<nom>/epreuve.png` |
-| la page d'essai | `out_<nom>/page.html` (à publier comme page si l'environnement le permet) |
+| les épreuves | `out_<nom>/epreuve.png` (grand corps) et `out_<nom>/epreuve-petit.png` (texte en petit corps) |
+| la page d'essai | `out_<nom>/page.html` : la police seule, autonome (à publier comme page si l'environnement le permet et si on te le demande). `faire.py <nom>.json --comparer` y ajoute les polices de la forge |
 | le style et ses recettes | `<nom>.json`, `<nom>_recettes.py` (pour pouvoir la reprendre) |
 
 ## Le compte rendu (court, honnête)
@@ -17,7 +17,8 @@ Après `python3 faire.py <nom>.json` terminé par LIVRABLE, et l'épreuve regard
 Police : <Famille> — <base> — graisses <min>-<max>
 Lecture du brief : <2 lignes : ce que j'ai compris, les choix faits sans demander>
 Signatures : <3 à 5 lignes, une par signature, avec les lettres concernées>
-Contrôles : <LIVRABLE, ou la liste des alertes qui restent et pourquoi>
+Contrôles : <LIVRABLE, ou la liste des alertes qui restent et pourquoi> ; identité : <N lettres redessinées ; ce qui est resté celui de la base>
+Usage : <comment l'employer : graisses utiles ; s'il y a une pente, la ligne CSS qui l'active>
 Regardé à l'œil : <ce qui a été vérifié sur l'épreuve ; ce qui me paraît encore faible>
 Limites : <ce que la police n'a pas : signes manquants, pas d'italique, etc.>
 ```

@@ -4,12 +4,12 @@ Une police se fait dans cet ordre. Chaque étape a une sortie ; on ne passe à l
 
 | # | Étape | Sortie | Guide |
 |---|---|---|---|
-| 1 | Lire le brief | 5 lignes : projet, public, usage (texte / titres / les deux), ton, contraintes | 02 |
+| 1 | Lire le brief | 5 lignes : projet, public, usage (`"usage"` : texte ou titrage), ton, contraintes | 02 |
 | 2 | Choisir l'OUTIL, donc la base | `python3 nouveau.py <base> "Nom"` | 03 |
-| 3 | Décider les signatures | 3 à 5 phrases dans `"brief"` : ce qui fait que ce n'est PAS la base | 03 |
+| 3 | Décider les signatures | 3 à 5 phrases dans `"brief"` : ce qui fait que ce n'est PAS la base (au moins 12 lettres redessinées) | 03 |
 | 4 | Régler le style | le `.json` : proportions, graisses, rondeur, approche | 03, 07 |
 | 5 | Dessiner les signatures | la copie des recettes (`<nom>_recettes.py`) | 04, 05 |
-| 6 | Contrôler, regarder, corriger | `python3 faire.py <nom>.json` jusqu'à LIVRABLE, puis l'épreuve regardée en entier | 06 |
+| 6 | Contrôler, regarder, corriger | `python3 faire.py <nom>.json` jusqu'à LIVRABLE, puis les deux épreuves regardées en entier | 06 |
 | 7 | Livrer | les fichiers + un compte rendu honnête | 08 |
 
 ## Les trois principes qui tiennent tout le reste
@@ -27,8 +27,8 @@ Une police se fait dans cet ordre. Chaque étape a une sortie ; on ne passe à l
 ```
 python3 aide.py recette <nom>.json a          # lire avant de modifier
 ... modifier <nom>_recettes.py ...
-python3 peek.py <nom>.json /tmp/a.png "a n o" # voir tout de suite (aux 5 graisses), sans construire
-python3 faire.py <nom>.json                   # contrôle + identité + construction + épreuve + page
+python3 peek.py <nom>.json out_<nom>/a.png "a n o"   # voir tout de suite (aux 5 graisses), sans construire
+python3 faire.py <nom>.json                   # style + contrôles + identité + construction + épreuves + page
 ```
 
 Modifie UNE chose à la fois, puis regarde. Dix changements d'un coup suivis de vingt alertes ne se débrouillent pas.

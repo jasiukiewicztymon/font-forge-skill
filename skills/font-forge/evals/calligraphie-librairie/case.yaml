@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: calligraphie-librairie
+expected_outcome: |
+  Une police latine qui reprend l'outil et la logique du trait de la calligraphie arabe sans singer ses lettres, livrable.

@@ -11,13 +11,14 @@ l'épreuve montre le reste. Ce skill sert aux deux, et à ce qu'un défaut trouv
 ## 1. La commande
 
 ```bash
-python3 faire.py <nom>.json      # contrôles + identité + construction + épreuve + page ; finit par LIVRABLE ou non
-python3 check.py <nom>.json      # les contrôles seuls ; --limite mesure la graisse maximale du dessin
+python3 faire.py <nom>.json            # style + contrôles + identité + construction + épreuves + page ; finit par LIVRABLE ou non
+python3 check.py <nom>.json            # les contrôles seuls
+python3 check.py <nom>.json --limite   # la graisse maximale du dessin, et la lettre qui cède (quelques secondes)
 ```
 
 Une alerte nomme tout ce qu'il faut : `⚠ TEST  glyphe  n×  ex. [graisse] message`. Regarde la lettre à cette graisse
-avant de toucher au code : `python3 peek.py <nom>.json /tmp/x.png "k" 122 0.8 --raw` (122 = l'épaisseur du fût à cette
-graisse, lue dans `"weights"`).
+avant de toucher au code : `python3 peek.py <nom>.json out_<nom>/x.png "k" 122 0.8 --raw` (122 = l'épaisseur du fût à
+cette graisse, lue dans `"weights"` ; `--mesure` écrit les bords de la lettre en chiffres).
 
 Corrige dans cet ordre : ce qui plante → STRUCTURE et FIDÉLITÉ → le dessin → l'espacement.
 
@@ -27,10 +28,13 @@ Corrige dans cet ordre : ce qui plante → STRUCTURE et FIDÉLITÉ → le dessin
 |---|---|---|---|
 | erreur Python | la recette ne se trace pas | variable utilisée avant sa définition, mauvais nombre d'arguments | lire la dernière ligne de l'erreur ; comparer à la recette d'une lettre voisine |
 | STRUCTURE | les masters n'ont pas les mêmes points | un trait ou un point qui n'existe qu'à certaines graisses | la même recette partout ; aucune condition sur l'épaisseur |
-| FIDÉLITÉ | une graisse intermédiaire n'est pas le dessin direct | `min`, `max`, `abs`, `round`, un seuil ; trop peu de masters | formule linéaire ; ajouter un master dans `weights` |
+| STYLE (faire.py) | le fichier de style est incomplet ou incohérent | `"usage"` non décidé ; `default_wght` absent de `weights` ; repères dans le désordre | corriger le `.json` (`aide.py reglages`) |
+| FIDÉLITÉ | une graisse intermédiaire n'est pas le dessin direct (seuil 2,5 u) | `min`, `max`, `abs`, `round`, un seuil ; un calage (`g.cale`) qui rattrape trop ; pente forte sur trait épais | formule linéaire ; forme qui bouge moins vite ; `"slant_mid": true` ; un master de plus seulement en dernier recours |
 | BOUT CACHÉ | un bout déclaré caché sort de l'encre | le trait part du bord de l'autre au lieu de son axe | partir de l'axe ; couper le long du bord de l'autre trait |
 | POINTE | le bord d'une courbe se replie | virage plus serré que la plume en gras | rayon qui grandit avec la graisse |
 | MORCEAUX | un morceau se décolle, un trou apparaît ou se bouche selon la graisse | recouvrement trop court en maigre, contre-forme trop petite en gras | allonger le recouvrement ; faire bouger la géométrie avec la graisse |
+| JEU | un caractère du jeu commun manque : il s'affichera comme un pavé noir | glyphe supprimé ou renommé | le redessiner (la recette d'une base sert de modèle) |
+| FORME | une lettre n'a pas le nombre de morceaux ou de trous que sa forme exige (o : 1 et 1 ; i : 2 et 0) | un trait qui déborde et bouche tout, ouverture refermée, point soudé | regarder la lettre ; rouvrir, raccourcir ou décoller le trait fautif ; forme voulue (pochoir) : la déclarer dans `"formes_voulues"` |
 | CONTRE-FORME | trou ou ouverture trop petits | gras trop gras pour ce dessin, lettre trop étroite | baisser le gras (`--limite`), élargir la lettre avec la graisse |
 | REPÈRE | haut ou bas d'une lettre hors de son repère | bout coupé en biais ou ventre de courbe calculés de tête | tracer, mesurer, retracer (`g.cale`) |
 | ÉPAISSEUR, PLUME, CONTRASTE | l'anneau du o n'a pas l'épaisseur attendue | panse faite d'un squelette décalé | donner la largeur aux quatre points cardinaux |
@@ -40,10 +44,13 @@ Corrige dans cet ordre : ce qui plante → STRUCTURE et FIDÉLITÉ → le dessin
 | TRAIT | trait droit inégal, pointe, cheveu, ondulation, fin de courbe hors de son arc | largeur ou direction écrites à la main | largeur constante ; direction calculée (`sur_arc`, `ouvert`) |
 | PINCEAU | un trait plus large que l'outil | pied ou point gonflé | plafonner à la largeur du fût |
 | FÛT | le fût de p ou q s'effile | fût en aiguille | le même fût que b et d |
+| POINT | le point final est plus fin que le fût | point réduit comme un accent | au moins 0,9 × le fût |
+| CONFUSION | (usage « texte ») l et I, ou 1 et l / I, même silhouette ; 0 et O aussi | fûts nus ; zéro large comme le O | pied ou tête au l, empattements au I, drapeau net au 1 ; zéro étroit, barré ou pointé |
+| CHIFFRES | (`"tabular_figures": true`) chasses inégales ou chiffres crénés | retouche d'approche sur un chiffre | retirer la retouche |
 | CONTACT | deux lettres se touchent | accent large, crochet, bras du f | `"kern_open": true`, monter `kern_floor`, réduire l'accent |
 | APPROCHE | le blanc entre deux fûts grandit avec la graisse | approche qui suit l'épaisseur | `"sb_stem": [maigre, gras]` avec gras plus petit |
 | RÉFÉRENCE | une lettre n'a pas la structure de la police de référence | recette reprise d'un autre style | refaire depuis la fiche (`analyse.py`), ou déclarer l'écart voulu |
-| IDENTITÉ | la police est presque la base renommée | réglages seuls, signatures non dessinées | dessiner les signatures dans `<nom>_recettes.py` |
+| IDENTITÉ (faire.py) | la police est la base renommée, ou la base avec d'autres réglages | moins de 40 % de lettres différentes de la base, ou moins de 12 lettres et chiffres redessinés | dessiner les signatures dans `<nom>_recettes.py` : la mesure liste ce qui est resté celui de la base |
 
 Le détail et les exemples sont dans `guides/06-controles.md` de la forge.
 
@@ -54,12 +61,18 @@ déclare dans le compte rendu.
 
 ## 3. La revue à l'œil (obligatoire avant de livrer)
 
-Ouvre `out_<nom>/epreuve.png` et regarde-la en entier, puis quelques lettres en grand aux graisses extrêmes :
+Ouvre `out_<nom>/epreuve.png` (grand corps, et les lignes penchées si la police a une pente) et
+`out_<nom>/epreuve-petit.png` (un paragraphe à 14, 18 et 24 px : indispensable pour un usage « texte »). Regarde-les en
+entier, puis quelques lettres en grand aux graisses extrêmes :
 
+- **Rien de cassé.** Aucun signe n'est un pavé noir, un trou bouché, un morceau qui flotte. Regarde aussi ° € « » ? et
+  les chiffres : c'est là qu'on ne regarde jamais (un ° absent, affiché comme un carré noir, est passé inaperçu dans
+  un essai).
 - **Le gris.** À distance, la ligne est-elle d'un gris égal, ou une lettre fait-elle tache ?
 - **Le rythme.** Les blancs entre lettres sont-ils réguliers ? Le gras est-il plus serré que le maigre ?
 - **Les familles.** n h m u ; o c e ; b d p q ; v w y ; les chiffres. Ont-elles l'air de familles ?
-- **Les signatures.** Visibles ? Appliquées partout où elles devraient, en haut comme en bas ?
+- **Les signatures.** Visibles ? Appliquées partout où elles devraient, en haut comme en bas ? Les capitales et les
+  chiffres portent-ils aussi la main de la police, ou sont-ils restés ceux de la base ?
 - **Les fins de traits.** Aucune pointe, aucun cheveu, aucune ondulation, la même fin partout.
 - **Les extrêmes.** Le maigre tient-il ? Le gras se bouche-t-il (a e s g 8 B) ?
 - **Accents et ponctuation.** À la graisse du texte ? Le point aussi large que le fût ? Rien ne touche ?

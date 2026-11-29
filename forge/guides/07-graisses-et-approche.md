@@ -7,7 +7,8 @@ l'épaisseur du fût en unités (sur 1000). Chaque entrée devient un master : l
 
 - **Cinq masters** conviennent presque toujours. Trois ne suffisent pas dès qu'une forme bouge avec la graisse.
 - **La graisse maximale se mesure** : `python3 check.py <nom>.json --limite` épaissit le plus gras jusqu'à ce qu'une
-  contre-forme cède, et nomme la lettre qui cède. Règle le gras quelques unités en dessous. Elle dépend du dessin :
+  contre-forme cède, et nomme la lettre qui cède (quelques secondes). Règle le gras quelques unités en dessous.
+- **`default_wght` est une des clés de `weights`** : la graisse par défaut doit être un master. Elle dépend du dessin :
   une police large supporte plus qu'une étroite ; un contraste fort supporte plus qu'un trait constant.
 - **Pour aller plus gras** que la limite, c'est le DESSIN qu'on change (lettres plus larges en gras, horizontales plus
   fines que les verticales), pas le réglage.
@@ -17,6 +18,9 @@ l'épaisseur du fût en unités (sur 1000). Chaque entrée devient un master : l
 
 `"slant_max": 12` ajoute un axe `slnt` (bases `sans` et `course-titre`). La pente s'applique au squelette, avant la
 plume : les traits gardent leur épaisseur. Avec un trait épais, ajoute `"slant_mid": true` (un master à mi-pente).
+L'axe est DROIT par défaut (`slnt` 0) : la police s'ouvre droite, et la pente se demande à l'usage
+(`font-variation-settings: "slnt" -12` en CSS). Si le brief veut une police penchée, dis-le dans le compte rendu avec
+la ligne CSS, et regarde les lignes penchées de l'épreuve (elles y sont dès que l'axe existe).
 Un sérif ou un pinceau penché n'est pas une italique : n'ajoute pas de pente à ces bases sans demande explicite.
 
 ## L'approche (le blanc entre les lettres)
@@ -31,10 +35,11 @@ déjà. Tu ne règles que l'approche d'un fût, et sa variation avec la graisse.
 | `sb_depth` | jusqu'où compte le blanc d'un côté ouvert (r, c, T, L) | 0.14-0.20 de la hauteur d'x |
 | `kern_strength` | part du blanc en trop retirée par le crénage (T V Y A + minuscule) | 0.6 texte, 0.85 titrage |
 | `kern_floor` | distance minimale entre deux lettres, en traits | 0.25-0.36 |
+| `tabular_figures` | les dix chiffres ont la même chasse, sans crénage | `true` pour interface, tableaux, heures, prix |
 
 `check.py` affiche la ligne « approche — blanc entre deux fûts de n » à chaque graisse : elle doit DÉCROÎTRE.
 `python3 rythme.py <nom>.json 700` liste les côtés et les paires les plus lâches et les plus serrés ;
-`python3 rythme.py <nom>.json 700 /tmp/r.png "minimum"` dessine les blancs chiffrés.
+`python3 rythme.py <nom>.json 700 out_<nom>/r.png "minimum"` dessine les blancs chiffrés.
 Une lettre qui reste trop lâche ou trop serrée après cela : `g.sb_adj = (gauche, droite)` dans sa recette, en parts
 d'approche de fût (ex. `(0, -0.2)`).
 

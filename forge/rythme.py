@@ -8,6 +8,8 @@ les bas de casse, -> hauteur de capitale pour les capitales et les chiffres), la
 compris. Un blanc qui s'enfonce dans une lettre ouverte (c, e, r, T, L…) ne compte que jusqu'à une profondeur
 limite (1,5 fois le blanc de référence). On compare la moyenne à celle de la paire de référence : n n (ou H H). 1,00 = même blanc.
 """
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # marche aussi avec python3 -I (mode isolé)
 import json, sys
 from style import charger
 import numpy as np

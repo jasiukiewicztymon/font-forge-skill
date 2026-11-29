@@ -563,6 +563,14 @@ def build_glyphs(C):
     g = pun('semicolon', 0x3B, (0.85, 0.85)); comma(g); g.dot(dd/2, X-dd/2, dd/2, KC)
     g = pun('quoteright', 0x2019, (0.9, 0.9)); comma(g, CAP-dd)
     g = pun('quoteleft', 0x2018, (0.9, 0.9)); comma(g, CAP-dd, half(dd/2, CAP-0.975*dd))
+    # guillemets anglais : deux virgules au pas de 1,32 point ; le point médian et le degré (un petit anneau sous la
+    # hauteur des capitales, dont le rayon grandit avec la graisse pour que son œil reste ouvert).
+    stq = 1.32*dd; rq_ = half(dd/2, CAP-0.975*dd)
+    g = pun('quotedblright', 0x201D, (0.9, 0.9)); comma(g, CAP-dd); comma(g, CAP-dd, lambda q: (q[0]+stq, q[1]))
+    g = pun('quotedblleft', 0x201C, (0.9, 0.9)); comma(g, CAP-dd, rq_); comma(g, CAP-dd, lambda q: (rq_(q)[0]+stq, rq_(q)[1]))
+    g = pun('periodcentered', 0xB7, (0.85, 0.85)); g.dot(dd/2, 0.44*X, dd/2, KC)
+    rdg = 0.105*CAP+0.25*w; wdg = 0.80*w
+    g = pun('degree', 0xB0, (0.6, 0.9)); g.ring(rdg+wdg/2, CAP-rdg-wdg/2, rdg, rdg, wdg, sq)
     g = pun('quotesingle', 0x27, (1, 1)); g.stem(w/2, CAP-210, CAP)
     g = pun('quotedbl', 0x22, (1, 1)); g.stem(w/2, CAP-210, CAP); g.stem(w*2.2+34, CAP-210, CAP)
     g = pun('exclam', 0x21, (1, 1)); g.stem(dd/2, 1.7*dd, CAP); g.dot(dd/2, dd/2, dd/2, KC)

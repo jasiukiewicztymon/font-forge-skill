@@ -7,6 +7,8 @@ crénage -> accents composés -> UFO -> designspace -> fontmake -> drapeaux de c
 
 Aucune étape ne « répare » les contours : ils sortent compatibles du moteur, par construction.
 """
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # marche aussi avec python3 -I (mode isolé)
 import json, math, os, shutil, subprocess, sys
 from style import charger
 import numpy as np
@@ -110,6 +112,9 @@ def mv(cs, dx):
     return [(f(s), [tuple([x[0]]+[f(q) for q in x[1:]]) for x in g]) for s, g in cs]
 
 
+CHIFFRES = ('zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine')
+
+
 def spacing(P, C, gl, topo):
     """Blancs latéraux, mesurés sur le master DROIT de cette graisse (les penchés reprennent les mêmes)."""
     f = P.get('spacing', 1.0)
@@ -178,6 +183,16 @@ def spacing(P, C, gl, topo):
                     lsb += min(overhang*pl, 0.6*T); rsb += min(overhang*pr, 0.6*T)
         dx = lsb-(lref if lref is not None else xl)
         sp[n] = dict(dx=dx, width=round(xr+dx+rsb), ax=(g.ax if g.ax is not None else (x0+x1)/2)+dx)
+    if P.get('tabular_figures'):
+        # CHIFFRES TABULAIRES : les dix chiffres ont la même chasse (la plus large), chacun centré dans la sienne. Des
+        # colonnes de nombres s'alignent, une heure ou une altitude qui change ne fait pas bouger la ligne.
+        chif = [n for n in CHIFFRES if n in sp]
+        if chif:
+            Wt = max(sp[n]['width'] for n in chif)
+            for n in chif:
+                d = (Wt-sp[n]['width'])/2.0
+                sp[n] = dict(dx=sp[n]['dx']+d, width=Wt, ax=sp[n]['ax']+d)
+    C.tabular = bool(P.get('tabular_figures'))
     return sp, U
 
 
@@ -258,6 +273,7 @@ def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6):
             cl, cr = case(L), case(R)
             if cl == 'lc' and cr == 'uc': continue
             if 'fig' in (cl, cr) and 'punct' not in (cl, cr): continue
+            if getattr(C, 'tabular', False) and (bl in CHIFFRES or br in CHIFFRES): continue   # chiffres tabulaires : jamais crénés
             if (sub_(L), sub_(R)) == (L, R): continue
             mm = metric(L, R); rr = metric(sub_(L), sub_(R))
             if mm is None or rr is None: continue
@@ -273,6 +289,8 @@ def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6):
             for j in np.where(mn < 1e8)[0]:
                 R = names[j]
                 if case(L) == 'lc' and case(R) == 'uc': continue
+                if getattr(C, 'tabular', False) and (L in CHIFFRES or R in CHIFFRES) \
+                        and case(L) in ('fig', 'punct') and case(R) in ('fig', 'punct'): continue   # 12:45 et 11:11 gardent la même largeur
                 cur = out.get((L, R), 0); miss = floor-(mn[j]+cur)
                 if miss >= 4: out[(L, R)] = int(cur+math.ceil(miss/5)*5)
     return out

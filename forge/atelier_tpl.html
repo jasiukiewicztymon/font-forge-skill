@@ -33,6 +33,9 @@ h1{font:600 clamp(28px,4.2vw,40px)/1.12 var(--body);letter-spacing:-.015em;margi
 .group{display:flex;flex-direction:column;gap:8px}
 .group > span{font:500 12.5px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
+.pickwrap{display:flex;flex-direction:column;gap:14px}
+.pgroup{display:flex;flex-direction:column;gap:7px}
+.pgroup .glab{font:500 11.5px/1.2 var(--mono);letter-spacing:.04em;color:var(--muted)}
 button{font:500 13.5px/1 var(--body);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer}
 button:hover{border-color:var(--ink)}
 button:focus-visible,.try:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -74,6 +77,7 @@ input[type=text]:hover,.try:hover{border-color:color-mix(in srgb,var(--ink) 40%,
 @media (max-width:760px){
   .card{padding:18px} .try{font-size:42px} .row{grid-template-columns:minmax(0,1fr)} .row .txt{font-size:32px} .fall span{font-size:28px}
 }
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -86,7 +90,7 @@ input[type=text]:hover,.try:hover{border-color:color-mix(in srgb,var(--ink) 40%,
 </header>
 
 <section class="card" aria-label="Poste d'essai">
-  <div class="group"><span>Police</span><div class="chips pick" id="pick"></div></div>
+  <div class="group"><span>Police</span><div class="pickwrap" id="pick"></div></div>
   <div class="about"><b id="aname"></b><span id="adesc"></span></div>
   <div class="controls">
     <label class="ctl" for="wght">Graisse <input type="range" id="wght" step="1"><output id="wghtOut"></output></label>
@@ -154,7 +158,7 @@ function paintRows(){
 }
 function select(f){
   cur = f; store.set("banc-police", f.id);
-  document.querySelectorAll("#pick button").forEach((b, i) => b.setAttribute("aria-pressed", FONTS[i] === f));
+  document.querySelectorAll("#pick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === f.id));
   $("aname").textContent = f.name; $("adesc").textContent = f.desc;
   const w = $("wght"); w.min = f.min; w.max = f.max; w.value = f.def;
   const sc = $("slntCtl"); sc.hidden = !f.slnt;
@@ -170,17 +174,25 @@ function select(f){
   paintTry(); paintRows();
 }
 
-$("pick").append(...FONTS.map(f => {
-  const b = document.createElement("button"); b.type = "button"; b.textContent = f.name; style(b, f, f.def, 0);
-  b.title = f.group; b.addEventListener("click", () => select(f)); return b;
-}));
+// les polices, groupe par groupe (Forge, puis les essais) ; l'ordre des boutons reste celui de FONTS
+const GROUPES = [...new Set(FONTS.map(f => f.group))];
+GROUPES.forEach(g => {
+  const box = document.createElement("div"); box.className = "pgroup";
+  if (GROUPES.length > 1) { const t = document.createElement("span"); t.className = "glab"; t.textContent = g; box.append(t); }
+  const chips = document.createElement("div"); chips.className = "chips pick";
+  chips.append(...FONTS.filter(f => f.group === g).map(f => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = f.name; style(b, f, f.def, 0);
+    b.dataset.id = f.id; b.addEventListener("click", () => select(f)); return b;
+  }));
+  box.append(chips); $("pick").append(box);
+});
 $("samples").append(...SAMPLES.map(([lab, txt], i) => {
   const b = document.createElement("button"); b.type = "button"; b.textContent = lab;
   b.addEventListener("click", () => { $("try").textContent = txt; $("size").value = i === 1 || i === 4 ? 30 : 72; paintTry(); });
   return b;
 }));
 $("rows").append(...FONTS.map(f => {
-  const r = document.createElement("button"); r.type = "button"; r.className = "row" + (f.group === "Essais" ? " essai" : "");
+  const r = document.createElement("button"); r.type = "button"; r.className = "row" + (f.group.startsWith("Essais") ? " essai" : "");
   const l = document.createElement("span"); l.className = "lab"; l.textContent = f.name;
   const x = document.createElement("span"); x.className = "txt";
   r.append(l, x); r.addEventListener("click", () => { select(f); $("pick").scrollIntoView({behavior: "smooth", block: "start"}); });

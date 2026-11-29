@@ -20,13 +20,20 @@ pip install -r requirements.txt
 python3 aide.py                          # les guides et les commandes
 python3 nouveau.py                       # les bases
 python3 nouveau.py pinceau "Ma Police"   # démarrer une police
-python3 faire.py ma-police.json          # contrôle + identité + construction + épreuve + page d'essai
+python3 faire.py ma-police.json          # style + contrôles + identité + construction + épreuves + page d'essai
 ```
 
 Avec Claude : enregistre les trois skills (dans l'app, ou en copiant `skills/*` dans `.claude/skills/` pour Claude
 Code), puis demande simplement « crée une police pour… ». Le skill `font-forge` clone ce dépôt et suit la démarche.
 Les skills sont écrits pour marcher avec n'importe quel modèle : étapes vérifiables, une commande qui dit si la police
 est livrable, des alertes qui nomment la lettre, la graisse et le défaut.
+
+## Essais
+
+`skills/font-forge/evals/` contient cinq briefs fictifs (interface, sérif d'édition, titrage au pinceau, titrage penché,
+calligraphie) avec ce qu'un bon résultat doit montrer. Ils ont été confiés à des agents de trois tailles de modèle ;
+ce qui les a gênés a été corrigé dans la forge et dans les guides (voir « Essais par d'autres modèles » dans
+`forge/README.md`).
 
 ## Les polices
 

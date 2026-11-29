@@ -710,6 +710,8 @@ def build_glyphs(C):
     g = pun('emdash', 0x2014, (0.3, 0.3)); g.bar(0, 900, 0.44*X, 1.6*H)
 
     g = pun('periodcentered', 0xB7); g.dot(rp, 0.44*X, rp, KC)
+    rdg = 0.105*CAP+0.10*S; wdg = 1.6*H                           # degré : un anneau fin (le trait du + et du tiret)
+    g = pun('degree', 0xB0, (0.6, 0.9)); g.ring(rdg+wdg/2, CAP-rdg-wdg/2, rdg, rdg, wdg, k)
     g = pun('slash', 0x2F, (0.3, 0.3)); g.diag((0, 0.4*DSC), 'l', (0.42*X+0.3*S, ASC), 'r', 0.30*S+8, ('h', 0.4*DSC), ('h', ASC))
     lp = 0.74*X; tp = 1.7*H
     g = pun('plus', 0x2B, (0.7, 0.7)); g.bar(0, lp, 0.46*CAP, tp); g.stem(lp/2-tp/2, 0.46*CAP-lp/2, 0.46*CAP+lp/2, tp, at='l')
