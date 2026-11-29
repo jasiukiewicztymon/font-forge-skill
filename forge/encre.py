@@ -37,6 +37,10 @@ import variantes
 VARIANTES = {
     'a': {'un-etage': "la panse et le fût du d, arrêté à la hauteur d'x (tête en biais)",
           'deux-etages': "tête et fût d'un seul geste (fin de courbe, épaule du n, fût plein), petite panse en bas"},
+    'g': {'simple': "la panse du q, et un fût qui tourne puis file à plat sous la ligne (le crochet du j)",
+          'deux-etages': "un œil, une boucle large et plate sous la ligne, un lien léger entre les deux, une oreille qui monte comme une barre"},
+    'y': {'queue-droite': "le v, dont la montée légère descend tout droit jusqu'aux descendantes",
+          'queue-courbe': "la montée légère, moins couchée, tourne sous la ligne et file à plat vers la gauche (la fin du j)"},
 }
 
 # Joints et variantes contextuelles (guides/10-joints-et-variantes-contextuelles.md). build.py traduit ces déclarations
@@ -58,8 +62,9 @@ MOTS_JOINTS = "attendre lettre effort fictif office — rare travail ration cart
 RONDES = 'a c d e g o q oe'
 # Une variante de lettre peut retirer une lettre des rondes : {lettre: les formes qui n'ont PAS de panse en haut à
 # gauche}. Le a à deux étages a là le départ de sa tête, une fin de courbe en retrait : il n'y a pas de panse à
-# longer, et le bras ordinaire du r lui convient (comme devant s ou z).
-SANS_PANSE = {'a': ('deux-etages',)}
+# longer, et le bras ordinaire du r lui convient (comme devant s ou z). Le g à deux étages a un œil plus petit que la panse
+# du d : le bras taillé, dessiné pour cette panse, ne lui serait pas parallèle.
+SANS_PANSE = {'a': ('deux-etages',), 'g': ('deux-etages',)}
 
 
 def CONTEXTUELLES(P):
@@ -309,7 +314,38 @@ def build_glyphs(C):
     g = G('b', 0x62); shu(g, xs0, ASC, 0); bowl(g, 0, Wa, -ov, X+ov)
     g = G('p', 0x70); shu(g, xs0, X, DSC); bowl(g, 0, Wa, -ov, X+ov)       # fût plein jusqu'en bas, comme b et d
     g = G('q', 0x71); bowl(g, 0, Wa, -ov, X+ov); shu(g, Wa-xs0, X, DSC)
-    g = G('g', 0x67); bowl(g, 0, Wa, -ov, X+ov); crochet(g, Wa-xs0, X, DSC, Wa-xs0-0.84*Wa, 0.30*X)
+    # --- g : deux formes — "variantes": {"g": "deux-etages"}.
+    if var('g') == 'deux-etages':
+        # deux étages : un ŒIL (une panse plus petite que celle du o, calée à gauche), une BOUCLE large et plate sous la
+        # ligne, un LIEN léger entre les deux, une OREILLE. Les quatre traits sont ceux de la police : deux panses
+        # (pleines sur les flancs, légères en haut et en bas), une petite montée légère, une barre qui monte de 6°.
+        # Le blanc entre l'œil et la boucle (0,17 hauteur d'x) ne dépend pas de la graisse : il ne se bouche pas en gras.
+        Wg2 = 486; xe0, xe1 = 0.05*Wg2, 0.80*Wg2               # la boucle fait la largeur de la lettre ; l'œil est plus étroit
+        ye0, yl1 = 0.36*X, 0.19*X                              # bas de l'œil, haut de la boucle (bords visibles)
+        g = G('g', 0x67); g.ax = 0.5*(xe0+xe1)
+        n_o = len(g.skel); bowl(g, xe0, xe1, ye0, X+ov, wl=0.90, wr=0.90)
+        n_b = len(g.skel); bowl(g, 0, Wg2, DSC-ov, yl1, wl=0.92, wr=0.92)
+        # le lien : il quitte le bas de l'œil vers la gauche et arrive EN TRAVERS du haut de la boucle (couché dans le
+        # sens de la boucle, il laissait un coin de blanc aigu entre elle et lui). Ses deux bouts sont posés SUR l'axe
+        # des panses, lus sur leur tracé : ils restent dans l'encre à toutes les graisses.
+        q_o = g.skel[n_o+2][1:]; q_b = g.skel[n_b+1][1:]       # œil : du flanc gauche au bas ; boucle : du sommet au flanc gauche
+        g.flow([(bez(q_o, 0.70), (-0.45, -1.0), thin), (bez(q_b, 0.45), (0.75, -1.0), thin)], hide='01')
+        # l'oreille : une barre légère qui monte de 6°, comme celles du t et du f. Elle naît SUR l'axe du trait de l'œil
+        # (le quart qui va du flanc droit au sommet), son coin haut arrive sur la hauteur d'x, au bord droit de la boucle.
+        ko = 0.92; quart = g.skel[n_o][1:]
+        axe_o = lambda x_, dy: X+dy-0.4698*Wh*ko-(Wg2-x_)*r    # l'axe de la barre, à l'abscisse x_
+
+        def oreille(dy):
+            lo, hi = 0.0, 1.0
+            for _ in range(48):                                # dichotomie : le même point exact à toutes les graisses
+                m = 0.5*(lo+hi); q = bez(quart, m)
+                if q[1] < axe_o(q[0], dy): lo = m
+                else: hi = m
+            x0 = bez(quart, 0.5*(lo+hi))[0]
+            return heng(g, x0, Wg2, axe_o(x0, dy), ko, c0=False, hide='0')
+        g.cale(oreille, X, 'max')
+    else:
+        g = G('g', 0x67); bowl(g, 0, Wa, -ov, X+ov); crochet(g, Wa-xs0, X, DSC, Wa-xs0-0.84*Wa, 0.30*X)   # simple (défaut)
 
     Wc = 440
     g = G('c', 0x63); g.ax = Wc/2
@@ -391,10 +427,33 @@ def build_glyphs(C):
     Wx = 460
     g = G('x', 0x78, sb=(0.5, 0.5)); croix(g, Wx, X)
     Wy = 470
-    g = G('y', 0x79, sb=(0.45, 0.45)); ya, yb_ = (0.93*Wy, X), (0.17*Wy, DSC)   # la montée légère descend jusqu'au repère
-    n0 = len(g.skel); monte(g, ya[0], X, yb_, plat(DSC), vers=(Wy, DSC))     # tête appuyée ; la queue se couche à gauche
-    pj = axe_y(g, n0, len(g.skel), 0.10*X)                                   # la descente pleine finit à fleur de son axe
-    gras(g, (0.10*Wy, X), pj, c0=plat(X), c1=le_long(pj, sub(yb_, ya)), vers=(0.5*Wy, X), libre='0')
+    # --- y : deux formes — "variantes": {"y": "queue-courbe"}.
+    if var('y') == 'queue-courbe':
+        # queue courbe : la montée légère, moins couchée (elle n'a plus à porter la queue vers la gauche), tourne sous
+        # la ligne et file À PLAT, coupée en biais — la fin du j, du g simple et du pied du t. UN seul geste, de la tête
+        # appuyée au bout de la queue ; il est calé deux fois : sa tête sur la hauteur d'x, son plat sur les descendantes.
+        g = G('y', 0x79, sb=(0.45, 0.45)); xh = 0.93*Wy; xi = 0.38*Wy; Ry = 0.30*X; x_fin = -0.10*Wy
+        wd = LEG*(1.22 if APPUI else 1.0); dv = math.atan(math.tan(4.0*BOW)) if BOW else 0.0   # cambrure des diagonales
+        rot = lambda v, a_: (v[0]*math.cos(a_)-v[1]*math.sin(a_), v[0]*math.sin(a_)+v[1]*math.cos(a_))
+        n0 = len(g.skel)
+
+        def queue(dyt):
+            def trace(dyb):
+                yb = DSC+dyb+0.5*FIN*W; I = (xi, yb)             # où l'axe de la montée couperait le plat de la queue
+                d = unit(sub(I, (xh, X))); t = Ry*math.tan(0.5*math.acos(-d[0]))
+                A = sub(I, mul(d, t)); B = (I[0]-t, yb)          # début et fin du virage, de rayon Ry
+                p0, c0 = tete(xh, X+dyt, A, wd)
+                return g.flow([(p0, rot(d, dv), wd), (A, rot(d, -dv), 0.98*LEG), (B, (-1, 0), FIN*W, 0.42), ((x_fin, yb), (-1, 0), FIN*W)],
+                              c0=c0, c1=g.cutd((x_fin, yb), -62.0))
+            return g.cale(trace, DSC)
+        g.cale(queue, X, 'max')
+        pj = axe_y(g, n0, len(g.skel), 0.10*X)                                   # la descente pleine finit à fleur de son axe
+        gras(g, (0.10*Wy, X), pj, c0=plat(X), c1=le_long(pj, sub((xi, DSC), (xh, X))), vers=(0.5*Wy, X), libre='0')
+    else:
+        g = G('y', 0x79, sb=(0.45, 0.45)); ya, yb_ = (0.93*Wy, X), (0.17*Wy, DSC)   # la montée légère descend jusqu'au repère
+        n0 = len(g.skel); monte(g, ya[0], X, yb_, plat(DSC), vers=(Wy, DSC))     # tête appuyée ; la queue se couche à gauche
+        pj = axe_y(g, n0, len(g.skel), 0.10*X)                                   # la descente pleine finit à fleur de son axe
+        gras(g, (0.10*Wy, X), pj, c0=plat(X), c1=le_long(pj, sub(yb_, ya)), vers=(0.5*Wy, X), libre='0')
 
     def zed(g, Wd, top, x0, x1, xd):
         """z, Z : deux barres qui montent, reliées par une montée légère dont les deux bouts sont à fleur des axes."""

@@ -90,7 +90,7 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 | une alerte, un défaut signalé, la revue avant livraison | skill **font-forge-qa** (ou `guides/06-controles.md`) |
 | graisses, graisse maximale, pente, approche, crénage | `guides/07-graisses-et-approche.md` |
 | lettres qui bavent, mots qui se collent : les boîtes de contact | `guides/07-graisses-et-approche.md`, `python3 blancs.py police.ttf` |
-| choisir une autre forme d'une lettre (a à un ou deux étages) | `python3 aide.py variantes <nom>.json`, clé `"variantes"` du style (guide 04) |
+| choisir une autre forme d'une lettre (a et g à un ou deux étages, y à queue droite ou courbe) | `python3 aide.py variantes <nom>.json`, clé `"variantes"` du style (guide 04) |
 | joints entre lettres (barres de t communes) et bouts qui changent selon la voisine | `guides/10-joints-et-variantes-contextuelles.md` |
 | quoi livrer, le compte rendu | `guides/08-livrer.md` |
 | transformer un retour en règle et en contrôle | `guides/09-retour-regle-controle.md` |

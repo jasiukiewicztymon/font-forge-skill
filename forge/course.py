@@ -18,7 +18,7 @@ import json, math, os
 from pen import (F, Sk, Stroke, Line, KC, add, sub, mul, cross, dot, unit, left, dist, line_x, super_arc,
                  oval_contour)
 import glyphs as G0
-from glyphs import Glyph, s_geometry, _diag_geom, COMPOSITES
+from glyphs import Glyph, s_geometry, _diag_geom, COMPOSITES, angle_tangente
 import variantes
 
 lerp = lambda a, b, t: (a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t)
@@ -27,6 +27,10 @@ lerp = lambda a, b, t: (a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t)
 VARIANTES = {
     'a': {'deux-etages': "fût et épaule qui finit en bras à plat, petite panse à toit plat pincée dans le fût",
           'un-etage': "la panse et le fût du d, arrêté à la hauteur d'x (même rond carré pincé que b d p q)"},
+    'g': {'simple': "la panse et le fût du q, qui finit sous la ligne par un crochet à plat",
+          'deux-etages': "un œil en rond carré, une oreille qui est un bras à plat, un lien à gauche, une boucle fermée large et plate"},
+    'y': {'queue-droite': "le trait de droite file tout droit jusqu'à la ligne des descendantes",
+          'queue-courbe': "le trait de droite tourne à gauche sous la ligne : le crochet à plat du j"},
 }
 # côtés ouverts que check.py mesure (g = gauche, d = droite) : une ouverture ne doit pas devenir une fente
 OUVERTURES = {'a': 'gm', 'e': 'dm', 's': 'gdm', 'c': 'd', 'g': 'm', 'S': 'gdm', 'C': 'd', 'G': 'dm', 'two': 'g', 'three': 'gm',
@@ -227,10 +231,35 @@ def build_glyphs(C):
     g = G('d', 0x64, sb=('R', 'S')); g.stem(Wb-w/2, 0, ASC, w); bowl(g, 0)
     g = G('q', 0x71, sb=('R', 'S')); g.stem(Wb-w/2, DSC, X, w); bowl(g, 0)
 
-    ry_g = 0.20*X+0.25*w; rx_g = 0.46*(Wb-w)
-    g = G('g', 0x67, sb=('R', 'S')); bowl(g, 0)
-    g.path([('M', Wb-w/2, X), ('L', Wb-w/2, DSC+w/2+ry_g), ('A', Wb-w/2-rx_g, DSC+w/2+ry_g, rx_g, ry_g, 0, -90)],
-           c0='h', t1=0.07*Wb+0.5*w*tc)
+    # --- g : deux formes, choisies par le style — "variantes": {"g": "deux-etages"} (voir VARIANTES en tête de fichier).
+    if var('g') == 'deux-etages':
+        # deux étages (la forme de la police de base) : un ŒIL en rond carré posé sur la hauteur d'x, dont le toit se
+        # prolonge en OREILLE — un bras à plat, coupé en biais comme tous les bras ; une BOUCLE fermée, large et plate,
+        # jusqu'aux descendantes ; un LIEN à gauche. Quatre traits à plat s'empilent : les trois blancs (œil, gorge,
+        # boucle) cèdent chacun leur part quand le trait grossit, et le haut de la boucle remonte.
+        Wg2 = wid('g')
+        y_ob = 0.345*X+w/2                                    # axe du bas de l'œil : son bord bas reste à 0,345 X
+        gorge = 92-0.75*dw                                    # le blanc entre l'œil et la boucle, de bout en bout
+        y_bt = y_ob-w-gorge; y_bb = DSC-ov+w/2                # axes du haut et du bas de la boucle
+        rx_oe = (0.85*Wg2-w)/2; cx_oe = 0.01*Wg2+w/2+rx_oe    # l'œil : 85 % de la largeur, calé à gauche
+        rx_bg = (0.98*Wg2-w)/2; cx_bg = w/2+rx_bg             # la boucle : presque toute la largeur
+        g = G('g', 0x67, sb=('R', 0.5), ax=cx_oe)
+        g.ring(cx_oe, (top+y_ob)/2, rx_oe, (top-y_ob)/2, w, k)
+        g.ring(cx_bg, (y_bt+y_bb)/2, rx_bg, (y_bt-y_bb)/2, w, k)
+        # le lien : un demi-ovale, du point bas de l'œil au sommet de la boucle, tangent aux deux (bouts cachés). C'est
+        # le virage le plus serré de l'alphabet : il est plus rond que les rondes (tension entre le cercle et le rond
+        # carré), sinon son bord intérieur se replie en gras et la police ne s'interpole plus (écart de 2,1 à 2,5 u).
+        y_ln = (y_ob+y_bt)/2; x_ln = 0.12*Wg2+w/2; k_ln = KC+0.3*(k-KC)     # x_ln : axe de son flanc gauche
+        g.stroke(g.sk().arc(cx_oe, y_ln, cx_oe-x_ln, (y_ob-y_bt)/2, 90, 180, k_ln)
+                 .arc(cx_bg, y_ln, cx_bg-x_ln, (y_ob-y_bt)/2, 180, 270, k_ln), w, hide='01')
+        g.arm(cx_oe, Wg2-0.5*w*tc, top, w, 'r', hide='0')     # l'oreille : le toit de l'œil, prolongé à plat jusqu'au bord droit
+        C.apertures['gorge du g'] = gorge
+    else:
+        # simple (défaut) : la panse et le fût du q ; le fût finit par un crochet à plat sous la panse.
+        ry_g = 0.20*X+0.25*w; rx_g = 0.46*(Wb-w)
+        g = G('g', 0x67, sb=('R', 'S')); bowl(g, 0)
+        g.path([('M', Wb-w/2, X), ('L', Wb-w/2, DSC+w/2+ry_g), ('A', Wb-w/2-rx_g, DSC+w/2+ry_g, rx_g, ry_g, 0, -90)],
+               c0='h', t1=0.07*Wb+0.5*w*tc)
 
     # --- a : deux formes, choisies par le style — "variantes": {"a": "un-etage"} (voir VARIANTES en tête de fichier).
     if var('a') == 'un-etage':
@@ -321,11 +350,32 @@ def build_glyphs(C):
     Ww = wid('w', 1)+0.5*dw
     g = G('w', 0x77, sb=(0.25, 0.25)); g.zig([(0, X), (0.27*Ww, 0), (0.5*Ww, X), (0.73*Ww, 0), (Ww, X)], w)
 
+    # --- y : deux formes, choisies par le style — "variantes": {"y": "queue-courbe"} (voir VARIANTES en tête de fichier).
     Wy = wid('y', 1)
     g = G('y', 0x79, sb=(0.25, 0.25))
-    R_ = g.diag((0.17*Wy, DSC), 'l', (Wy, X), 'r', w)                  # le trait de droite descend jusqu'à la descendante
-    yj = 0.05*X
-    g.diag(F((R_.xat(yj, 'w'), yj)), 'l', (0, X), 'l', w, cb=R_.side('w'))   # celui de gauche s'arrête contre lui
+    if var('y') == 'queue-courbe':
+        # queue courbe : le trait de droite garde sa pente, puis tourne à gauche par le CROCHET DU J — le même rond
+        # carré (mêmes rayons, même hauteur), le même bras à plat de même longueur, la même coupe en biais. Le crochet
+        # part du point de son ovale où la tangente a la pente du trait : droite et courbe font un seul geste.
+        cBq, cTq, _, _ = _diag_geom(g.f((0.17*Wy, DSC)), 'l', g.f((Wy, X)), 'r', w)
+        axe_q = Line(cBq, cTq, w)                                          # le trait de droite du y à queue droite (espace final)
+        droit = lambda q: (q[0]-(q[1]-C.pivot)*C.t, q[1])                  # le même point avant la pente (espace droit)
+        hq = droit(cTq); uq = unit(sub(droit(cBq), hq))                    # haut de l'axe ; sens du tracé (vers le bas, à gauche)
+        cy_q = DSC+w/2+ry_j
+        a_q = angle_tangente(rx_j, ry_j, k, uq)
+        T_q = super_arc(0.0, cy_q, rx_j, ry_j, k, 0, a_q)[-1][3]           # point de tangence, pour un ovale centré en x = 0
+        xT_q = hq[0]+(T_q[1]-hq[1])*uq[0]/uq[1]; cx_q = xT_q-T_q[0]
+        g.path([('M', hq[0], hq[1]), ('L', xT_q, T_q[1]), ('A', cx_q, cy_q, rx_j, ry_j, a_q, -90)], c0='h',
+               t1=cx_q-(xs_j-rx_j-0.26*(Wj-w))+0.5*w*tc)                    # le bras : la longueur de celui du j
+        # le trait de gauche naît au même endroit que dans la forme droite, mais il finit DANS le trait de droite, coupé
+        # le long de son axe : les deux traits ne sont plus soudés (l'un est courbe), ils doivent se recouvrir.
+        yj_q = 0.05*X
+        g.diag(F((axe_q.xat(yj_q, 'w'), yj_q)), 'l', (0, X), 'l', w, cb=axe_q.cline, hide='0')
+    else:
+        # queue droite (défaut)
+        R_ = g.diag((0.17*Wy, DSC), 'l', (Wy, X), 'r', w)                  # le trait de droite descend jusqu'à la descendante
+        yj = 0.05*X
+        g.diag(F((R_.xat(yj, 'w'), yj)), 'l', (0, X), 'l', w, cb=R_.side('w'))   # celui de gauche s'arrête contre lui
 
     Wx = wid('x', 1)
     g = G('x', 0x78, sb=(0.2, 0.2)); g.diag((0, 0), 'l', (Wx, X), 'r', w); g.diag((Wx, 0), 'r', (0, X), 'l', w)

@@ -564,6 +564,79 @@ lettre : le **a**, dans les cinq modules de recettes.
 
 Ce qui reste à faire : les autres lettres à variantes (g, y, t, G, R, 1, 4, 7…), une par une, avec la même preuve.
 
+## Variantes de lettres : le g à deux étages, le y à queue courbe ou droite (29 novembre 2026)
+
+Le mécanisme des variantes (section précédente) est prolongé à deux lettres, dans les cinq modules de recettes. Chaque
+module reçoit la forme qu'il n'avait pas (`encre.py` en dernier, à la main, avec la même preuve).
+
+```json
+"variantes": {"g": "deux-etages", "y": "queue-courbe"}
+```
+
+| Recettes | Polices | g : défaut (inchangé) → variante ajoutée | y : défaut (inchangé) → variante ajoutée |
+|---|---|---|---|
+| `glyphs.py` | base sans, Arpent | `simple` → `deux-etages` : œil et boucle fermée (deux anneaux), lien à gauche, oreille à plat sur la hauteur d'x | `queue-droite` → `queue-courbe` : le crochet du j (même rayon, même centre, même angle d'arrêt) |
+| `serif.py` | Faste | `simple` → `deux-etages` : œil à deux pleins, oreille en délié à goutte, lien en délié, cuvette ouverte à gauche (le crochet du g simple : plein à droite, délié en bas, même goutte) | `queue-droite` → `queue-courbe` : le crochet du j, tout en délié, même goutte |
+| `course.py` | Sillage Texte, Sillage Titre | `simple` → `deux-etages` : œil en rond carré dont le toit devient l'oreille (bras à plat, coupe en biais), lien à gauche, boucle fermée large et plate — la forme de la police de base | `queue-droite` → `queue-courbe` : le crochet à plat du j (même rond carré, même bras, même coupe) |
+| `roseau.py` | Roseau | `simple` → `deux-etages` : œil et boucle qui partagent le plein de la taille (trois pleins, comme le 8), oreille à plat ; pas de lien | `queue-courbe` → `queue-droite` : le v, dont le délié file jusqu'aux descendantes |
+| `encre.py` | Encre | `simple` → `deux-etages` : œil calé à gauche, boucle large et plate, lien léger en travers de la boucle, oreille qui monte de 6° comme une barre de t | `queue-droite` → `queue-courbe` : la montée légère tourne sous la ligne et file à plat, coupée en biais (la fin du j) |
+
+**Ce qui a été ajouté.**
+
+- Les deux branches de g et de y dans `glyphs.py`, `serif.py`, `course.py`, `roseau.py`, et leurs entrées dans
+  `VARIANTES`. Trois petites fonctions de lecture exacte, là où une cote ne se pose pas à l'œil : `glyphs.x_sur_ovale`
+  (le point d'un anneau à une hauteur donnée : départ de l'oreille), `glyphs.angle_tangente` (le point d'un ovale où la
+  tangente a une pente donnée : départ du crochet du y), `serif.dist_ovale` (le blanc entre une goutte et une panse).
+- Sept styles d'essai, `essai-<police>-gy.json` (sans, arpent, faste, sillage-texte, sillage-titre, roseau, encre) : le style de
+  la police, avec les deux nouvelles formes et un autre nom de famille.
+- `planche_variantes_gy.py` : la planche à montrer pour plusieurs lettres à la fois (les deux g et les deux y en maigre
+  et en gras, puis « yoga gypse bagage ÿ » dans les deux jeux de formes).
+- Guide 04, section « Variantes de lettres » : les lettres disponibles base par base, et « Les pièges du g à deux étages ».
+
+**Les preuves.**
+
+- `empreinte.py --comparer` sur sans, arpent, faste, sillage-texte, sillage-titre, roseau, encre : IDENTIQUE partout, « Aucun
+  point n'a bougé ». Avec les variantes, seuls `g y ydieresis` changent, et seules les paires de crénage qui les
+  contiennent.
+- `check.py` sur les sept styles d'essai : « OK — aucune alerte » (Arpent : ses 13 alertes connues, les mêmes), à toutes
+  les graisses et aux pentes de sans, Arpent et Sillage Titre. Même résultat avec la variante du a en plus, et avec le g
+  seul ou le y seul. La graisse maximale de chaque dessin (`--limite`) ne baisse dans aucun style.
+- Référence : le g à deux étages de `course.py` a la structure de la police de base — les styles d'essai de Sillage
+  RETIRENT l'écart « g simple » que Sillage déclare, et déclarent le y à queue courbe ; celui de Faste déclare son g.
+
+**Les pièges rencontrés** (détail et remèdes dans le guide 04).
+
+- **Quatre traits horizontaux dans la hauteur d'un p.** Le g à deux étages à trait constant ne tient en gras que si ses
+  trois blancs (œil, gorge, boucle) sont écrits comme un budget : 250 u en tout au gras de la base sans, pour quatre
+  traits de 120. Au calame, où une horizontale vaut 1,5 fût, quatre pleins ne laissent que des fentes : le g de Roseau
+  n'en a que trois (œil et boucle partagent la taille). Premier essai, une cuvette ouverte accrochée sous l'œil : elle
+  passait les contrôles mais se lisait comme un s à tête fermée ; la boucle fermée se lit comme un g.
+- **Le lien est le virage le plus serré de l'alphabet.** Avec la tension des ronds carrés, son bord intérieur se repliait
+  en gras : FIDÉLITÉ à 2,1 u (Sillage Texte) et 2,5 u (Sillage Titre) sur une grille fine, sous le seuil de justesse.
+  Un lien plus rond que les rondes : 0,2 u.
+- **Un trait courbe et un trait droit ne sont pas soudés.** Le y à queue courbe de `course.py`, avec son trait de gauche
+  posé bord à bord contre la queue : alerte MORCEAUX (18 cas) entre deux masters penchés. Le trait de gauche finit
+  maintenant dans la queue, coupé le long de son axe.
+- **La boucle touche le crochet du j** dans un style qui ne crène pas les contacts : nouvelle alerte CONTACT `g j` sur
+  Arpent. Remède de dessin : la boucle se resserre en gras, l'oreille garde la largeur du o et tient la lettre suivante.
+
+**Ce que valent les dessins** (avis de l'atelier, graisses extrêmes comprises).
+
+- Faste : le plus abouti. Rien ne peut se boucher (cuvette ouverte, traits horizontaux en délié) ; l'oreille est courte
+  en maigre.
+- Sillage : fidèle à la police de base. Au plus gras de Sillage Titre l'œil est une fente de 70 u pour un trait de 134,
+  comme la panse de son a ; sa FIDÉLITÉ (2,2 u) est au niveau de a et de B (2,3 et 2,4).
+- Base sans, Arpent : juste en maigre et en normal ; au plus gras la lettre est la plus noire de l'alphabet (quatre
+  traits pleins), ses deux contre-formes font 100 u de haut pour un trait de 120. Un style très gras gardera le g simple.
+- Roseau : un g sans lien, plus proche d'un 8 à oreille que d'un g d'imprimerie ; il se lit bien dans un mot, et il
+  reste très ouvert en gras. Sa FIDÉLITÉ (2,4 u) est celle des autres courbes serrées de Roseau (j, s, 3).
+- Encre : un g d'imprimerie, lisible aux trois graisses ; l'oreille en barre montante est le trait de la police. La
+  boucle est aussi large que le o : c'est la lettre la plus large sous la ligne. Le lien, en gras, est court et un peu
+  raide. Le y à queue courbe reprend la fin du j ; sa queue passe de 47 u à gauche de la lettre, sous la précédente.
+  Devant ce g, le r garde son bras ordinaire (le bras taillé est dessiné pour la panse du d, plus grande que l'œil).
+
+**Ce qui reste à faire.** Les autres lettres à variantes (t, G, R, 1, 4, 7…). `check.py` pourrait lire lui-même la clé `variantes` pour les écarts à la référence.
+
 ## Sources lues
 
 - Glyphs, *Creating a variable font* — https://glyphsapp.com/learn/creating-a-variable-font

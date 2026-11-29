@@ -8,7 +8,7 @@ Une recette est le code qui écrit une lettre. On ne modifie que SA copie (`<nom
 python3 aide.py recette <nom>.json n a e      # le code de ces lettres + les variables dont il dépend
 python3 aide.py outils <nom>.json             # les fonctions de dessin disponibles pour ce style
 python3 aide.py glyphes <nom>.json            # tous les glyphes ; les lettres accentuées sont assemblées, pas dessinées
-python3 aide.py variantes <nom>.json          # les lettres qui existent déjà en plusieurs formes (a à un ou deux étages)
+python3 aide.py variantes <nom>.json          # les lettres qui existent déjà en plusieurs formes (a, g, y)
 ```
 
 Une ligne de recette se lit ainsi : `g = G('n', 0x6E)` crée le glyphe (nom, code Unicode), puis chaque appel pose UN
@@ -66,8 +66,9 @@ lettres de la famille, en haut comme en bas, puis `peek.py … "c e s a r 2 3 5 
 **Changer la forme d'une lettre** (a à un étage, g simple, y à queue droite, G sans barre). Lis la recette d'une lettre
 VOISINE qui a déjà la forme voulue (un a à un étage est un o + un fût, comme le d sans son ascendante ; voir `q`, `d`).
 Récris la recette avec les mêmes fonctions et les mêmes variables de largeur, garde la ligne `G('a', 0x61, ...)`.
-Vérifie d'abord que la forme n'existe pas déjà : le a à un étage et le a à deux étages sont dans toutes les bases, il
-suffit de choisir (section « Variantes de lettres », plus bas).
+Vérifie d'abord que la forme n'existe pas déjà : le a à un étage et le a à deux étages sont dans toutes les bases ; le
+g simple et le g à deux étages, le y à queue droite et le y à queue courbe, aussi. Il suffit alors
+de choisir (section « Variantes de lettres », plus bas).
 
 **Changer le point, la ponctuation, les accents.** Ils forment UNE famille : point du i et du j, `.` `:` `;` `!` `?`,
 tréma, et la virgule qui part du point. Change la fonction du point une fois, pour toute la famille. Elle s'appelle
@@ -110,16 +111,19 @@ graisse ; une cote calculée depuis la géométrie voisine marche à toutes.
 
 ## Variantes de lettres
 
-Une même lettre peut exister en plusieurs formes dans les recettes. Aujourd'hui : le **a**, à deux étages ou à un étage,
-dans toutes les bases. La forme se CHOISIT dans le style ; on ne touche pas aux recettes.
+Une même lettre peut exister en plusieurs formes dans les recettes. Aujourd'hui : le **a** (à deux étages ou à un
+étage), le **g** (simple ou à deux étages) et le **y** (queue droite ou queue courbe), dans toutes les bases. La forme
+se CHOISIT dans le style ; on ne touche pas aux recettes. Les variantes se combinent librement.
 
 ```
 python3 aide.py variantes <nom>.json      # les lettres à variantes, leurs noms, leur description, celle qui est choisie
 ```
 
 ```json
-"variantes": {"a": "un-etage"}
+"variantes": {"a": "un-etage", "g": "deux-etages", "y": "queue-courbe"}
 ```
+
+Le **a** :
 
 | Base | Forme par défaut | L'autre forme |
 |---|---|---|
@@ -129,12 +133,33 @@ python3 aide.py variantes <nom>.json      # les lettres à variantes, leurs noms
 | `pinceau` | `un-etage` | `deux-etages` : tête et fût d'un seul geste, petite panse en bas |
 | `calame` | `un-etage` | `deux-etages` : tête et hampe d'un geste, cuve du u, barre du e |
 
+Le **g** — partout la forme par défaut est `simple` (une panse, une descendante en crochet) :
+
+| Base | L'autre forme : `deux-etages` |
+|---|---|
+| `sans` | un œil et une boucle fermée (deux anneaux), un lien à gauche, une oreille à plat sur la hauteur d'x |
+| `serif` | un œil à deux pleins, une oreille en délié à goutte, un lien en délié, puis une cuvette OUVERTE à gauche : le crochet du g simple (plein à droite, délié en bas, même goutte) |
+| `course`, `course-titre` | un œil en rond carré dont le toit se prolonge en oreille (un bras à plat, coupé en biais), un lien à gauche, une boucle fermée large et plate — la forme de la police de base |
+| `pinceau` | un œil (une panse plus petite, calée à gauche), une boucle large et plate, un lien léger qui arrive en travers de la boucle, une oreille qui monte de 6° comme une barre de t |
+| `calame` | un œil et une boucle qui partagent le plein de la taille (trois pleins, comme le 8), une oreille à plat ; pas de lien |
+
+Le **y** :
+
+| Base | Forme par défaut | L'autre forme |
+|---|---|---|
+| `sans` | `queue-droite` | `queue-courbe` : la branche droite tourne à gauche par le crochet du j |
+| `serif` | `queue-droite` (délié et goutte) | `queue-courbe` : le crochet du j, d'un bout à l'autre en délié, même goutte |
+| `course`, `course-titre` | `queue-droite` | `queue-courbe` : le crochet à plat du j (même rond carré, même bras, même coupe en biais) |
+| `pinceau` | `queue-droite` (la montée légère file jusqu'aux descendantes) | `queue-courbe` : la montée tourne sous la ligne et file à plat, coupée en biais — la fin du j |
+| `calame` | `queue-courbe` (la cuve du u, la cuvette du g) | `queue-droite` : le v, dont le délié file jusqu'aux descendantes |
+
 Ce qu'il faut savoir :
 
 - **Sans la clé, rien ne change** : chaque lettre garde la forme par défaut de ses recettes (la première de la liste).
 - **Le choix vaut pour toutes les graisses.** Il dépend du style, jamais de l'épaisseur du trait : une forme en maigre et
   une autre en gras ne s'interpolent pas (alerte STRUCTURE).
-- **Les lettres accentuées suivent** : à â ä sont assemblées depuis le a, les accents se posent sur la forme choisie.
+- **Les lettres accentuées suivent** : à â ä sont assemblées depuis le a, ÿ depuis le y ; les accents se posent sur la
+  forme choisie.
 - **Un nom inconnu arrête tout**, avec la liste des noms possibles (`"a": "un-etages"` → « Formes possibles :
   deux-etages (défaut), un-etage »). Une faute de frappe ne passe jamais en silence.
 - **Une variante est un réglage, pas un dessin** : pour `faire.py`, elle ne compte pas parmi les 12 lettres redessinées
@@ -144,7 +169,9 @@ Ce qu'il faut savoir :
   famille ; elle ne se juge quand même qu'à l'œil, dans un mot.
 - **Si le style nomme une police de référence** (`reference_ttf`), un a qui n'a plus la structure de la référence
   déclenche l'alerte RÉFÉRENCE : c'est son rôle. L'écart voulu se déclare, avec sa raison :
-  `"reference_ecarts": {"a": "variante un-etage"}`.
+  `"reference_ecarts": {"a": "variante un-etage"}`. Dans l'autre sens, une variante peut RAMENER la lettre à la
+  référence : la base `course` a un g simple alors que sa police de base a un g à deux étages (écart déclaré dans le
+  style) ; avec `"g": "deux-etages"`, retire `"g"` de `reference_ecarts` — l'écart n'existe plus.
 
 ### Ajouter une variante à tes recettes
 
@@ -199,6 +226,58 @@ Les règles qui évitent les pièges rencontrés en ajoutant le a aux cinq bases
 - **Une lettre dessinée dans une boucle** (b d p q de la base `sans`) : teste le nom dans la boucle
   (`if name == 'q' and var('q') == '...'`) ou sors la lettre de la boucle.
 
+- **Une cote commune aux deux formes se définit une fois, AVANT le `if`** (la hauteur du crochet sous la ligne, dans
+  la base `serif`) : c'est ce qui garantit que la variante reprend le crochet de la forme par défaut au lieu d'en
+  inventer un autre. Tout le reste de la forme par défaut reste dans son `else`.
+- **Un trait courbe et un trait droit ne sont pas soudés : ils doivent se RECOUVRIR.** Le y à queue droite est fait de
+  deux droites, que le moteur soude ; elles peuvent se toucher bord à bord. Dès que la queue devient courbe, le trait de
+  gauche doit finir DANS celui de droite, coupé le long de son axe (`cb=axe.cline, hide='0'`) : bord à bord, les deux
+  morceaux se décollent entre deux masters penchés (alerte MORCEAUX, 18 cas sur la base `course-titre`).
+- **Un crochet au bout d'une diagonale part du point de son ovale où la tangente a la pente de la diagonale**
+  (`angle_tangente(rx, ry, tension, direction)`) : droite et courbe font alors un seul trait, sans coude. Le calcul se
+  fait dans l'espace droit, avant la pente ; l'ovale, lui, est celui du j (mêmes rayons, même hauteur de centre, même
+  angle d'arrêt, même terminaison).
+
+### Les pièges du g à deux étages
+
+C'est la lettre la plus difficile à tenir en gras : un œil, un lien, une boucle, une oreille, dans la hauteur d'un p.
+
+- **Compte les traits horizontaux, et écris le budget.** Un œil et une boucle fermés empilent QUATRE traits entre la
+  ligne des descendantes et la hauteur d'x. Ce qui reste se partage entre trois blancs : l'œil, la gorge (entre l'œil
+  et la boucle), la boucle. Base `sans` : 730 − 4 traits, soit 634 u en maigre et 250 u en gras (œil 100, gorge 50,
+  boucle 100). Chaque blanc est une formule linéaire du trait ; le bas de l'œil ne bouge pas, c'est le haut de la boucle
+  qui remonte au-dessus de la ligne de base. La gorge se déclare : `C.apertures['gorge du g'] = gorge`.
+- **Si quatre traits ne tiennent pas, n'en écris pas quatre.** Plume plate : une horizontale fait 1,5 fût, quatre
+  laisseraient des fentes en gras. Le g du `calame` n'en a que trois : l'œil et la boucle partagent le plein de la
+  taille, comme le 8 ; il n'a pas de lien, et l'encoche à droite tient lieu de gorge. Pleins et déliés : le g du `serif`
+  n'a pas de boucle fermée mais une cuvette ouverte à gauche — rien ne peut se boucher, et son bas est le crochet du g
+  simple.
+- **Le lien part de l'AXE de l'œil et arrive sur l'AXE de la boucle, tangent aux deux** : deux quarts d'ovale de même
+  hauteur, l'un centré sur l'axe de l'œil, l'autre sur celui de la boucle (ils se rejoignent au point le plus à gauche).
+  Ses deux bouts sont alors cachés à toutes les graisses, sans rien poser à l'œil.
+- **Un lien qui se couche dans le sens de la boucle laisse un coin de blanc aigu** entre elle et lui (base `pinceau`,
+  premier dessin : un éclat blanc en maigre, une encoche en gras). Quand le lien est un trait à part posé sur une boucle
+  fermée, il arrive EN TRAVERS de son haut, comme une petite montée ; ses bouts restent posés sur l'axe des deux panses
+  (`bez(quart, u)` sur leur tracé, `g.skel`).
+- **L'œil posé sur la boucle, sans gorge, se lit comme un 8** dès que les deux ont des largeurs voisines (essayé au
+  pinceau, écarté). Au pinceau les horizontales sont légères (0,46 fût) : quatre traits tiennent, la gorge garde
+  0,17 hauteur d'x à toutes les graisses.
+- **Le lien est le virage le plus serré de l'alphabet.** Avec la tension des rondes (un rond carré), son bord intérieur
+  se replie à partir d'une certaine graisse : le moteur pose un coin, et la police ne s'interpole plus tout à fait
+  (FIDÉLITÉ à 2,1 puis 2,5 u sur les bases `course`, juste sous le seuil). Remède : un lien plus rond que les rondes
+  (`k_ln = KC+0.3*(k-KC)`) ; écart retombé à 0,2 u.
+- **L'oreille part de l'axe de l'œil, pas de son sommet.** Une barre dont le haut est sur la hauteur d'x, posée au
+  sommet de l'œil (qui dépasse), laisse un liseré dans la contre-forme. Elle part du point de l'anneau qui est à la
+  hauteur de son axe à elle : `x_sur_ovale(cx, cy, rx, ry, tension, y)` le lit par dichotomie. Base `course` : l'oreille
+  est le toit de l'œil prolongé, à la hauteur du dépassement comme tous les bras.
+- **Sérif : la goutte de l'oreille reste loin de l'œil.** L'oreille s'allonge avec la graisse (`rx_or = 24+0.63*S`), et
+  le blanc se MESURE, de la goutte au bord de l'œil : `C.apertures['oreille du g'] = dist_ovale(...)-r_or`.
+- **Sous la ligne, la boucle est ce que la lettre a de plus large.** Dans un style qui ne crène pas les contacts
+  (Arpent), le crochet d'un j venait la toucher (alerte CONTACT `g j`). Remède de dessin, pas de réglage : la boucle se
+  resserre en gras et l'oreille, elle, garde la largeur du o — c'est elle qui tient la lettre suivante à distance.
+- **Regarde-la dans un mot, aux deux graisses extrêmes** (« yoga », « gypse », « bagage ») et à côté du 8 : un g à deux
+  étages se juge à sa silhouette, pas à ses contrôles. `check.py` admet une ou deux contre-formes fermées pour le g.
+
 Prouve ensuite que la forme par défaut n'a pas bougé d'un point, et que la variante ne touche qu'à sa lettre :
 
 ```
@@ -207,8 +286,10 @@ python3 empreinte.py --comparer out_<nom>/avant.json <nom>.json    # après : «
 ```
 
 Avec `"variantes": {"a": "un-etage"}` dans le style, la même comparaison doit nommer `a aacute acircumflex adieresis
-agrave` et rien d'autre. Puis `aide.py variantes`, `peek.py` aux graisses extrêmes, `check.py`, et une planche à
-montrer : `python3 planche_variantes.py out_<nom>/planche.png a "hamac à la plage" <nom>.json`.
+agrave` et rien d'autre (avec le g et le y : `g y ydieresis`). Puis `aide.py variantes`, `peek.py` aux graisses
+extrêmes, `check.py`, et une planche à montrer : `python3 planche_variantes.py out_<nom>/planche.png a "hamac à la
+plage" <nom>.json` (une lettre), ou `python3 planche_variantes_gy.py out_<nom>/planche.png "g y" "yoga gypse bagage"
+<nom>.json` (plusieurs lettres sur la même planche).
 
 ## Ajouter un signe qui manque
 

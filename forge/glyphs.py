@@ -26,6 +26,10 @@ OVH = 10.0      # recouvrement d'un bout caché quand il affleure un repère (un
 VARIANTES = {
     'a': {'deux-etages': "fût et épaule d'un seul geste, petite panse tangente au fût",
           'un-etage': "la panse et le fût du d, arrêté à la hauteur d'x (même anneau que b d p q)"},
+    'g': {'simple': "la panse et le fût du q, qui finit sous la ligne par un grand crochet",
+          'deux-etages': "un œil posé sur la hauteur d'x, une boucle fermée sous la ligne, un lien à gauche, une oreille à plat"},
+    'y': {'queue-droite': "la branche droite du v file tout droit sous la ligne",
+          'queue-courbe': "la branche droite tourne à gauche sous la ligne : le crochet du j"},
 }
 
 # coins d'un fût (tracé de bas en haut) : bas-droite, haut-droite, haut-gauche, bas-gauche
@@ -199,6 +203,28 @@ def s_geometry(cx_b, top, bot, rx_b, k, a_top, r=0.92, shift=0.06, tilt=16.0):
     return ct, rx_t, ry_t, cb, ry_b
 
 
+def x_sur_ovale(cx, cy, rx, ry, k, y):
+    """x du point de l'ovale, dans son quart haut-droit, qui est à la hauteur y. Lecture exacte (dichotomie sur l'angle) :
+    sert à faire partir un trait droit de l'AXE d'un anneau (oreille du g à deux étages)."""
+    lo, hi = 0.0, 90.0
+    for _ in range(50):
+        m = (lo+hi)/2
+        if super_arc(cx, cy, rx, ry, k, 0, m)[-1][3][1] < y: lo = m
+        else: hi = m
+    return super_arc(cx, cy, rx, ry, k, 0, (lo+hi)/2)[-1][3][0]
+
+
+def angle_tangente(rx, ry, k, d, lo=-89.0, hi=-1.0):
+    """Angle (entre -90° et 0°) où l'ovale, parcouru dans le sens horaire depuis 0°, va dans la direction d (vers le
+    bas et la gauche). C'est là qu'un trait droit de direction d devient un crochet sans faire de coude (queue du y)."""
+    for _ in range(50):
+        m = (lo+hi)/2
+        P = super_arc(0.0, 0.0, rx, ry, k, 0, m)[-1]
+        if cross(unit(sub(P[3], P[2])), d) > 0: lo = m
+        else: hi = m
+    return (lo+hi)/2
+
+
 def build_glyphs(C):
     w, W = C.w, C.W
     X, CAP, ASC, DSC, ov, ovc = C.X, C.CAP, C.ASC, C.DSC, C.ov, C.ovc
@@ -268,11 +294,38 @@ def build_glyphs(C):
             cxb = rxb+w/2; xs = cxb+rxb
             g = G(name, uni, sb=('R', 'S'), ax=cxb)
         g.ring(cxb, cy, rxb, ry, w, sq); g.stem(xs, y0_, y1_)
-    cxg = rxb+w/2; xs = cxg+rxb
-    g = G('g', 0x67, sb=('R', 'S'), ax=cxg)
-    g.ring(cxg, cy, rxb, ry, w, sq)
-    rh = (xs-0.3*w)/2; yh = -0.02*X; ryh = yh-(DSC-ov+w/2)
-    g.stroke(g.sk().move(xs, X).line(xs, yh).arc(xs-rh, yh, rh, ryh, 0, -152, sq), w, c0='h')
+    # --- g : deux formes, choisies par le style — "variantes": {"g": "deux-etages"} (voir VARIANTES en tête de fichier).
+    if var('g') == 'deux-etages':
+        # deux étages : un ŒIL (petit anneau) posé sur la hauteur d'x, une BOUCLE (anneau large) qui descend jusqu'aux
+        # descendantes, un LIEN à gauche et une OREILLE à plat. Quatre traits horizontaux s'empilent entre la ligne des
+        # descendantes et la hauteur d'x : les trois blancs (œil, gorge, boucle) cèdent chacun leur part quand le trait
+        # grossit, et le haut de la boucle remonte au-dessus de la ligne de base.
+        y_ob = 0.34*X+w/2                                      # axe du bas de l'œil : son bord bas reste à 0,34 X
+        gorge = C.cnt(82, 0.52)                                # le blanc entre l'œil et la boucle (100 u en maigre, 50 en gras)
+        y_bt = y_ob-w-gorge; y_bb = DSC-ov+w/2                 # axes du haut et du bas de la boucle
+        rx_bg = (C.cnt(326, 1.7)+w)/2; cx_bg = rx_bg+w/2       # la boucle : large comme le o en maigre, elle se resserre en gras
+        rx_oe = (0.80*c_b+w)/2; cx_oe = w/2+rx_oe+0.60*(rx_bg-rx_oe)   # l'œil, plus étroit, un peu à gauche de l'axe de la boucle
+        cy_oe = (top+y_ob)/2; ry_oe = (top-y_ob)/2
+        g = G('g', 0x67, sb=('R', 0.8), ax=cx_oe)
+        g.ring(cx_oe, cy_oe, rx_oe, ry_oe, w, sq)
+        g.ring(cx_bg, (y_bt+y_bb)/2, rx_bg, (y_bt-y_bb)/2, w, sq)
+        # le lien : un demi-ovale qui part du point bas de l'œil et arrive au sommet de la boucle, tangent aux deux
+        # (deux quarts de même hauteur, un centre sur chaque axe) ; ses deux bouts sont cachés dans les anneaux.
+        y_ln = (y_ob+y_bt)/2; ry_ln = (y_ob-y_bt)/2; rx_ln = 0.60*rx_oe
+        g.stroke(g.sk().arc(cx_oe, y_ln, rx_ln, ry_ln, 90, 180, sq).arc(cx_bg, y_ln, rx_ln+cx_bg-cx_oe, ry_ln, 180, 270, sq),
+                 w, hide='01')
+        # l'oreille : une barre dont le haut est sur la hauteur d'x ; elle part de l'axe de l'œil (là où il passe à la
+        # hauteur de son axe à elle) et va jusqu'à la largeur du o. En gras elle dépasse la boucle : c'est elle qui
+        # tient la lettre suivante à distance, et le crochet d'un j ou d'un y passe sous elle sans toucher la boucle.
+        g.bar(x_sur_ovale(cx_oe, cy_oe, rx_oe, ry_oe, sq, X-w/2), 2*rx_o+w, X-w/2, hide='0')
+        C.apertures['gorge du g'] = gorge
+    else:
+        # simple (défaut) : la panse et le fût du q ; le fût finit par un grand crochet sous la panse.
+        cxg = rxb+w/2; xs = cxg+rxb
+        g = G('g', 0x67, sb=('R', 'S'), ax=cxg)
+        g.ring(cxg, cy, rxb, ry, w, sq)
+        rh = (xs-0.3*w)/2; yh = -0.02*X; ryh = yh-(DSC-ov+w/2)
+        g.stroke(g.sk().move(xs, X).line(xs, yh).arc(xs-rh, yh, rh, ryh, 0, -152, sq), w, c0='h')
 
     # --- a : deux formes, choisies par le style — "variantes": {"a": "un-etage"} (voir VARIANTES en tête de fichier).
     if var('a') == 'un-etage':
@@ -343,12 +396,29 @@ def build_glyphs(C):
     Wx = 290+0.98*w
     g = G('x', 0x78, sb=('D', 'D'), ax=Wx/2)
     g.diag((0, 0), 'l', (Wx, X), 'r', w); g.diag((Wx, 0), 'r', (0, X), 'l', w)
-    g = G('y', 0x79, sb=('D', 'D'), ax=Wv/2)
-    cB, cT, _, _ = _diag_geom(g.f((Wv/2, 0)), 'c', g.f((Wv, X)), 'r', w)
-    rt = Line(cB, cT, w)                                                    # axe de la branche droite du v
-    p_dsc = (rt.xat(DSC), DSC)
-    long_ = g.seg(F(p_dsc), F(rt.b), w, ('h', DSC), ('h', X))
-    g.diag((Wv/2, 0), 'c', (0, X), 'l', w, cb=long_.cline, hide='0')
+    # --- y : deux formes, choisies par le style — "variantes": {"y": "queue-courbe"} (voir VARIANTES en tête de fichier).
+    if var('y') == 'queue-courbe':
+        # queue courbe : la branche droite du v descend sous la ligne puis tourne à gauche par le CROCHET DU J — même
+        # rayon, même hauteur de centre, même angle d'arrêt, même coupe en travers. Le crochet part du point de son
+        # cercle où la tangente a la pente de la branche : la droite et l'arc font un seul geste, sans coude.
+        g = G('y', 0x79, sb=('D', 'D'), ax=Wv/2)
+        cBq, cTq, _, _ = _diag_geom(g.f((Wv/2, 0)), 'c', g.f((Wv, X)), 'r', w)
+        axe_q = Line(cBq, cTq, w)                                           # axe de la branche droite du v (espace final)
+        droit = lambda q: (q[0]-(q[1]-C.pivot)*C.t, q[1])                   # le même point avant la pente (espace droit)
+        hq, bq = droit(cTq), droit(cBq)
+        uq = unit(sub(bq, hq))                                              # sens du tracé : vers le bas, à gauche
+        phq = math.atan2(-uq[0], -uq[1])                                    # angle de la branche avec la verticale
+        yTq = cyj-r*math.sin(phq); xTq = hq[0]+(yTq-hq[1])*uq[0]/uq[1]      # point de tangence, sur l'axe de la branche
+        g.stroke(g.sk().move(*hq).line(xTq, yTq).arc(xTq-r*math.cos(phq), cyj, r, r, -math.degrees(phq), -155), w, c0='h')
+        g.diag((Wv/2, 0), 'c', (0, X), 'l', w, cb=axe_q.cline, hide='0')
+    else:
+        # queue droite (défaut) : la branche droite du v file tout droit jusqu'à la ligne des descendantes.
+        g = G('y', 0x79, sb=('D', 'D'), ax=Wv/2)
+        cB, cT, _, _ = _diag_geom(g.f((Wv/2, 0)), 'c', g.f((Wv, X)), 'r', w)
+        rt = Line(cB, cT, w)                                                    # axe de la branche droite du v
+        p_dsc = (rt.xat(DSC), DSC)
+        long_ = g.seg(F(p_dsc), F(rt.b), w, ('h', DSC), ('h', X))
+        g.diag((Wv/2, 0), 'c', (0, X), 'l', w, cb=long_.cline, hide='0')
     Wz = 268+0.92*w
     g = G('z', 0x7A, sb=(0.5, 0.5))
     g.bar(0.03*Wz, 0.97*Wz, X-w/2); g.bar(0, Wz, w/2)

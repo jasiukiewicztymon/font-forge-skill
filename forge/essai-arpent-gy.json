@@ -1,0 +1,29 @@
+{
+ "family": "Essai Arpent gy",
+ "brief": "Linéale géométrique à trait constant. Panses légèrement carrées, terminaisons coupées en travers du trait, a à deux étages, t à crochet. Axes : graisse et pente.",
+ "xh": 500,
+ "cap": 700,
+ "asc": 740,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.08,
+ "squareness": 0.58,
+ "squareness_uc": 0.555,
+ "w_ref": 58,
+ "weights": {
+  "100": 24,
+  "250": 48,
+  "400": 72,
+  "550": 96,
+  "700": 120
+ },
+ "default_wght": 400,
+ "slant_max": 12,
+ "spacing": 1.15,
+ "dot": 1.15,
+ "taper": 0.0,
+ "variantes": {
+  "g": "deux-etages",
+  "y": "queue-courbe"
+ }
+}

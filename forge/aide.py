@@ -8,7 +8,7 @@
     python3 aide.py outils <style.json>          les fonctions de dessin disponibles dans les recettes de ce style
     python3 aide.py glyphes <style.json>         la liste des glyphes et leur casse, ceux qui n'ont pas de code Unicode,
                                                  et les substitutions déclarées (ligatures, variantes contextuelles)
-    python3 aide.py variantes <style.json>       les lettres qui existent en plusieurs formes (a à un ou deux étages) :
+    python3 aide.py variantes <style.json>       les lettres qui existent en plusieurs formes (a et g à un ou deux étages, y à queue droite ou courbe) :
                                                  leurs noms, leur description, celle que le style a choisie
 
 Les recettes d'un style sont dans le module nommé par "recipes" dans le .json (glyphs.py si absent).
@@ -346,6 +346,8 @@ Commandes :
                                            des lignes au choix, en grand : « graisse|texte » ou « graisse,pente|texte »
   python3 planche_variantes.py out.png [lettre "texte" styles...]
                                            une planche à montrer : les formes d'une lettre à variantes, police par police
+  python3 planche_variantes_gy.py out.png ["g y" "texte" styles...]
+                                           la même planche pour plusieurs lettres à la fois
   python3 empreinte.py --ecrire avant.json <style.json> ... puis --comparer avant.json <style.json> ...
                                            prouver qu'une modification n'a pas déplacé un point des formes existantes""")
 

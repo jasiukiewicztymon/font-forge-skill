@@ -77,7 +77,7 @@ sont des conseils de lisibilité, pas des limites techniques : tu peux en sortir
 3. **Le caractère global** : rondeur (`roundness` / `squareness`), largeur (`width`, base course), contraste (`hair0`,
    `h_ratio`, `nib_flat`), angles (`cut_angle`, `rise`, `head`, `nib_angle`).
 4. **Les variantes de lettres** : `"variantes": {"a": "un-etage"}` choisit la forme des lettres qui en ont plusieurs (le a
-   à un ou deux étages, dans toutes les bases) ; `python3 aide.py variantes <nom>.json` les liste. C'est un réglage : il
+   et le g à un ou deux étages, le y à queue droite ou courbe, dans toutes les bases) ; `python3 aide.py variantes <nom>.json` les liste. C'est un réglage : il
    ne compte pas parmi les 12 lettres redessinées (guide 04, « Variantes de lettres »).
 5. **L'approche** : voir le guide 07. Ne la touche qu'après le dessin.
 

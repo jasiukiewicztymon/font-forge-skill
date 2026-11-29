@@ -15,6 +15,7 @@ import gestes
 from gestes import Nib
 from pen import unit, sub, add, mul, left, KC
 from glyphs import COMPOSITES  # noqa (le compilateur lit la liste dans glyphs)
+from glyphs import x_sur_ovale
 import variantes
 
 # Variantes de lettres : {lettre: {nom: description}}. La PREMIÈRE entrée est la forme par défaut de ces recettes ;
@@ -22,6 +23,10 @@ import variantes
 VARIANTES = {
     'a': {'un-etage': "la panse et la hampe du d, arrêtée à la hauteur d'x, couchée sur la ligne",
           'deux-etages': "tête et hampe d'un seul geste (épaule du n, sortie sur la ligne), cuve du u fermée par la barre montante du e"},
+    'g': {'simple': "la panse et le fût du q, qui descend dans une cuvette profonde",
+          'deux-etages': "un petit œil et une boucle large qui partagent le plein de la taille, une oreille à plat"},
+    'y': {'queue-courbe': "la cuve du u, et un fût qui descend dans la cuvette du g",
+          'queue-droite': "le v, dont le délié file tout droit sous la ligne jusqu'aux descendantes"},
 }
 
 
@@ -155,8 +160,24 @@ def build_glyphs(C):
     g = G('b', 0x62); fut(g, vx, 0, ASC); bowl(g, 0, Wa)
     g = G('p', 0x70); fut(g, vx, DSC, X); bowl(g, 0, Wa)
     g = G('q', 0x71); bowl(g, 0, Wa); fut(g, Wa-vx, DSC, X)
-    g = G('g', 0x67); bowl(g, 0, Wa)
-    g.nib(cuvette(g.sk().move(Wa-vx, X-vy), Wa-vx, 0.40*Wa))
+    # --- g : deux formes, choisies par le style — "variantes": {"g": "deux-etages"} (voir VARIANTES en tête de fichier).
+    if var('g') == 'deux-etages':
+        # deux étages, écrits comme le ferait la plume. Un g « classique » (œil, lien, boucle) empile QUATRE pleins
+        # horizontaux entre les descendantes et la hauteur d'x : en gras il ne resterait que des fentes. Ici il n'y en a
+        # que trois, comme dans le 8 — l'œil et la boucle partagent le plein de la TAILLE, il n'y a pas de lien :
+        #   1. l'ŒIL : une petite panse, posée sur la hauteur d'x, calée à gauche ;
+        #   2. la BOUCLE : une panse plus large, de la taille jusqu'aux descendantes ; elle dépasse l'œil à droite, et
+        #      l'encoche entre les deux tient lieu de gorge ;
+        #   3. l'OREILLE : une barre courte, le haut sur la hauteur d'x, née sur l'axe de l'œil, taillée par le bec.
+        y_tl = 0.345*X-0.36*dw                                # axe de la taille : elle descend un peu en gras
+        xl_oe, xr_oe = 0.02*Wa, 0.84*Wa; cx_oe = (xl_oe+xr_oe)/2
+        g = G('g', 0x67); g.ax = cx_oe
+        bowl(g, xl_oe, xr_oe, y_tl-hy, X+ov)
+        bowl(g, 0, Wa, DSC-ov, y_tl+hy)
+        barre(g, x_sur_ovale(cx_oe, (X+ov+y_tl-hy)/2, (xr_oe-xl_oe)/2-vx, (X+ov-y_tl+hy)/2-hy, K, X-hy), Wa-hx, X, hide='0')
+    else:
+        g = G('g', 0x67); bowl(g, 0, Wa)                      # simple (défaut)
+        g.nib(cuvette(g.sk().move(Wa-vx, X-vy), Wa-vx, 0.40*Wa))
 
     yl = 0.50*X
     g = G('n', 0x6E); fut(g, vx, 0, X)
@@ -211,9 +232,19 @@ def build_glyphs(C):
     zig(g, [0.05*Ww, 0.275*Ww, 0.50*Ww, 0.74*Ww, 0.965*Ww], 0, X)
     Wx = 440
     g = G('x', 0x78, sb=(0.5, 0.5)); dg(g, 0.08*Wx, X, 0.90*Wx, 0); dg(g, 0.08*Wx, 0, 0.90*Wx, X)
-    g = G('y', 0x79); xr = Wn-vx; g.ax = Wn/2
-    g.nib(g.sk().move(vx, X-vy).line(vx, yu).arc(cxu, yu, cxu-vx, yu-ybu, 180, 270, K).arc(cxu, 0.50*X, xr-cxu, 0.50*X-ybu, 270, 360, K))
-    g.nib(cuvette(g.sk().move(xr, X-vy), xr, 0.40*Wn))
+    # --- y : deux formes, choisies par le style — "variantes": {"y": "queue-droite"} (voir VARIANTES en tête de fichier).
+    if var('y') == 'queue-droite':
+        # queue droite : le v (mêmes axes, même sommet sur la ligne de base), dont le délié « / » ne s'arrête pas au
+        # sommet : il file tout droit jusqu'à la ligne des descendantes. Le plein « \ » finit sur l'axe du délié.
+        g = G('y', 0x79, sb=(0.45, 0.45)); g.ax = 0.51*Wv
+        Vq = (0.51*Wv, hy); Hq = libre(Vq, 0.95*Wv, X)        # le sommet du v ; le haut du délié
+        dq = unit(sub(Vq, Hq)); eq = abs(ext(dq)[1])          # sens de la queue ; montée de sa taille en biais
+        trait(g, Hq, add(Vq, mul(dq, (Vq[1]-DSC-eq)/-dq[1])))     # le délié, d'un seul trait, jusqu'aux descendantes
+        trait(g, libre(Vq, 0.07*Wv, X), Vq, hide='1')
+    else:
+        g = G('y', 0x79); xr = Wn-vx; g.ax = Wn/2             # queue courbe (défaut)
+        g.nib(g.sk().move(vx, X-vy).line(vx, yu).arc(cxu, yu, cxu-vx, yu-ybu, 180, 270, K).arc(cxu, 0.50*X, xr-cxu, 0.50*X-ybu, 270, 360, K))
+        g.nib(cuvette(g.sk().move(xr, X-vy), xr, 0.40*Wn))
     Wz = 420
     g = G('z', 0x7A, sb=(0.6, 0.6)); barre(g, 0.04*Wz+hx, Wz-hx, X); barre(g, hx, Wz-0.02*Wz, 2*hy)
     g.nib(g.sk().move(Wz-hx-0.02*Wz, X-hy).line(hx+0.04*Wz, hy))

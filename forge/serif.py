@@ -17,9 +17,9 @@ Graisse : seul S change (H presque pas) ; les contre-formes cèdent un peu, les 
 """
 import math
 from pen import (F, Sk, Stroke, Line, KC, add, sub, mul, cross, dot, unit, left, dist, line_x, super_arc,
-                 oval_contour, width_law)
+                 oval_contour, width_law, bez)
 import glyphs as G0
-from glyphs import Glyph, s_geometry, _diag_geom, COMPOSITES
+from glyphs import Glyph, s_geometry, _diag_geom, COMPOSITES, angle_tangente
 import variantes
 
 lerp = lambda a, b, t: (a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t)
@@ -29,6 +29,10 @@ lerp = lambda a, b, t: (a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t)
 VARIANTES = {
     'a': {'deux-etages': "fût et épaule à goutte, petite panse en bas (plein à gauche)",
           'un-etage': "la panse et le fût du d, arrêté à la hauteur d'x : empattement au pied, tête nue comme le q"},
+    'g': {'simple': "la panse du d et un fût qui finit sous la ligne par un crochet en délié, goutte au bout",
+          'deux-etages': "un œil à deux pleins, une oreille en délié à goutte, un lien en délié et une cuvette ouverte à gauche : plein à droite, goutte au bout"},
+    'y': {'queue-droite': "le délié file tout droit sous la ligne et finit en goutte",
+          'queue-courbe': "le délié tourne à gauche sous la ligne : le crochet du j, sa goutte au bout"},
 }
 
 
@@ -175,6 +179,12 @@ def tangent_slope(cx, cy, rx, ry, k, slope, lo=91.0, hi=150.0):
     return (lo+hi)/2
 
 
+def dist_ovale(c, f, cx, cy, rx, ry, k, a0, a1):
+    """Plus petite distance du point c (espace final) à un arc d'ovale donné dans l'espace droit (f l'envoie dans
+    l'espace final). Sert à mesurer le blanc entre une goutte et le bord d'une panse voisine."""
+    return min(dist(c, f(bez(P, i/24.0))) for P in super_arc(cx, cy, rx, ry, k, a0, a1) for i in range(25))
+
+
 def build_glyphs(C):
     S, SC, H, HC = C.S, C.SC, C.H, C.HC
     X, CAP, ASC, DSC, ov, ovc = C.X, C.CAP, C.ASC, C.DSC, C.ov, C.ovc
@@ -266,12 +276,43 @@ def build_glyphs(C):
     g = G('d', 0x64, sb=('R', 'S')); g.vstem(Wb-S, 0, ASC, S, 'r', 'l'); bowl_l(g)
     g = G('q', 0x71, sb=('R', 'S')); g.vstem(Wb-S, DSC, X, S, 'lr', ''); bowl_l(g)
 
-    ry_g = 0.25*X; cy_g = DSC+H/2+ry_g; rx_g = (Wb-S/2-0.03*Wb-H/2)/2
-    g = G('g', 0x67, sb=('R', 1.0))
-    bowl_l(g)
-    sk = g.sk().move(Wb-S/2, X, S).line(Wb-S/2, cy_g, S).arc(Wb-S/2-rx_g, cy_g, rx_g, ry_g, 0, -152, k, Q(r=S), p)
-    st = g.stroke(sk, None, 'h', None, hide='1')
-    g.ball(st, 1, 'L', 0.92*br)
+    # --- g : deux formes, choisies par le style — "variantes": {"g": "deux-etages"} (voir VARIANTES en tête de fichier).
+    ry_g = 0.25*X; cy_g = DSC+H/2+ry_g                        # le crochet sous la ligne : même hauteur dans les deux formes
+    if var('g') == 'deux-etages':
+        # deux étages, en trois traits :
+        #   1. l'ŒIL : un petit o (deux pleins, déliés en haut et en bas), posé sur la hauteur d'x ;
+        #   2. l'OREILLE : le bras du r en petit — un délié né sur l'axe de l'œil, en haut à droite, qui culmine sur la
+        #      hauteur d'x et finit en goutte ; elle s'allonge en gras pour que la goutte reste loin de l'œil ;
+        #   3. le LIEN et la CUVETTE d'un seul geste : un délié né dans le bas gauche de l'œil descend, tourne à droite,
+        #      puis devient le crochet du g simple (même hauteur, plein à droite, délié en bas, même goutte au bout).
+        # La cuvette reste ouverte à gauche : rien ne peut se boucher sous l'œil, à aucune graisse.
+        Se = 0.90*S                                           # les pleins de l'œil, un peu plus légers que ceux du o
+        rx_oe = (0.74*c_o+Se)/2; cx_oe = 0.03*Wb+Se/2+rx_oe
+        y_ob = 0.36*X+H/2; cy_oe = (top+y_ob)/2; ry_oe = (top-y_ob)/2      # le bas de l'œil reste à 0,36 X
+        g = G('g', 0x67, sb=('R', 0.6), ax=cx_oe)
+        g.stroke(g.sk().arc(cx_oe, cy_oe, rx_oe, ry_oe, 0, 360, k, Q(r=Se, l=Se), p).close())
+        P_or = super_arc(cx_oe, cy_oe, rx_oe, ry_oe, k, 0, 55.0)[-1][3]    # départ de l'oreille : sur l'axe de l'œil, en haut à droite
+        rx_or = 24+0.63*S; r_or = 0.20*S+14                   # l'oreille s'allonge en gras : sa goutte reste loin de l'œil
+        st = g.stroke(g.sk().arc(P_or[0]+rx_or, P_or[1], rx_or, top-P_or[1], 180, 36, k, Q(), p), hide='01')
+        c_or = g.ball(st, 1, 'L', r_or)
+        C.apertures['oreille du g'] = dist_ovale(c_or, g.f, cx_oe, cy_oe, rx_oe+Se/2, ry_oe+H/2, k, 0, 90)-r_or
+        xd_oe = cx_oe+rx_oe+Se/2                              # bord droit de l'œil
+        xr_cv = xd_oe+0.5*(c_or[0]+r_or-xd_oe)                # bord droit de la cuvette : à mi-chemin entre l'œil et le bout de l'oreille
+        xl_cv = 0.03*Wb+H/2                                   # son axe à gauche : celui du crochet du g simple
+        cx_cv = (xl_cv+xr_cv-S/2)/2; rx_cv = (xr_cv-S/2-xl_cv)/2
+        P_ln = super_arc(cx_oe, cy_oe, rx_oe, ry_oe, k, 180, 228.0)[-1][3]  # départ du lien : sur l'axe de l'œil, en bas à gauche
+        sk = (g.sk().arc(cx_cv, P_ln[1], cx_cv-P_ln[0], P_ln[1]-(cy_g+ry_g), 180, 270, k, Q(), p)
+              .arc(cx_cv, cy_g, rx_cv, ry_g, 90, -152, k, Q(r=S), p))
+        st = g.stroke(sk, hide='01')
+        g.ball(st, 1, 'L', 0.92*br)
+    else:
+        # simple (défaut) : la panse du d ; le fût descend sous la ligne et finit par un crochet en délié, goutte au bout.
+        rx_g = (Wb-S/2-0.03*Wb-H/2)/2
+        g = G('g', 0x67, sb=('R', 1.0))
+        bowl_l(g)
+        sk = g.sk().move(Wb-S/2, X, S).line(Wb-S/2, cy_g, S).arc(Wb-S/2-rx_g, cy_g, rx_g, ry_g, 0, -152, k, Q(r=S), p)
+        st = g.stroke(sk, None, 'h', None, hide='1')
+        g.ball(st, 1, 'L', 0.92*br)
 
     # --- a : deux formes, choisies par le style — "variantes": {"a": "un-etage"} (voir VARIANTES en tête de fichier).
     if var('a') == 'un-etage':
@@ -382,14 +423,32 @@ def build_glyphs(C):
         ang = math.atan2(X-yv, xa-Fy/2); Fy = Sd/math.sin(ang); yv = Fy*X/Wy
     g = G('y', 0x79, sb=(0.3, 0.3))
     xr0, xl0 = xa+Fy/2, xa-Fy/2
-    dthin = unit((Wy-xr0, X-yv)); r_y = 0.88*br
-    y_tail = DSC+r_y*(1-dthin[0])                             # la goutte se pose sur la ligne des descendantes
-    e0 = (xr0+(y_tail-yv)*dthin[0]/dthin[1], y_tail)
-    thin = g.band(e0, (Wy, X), H, 'L', 'perp', ('h', X))
-    thick = g.diag((xl0, yv), 'l', (0, X), 'l', Sd, cb=(g.f(e0), dthin))
-    g.dserif(thick, 1, L=0.8*sl); g.dserif(thin, 1, L=0.8*sl)
-    cyb = add(g.f(e0), mul(left(dthin), r_y))
-    cc = oval_contour(cyb, r_y, KC); g.curves.append(cc); g.parts.append(('curve', [cc], []))
+    dthin = unit((Wy-xr0, X-yv))
+    # deux formes, choisies par le style — "variantes": {"y": "queue-courbe"} (voir VARIANTES en tête de fichier).
+    if var('y') == 'queue-courbe':
+        # queue courbe : le délié descend sous la ligne puis tourne à gauche par le CROCHET DU J — le même ovale (mêmes
+        # rayons, même hauteur de centre), le même angle d'arrêt, la même goutte. Le crochet part du point de l'ovale où
+        # la tangente a la pente du délié : droite et courbe font un seul geste, d'un bout à l'autre en délié.
+        a_q = angle_tangente(rx_j, ry_j, k, (-dthin[0], -dthin[1]))
+        T_q = super_arc(0.0, cy_j, rx_j, ry_j, k, 0, a_q)[-1][3]            # le point de tangence, pour un ovale centré en x = 0
+        axe_q = add((Wy, X), mul(left(dthin), H/2))                         # un point de l'axe du délié (son bord droit passe par (Wy, X))
+        x_axe = lambda y: axe_q[0]+(y-axe_q[1])*dthin[0]/dthin[1]
+        sk = (g.sk().move(x_axe(X), X, H).line(x_axe(T_q[1]), T_q[1], H)
+              .arc(x_axe(T_q[1])-T_q[0], cy_j, rx_j, ry_j, a_q, -146, k, Q(), p))
+        st = g.stroke(sk, None, 'h', None, hide='1')
+        g.ball(st, 1, 'L', 0.92*br)
+        thick = g.diag((xl0, yv), 'l', (0, X), 'l', Sd, cb=(g.f((xr0, yv)), dthin))
+        g.dserif(thick, 1, L=0.8*sl); g.serif(Wy-H/dthin[1], Wy, X, 'lr', up=False, L=0.8*sl)
+    else:
+        # queue droite (défaut) : le délié file tout droit jusqu'à la ligne des descendantes ; goutte posée dessus.
+        r_y = 0.88*br
+        y_tail = DSC+r_y*(1-dthin[0])                             # la goutte se pose sur la ligne des descendantes
+        e0 = (xr0+(y_tail-yv)*dthin[0]/dthin[1], y_tail)
+        thin = g.band(e0, (Wy, X), H, 'L', 'perp', ('h', X))
+        thick = g.diag((xl0, yv), 'l', (0, X), 'l', Sd, cb=(g.f(e0), dthin))
+        g.dserif(thick, 1, L=0.8*sl); g.dserif(thin, 1, L=0.8*sl)
+        cyb = add(g.f(e0), mul(left(dthin), r_y))
+        cc = oval_contour(cyb, r_y, KC); g.curves.append(cc); g.parts.append(('curve', [cc], []))
 
     Wx = 372+1.15*S
     g = G('x', 0x78, sb=(0.3, 0.3))

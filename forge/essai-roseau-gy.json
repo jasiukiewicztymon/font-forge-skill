@@ -1,0 +1,38 @@
+{
+ "family": "Essai Roseau gy",
+ "recipes": "roseau",
+ "brief": "Lettres latines écrites au calame : un bec plat tenu à 58°, qui ne tourne jamais. Pleins à l'horizontale, fûts plus fins, bouts taillés dans l'angle du bec, lettres couchées sur la ligne de base, cuvettes profondes, points en losange. Axe : graisse (la largeur du bec).",
+ "xh": 500,
+ "cap": 700,
+ "asc": 740,
+ "dsc": -210,
+ "ov": 0.016,
+ "cap_ratio": 1.0,
+ "w_ref": 60,
+ "weights": {
+  "300": 44,
+  "400": 60,
+  "500": 70,
+  "600": 78,
+  "700": 86
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "nib_angle": 58.0,
+ "nib_flat": 0.3,
+ "spacing": 1.0,
+ "spacing_mode": "optique",
+ "sb_depth": 0.2,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.35,
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "variantes": {
+  "g": "deux-etages",
+  "y": "queue-droite"
+ }
+}
