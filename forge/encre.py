@@ -631,14 +631,19 @@ def build_glyphs(C):
     g.flow([(pc0, sur_arc(pc0, pc1, (-1.0, 0.10)), 0.60*W), (pc1, (-1.0, 0.10), 0.60*W)])
 
     # ======================================================================== JOINTS : la barre commune (LIGATURES, liga)
-    # Une ligature se dessine comme une lettre, avec les pièces des lettres (t_fut, f_fut), sans code Unicode. Le PAS
-    # entre deux lettres est celui qu'elles ont côte à côte dans la police (chasse + crénage de la paire, relevés aux
-    # cinq graisses avec paire.py et écrits en formule linéaire, à 4 u près) : le joint change, pas le rythme du mot.
-    PAS = {'tt': 0.88*X-0.14*W,                 # t → t : 431 u en maigre, 423 en gras
-           'tf': 0.87*X-0.05*W,                 # t → f : 431, 428
-           'ff': 0.71*X+0.38*W,                 # f → f : 379, 401
-           'ft': 0.71*X+0.38*W,                 # f → t : 379, 401
-           'fi': xbf+0.11*X+0.05*W}             # f → bord gauche du fût du i : il reste 0,11 X après le bout de la barre du f
+    # Une ligature se dessine comme une lettre, avec les pièces des lettres (t_fut, f_fut), sans code Unicode.
+    # LE PAS D'UN JOINT N'EST PAS CELUI DE LA PAIRE. Côte à côte, deux t se tiennent à distance par leurs barres : chacune
+    # garde sa boîte de contact devant l'autre. Une fois les barres réunies, cette distance n'a plus de raison : le
+    # second fût se place là où se placerait un fût NU après la première lettre (un ı après un t, un l après un f), sans
+    # jamais passer sous la boîte de contact des parts restées libres (le pied du t, le crochet du f, le point du i).
+    # Relevé aux cinq graisses (crénage compris), puis écrit en droite passant par le maigre et le gras : jamais plus
+    # serré que la règle aux extrêmes, 10 à 16 u plus lâche au milieu. Gain sur le pas de la paire : tt 39 à 15 u,
+    # tf 31 à 5, ff 73 à 50, ft 86 à 90, fi 12 à 29.
+    PAS = {'tt': 0.749*X+0.276*W,               # t → t : 392 u en maigre, 408 en gras (la paire : 431, 423)
+           'tf': 0.750*X+0.400*W,               # t → f : 401, 424 (le pied du t reste à un quart de fût du fût du f)
+           'ff': 0.513*X+0.776*W,               # f → f : 306, 351 (la paire : 379, 401)
+           'ft': 0.546*X+0.310*W,               # f → t : 293, 311 : le crochet du f passe au-dessus du t
+           'fi': 0.80*X}                        # f → i : 400, là où le fût du i se place déjà après un f
     FUT = {'t': t_fut, 'f': f_fut}; BOUT = {'t': xbt, 'f': xbf}
 
     def axe_de(g, n0):

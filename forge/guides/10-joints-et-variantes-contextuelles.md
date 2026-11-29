@@ -1,5 +1,12 @@
 # Joints et variantes contextuelles : ligatures, bouts qui épousent la voisine
 
+> **Un joint change l'espacement.** Côte à côte, deux lettres à barre se tiennent à distance par leurs barres. Une fois
+> les barres réunies, cette distance n'a plus de raison : dans la ligature, le second fût se place là où se placerait
+> un fût NU après la première lettre (un ı après un t, un l après un f), sans passer sous la boîte de contact des
+> parts restées libres (pied du t, crochet du f, point du i). Le mot raccourcit donc un peu : c'est voulu, et
+> `joints.py` le signale comme « resserré par le joint ». Relevé à faire à chaque nouveau joint (crénage compris, aux
+> graisses extrêmes), puis écrit en formule linéaire de l'épaisseur du trait.
+
 Deux lettres peuvent se dessiner ENSEMBLE : une barre commune à deux t (une **ligature**), un r dont le bras change
 devant une ronde (une **variante contextuelle**). La police fait la substitution toute seule, à l'usage : on tape
 « tt », elle affiche le glyphe `t_t`. C'est un choix de dessin, donc on le fait choisir (guide 03) : 2 à 4 pistes sur

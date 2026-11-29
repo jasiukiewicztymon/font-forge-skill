@@ -87,6 +87,10 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
     épaissie d'une marge. Entre deux côtés pleins (deux panses, deux fûts), au moins un demi-fût de blanc à toutes les
     graisses, sinon de loin les deux lettres font une seule tache. Un simple bout (pied du t, bras du r, pointe du v)
     peut avancer dans le blanc de sa voisine : deux t se rapprochent, leurs barres s'emboîtent.
+21 bis. **Un joint change l'espacement.** Quand deux lettres se rejoignent (une barre commune à deux t), leurs barres n'ont
+    plus à se tenir à distance : le second fût vient là où se placerait un fût nu après la première lettre, sans
+    passer sous la boîte de contact des parts restées libres. Le pas d'une ligature se relève, il ne se recopie pas
+    de la paire.
 22. **Les mots restent séparés** : le blanc visible entre deux mots vaut un peu plus de deux fois le blanc entre deux
     fûts, sorties et bras compris.
 

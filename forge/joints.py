@@ -96,8 +96,11 @@ def verifier(chemin, avant=None):
     if lig or ctx: print("LONGUEUR — mot avec la substitution − mot sans, en unités, aux graisses " + ' / '.join(map(str, gs)))
     for s, d in lig:
         e = [N.forme('n'+s+'n', w)[1]-N.forme('n'+s+'n', w, SANS)[1] for w in gs]
-        dit(max(map(abs, e)) <= 20, f"{d:8s} « n{s}n »  " + ' / '.join(f'{x:+d}' for x in e),
-            "plus de 20 u : le pas de la ligature ou son approche sont à revoir" if max(map(abs, e)) > 20 else '')
+        # Un joint RESSERRE : une fois les barres réunies, elles n'ont plus à se tenir à distance, le second fût vient
+        # là où se placerait un fût nu. Le mot raccourcit donc, c'est voulu. Ce qui est à revoir : un mot qui s'ALLONGE
+        # de plus de 20 u (le joint écarte les lettres), ou qui raccourcit de plus de 120 u (elles s'écrasent).
+        dit(max(e) <= 20 and min(e) >= -120, f"{d:8s} « n{s}n »  " + ' / '.join(f'{x:+d}' for x in e) + ('   (resserré par le joint)' if min(e) < -20 else ''),
+            "le joint écarte les lettres de plus de 20 u, ou les resserre de plus de 120 u : le pas de la ligature est à revoir" if not (max(e) <= 20 and min(e) >= -120) else '')
     for a, d, devant in ctx:
         e = {c: [N.forme('n'+a+c+'n', w)[1]-N.forme('n'+a+c+'n', w, SANS)[1] for w in gs] for c in devant}
         pire = max(abs(x) for v in e.values() for x in v); bouge = [c for c, v in e.items() if any(v)]
