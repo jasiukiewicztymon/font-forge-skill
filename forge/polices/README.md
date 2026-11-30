@@ -66,6 +66,9 @@ par un dessin lettre à lettre ; Larsen et Crampon (Sonnet) sont proches l'une d
 - **Par version, puis par modèle** : `polices/<version>/<modèle>/`. La version est celle de la forge qui a construit
   les polices (le tag Git) ; le dossier du modèle porte l'identifiant du modèle qui a lancé la construction, en minuscules et avec des tirets.
   Une police dessinée sans modèle prend le nom de son auteur.
+- **Un projet confié à plusieurs modèles** se range par version, puis par projet, puis par modèle :
+  `polices/<version>/<projet>/<modèle>/`, avec au niveau du projet un `JOURNAL.md` et un dossier `processus/` qui
+  garde tout (questions, réponses, esquisses, journaux de dessin), pour pouvoir raconter le processus.
 - **Une police rangée ne se réécrit pas** : reconstruite avec une forge plus récente, elle va dans le dossier de cette
   version-là. `alpha-test/` ne reçoit plus rien.
 - **Les fichiers gardent leur nom** : `<Famille>[axes].ttf` et `.woff2`, tels que `build.py` les produit.
