@@ -10,8 +10,8 @@ dans `processus/`, étape par étape ; les polices seront dans `<modèle>/`.
 | 00. La demande, le dispositif | `processus/00-demande.md` | fait |
 | 01. Tour 1 — écouter : chaque modèle | `processus/01-tour-1/<modèle>/` | fait (questions, réponses, journaux) |
 | 02. Tour 2 — traduire et préciser : chaque modèle | `processus/02-tour-2/<modèle>/` | fait (réponses citées) |
-| 03. Tour 3 — valider : chaque modèle | `processus/03-tour-3/<modèle>/` | fiches rendues, validation attendue |
-| 04. Dessin, contrôles, épreuves : chaque modèle | `processus/04-dessin/<modèle>/LOG.md` | à venir |
+| 03. Tour 3 — valider : chaque modèle | `processus/03-tour-3/<modèle>/` | fait ; retour de la personne dans `retour/` |
+| 04. Dessin, contrôles, épreuves : chaque modèle | `processus/04-dessin/<modèle>/LOG.md` | en cours (Sonnet fini) |
 | 05. Les polices, la comparaison | `<modèle>/`, `comparaison.png` | à venir |
 
 Les trois modèles suivent le même déroulé et rendent leurs tours dans la même forme (`processus/GABARIT-TOURS.md`).
@@ -63,3 +63,14 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
   - *Opus* (8 min 41 s) : « Intaille » ; calcule ce que « B seul » coûte (délié de 0,03 mm gravé à 3,5 mm, un M qui se lit
     V en petit) et propose le même dessin en deux fichiers, Titre (B) et Texte (délié gravable, 0,12 mm) ; esquisse ses
     choix sur la base : coin aux flancs creusés, accent couché au plein en haut, point rond, gouttes en petit.
+- **Retour sur les propositions** (`03-tour-3/retour/`, cité avec ses images annotées). La personne laisse les agents
+  dessiner seuls, sans ces remarques, et demande d'en tirer des leçons : les deux bords d'un trait qui se croisent au
+  bout d'une courbe (un pincement), le coin taillé proposé seulement à pans droits, le 1 à bec détaché de son fût,
+  les coins d'Opus qui ne partent pas du trait ; et des questions à poser dans une page interactive. Dans la forge :
+  règles de dessin 37 à 40, le 1 à bec de la base serif raccordé au fût par un congé, generate-font (des options
+  propres, la version courbe de chaque raccord).
+- **Dessin — Sonnet** (8 min 43 s) : *Arcade*, deux styles (Texte, Titre), LIVRABLE tous les deux, 15 lettres
+  redessinées. Il a tranché seul : g simple, R à queue en pointe fine, « A » comme point de départ des deux styles.
+  Deux retours en arrière : des gouttes de rayon nul (alertes GOUTTE et BOUT CACHÉ) remplacées par une pointe ; une
+  approche corrigée dans les recettes. Ce qu'il trouve faible : les pointes s'émoussent à 14 px ; le t droit se lit
+  comme un f (« Nofes ») ; les capitales sont restées celles de la base ; le circonflexe n'a pas le triangle effilé.
