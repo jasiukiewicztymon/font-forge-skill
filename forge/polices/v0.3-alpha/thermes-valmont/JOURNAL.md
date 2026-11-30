@@ -10,7 +10,7 @@ forge et les skills de la v0.3-alpha, la personne dans la boucle. Tout le matér
 | 00. La demande (un cahier des charges complet), le dispositif | `processus/00-demande.md`, `processus/GABARIT-TOURS.md` | fait |
 | 01. Tour 1 — vérifier et préciser : fiche, charte, esquisses, questions | `processus/01-tour-1/<modèle>/` | fait |
 | 02. Les réponses, transmises telles quelles | `processus/01-tour-1/REPONSES.md` | fait |
-| 03. Dessin, contrôles, critères de réussite | `processus/02-dessin/<modèle>/` | en cours |
+| 03. Dessin, contrôles, critères de réussite | `processus/02-dessin/<modèle>/`, `claude-<modèle>/` | Opus fait ; Haiku et Sonnet en cours |
 
 ## Au fil du processus
 
@@ -61,3 +61,18 @@ forge et les skills de la v0.3-alpha, la personne dans la boucle. Tout le matér
 - **Les chiffres elzéviriens.** Sans réponse à la question posée, et puisque le cahier des charges veut une police
   unique : la forge apprend les fonctions OpenType à la demande (`FONCTIONS`, `onum`) ; les trois copies sont mises à
   jour avant le dessin.
+- **Opus — Bisse, LIVRABLE** (12 h 51 – 13 h 18, en un passage) : `check.py` sans alerte, 58 lettres redessinées,
+  une police variable 300–500, ß, les dix elzéviriens à la demande (`onum`), les quatre flèches. Les réponses
+  appliquées : l'entaille en courbe, prudente ; les capitales romaines adoucies ; le point en losange partout (le
+  point-virgule l'avait oublié depuis le tour 1, corrigé) ; les flèches lues comme proposé, chevron qui finit en
+  vraie pointe, seule pointe vive de la police, écrite comme écart ; le z : la barre coupée le long du bord extérieur
+  de la diagonale, sur z, Z et 7. Deux écarts à la fiche, écrits avec leur raison : les rondes à trait constant (le
+  contraste les faisait passer sous leurs repères), et pas de chiffres tabulaires — la forge rendait alors les
+  elzéviriens tabulaires aussi, et « 1908 » se lisait « 1 908 ». Ce retour a corrigé la forge : les chiffres
+  tabulaires ne touchent plus que les chiffres par défaut. Ce qu'il trouve faible : l'évasement prudent très discret,
+  l'approche de T et Q devant une minuscule, la virgule un peu raide en très grand, un ß simple. Vérifié en grand
+  par la session qui orchestre (VALMONT aux trois graisses, planche de cohérence).
+- **Haiku — Lapide, pas encore livrable.** Premier passage de dessin : 42 alertes (formes cassées dans M, k, Q et les
+  accents des capitales, dents, elzéviriens réduits mécaniquement hors de leurs repères, ß absent). Relancé avec une
+  piste par alerte, il n'a corrigé que les rondes (39 alertes) et s'est arrêté, le contexte chargé : un Haiku neuf
+  reprend la même copie avec son journal et les neuf pistes.

@@ -3,7 +3,8 @@
 ## Non publié
 
 - **`build.py` : des fonctions OpenType à la demande** — `FONCTIONS` dans les recettes (`onum` pour les chiffres
-  elzéviriens, `ss01`… pour un jeu de formes) ; une variante de chiffre garde la chasse tabulaire. Guide 10, test.
+  elzéviriens, `ss01`… pour un jeu de formes) ; les chiffres tabulaires ne touchent que les chiffres par défaut (des
+  elzéviriens gardent leur chasse : « 1908 » ne se lit pas « 1 908 »). Guide 10, test.
 - **`questionnaire.py`** : des intertitres (`{"section": …}`) pour réunir plusieurs modèles dans une page, et un mode
   `--artefact` (sans squelette ni bouton de téléchargement, marges de sécurité du téléphone, thème sombre complet).
 - **generate-font** : regarder chaque image en grand avant de transmettre un tour ; une image fausse (lettre coupée

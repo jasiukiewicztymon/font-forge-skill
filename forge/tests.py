@@ -109,7 +109,6 @@ def test_fonctions_a_la_demande():
         fea = B.features_fea(P, None)
         assert 'feature onum {' in fea and 'sub zero by zero.onum;' in fea, "FONCTIONS : la fonction onum n'est pas écrite"
         assert B.cotes(P).get('one.onum') == ('one', 'one'), "FONCTIONS : un chiffre elzévirien n'a pas les côtés de son chiffre"
-        assert B.chiffre('seven.onum') and not B.chiffre('s.onum'), "chiffre() : les variantes de chiffres ne sont pas reconnues"
     finally:
         del R.FONCTIONS
 

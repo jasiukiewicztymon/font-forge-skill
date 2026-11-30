@@ -211,7 +211,7 @@ def spacing(P, C, gl, topo):
     if P.get('tabular_figures'):
         # CHIFFRES TABULAIRES : les dix chiffres ont la même chasse (la plus large), chacun centré dans la sienne. Des
         # colonnes de nombres s'alignent, une heure ou une altitude qui change ne fait pas bouger la ligne.
-        chif = [n for n in sp if chiffre(n)]                # les chiffres et leurs variantes (zero.onum…)
+        chif = [n for n in CHIFFRES if n in sp]           # les chiffres par défaut ; leurs variantes (zero.onum) gardent leur chasse
         if chif:
             Wt = max(sp[n]['width'] for n in chif)
             for n in chif:
@@ -320,7 +320,7 @@ def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6, tip=1.0, lplus=
             cl, cr = case(L), case(R)
             if cl == 'lc' and cr == 'uc': continue
             if 'fig' in (cl, cr) and 'punct' not in (cl, cr): continue
-            if getattr(C, 'tabular', False) and (chiffre(bl) or chiffre(br)): continue   # chiffres tabulaires : jamais crénés
+            if getattr(C, 'tabular', False) and (bl in CHIFFRES or br in CHIFFRES): continue   # chiffres tabulaires : jamais crénés
             if (sub_(L), sub_(R)) == (L, R): continue
             mm = metric(L, R); rr = metric(sub_(L), sub_(R))
             if mm is None or rr is None: continue
@@ -336,7 +336,7 @@ def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6, tip=1.0, lplus=
             for j in np.where(mn < 1e8)[0]:
                 R = names[j]
                 if case(L) == 'lc' and case(R) == 'uc': continue
-                if getattr(C, 'tabular', False) and (chiffre(L) or chiffre(R)) \
+                if getattr(C, 'tabular', False) and (L in CHIFFRES or R in CHIFFRES) \
                         and case(L) in ('fig', 'punct') and case(R) in ('fig', 'punct'): continue   # 12:45 et 11:11 gardent la même largeur
                 cur = out.get((L, R), 0); fl_ = fl(L, R); miss = fl_-(mn[j]+cur)
                 if miss >= min(4.0, 0.2*fl_): out[(L, R)] = int(cur+math.ceil(miss/5)*5)
@@ -408,8 +408,9 @@ def fonctions(P, glyphes=None):
 
     Chaque entrée remplace un glyphe par un autre quand la fonction est active (CSS : font-variant-numeric: oldstyle-nums
     pour onum, font-feature-settings: "ss01" pour un jeu). Les glyphes d'arrivée se dessinent dans les recettes sans code
-    Unicode, comme ceux de LIGATURES. Une variante de chiffre (nom d'un chiffre suivi d'un point) suit les chiffres :
-    même chasse s'ils sont tabulaires, jamais crénée. Dictionnaire, ou fonction du style comme CONTEXTUELLES."""
+    Unicode, comme ceux de LIGATURES. Les chiffres tabulaires (`tabular_figures`) ne touchent que les chiffres par
+    défaut : des elzéviriens gardent leur chasse et leur crénage (en texte, « 1908 » ne doit pas se lire « 1 908 »).
+    Dictionnaire, ou fonction du style comme CONTEXTUELLES."""
     R = recipes(P); v = getattr(R, 'FONCTIONS', {}); out = {}
     for tag, regles in (v(P) if callable(v) else v).items():
         if len(tag) != 4 or not tag.isalnum():
@@ -424,11 +425,6 @@ def fonctions(P, glyphes=None):
                     sys.exit(f"FONCTIONS : glyphe(s) déclaré(s) mais pas dessiné(s) : {' '.join(manque)} ({tag} : « {src} -> {dst} »). "
                              f"Dessine-le dans les recettes (G('{manque[0]}', None)) ou retire la règle.")
     return out
-
-
-def chiffre(n):
-    """Vrai pour un chiffre et ses variantes (zero, zero.onum, one.ss01…) : ils partagent la chasse tabulaire."""
-    return n.split('.')[0] in CHIFFRES
 
 
 def cotes(P):

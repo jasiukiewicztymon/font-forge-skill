@@ -224,8 +224,9 @@ FONCTIONS = {"onum": [(c, c+".onum") for c in ("zero", "one", "two", "three", "f
                                                "five", "six", "seven", "eight", "nine")]}
 ```
 
-`build.py` écrit la fonction (`feature onum { sub zero by zero.onum; … } onum;`) ; une variante de chiffre garde la
-chasse tabulaire des chiffres et n'est jamais crénée si le style a `"tabular_figures": true`. À l'usage : CSS
+`build.py` écrit la fonction (`feature onum { sub zero by zero.onum; … } onum;`). `"tabular_figures": true` ne touche
+que les chiffres par défaut : les elzéviriens, faits pour le texte courant, gardent leur chasse et leur crénage (des
+elzéviriens tabulaires feraient lire « 1908 » comme « 1 908 »). À l'usage : CSS
 `font-variant-numeric: oldstyle-nums`, ou la case « chiffres elzéviriens » du logiciel de mise en page. Les chiffres
 alignés restent ceux par défaut (signalétique, horaires, prix). Vérifie avec une police CONSTRUITE (`epreuve.py`,
 `planche_construites.py`) : `peek.py` dessine les glyphes un à un.
