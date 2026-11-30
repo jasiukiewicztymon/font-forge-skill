@@ -1,0 +1,49 @@
+{
+ "family": "Sillage Texte Code",
+ "recipes": "course",
+ "brief": "Essai de l'option chasse fixe sur la base course : toutes les cellules ont la même chasse (600), lettres étroites remplies, signes du code.",
+ "base": "base_titillium.json",
+ "xh": 500,
+ "cap": 690,
+ "asc": 720,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.03,
+ "w_ref": 77,
+ "weights": {
+  "300": 54,
+  "400": 76,
+  "500": 92,
+  "600": 107,
+  "700": 122
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "width": 1.03,
+ "roundness": 0.72,
+ "roundness_uc": 0.7,
+ "cut_angle": 9.0,
+ "joint": 0.4,
+ "joint_p": 1.0,
+ "spacing": 1.0,
+ "hole_min": 0.45,
+ "aperture_min": 0.4,
+ "sb_stem": [
+  79,
+  60
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "variantes": {
+  "l": "pied"
+ },
+ "chasse_fixe": true,
+ "cellule": 600,
+ "usage": "texte"
+}

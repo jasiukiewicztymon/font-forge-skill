@@ -98,6 +98,8 @@ def variantes_du_style(P):
     except Exception: return [], None
     try: V.verifier(P, VAR, P.get('recipes', 'glyphs'))
     except V.VarianteInconnue as e: return [], str(e)
+    if P.get('chasse_fixe'):                          # chasse fixe : ses formes par défaut, et les lettres qu'elle redessine
+        import opt_chasse_fixe; return opt_chasse_fixe.variantes_affichees(P, VAR), None
     ch = V.choisies(P, VAR)
     return [f"{l} = {n}" + ('' if d else f" (forme par défaut de ces recettes : {V.defaut(VAR, l)})") for l, (n, d) in ch.items()], None
 
@@ -131,6 +133,8 @@ def valider(P):
     if pb: return pb
     _, err = variantes_du_style(P)
     if err: pb.append(err + ' (python3 aide.py variantes <style>.json)')
+    if P.get('chasse_fixe') or 'cellule' in P:        # option chasse fixe (opt_chasse_fixe.py)
+        import opt_chasse_fixe; pb += opt_chasse_fixe.valider(P)
     cles = list(P['weights'])
     if str(P['default_wght']) not in cles:
         pb.append(f'"default_wght" vaut {P["default_wght"]} mais ce n\'est pas une des graisses de "weights" ({", ".join(cles)}) : '

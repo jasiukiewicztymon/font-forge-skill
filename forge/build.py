@@ -57,7 +57,10 @@ def stroke_at(P, wght):
 
 
 def raw_master(P, w, slant):
-    R = recipes(P); C = R.Ctx(P, w, slant)
+    R = recipes(P)
+    if P.get('chasse_fixe'):                          # option chasse fixe (police de code) : opt_chasse_fixe.py
+        import opt_chasse_fixe; return opt_chasse_fixe.master(P, R, w, slant)
+    C = R.Ctx(P, w, slant)
     return C, R.build_glyphs(C)
 
 
@@ -218,6 +221,8 @@ def spacing(P, C, gl, topo):
                 d = (Wt-sp[n]['width'])/2.0
                 sp[n] = dict(dx=sp[n]['dx']+d, width=Wt, ax=sp[n]['ax']+d)
     C.tabular = bool(P.get('tabular_figures'))
+    if P.get('chasse_fixe'):                          # chasse fixe : toutes les chasses valent la cellule
+        import opt_chasse_fixe; sp = opt_chasse_fixe.chasses(P, C, gl, topo, sp)
     return sp, U
 
 
@@ -385,6 +390,7 @@ def apres(P, glyphes=None):
     centré sur la hauteur des chiffres, redescend au milieu des minuscules quand il est collé à une minuscule. Les
     lettres accentuées assemblées suivent leur lettre de base. Liste ou fonction du style, comme CONTEXTUELLES."""
     R = recipes(P); v = getattr(R, 'APRES', []); out = []
+    if P.get('chasse_fixe'): v = []                   # police de code : le trait d'union reste au niveau du moins
     for src, derriere, dst in (v(P) if callable(v) else v):
         dr = derriere.split()
         dr += [c[0] for c in getattr(R, 'COMPOSITES', []) if c[2] in dr and c[0] not in dr]
@@ -526,7 +532,9 @@ def family(P):
         for n, (cg, cd) in cotes(P).items():          # variantes et ligatures : crénées comme la lettre dont elles ont le côté
             if n in fins[m['name']]: fins[m['name']][n].update(cote_g=fins[m['name']].get(cg, {}).get('base', cg),
                                                                cote_d=fins[m['name']].get(cd, {}).get('base', cd))
-        if m['slant'] == 0:
+        if m['slant'] == 0 and P.get('chasse_fixe'):  # chasse fixe : aucun crénage
+            kerns[m['wght']] = {}
+        elif m['slant'] == 0:
             kerns[m['wght']] = kerning(fins[m['name']], U, C, P.get('kern_open', False), P.get('kern_floor', 0.0), P.get('kern_strength', 0.6),
                                        P.get('kern_tip', 1.0), P.get('kern_ouvert_droit', '').split(), P.get('kern_ouvert_gauche', '').split())
             for src, dv, dst in substitutions(P)[1]:
@@ -595,6 +603,8 @@ def main(sp, out):
     prep = newTable('prep'); prep.program = ttProgram.Program()
     prep.program.fromAssembly(['PUSHW[ ]', '511', 'SCANCTRL[ ]', 'PUSHB[ ]', '4', 'SCANTYPE[ ]']); f['prep'] = prep
     f['maxp'].maxStackElements = max(2, getattr(f['maxp'], 'maxStackElements', 0))
+    if P.get('chasse_fixe'):                          # la police se déclare à chasse fixe (post.isFixedPitch, panose)
+        import opt_chasse_fixe; opt_chasse_fixe.drapeaux(P, f)
     f.save(ttf); f.flavor = 'woff2'; f.save(ttf.replace('.ttf', '.woff2'))
     if fea:
         lig, ctx = substitutions(P); ctx = ctx+apres(P); fx = fonctions(P)

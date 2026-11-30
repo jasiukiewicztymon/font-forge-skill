@@ -439,13 +439,16 @@ def run(P, verbose=True):
             return out*math.sqrt(2.0)
         ep = np.minimum(np.minimum(cordes(A), cordes(A.T).T), np.minimum(biais(A, 1), biais(A, -1)))
         return float(np.percentile(ep[A], centile))*pas if A.any() else 0.0
+    # Chasse fixe : un signe ne peut plus s'élargir, il s'allège (polices de code de référence, en gras : % 0,72 du fût
+    # de H, # 0,70, @ 0,85 dans JetBrains Mono ; % 0,63, @ 0,70 dans DejaVu Sans Mono) — seuil 0,70 (opt_chasse_fixe.py).
+    seuil_signes = 0.70 if P.get('chasse_fixe') else 0.80
     for w, s in samples:
         if s != 0 or 'H' not in names: continue
         ref_ = _plein(w, s, 'H', 50)
         for n in ('ampersand', 'at', 'percent', 'numbersign'):
             if n in names and ref_ > 0:
                 t_ = _plein(w, s, n)
-                if 0 < t_ < 0.80*ref_:
+                if 0 < t_ < seuil_signes*ref_:
                     alerts.append(('SIGNES', n, f'{w}', f'plein de {t_:.0f} u pour un fût de capitale de {ref_:.0f} u : un signe a le trait des '
                                    'lettres ; en gras, c\'est sa largeur et ses blancs qui s\'adaptent, pas son épaisseur'))
 
@@ -540,6 +543,9 @@ def run(P, verbose=True):
                 alerts.append(('ESPACE', 'space', f"{m['wght']}/0", f"le blanc visible entre deux mots vaut {med_:.0f} u, soit {med_/nn_:.1f} fois le blanc entre "
                                f"deux fûts ({nn_:.0f} u) : les mots se collent. Élargis l'espace (la ligne « G('space', … » des recettes) d'environ {2.3*nn_-med_:.0f} u"))
         gaps_nn.append((m['wght'], float(np.nanmean((fin['n']['width']-prof['n'][1]+prof['n'][0])[z])), m['w']))
+    if P.get('chasse_fixe'):                          # CHASSE : même chasse partout, aucun crénage, l'encre dans sa cellule
+        import opt_chasse_fixe
+        alerts += opt_chasse_fixe.controle(P, {m['name']: fins[m['name']] for m in ms if m['slant'] == 0}, kerns)
     gaps_nn.sort()
     for (w0_, g0_, _), (w1_, g1_, _) in zip(gaps_nn, gaps_nn[1:]):
         if g1_ > g0_+1.0:
