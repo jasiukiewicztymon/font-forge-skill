@@ -60,8 +60,8 @@ def stroke_at(P, wght):
 def raw_master(P, w, slant):
     R = recipes(P)
     if P.get('chasse_fixe'):                          # option chasse fixe (police de code) : opt_chasse_fixe.py
-        if any(_T.options(P)):
-            raise SystemExit('chasse fixe et "bouts" / "empattements" ensemble : pas encore pris en charge '
+        if any(_T.options(P)) or P.get('pochoir'):
+            raise SystemExit('chasse fixe et "bouts" / "empattements" / "pochoir" ensemble : pas encore pris en charge '
                              '(opt_chasse_fixe.py trace ses lettres lui-même) ; choisis l\'une ou l\'autre.')
         import opt_chasse_fixe; return opt_chasse_fixe.master(P, R, w, slant)
     C = R.Ctx(P, w, slant); _T.preparer(C)       # options "bouts" et "empattements" (opt_terminaisons.py)

@@ -2,8 +2,7 @@
 
 > Journal du chantier, tel qu'il a été rendu à la fusion (le fichier s'appelait `NOTES-gothique.md`, à la racine du
 > dépôt). Son texte prêt à intégrer est maintenant dans les guides, les skills, `aide.py`, le README de la forge et le
-> CHANGELOG (v0.3-alpha). Les images qu'il cite étaient dans un dossier de travail temporaire : elles n'ont pas été
-> gardées.
+> CHANGELOG (v0.3-alpha). Les principales images de preuve sont gardées dans `images/gothique/` : `capitales.png`, `coherence.png`, `confusions-24.png`, `epreuve.png`, `minuscules.png`.
 
 Notes de chantier pour la fusion. Rien ici n'est encore dans les guides, le README de la forge, les skills ni le
 CHANGELOG : le texte prêt à y coller est plus bas.

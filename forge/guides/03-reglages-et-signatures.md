@@ -132,7 +132,7 @@ sont des conseils de lisibilité, pas des limites techniques : tu peux en sortir
      « La chasse fixe ».
    Les bouts ronds et les empattements se combinent (des empattements tracés à la pointe ronde) ; le pochoir posé sur
    l'une ou l'autre n'a pas encore été essayé : contrôle tout, et regarde. La chasse fixe ne se combine encore avec
-   aucune autre option : build.py refuse les bouts ronds et les empattements, et le pochoir n'y est pas appliqué.
+   aucune autre option : build.py refuse, avec un message, les bouts ronds, les empattements et le pochoir.
 5. **L'approche** : voir le guide 07. Ne la touche qu'après le dessin.
 
 Les réglages ne suffisent jamais à faire une police : ils déplacent la base, ils ne la changent pas. Le contrôle

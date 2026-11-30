@@ -2,8 +2,7 @@
 
 > Journal du chantier, tel qu'il a été rendu à la fusion (le fichier s'appelait `NOTES-squelettes.md`, à la racine du
 > dépôt). Son texte prêt à intégrer est maintenant dans les guides, les skills, `aide.py`, le README de la forge et le
-> CHANGELOG (v0.3-alpha). Les images qu'il cite étaient dans un dossier de travail temporaire : elles n'ont pas été
-> gardées. L'alerte RÉFÉRENCE sur « = » de `essai-faste-gy.json` et `essai-faste-texte.json` (§ 3) a été corrigée à la
+> CHANGELOG (v0.3-alpha). Les principales images de preuve sont gardées dans `images/squelettes/` : `1-cle-seule-mots-300-400-700.png`, `2-cle-seule-lettres-300-400-700.png`, `4-demos-mots-300-400-700.png`, `6-socle-liberation.png`, `coherence-lisiere.png`, `coherence-socle.png`. L'alerte RÉFÉRENCE sur « = » de `essai-faste-gy.json` et `essai-faste-texte.json` (§ 3) a été corrigée à la
 > fusion : il manquait à ces deux styles l'écart que `faste.json` déclare.
 
 Le chantier : choisir, par une clé du style, une autre CHARPENTE de lettres sur le même OUTIL que la base `sans`

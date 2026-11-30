@@ -2,8 +2,7 @@
 
 > Journal du chantier, tel qu'il a été rendu à la fusion (le fichier s'appelait `NOTES-serif-texte.md`, à la racine du
 > dépôt). Son texte prêt à intégrer est maintenant dans les guides, les skills, `aide.py`, le README de la forge et le
-> CHANGELOG (v0.3-alpha). Les images qu'il cite étaient dans un dossier de travail temporaire : elles n'ont pas été
-> gardées. La remarque sur `stress` (§ 3) a été corrigée à la fusion : aide.py le décrit comme l'exposant qu'il est,
+> CHANGELOG (v0.3-alpha). Les principales images de preuve sont gardées dans `images/serif-texte/` : `01-epreuve.png`, `04-outil-plume-biaise.png`, `05-coherence.png`, `07-texte-courant-compare.png`, `10-elzeviriens-grand.png`. La remarque sur `stress` (§ 3) a été corrigée à la fusion : aide.py le décrit comme l'exposant qu'il est,
 > et les directions garalde, géorgien et sérif d'édition de nuancier.py partent de cette base.
 
 Chantier : une nouvelle base de la forge, le **sérif de texte** (une garalde dans l'esprit de Garamond ou de Sabon),
