@@ -1,0 +1,57 @@
+{
+ "family": "Lapide",
+ "brief": "Burin de tailleur de pierre : fût le plus fin à l'épaule, évasé aux bouts, coupes nettes légèrement concaves, arches qui sortent du fût sans marche, pointes V A M N coupées à plat, point rond, sans empattement ajouté. Pour les Thermes de Valmont.",
+ "usage": "texte",
+ "mots": [
+  "VALMONT",
+  "Thermes de Valmont",
+  "Bassin extérieur",
+  "Hammam",
+  "Rückzugsraum",
+  "Mélèze",
+  "minimum",
+  "34 °C",
+  "Cabine 12",
+  "07:00–22:00",
+  "34 °C · Bassin extérieur → 07:00–22:00"
+ ],
+ "base_de": "sans",
+ "recipes": "lapide_recettes",
+ "xh": 500,
+ "cap": 700,
+ "asc": 740,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.08,
+ "squareness": 0.58,
+ "squareness_uc": 0.555,
+ "w_ref": 58,
+ "weights": {
+  "300": 50,
+  "400": 72,
+  "500": 92
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "spacing": 1.0,
+ "dot": 1.15,
+ "taper": 0.0,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.5,
+ "sb_stem": [
+  76,
+  58
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "nom_demande": false,
+ "variantes": {
+  "l": "pied"
+ }
+}

@@ -82,9 +82,9 @@ Toutes LIVRABLE. Les tours de questions ont été menés avec les skills de la v
 avec la forge de la v0.3-alpha (règles 37 à 41, le 1 à bec et le t droit de la base serif). Défaut connu, laissé tel
 quel : les congés intérieurs posés sur le 5 et le 2 seulement, qui cassent leur courbe (règle 42, née de ce retour).
 
-`thermes-valmont/` (en cours) : des bains thermaux du Valais, un cahier des charges complet confié aux trois mêmes
-modèles. Le tour 1 est fait (fiche, charte, esquisses et questions de chacun, dans `processus/01-tour-1/`) ; les
-polices viendront après les réponses de la personne.
+`thermes-valmont/` : des bains thermaux du Valais, un cahier des charges complet confié aux trois mêmes modèles —
+un tour de questions, puis le dessin. Trois polices variables 300–500, LIVRABLE, avec ß et chiffres elzéviriens à la
+demande (`onum`) : *Lapide* (Haiku), *Entaille* (Sonnet), *Bisse* (Opus). `JOURNAL.md` raconte tout.
 
 ## Les versions suivantes
 

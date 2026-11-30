@@ -9,8 +9,9 @@
   `--artefact` (sans squelette ni bouton de téléchargement, marges de sécurité du téléphone, thème sombre complet).
 - **generate-font** : regarder chaque image en grand avant de transmettre un tour ; une image fausse (lettre coupée
   par le cadre, forme étirée au lieu d'être dessinée, défaut montré comme une option) se corrige d'abord.
-- **Polices** : `forge/polices/v0.3-alpha/thermes-valmont/` — en cours : un cahier des charges complet confié à trois
-  modèles ; le tour 1 (fiche, charte, esquisses, questions) est fait, les polices ne sont pas encore dessinées.
+- **Polices** : `forge/polices/v0.3-alpha/thermes-valmont/` — un cahier des charges complet confié à trois modèles :
+  un tour de questions (fiche, charte, esquisses), puis Lapide (Haiku), Entaille (Sonnet) et Bisse (Opus), LIVRABLE,
+  avec ß et chiffres elzéviriens à la demande ; tout est journalisé.
 
 ## v0.3-alpha — 2026-11-30
 

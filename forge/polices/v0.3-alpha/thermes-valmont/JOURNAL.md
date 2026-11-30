@@ -10,7 +10,7 @@ forge et les skills de la v0.3-alpha, la personne dans la boucle. Tout le matér
 | 00. La demande (un cahier des charges complet), le dispositif | `processus/00-demande.md`, `processus/GABARIT-TOURS.md` | fait |
 | 01. Tour 1 — vérifier et préciser : fiche, charte, esquisses, questions | `processus/01-tour-1/<modèle>/` | fait |
 | 02. Les réponses, transmises telles quelles | `processus/01-tour-1/REPONSES.md` | fait |
-| 03. Dessin, contrôles, critères de réussite | `processus/02-dessin/<modèle>/`, `claude-<modèle>/` | Opus et Sonnet faits ; Haiku en cours |
+| 03. Dessin, contrôles, critères de réussite | `processus/02-dessin/<modèle>/`, `claude-<modèle>/` | fait, les trois LIVRABLE |
 
 ## Au fil du processus
 
@@ -88,3 +88,14 @@ forge et les skills de la v0.3-alpha, la personne dans la boucle. Tout le matér
   le ß les moins sûrs. Écarts écrits dans sa charte : le 1, le l, les coins carrés des fûts qui portent une barre, une
   panse ou une diagonale.
 - **Opus — Bisse, revue avec la même loupe** : M, N, K, z, Z, 7, k propres en grand.
+- **Haiku — Lapide, LIVRABLE** (le Haiku neuf, 13 h 05 – 14 h 30, puis une dernière piste) : de 39 alertes à 0, en
+  suivant les pistes une à une — M sans trous, k sans contre-forme puis sans soudure changeante (le bras part de
+  l'axe du fût, coupé perpendiculairement), queue du Q accrochée, accents d'un seul morceau, elzéviriens redessinés
+  sur leurs repères, ß dessiné, coupe concave sur les fins des courbes ouvertes. Vérifié par la session qui orchestre :
+  `check.py` sans alerte sur les sources livrées ; le « 1908dans » collé que Haiku signalait venait de son image, pas
+  de la police (l'espace mesure 0,234 em, comme celle de Bisse). Restent, vus en grand : le n et le m en arches
+  symétriques, sans départ de fût (déjà dans l'esquisse validée, mais moins lisible en 10 pt qu'une humaniste) ; le ß
+  qui se lit B ; une petite entaille au sommet du N en gras ; O, U, 0 et 8 ceux de la base.
+- **Les trois polices** sont livrables et montrées dans une page de spécimen (artefact) : chacune avec les choix de
+  la personne, sa charte, VALMONT aux trois graisses, la ligne de signalétique, les mots-tests, la brochure en 16 px
+  et 10 pt, les chiffres alignés et elzéviriens, les signes.
