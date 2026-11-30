@@ -38,7 +38,7 @@ cohérence, des fonctions OpenType à la demande (chiffres elzéviriens).
   la question à poser. generate-font la pose à chaque police (tour de questions, ligne « hauteurs des signes » de la
   charte) ; règle 42 quater.
 - **Le site du projet** (`docs/`, GitHub Pages) : une page qui présente et documente font-forge-skill, composée en
-  Calque : le mot « forge » dont chaque lettre change seule de graisse et de pente (et grossit sous la souris), le mot
+  Calque : le mot « forge » dont la lettre sous le curseur (ou sous le doigt) prend de la graisse et penche, le mot
   « trait » dessiné dans la page à partir des squelettes de Calque (la pointe trace chaque trait ; l'encre, les traits
   en transparence ou le squelette ; la largeur de l'outil ; le trait survolé montre le bout qu'il cache), la démarche
   dont les étapes arrivent au fil du défilement, les skills, les outils, des règles avec les mots qui les ont fait

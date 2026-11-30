@@ -1,4 +1,4 @@
-// Le site de font-forge-skill : le menu, le mot qui respire, l'établi de la lettre, la démarche au fil du défilement,
+// Le site de font-forge-skill : le menu, le mot sous le curseur, l'établi de la lettre, la démarche au fil du défilement,
 // la copie des commandes.
 (() => {
   const calme = matchMedia('(prefers-reduced-motion: reduce)');
@@ -70,7 +70,8 @@
     }
   }
 
-  /* ——— le mot qui respire : chaque lettre change seule de graisse et de pente ; la souris en fait grossir une ——— */
+  /* ——— le mot sous le curseur : la lettre la plus proche prend de la graisse, et penche d'autant plus que le
+     curseur descend. Au repos, tout le mot est en Light, droit. Sur un écran tactile : le doigt, posé ou glissé. ——— */
   const mot = $('mot-forge'), motSvg = $('mot-svg');
   if (mot && motSvg) {
     const lettres = [...mot.querySelectorAll('tspan')];
@@ -81,60 +82,47 @@
       t.setAttribute('y', '1215'); t.setAttribute('font-size', '50'); t.setAttribute('text-anchor', 'middle');
       cotes.appendChild(t); return t;
     });
-    const hasard = (a, b) => a + Math.random() * (b - a);
-    const TOUR = Math.PI * 2;
-    // Deux ondes lentes par axe et par lettre, à des fréquences et des phases tirées au hasard : un mouvement continu
-    // qui ne se répète pas, entre 7 et 20 secondes par va-et-vient.
-    const L = lettres.map(() => ({
-      g: [hasard(0.05, 0.09), hasard(0.1, 0.15), hasard(0, TOUR), hasard(0, TOUR)],
-      p: [hasard(0.04, 0.08), hasard(0.09, 0.14), hasard(0, TOUR), hasard(0, TOUR)],
-      vise: 0, gonfle: 0,
-    }));
-    const onde = (o, t) => 0.62 * Math.sin(TOUR * o[0] * t + o[2]) + 0.38 * Math.sin(TOUR * o[1] * t + o[3]);
-    // Sans mouvement : une pose fixe, chaque lettre à sa graisse et à sa pente.
-    const POSE = [[700, 0], [420, 0], [560, -6], [340, 0], [620, -3]];
-    let souris = null, t0 = performance.now(), prec = t0, boucle = 0, visible = true;
+    const REPOS = 300, PLEIN = 700, PENTE = 10;   // wght au repos et sous le curseur ; pente maximale (degrés)
+    const HAUT = 140, BAS = 1110;                 // la pente va de 0 au repère d'ascendante à −10° à la descendante
+    const PORTEE = 300;                           // en unités du dessin : la graisse gagne aussi un peu les voisines
+    const L = lettres.map(() => ({ g: REPOS, p: 0, proche: 0 }));
+    let vise = null, prec = performance.now(), boucle = 0;
 
     const pos = e => {
       const m = motSvg.getScreenCTM();
-      return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x : null;
+      if (!m) return null;
+      const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+      return { x: q.x, y: q.y };
     };
-    motSvg.addEventListener('pointermove', e => { souris = pos(e); lancer(); });
-    motSvg.addEventListener('pointerdown', e => { souris = pos(e); lancer(); });
-    motSvg.addEventListener('pointerleave', () => { souris = null; lancer(); });
+    motSvg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) { vise = pos(e); lancer(); } });
+    motSvg.addEventListener('pointerdown', e => { vise = pos(e); lancer(); });
+    motSvg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { vise = null; lancer(); } });
+    document.addEventListener('pointerdown', e => { if (vise && !motSvg.contains(e.target)) { vise = null; lancer(); } });
 
     const image = now => {
       boucle = 0;
       const dt = Math.min(0.1, (now - prec) / 1000); prec = now;
-      const t = (now - t0) / 1000, entree = calme.matches ? 1 : lisse(0, 1.8, t);
+      const k = calme.matches ? 1 : 1 - Math.exp(-dt * 9);
+      const penche = vise ? PENTE * lisse(HAUT, BAS, vise.y) : 0;
       let bouge = false;
       lettres.forEach((sp, i) => {
-        const l = L[i];
-        if (souris !== null) {
-          const b = mot.getExtentOfChar(i), c = b.x + b.width / 2;
-          l.vise = Math.exp(-(((souris - c) / Math.max(130, b.width * 0.42)) ** 2));
-        } else l.vise = 0;
-        l.gonfle += (l.vise - l.gonfle) * (1 - Math.exp(-dt * 7));
-        if (Math.abs(l.vise - l.gonfle) > 0.002) bouge = true;
-        let g, p;
-        if (calme.matches) [g, p] = POSE[i];
-        else {
-          g = lerp(700, 470 + 150 * onde(l.g, t), entree);
-          p = lerp(0, -10 * lisse(-0.15, 1, onde(l.p, t)), entree);
-        }
-        g = lerp(g, 700, l.gonfle * 0.95);
-        sp.style.fontVariationSettings = `"wght" ${g.toFixed(1)}, "slnt" ${p.toFixed(2)}`;
-        const e = mot.getExtentOfChar(i);
-        etiquettes[i].setAttribute('x', (e.x + e.width / 2).toFixed(1));
-        const pente = Math.round(-p);
-        etiquettes[i].textContent = `wght ${Math.round(g)}` + (pente ? ` · −${pente}°` : '');
-        etiquettes[i].classList.toggle('vise', l.gonfle > 0.5);
+        const l = L[i], b = mot.getExtentOfChar(i), c = b.x + b.width / 2;
+        const proche = vise ? Math.exp(-(((vise.x - c) / PORTEE) ** 2)) : 0;
+        const g = REPOS + (PLEIN - REPOS) * proche, p = -penche * proche;
+        l.g += (g - l.g) * k; l.p += (p - l.p) * k; l.proche = proche;
+        if (Math.abs(g - l.g) > 0.3 || Math.abs(p - l.p) > 0.02) bouge = true;
+        sp.style.fontVariationSettings = `"wght" ${l.g.toFixed(1)}, "slnt" ${l.p.toFixed(2)}`;
       });
-      if (visible && (!calme.matches || bouge)) lancer();
+      lettres.forEach((sp, i) => {
+        const e = mot.getExtentOfChar(i), pente = Math.round(-L[i].p);
+        etiquettes[i].setAttribute('x', (e.x + e.width / 2).toFixed(1));
+        etiquettes[i].textContent = `wght ${Math.round(L[i].g)}` + (pente ? ` · −${pente}°` : '');
+        etiquettes[i].classList.toggle('vise', L[i].proche > 0.5);
+      });
+      if (bouge) lancer();
     };
     const lancer = () => { if (!boucle) { prec = performance.now(); boucle = requestAnimationFrame(image); } };
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) lancer(); }).observe(motSvg);
-    calme.addEventListener('change', lancer);
+    if (document.fonts) document.fonts.ready.then(lancer);
     lancer();
   }
 
