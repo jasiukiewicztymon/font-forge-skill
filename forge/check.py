@@ -151,6 +151,20 @@ def shape_gap(c1, c2, n=10):
     return max(one(p1, p2), one(p2, p1))
 
 
+def points_de_mesure(contour, long=30.0, pas=6.0):
+    """Où mesurer l'épaisseur d'un anneau (ÉPAISSEUR, PLUME, CONTRASTE). Un contour courbe, aplati, a des côtés courts :
+    un point sur deux, comme toujours. Un contour fait surtout de CÔTÉS DROITS (une lettre brisée : des traits droits
+    soudés) n'a de sommets qu'aux coins, où la distance au trou n'est pas l'épaisseur d'un trait : on le mesure alors
+    le long de ses côtés, coins exclus."""
+    cotes = list(zip(contour, contour[1:]+contour[:1])); longs = [(a, b) for a, b in cotes if dist(a, b) > long]
+    if sum(dist(a, b) for a, b in longs) < 0.5*sum(dist(a, b) for a, b in cotes): return contour[::2]
+    out = []
+    for a, b in longs:
+        k = max(int(dist(a, b)//pas), 5)
+        out += [add(a, mul(sub(b, a), (i+0.5)/k)) for i in range(k//5, k-k//5)]
+    return out
+
+
 def run(P, verbose=True):
     alerts = []
     ms, fins, kerns, topo, bad, raw = B.family(P)
@@ -565,7 +579,7 @@ def run(P, verbose=True):
         for n in ('o', 'O', 'zero'):
             outs, holes = union(at(w, s, n), 24)
             if len(outs) == 1 and len(holes) == 1:
-                th = [min(seg_d(p, a, b) for a, b in zip(holes[0], holes[0][1:]+holes[0][:1])) for p in outs[0][::2]]
+                th = [min(seg_d(p, a, b) for a, b in zip(holes[0], holes[0][1:]+holes[0][:1])) for p in points_de_mesure(outs[0])]
                 ww = wst*(1.0 if n == 'o' else P.get('cap_ratio', 1.08))
                 if P.get('nib_angle'):                        # plume plate : le plein vaut la largeur du bec, le délié
                     Cd = direct[(w, s)][0]; pl_, dl_ = Cd.S, 2*Cd.nib.b   # son épaisseur — à toute graisse
