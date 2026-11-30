@@ -1,4 +1,4 @@
-# Base « gothique » — la lettre brisée à la plume plate (Lutrin)
+# Base « gothique » — la lettre brisée à la plume plate (Psautier)
 
 Notes de chantier pour la fusion. Rien ici n'est encore dans les guides, le README de la forge, les skills ni le
 CHANGELOG : le texte prêt à y coller est plus bas.
@@ -27,8 +27,8 @@ haute (520 pour 700), et trois décisions de lisibilité prises contre la textur
 | Fichier | Rôle |
 |---|---|
 | `forge/gothique.py` | le module de recettes de la base (150 glyphes, le jeu commun de 145 caractères + `hyphen.bdc`) ; il définit aussi son outil, `BecCarre` |
-| `forge/lutrin.json` | le style de la police de démonstration **Lutrin** — c'est aussi le style de la base (`python3 nouveau.py gothique "…"` le copie) |
-| `forge/polices/alpha-test/Lutrin[wght].ttf`, `.woff2` | la police construite (wght 300–700, 150 glyphes, 108 ko / 40 ko) |
+| `forge/psautier.json` | le style de la police de démonstration **Psautier** — c'est aussi le style de la base (`python3 nouveau.py gothique "…"` le copie) |
+| `forge/polices/alpha-test/Psautier[wght].ttf`, `.woff2` | la police construite (wght 300–700, 150 glyphes, 108 ko / 40 ko) |
 | `NOTES-gothique.md` | ce fichier |
 
 ### L'outil : le bec du calame aux coins vifs (`gothique.BecCarre`)
@@ -75,7 +75,7 @@ guillemets ’ ‘ ” “ et à la cédille. Deux contraintes, écrites dans le
 
 | Fichier | Changement |
 |---|---|
-| `forge/nouveau.py` | une entrée `'gothique'` dans `BASES` (style `lutrin.json`, outil, usage, écarts possibles) |
+| `forge/nouveau.py` | une entrée `'gothique'` dans `BASES` (style `psautier.json`, outil, usage, écarts possibles) |
 | `forge/check.py` | une fonction `points_de_mesure(contour)` et son appel dans la mesure ÉPAISSEUR / PLUME / CONTRASTE (1 ligne changée) : un anneau fait surtout de côtés droits (lettre brisée) se mesure au milieu de ses côtés, coins exclus ; un anneau courbe se mesure exactement comme avant (`contour[::2]`). Sans cela, PLUME mesurait le o brisé à ses seuls sommets et lisait un délié de 16 u comme 29 u. Les 26 styles de la forge rendent une sortie de `check.py` **identique octet pour octet** avant et après. |
 | `forge/tests.py` | 8 tests ajoutés juste avant `if __name__` (liste plus bas) ; le tuple `BASES` du fichier n'est pas touché (les tests des bases sont rejoués sur la gothique par `test_gothique_regles_des_bases`) |
 
@@ -83,12 +83,12 @@ guillemets ’ ‘ ” “ et à la cédille. Deux contraintes, écrites dans le
 
 ### Clés de style lues par `gothique.py`
 
-`nib_angle` (40), `nib_flat` (0,30), `nib_coins` (6, exposant du super-ovale), `brisure` (34 dans Lutrin, 36 par défaut :
+`nib_angle` (40), `nib_flat` (0,30), `nib_coins` (6, exposant du super-ovale), `brisure` (34 dans Psautier, 36 par défaut :
 pente du plein d'une ogive, en degrés), `losange` (0,55 : longueur du losange de tête et de pied, en largeurs de bec),
 `point` (0,90 : longueur du point, en largeurs de bec). Le reste est celui des autres bases (repères, graisses,
 approche optique, boîtes de contact).
 
-## La charte de Lutrin (règle 42)
+## La charte de Psautier (règle 42)
 
 1. **Fûts** : verticaux ; tête = losange (le bec descend un instant en travers de lui-même, vers le bas à droite) qui
    déborde en haut à gauche ; pied = le même losange, en bas à droite. *Écart écrit* : le fût qui porte une épaule
@@ -119,12 +119,12 @@ approche optique, boîtes de contact).
 
 ## Les preuves
 
-- **`python3 faire.py lutrin.json`** : **LIVRABLE**, aucune alerte, aux 5 masters 300 / 400 / 500 / 600 / 700 (fûts
+- **`python3 faire.py psautier.json`** : **LIVRABLE**, aucune alerte, aux 5 masters 300 / 400 / 500 / 600 / 700 (fûts
   50 / 62 / 74 / 86 / 98 u), sur les 145 caractères du jeu commun. Fidélité police / dessin direct ≤ 0,7 u.
   Graisse maximale du dessin (`check.py --limite`) : fût de 108 u (le 3 cède à 110), soit 10 u de marge.
 - **`python3 check.py`** sur les 26 styles de la forge (7 bases + 19 styles d'essai) : sortie **identique** à celle
   d'avant le chantier (24 « OK — aucune alerte », 2 avec l'alerte RÉFÉRENCE `equal` qui existait déjà :
-  `essai-faste-gy`, `essai-faste-texte`). `check.py lutrin.json` : « OK — aucune alerte ».
+  `essai-faste-gy`, `essai-faste-texte`). `check.py psautier.json` : « OK — aucune alerte ».
 - **`python3 tests.py`** : **16/16** (8 existants + 8 nouveaux).
 - **`python3 empreinte.py --comparer`** sur sans, arpent, faste, sillage-texte, sillage-titre, roseau, encre :
   **IDENTIQUE** partout, « Aucun point n'a bougé ».
@@ -208,18 +208,18 @@ artisanale, brasserie, métal, tatouage, enseigne de taverne, diplôme, faire-pa
 une base de TITRAGE : elle tient en mots et en lignes courtes (18 px et plus ; 14 px en gras seulement), pas en
 paragraphe. Deux DA au moins s'y cachent, à demander : la textura (droite, dense, solennelle — la base telle quelle)
 ou la rotunda / fraktur (plus ronde, plus « allemande ») ; et l'époque : manuscrite (bec visible) ou gravée / imprimée
-(coins plus durs). Signatures qui l'éloignent de Lutrin : les capitales (Lutrin les garde romaines brisées, à épine),
+(coins plus durs). Signatures qui l'éloignent de Psautier : les capitales (Psautier les garde romaines brisées, à épine),
 l'angle du bec, la pente des ogives, le losange. »
 
 ### README de la forge (journal), section à ajouter
 
-« Septième base : la lettre brisée (`gothique.py`, `lutrin.json`) » — le texte de « Le choix », « L'outil »,
-« Le trait » et « La charte » ci-dessus en résume tout ; « Fichiers » : ajouter `gothique.py` et `lutrin.json`.
+« Septième base : la lettre brisée (`gothique.py`, `psautier.json`) » — le texte de « Le choix », « L'outil »,
+« Le trait » et « La charte » ci-dessus en résume tout ; « Fichiers » : ajouter `gothique.py` et `psautier.json`.
 
 ### `forge/polices/README.md`, table alpha-test
 
 ```
-| Lutrin | `lutrin.json` | gothique (bec plat aux coins vifs, lettre brisée) | wght 300–700 | 150 |
+| Psautier | `psautier.json` | gothique (bec plat aux coins vifs, lettre brisée) | wght 300–700 | 150 |
 ```
 (et « Les six polices » → « Les sept polices » ; la ligne « `alpha-test/` ne reçoit plus rien » est contredite par ce
 chantier, sur demande).
@@ -227,20 +227,20 @@ chantier, sur demande).
 ### `mk_atelier.py`, liste des polices de la forge
 
 ```python
-    dict(name='Lutrin', woff2=f'{DOSSIER}/Lutrin[wght].woff2', group='Forge',
+    dict(name='Psautier', woff2=f'{DOSSIER}/Psautier[wght].woff2', group='Forge',
          desc="La lettre brisée : une textura modernisée, au bec plat tenu à 40°, aux coins vifs."),
 ```
 
 ### `nuancier.py`, table `BASES`
 
-`'gothique': 'lutrin.json'`, et une direction dans les univers « rock » (metal) et « londres » / « institution »
+`'gothique': 'psautier.json'`, et une direction dans les univers « rock » (metal) et « londres » / « institution »
 (gravure, diplôme) : `('gothique', "lettre brisée, bec plat à 40°", 'gothique', {}, …)`.
 
 ## Lignes de CHANGELOG
 
 ```
 - **Une septième base, `gothique`** : la lettre brisée — une textura modernisée et lisible, au bec plat tenu à 40° —,
-  et sa police de démonstration *Lutrin* (`forge/polices/alpha-test/`, wght 300–700, LIVRABLE). L'outil est le bec du
+  et sa police de démonstration *Psautier* (`forge/polices/alpha-test/`, wght 300–700, LIVRABLE). L'outil est le bec du
   calame aux coins vifs (un super-ovale, `BecCarre` ; p = 2 redonne l'ellipse) ; un geste est une ligne brisée tracée
   en UN polygone, le bec posé à chaque coin (un angle net entre ses pointes, un pan coupé le long d'un côté). Fûts à
   losanges, courbes brisées en ogive, point = le carré du bec, capitales sobres à épine. `python3 nouveau.py gothique "…"`.

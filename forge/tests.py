@@ -132,8 +132,8 @@ def test_fonctions_a_la_demande():
         del R.FONCTIONS
 
 
-# ------------------------------------------------------------------ GOTHIQUE : la lettre brisée (base « gothique », Lutrin)
-GOTHIQUE = 'lutrin.json'
+# ------------------------------------------------------------------ GOTHIQUE : la lettre brisée (base « gothique », Psautier)
+GOTHIQUE = 'psautier.json'
 
 
 def test_gothique_regles_des_bases():
