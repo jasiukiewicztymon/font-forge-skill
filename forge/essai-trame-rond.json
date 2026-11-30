@@ -1,0 +1,25 @@
+{
+ "family": "Essai Trame Rond",
+ "recipes": "trame",
+ "brief": "Trame, module rond : des points ronds en maigre, des traits pleins aux bouts ronds au plus gras (les coins de jonction se ferment, les coins libres restent ronds).",
+ "usage": "titrage",
+ "cellule": 90,
+ "proportion": 1.0,
+ "module": "rond",
+ "xh": 450,
+ "cap": 630,
+ "asc": 720,
+ "dsc": -180,
+ "ov": 0.0,
+ "cap_ratio": 1.0,
+ "weights": {
+  "300": 50,
+  "400": 64,
+  "500": 74,
+  "600": 84,
+  "700": 94
+ },
+ "default_wght": 700,
+ "slant_max": 0,
+ "kern_strength": 0.85
+}

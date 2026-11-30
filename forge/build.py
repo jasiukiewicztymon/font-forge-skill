@@ -118,6 +118,8 @@ CHIFFRES = ('zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eigh
 
 def spacing(P, C, gl, topo):
     """Blancs latéraux, mesurés sur le master DROIT de cette graisse (les penchés reprennent les mêmes)."""
+    propre = getattr(recipes(P), 'approche', None)    # une base qui pose elle-même ses chasses (la grille : modulaire.py)
+    if propre: return propre(P, C, gl, topo)
     f = P.get('spacing', 1.0)
     ox0, _, ox1, _ = bbox(contours_of(gl['o'], topo))
     o_sb = ((ox1-ox0-2*C.w)*0.10+C.w*0.22)*f; n_sb = o_sb*1.5
@@ -527,8 +529,10 @@ def family(P):
             if n in fins[m['name']]: fins[m['name']][n].update(cote_g=fins[m['name']].get(cg, {}).get('base', cg),
                                                                cote_d=fins[m['name']].get(cd, {}).get('base', cd))
         if m['slant'] == 0:
-            kerns[m['wght']] = kerning(fins[m['name']], U, C, P.get('kern_open', False), P.get('kern_floor', 0.0), P.get('kern_strength', 0.6),
-                                       P.get('kern_tip', 1.0), P.get('kern_ouvert_droit', '').split(), P.get('kern_ouvert_gauche', '').split())
+            cren = getattr(recipes(P), 'crenage', None)   # une base qui crène elle-même (en cases entières : modulaire.py)
+            kerns[m['wght']] = cren(P, fins[m['name']], C) if cren else \
+                kerning(fins[m['name']], U, C, P.get('kern_open', False), P.get('kern_floor', 0.0), P.get('kern_strength', 0.6),
+                        P.get('kern_tip', 1.0), P.get('kern_ouvert_droit', '').split(), P.get('kern_ouvert_gauche', '').split())
             for src, dv, dst in substitutions(P)[1]:
                 # UNE VARIANTE QUI GARDE LA PLACE DE SA LETTRE (g.chasse_de) garde aussi son crénage devant les lettres pour
                 # lesquelles elle est dessinée : la voisine reste exactement où elle était, la longueur des mots ne change
