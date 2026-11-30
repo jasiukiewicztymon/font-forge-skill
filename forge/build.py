@@ -58,7 +58,10 @@ def stroke_at(P, wght):
 
 def raw_master(P, w, slant):
     R = recipes(P); C = R.Ctx(P, w, slant)
-    return C, R.build_glyphs(C)
+    gl = R.build_glyphs(C)
+    if P.get('pochoir'):                              # option : ponts de pochoir coupés dans les traits (opt_pochoir.py)
+        import opt_pochoir; opt_pochoir.appliquer(P, C, gl)
+    return C, gl
 
 
 def learn_welds(P):

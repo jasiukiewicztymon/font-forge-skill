@@ -279,6 +279,7 @@ def run(P, verbose=True):
 
     # ---------------- MORCEAUX, CONTRE-FORME
     base = {}
+    forme = __import__('opt_pochoir').formes(P, FORME) if P.get('pochoir') else FORME   # pochoir : plus aucune contre-forme fermée
     hole_min = P.get('hole_min', 0.0); ap_min = P.get('aperture_min', 0.22)     # seuils propres au style
     OUV = getattr(B.recipes(P), 'OUVERTURES', OUVERTURES)                               # {lettre: côtés ouverts 'g' / 'd'}
     for w, s in samples:
@@ -287,10 +288,10 @@ def run(P, verbose=True):
         for n in names:
             outs, holes = union(at(w, s, n))
             key = (len(outs), len(holes))
-            if s == 0 and n in FORME and n not in P.get('formes_voulues', {}) and (key[0] not in FORME[n][0] or key[1] not in FORME[n][1]):
+            if s == 0 and n in forme and n not in P.get('formes_voulues', {}) and (key[0] not in forme[n][0] or key[1] not in forme[n][1]):
                 dit = lambda e: ' ou '.join(str(v) for v in sorted(e))
                 alerts.append(('FORME', n, f'{w}', f'{key[0]} morceau(x) d\'encre et {key[1]} contre-forme(s) fermée(s) ; on attend '
-                               f'{dit(FORME[n][0])} morceau(x) et {dit(FORME[n][1])} contre-forme(s) : un trou bouché, un trait décollé ou un signe cassé (si c\'est voulu — pochoir, barre interrompue — déclare-le dans le style : "formes_voulues": {{"' + n + '": "la raison"}})'))
+                               f'{dit(forme[n][0])} morceau(x) et {dit(forme[n][1])} contre-forme(s) : un trou bouché, un trait décollé ou un signe cassé (si c\'est voulu — pochoir, barre interrompue — déclare-le dans le style : "formes_voulues": {{"' + n + '": "la raison"}})'))
             if n not in base: base[n] = (key, w, s)
             elif key != base[n][0]:
                 alerts.append(('MORCEAUX', n, f'{w}/{-s:g}', f'{key[0]} morceaux, {key[1]} trous (au lieu de {base[n][0][0]}, {base[n][0][1]})'))
@@ -335,7 +336,7 @@ def run(P, verbose=True):
         if s != 0: continue
         for n, frac in twins.items():
             if n not in names: continue
-            polys = [flat(c_, 10) for c_ in at(w, s, n)]
+            polys = [flat(c_, 10) for c_ in (getattr(direct[(w, s)][1][n], 'sans_ponts', None) or at(w, s, n))]   # pochoir : sans les ponts
             Hh = P['cap'] if n.isupper() else P['xh']
             rr = A_.runs(polys, frac*Hh, 1)
             if len(rr) >= 3:
@@ -552,7 +553,7 @@ def run(P, verbose=True):
     for m in ms:
         for n, g in raw[m['name']][1].items():
             if g.case not in ('lc', 'uc', 'fig') or n in ('.notdef',): continue
-            cs = rawcs[m['name']][n]
+            cs = getattr(g, 'sans_ponts', None) or rawcs[m['name']][n]                   # pochoir : la lettre, sans ses ponts
             ys = [p[1] for c in cs for p in flat(c, 12)]
             for v, lab in ((max(ys), 'haut'), (min(ys), 'bas')):
                 if lab == 'haut' and getattr(g, 'free', '') == 'top': continue
@@ -578,8 +579,9 @@ def run(P, verbose=True):
                 elif max(abs(max(th)-ww), abs(min(th)-ww)) > max(0.035*ww, 1.3):
                     alerts.append(('ÉPAISSEUR', n, f'{w}/{-s:g}', f'trait de {min(th):.1f} à {max(th):.1f} u (attendu {ww:.1f})'))
         if s == 0:
+            gl_ = B.raw_master({k: v for k, v in P.items() if k != 'pochoir'}, wst, 0.0)[1] if P.get('pochoir') else None   # pochoir : l'aplomb se juge sans les ponts
             for n in ('zero', 'six', 'eight', 'nine', 'O', 'o'):
-                pts = [p for c in at(w, 0, n) for p in flat(c, 12)]
+                pts = [p for c in (B.contours_of(gl_[n], {}) if gl_ else at(w, 0, n)) for p in flat(c, 12)]
                 ys = [p[1] for p in pts]; xs = [p[0] for p in pts]
                 xt = sum(p[0] for p in pts if p[1] > max(ys)-3)/sum(1 for p in pts if p[1] > max(ys)-3)
                 xb = sum(p[0] for p in pts if p[1] < min(ys)+3)/sum(1 for p in pts if p[1] < min(ys)+3)
@@ -602,7 +604,7 @@ def run(P, verbose=True):
     ref_path = P.get('reference_ttf')
     if ref_path and os.path.exists(ref_path):
         import analyse as A
-        ours, nm = A.our_polys(P, B.stroke_at(P, P['default_wght']))
+        ours, nm = A.our_polys({k: v for k, v in P.items() if k != 'pochoir'}, B.stroke_at(P, P['default_wght']))   # sans les ponts
         # Écarts voulus : ceux que le style déclare, et les lettres dont il a CHOISI une autre forme que celle des
         # recettes ("variantes") — c'est une décision de dessin, pas une dérive ; leurs lettres accentuées suivent.
         voulus = dict(P.get('reference_ecarts', {}))
@@ -644,12 +646,13 @@ def cede(P, w):
         return f'tracé impossible ({type(e).__name__} : {e})'
     hole_min = P.get('hole_min', 0.0); ap_min = P.get('aperture_min', 0.22)
     OUV = getattr(B.recipes(P), 'OUVERTURES', OUVERTURES)
+    forme = __import__('opt_pochoir').formes(P, FORME) if P.get('pochoir') else FORME
     import analyse as A
     for n, g in gl.items():
         cs = B.contours_of(g, {})
         if not cs: continue
         outs, holes = union(cs)
-        if n in FORME and n not in P.get('formes_voulues', {}) and (len(outs) not in FORME[n][0] or len(holes) not in FORME[n][1]):
+        if n in forme and n not in P.get('formes_voulues', {}) and (len(outs) not in forme[n][0] or len(holes) not in forme[n][1]):
             return f'FORME {n} : {len(outs)} morceau(x), {len(holes)} contre-forme(s) fermée(s)'
         ww = w*(P.get('cap_ratio', 1.08) if g.case in ('uc', 'fig') else 1.0)
         for h in holes:

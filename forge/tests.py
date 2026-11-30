@@ -132,6 +132,82 @@ def test_fonctions_a_la_demande():
         del R.FONCTIONS
 
 
+# ------------------------------------------------------------------ POCHOIR (option du moteur, règle 35) : une ouverture par contre-forme
+def test_pochoir_ponts():
+    """L'option "pochoir" (opt_pochoir.py). Sans la clé, raw_master rend les contours des recettes, au point près. Avec
+    elle, FORME attend les morceaux et les contre-formes que donnent les ponts, et les lettres les ont en maigre comme en
+    gras, avec les mêmes points ; un anneau tout en courbe (o, 0) et le e (sa barre arrive sur une courbe) restent
+    entiers ; la panse du b se sépare du fût par un jour VERTICAL, parallèle au fût, large de 0,45 × trait + 22."""
+    import check as K, opt_pochoir as O
+    P = charger(os.path.join(ICI, 'sans.json'))
+    R = B.recipes(P); brut = R.build_glyphs(R.Ctx(P, 72.0, 0.0)); _, gl = B.raw_master(P, 72.0, 0.0)
+    assert all(B.contours_of(gl[n], {}) == B.contours_of(brut[n], {}) for n in gl), "sans la clé \"pochoir\", raw_master a changé des contours"
+    Q = dict(P, pochoir={'largeur': [0.45, 22]})
+    forme = O.formes(Q, K.FORME); ws = sorted(Q['weights'].values()); vus = {}
+    for n in ('o', 'zero', 'e', 'O'):
+        assert forme[n] == K.FORME[n] and n not in O.decider(Q), f"pochoir : {n} est tout en courbe (ou sa barre arrive sur une courbe) : il ne se coupe pas"
+    assert forme['b'] == ({2}, {0}) and forme['H'] == ({3}, {0}), f"pochoir : FORME attend b {forme['b']}, H {forme['H']}"
+    for w in (ws[0], ws[-1]):
+        _, gp = B.raw_master(Q, w, 0.0); vus[w] = gp
+        for n, (m, h) in forme.items():
+            if n not in gp: continue
+            outs, holes = K.union(B.contours_of(gp[n], {}))
+            assert len(outs) in m and len(holes) in h, f"pochoir, trait {w:g} : {n} a {len(outs)} morceau(x) et {len(holes)} contre-forme(s) fermée(s)"
+    sig = lambda g: [[x[0] for x in c[1]] for c in B.contours_of(g, {})]
+    for n in ('b', 'B', 'E', 'H', 'M', 'A', 'four', 'numbersign'):
+        assert sig(vus[ws[0]][n]) == sig(vus[ws[-1]][n]), f"pochoir : {n} n'a pas les mêmes points en maigre et en gras"
+    for w in (ws[0], ws[-1]):
+        outs, _ = K.union(B.contours_of(vus[w]['b'], {}))
+        fut, panse = sorted(outs, key=lambda c: min(p[0] for p in c))
+        gap = min(p[0] for p in panse)-max(p[0] for p in fut); att = 0.45*w+22
+        assert abs(gap-att) < 0.5, f"pochoir, trait {w:g} : le jour du b fait {gap:.1f} u, attendu {att:.1f} (0,45 × trait + 22)"
+        x0 = min(p[0] for p in panse); bord = [p for p in panse if abs(p[0]-x0) < 0.5]
+        assert max(p[1] for p in bord)-min(p[1] for p in bord) > 0.5*w, f"pochoir, trait {w:g} : le jour du b n'est pas vertical (parallèle au fût)"
+
+
+def test_pochoir_avant_chaque_intersection_droite():
+    """La règle du pochoir, sur une base à trait constant (sans) et une base à contraste (faste). Les mots de la personne :
+    « avant toute intersections » ; puis « on ne coupe pas les courbes », « un hashtag doit ressembler à un hashtag ».
+    Chaque pont est À UNE INTERSECTION : son ancre est sur le bord du trait CONTINU, à moins d'un demi-trait de l'encre du
+    trait qui s'arrête ; le trait continu y est DROIT ; le trait qui s'arrête est droit, ou c'est une panse qui arrive sur
+    un fût. Aucun pont dans un anneau tout en courbe (o O 0 ° 8). Un signe a une coupure au plus. Après la coupe, en
+    maigre et en gras, aucun morceau qui ne tient à rien (une pièce ramassée de moins d'un point et demi)."""
+    import opt_pochoir as O
+    for style in ('sans.json', 'faste.json'):
+        P = charger(os.path.join(ICI, style)); Q = dict(P, pochoir=True); r = O.reglages(Q); dec = O.decider(Q)
+        masters = O._masters_de_test(Q); C, gl = masters[0]
+        assert dec, f"{style} : le pochoir ne pose aucun pont"
+        for n in ('o', 'O', 'zero', 'degree', 'eight'):
+            assert n not in dec, f"{style} : {n} est tout en courbe, il ne se coupe pas ({len(dec[n])} pont(s))"
+        for n, ponts in dec.items():
+            if O._signe(n): assert len(ponts) <= 1, f"{style} : le signe {n} a {len(ponts)} coupures (une au plus)"
+            g = gl[n]; pieces = O._pieces(g); ww = O._ww(C, g); axes = [O._axe(pc) for pc in pieces]
+            for p in ponts:
+                s, k = p['arrete'], p['continu']; A = O._ancre(pieces, p['appui'])
+                assert p['appui'][0] == k, f"{style} : le pont {s}→{k} de {n} ne s'appuie pas sur le trait continu"
+                encre = O._aplat(pieces[s][1], 16)
+                d = 0.0 if O._enroulement(A, encre) else min(O.dist(A, q) for c in encre for q in c)
+                assert d < 0.5*ww, f"{style} : le pont {s}→{k} de {n} est loin de l'intersection ({d:.0f} u)"
+            # chaque pont est à une intersection que la règle laisse couper : le trait continu y est droit ; le trait qui
+            # s'arrête est droit, ou c'est une panse devant un fût
+            inters = O._intersections(pieces, axes, r['contraste'], O._ornements(g, pieces))
+            for p in ponts:
+                assert (p['arrete'], p['continu']) in {i[:2] for i in inters}, f"{style} : le pont {p['arrete']}→{p['continu']} de {n} n'est pas à une intersection droite"
+            for s_, k_, genre, run in inters:
+                us = O._u_en(axes[s_], run); Ps = axes[s_]['f'](us)[0]; N = 64*axes[k_]['n']
+                uk = min(min((O.dist(axes[k_]['f'](axes[k_]['n']*j/N)[0], Ps), axes[k_]['n']*j/N) for j in range(N+1))[1], axes[k_]['n']-1e-9)
+                assert any(O._droit_en(axes[k_], min(max(uk+e, 0.0), axes[k_]['n']-1e-9)) for e in (0.0, -0.05, 0.05)), \
+                    f"{style} : dans {n}, le trait {s_} s'arrête devant une courbe"
+                if not O._droit_en(axes[s_], us):
+                    assert O._rangs(axes[k_], uk, r['contraste'])['fut'], f"{style} : dans {n}, une courbe s'arrête devant un trait qui n'est pas un fût"
+        for C, gl in masters[1:3]:
+            _, gp = B.raw_master(Q, C.w, 0.0)
+            for n in dec:
+                outs = O._union([q for c in B.contours_of(gp[n], {}) for q in [flat(c, 12)]])[0]
+                mi = O._miettes(outs, O._pieces(gl[n]), gl, O._ww(C, gl[n]))
+                assert not mi, f"{style}, trait {C.w:g} : {n} a un morceau qui ne tient à rien ({mi[0][0]:.0f} u², point : {O._point(gl, O._ww(C, gl[n]))[0]:.0f})"
+
+
 if __name__ == '__main__':
     mots = sys.argv[1:]; tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith('test_') and callable(f)]
     tests = [(n, f) for n, f in tests if not mots or any(m in n for m in mots)]
