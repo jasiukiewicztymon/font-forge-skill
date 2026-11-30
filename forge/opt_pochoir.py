@@ -3,44 +3,52 @@
 Une OPTION, pas une base : elle se pose sur n'importe quel style dont les lettres sont faites de traits (sans, course,
 course-titre, serif…), sans toucher aux recettes. Dans le style :
 
-    "pochoir": true                                        les réglages par défaut
-    "pochoir": {"largeur": [0.45, 22], "garder": {"degree": "la raison"}}
+    "pochoir": true                                        les réglages par défaut (largeur constante)
+    "pochoir": {"largeur": "constante" | "variable", "jour": [0.45, 22], "paliers": [0.6, 1.0], "garder": {...}}
 
-    largeur   le blanc d'un pont (la largeur du jour), en unités : a × trait + b (le trait de la lettre : celui des
-              capitales pour une capitale ou un chiffre ; le plein pour une base à contraste). Il suit la graisse et reste
-              un blanc franc au plus gras. Par défaut 0,45 × trait + 22.
-    garder    (facultatif) {"glyphe": "la raison"} : des lettres qu'on laisse entières, exprès (FORME les attend alors
-              comme sans pochoir).
+    largeur   "constante" : toutes les coupes ont la même largeur (le jour du bas de casse) — un pochoir GÉOMÉTRIQUE, pour
+              une base à trait constant (Ajour, sur sans) ; "variable" : la largeur suit le trait coupé, en deux ou trois
+              paliers (plus large dans un plein, plus étroite dans un délié) — pour une base à contraste (Persienne, sur
+              serif). Une liste [a, b] (l'écriture d'avant) vaut "constante" avec ce jour.
+    jour      le blanc d'une coupe : a × trait + b (le trait du bas de casse en largeur constante ; le plein de la lettre en
+              largeur variable). Il suit la graisse et reste un blanc franc au plus gras. Par défaut 0,45 × trait + 22.
+    paliers   (largeur variable) les parts du jour, du délié au plein : deux valeurs (seuil : 0,6 plein) ou trois (0,4 et
+              0,75). Par défaut [0.6, 1.0].
+    garder    (facultatif) {"glyphe": "la raison"} : des lettres qu'on laisse entières, exprès.
 
-    python3 opt_pochoir.py <style.json>                 les ponts, glyphe par glyphe : quel trait s'arrête devant lequel
+    python3 opt_pochoir.py <style.json>                 les ponts, glyphe par glyphe, et ce qui n'a pas été coupé (pourquoi)
     python3 opt_pochoir.py <style.json> --planche out_<nom>/pochoir.png
                                                         toute la famille en 400 et 700, et « POCHOIR CARGO 2048 »,
                                                         « pochoir débarqué », « SALOON »
 
 Sans la clé "pochoir", ce module n'est jamais appelé : les contours sont ceux d'avant, au point près (empreinte.py).
 
-LA RÈGLE — dans un pochoir, une règle unique place les ponts : ici, AVANT CHAQUE INTERSECTION DROITE (le pochoir
-classique, celui de la police Stencil et des plaques de caisse : la photo de référence de la personne). Ses mots : « regarde
-cette photo tu dois choisir une règle par exemple ici c'est avant toute intersections ». Deux règles passent AVANT elle,
-données ensuite : « on ne coupe pas les courbes » et « un hashtag doit ressembler à un hashtag ».
-  1. ON NE COUPE JAMAIS UNE COURBE. Aucun pont au milieu d'une courbe ni au bout d'une courbe ouverte : les bouts de
-     C G S J 2 3 5 6 9 & restent à leur courbe. Un anneau tout en courbe (o O 0 Q °, les boucles du 8, les zéros de %)
-     n'est pas coupé : sa contre-forme reste fermée. Seule exception : une PANSE qui arrive sur un fût ou le longe (b d p
-     q B D P R, l'épaule du n h m) s'en sépare — le jour suit le fût, la courbe reste entière.
-  2. UN PONT, SEULEMENT LÀ OÙ UN TRAIT S'ARRÊTE DEVANT UN TRAIT DROIT (un fût, une diagonale, une barre). L'un reste
-     ENTIER (le trait continu), l'autre s'arrête juste avant de le toucher. Le trait continu : le PLEIN sur une base à
-     contraste, puis le FÛT (droit et vertical) — ces deux-là l'emportent toujours, même quand c'est eux qui arrivent (le
-     fût du T monte dans la barre) ; sinon, le trait qui ARRIVE s'arrête (la jambe du K) ; sinon (une pointe, un
-     croisement), le plus vertical continue, puis la diagonale DESCENDANTE (de haut à gauche vers bas à droite). Dans un
-     croisement, le trait qui s'arrête est coupé des deux côtés (son bout de l'autre côté, s'il est trop court, est ôté).
-  3. LE JOUR LONGE LE BORD DU TRAIT CONTINU : la coupe est parallèle à ce bord (verticale le long d'un fût, oblique le
-     long d'une diagonale), et sa largeur est constante (a × trait + b).
-  4. AUCUN MORCEAU QUI NE TIENT À RIEN : après la coupe, pas de pièce d'encre ramassée plus petite qu'un point et demi.
-     Un pont qui en laisserait une n'est pas posé (le trait reste attaché) : la barre du T et du t, l'x en gras, un trait
-     trop court pour s'arrêter deux fois (il s'arrête devant le fût et reste attaché à l'autre : le 4, le #).
-  5. LES SIGNES GARDENT LEUR FORME (# + × € = % @ & « » …) : UNE coupure au plus, d'un seul côté du croisement, ou aucune.
+LA RÈGLE — dans un pochoir, une règle unique place les ponts : ici, AVANT CHAQUE INTERSECTION DROITE, et aux MÉPLATS des
+courbes. Les mots de la personne, dans l'ordre : « regarde cette photo tu dois choisir une règle par exemple ici c'est
+avant toute intersections » ; « on ne coupe pas les courbes » … « un hashtag doit ressembler à un hashtag » ; « les
+coupures … qu'elles peuvent pas être trop proches » … « privilégie des coupures soit sur l'axe X, soit sur l'axe Y » ;
+« il faut qu'on garde quand même la structure des lettres ». Par ordre de priorité :
+  0. LA STRUCTURE D'ABORD. La lettre coupée se lit comme la lettre entière : ses traits porteurs restent à leur place.
+     Deux traits en biais qui se rejoignent ne se séparent jamais (la pointe du M, du V, du W, le sommet du A, le
+     croisement du X, le bras et la jambe du K) ; une coupe qui rapprocherait la lettre d'une autre à 24 px n'est pas
+     faite (LECTURE). La lecture passe avant le nombre de ponts.
+  1. DES COUPES DROITES : chaque coupe est VERTICALE ou HORIZONTALE (penchée avec la lettre). Contre un fût ou une barre,
+     elle longe ce trait ; contre une diagonale, elle prend l'axe le plus proche de la perpendiculaire au trait coupé.
+  2. UNE COURBE NE SE COUPE QU'À UN MÉPLAT : en haut ou en bas (tangente horizontale : coupe verticale), à gauche ou à
+     droite (tangente verticale : coupe horizontale) — le haut et le bas du S, du 0, du O, du 3, le haut du 2 ; jamais
+     dans sa pente. Une courbe qui arrive sur un trait droit (la panse du D sur le fût, le cou du 2 sur sa base) ne s'en
+     sépare que si la coupe la traverse presque d'équerre.
+  3. UN PONT AVANT CHAQUE INTERSECTION DROITE : le trait continu (le plein, puis le fût ; sinon celui sur lequel l'autre
+     arrive ; sinon le plus vertical) reste entier, l'autre s'arrête à un jour de lui (un blanc franc, mesuré entre les
+     deux encres). Dans un croisement, le trait qui s'arrête est coupé des deux côtés (son bout d'en face, trop court,
+     est ôté).
+  4. JAMAIS TROP PRÈS : deux ponts d'une même lettre sont à au moins 0,75 hauteur d'x l'un de l'autre (1,5 × x / 2) ;
+     plus près, on garde le plus structurant (les jonctions d'abord, puis les méplats du haut et du bas ; ceux de gauche
+     et de droite seulement pour une lettre encore sans coupe).
+  5. AUCUN MORCEAU QUI NE TIENT À RIEN : pas de pièce d'encre ramassée plus petite qu'un point et demi.
+  6. UN SIGNE GARDE SA FORME (# + × € = % @ & « » …) : une coupure au plus, d'un seul côté d'un croisement, ou aucune.
   Les empattements et les becs restent à leur trait ; les points, les virgules, les guillemets et les accents restent
-  pleins. La commande liste, lettre par lettre, les ponts posés et ceux qui ne l'ont pas été (et pourquoi).
+  pleins. Toutes les lettres ne sont pas coupées : la commande dit, pour chacune, où rien ne tient et pourquoi.
 
 COMMENT. Chaque trait d'une lettre est retrouvé depuis ses contours (son axe, sa largeur). Sur un master de référence
 (graisse moyenne, droit), on cherche où l'axe d'un trait entre dans l'encre d'un autre : ce sont les intersections. Pour
@@ -55,7 +63,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # marche aussi 
 import copy, json, math
 from pen import bez, dbez, split, add, sub, mul, dot, cross, unit, dist, flat, poly_contour, weld_learn, weld_apply, weld_ok
 
-DEFAUT = dict(largeur=(0.45, 22.0))
+DEFAUT = dict(largeur='constante', jour=(0.45, 22.0), paliers=(0.6, 1.0))
 _DECISIONS = {}          # style (json) -> ({glyphe: [pont, ...]}, {glyphe: morceaux après les ponts}) : une fois par processus
 
 
@@ -65,26 +73,45 @@ class Echec(Exception):
 
 # ----------------------------------------------------------------------------- réglages
 def reglages(P):
-    """Les réglages de l'option : {'a', 'b', 'garder', 'contraste'} ; None si le style n'a pas de pochoir."""
+    """Les réglages de l'option : {'a', 'b', 'mode', 'paliers', 'garder', 'contraste'} ; None si le style n'a pas de
+    pochoir. "largeur" : "constante" (toutes les coupes ont la même largeur : un pochoir géométrique) ou "variable" (la
+    largeur suit le trait coupé, en deux ou trois paliers : plus large dans un plein, plus étroite dans un délié) ; une
+    liste [a, b] (l'ancienne écriture) vaut "constante" avec ce jour. "jour" : [a, b], le jour = a × trait + b."""
     v = P.get('pochoir')
     if not v: return None
     d = dict(DEFAUT)
     if isinstance(v, dict):
-        inconnues = set(v)-{'largeur', 'garder'}
-        if inconnues: raise ValueError(f"\"pochoir\" : réglage inconnu {', '.join(sorted(inconnues))} — réglages possibles : largeur, garder")
+        inconnues = set(v)-{'largeur', 'jour', 'paliers', 'garder'}
+        if inconnues: raise ValueError(f"\"pochoir\" : réglage inconnu {', '.join(sorted(inconnues))} — réglages possibles : "
+                                       "largeur (constante | variable), jour [a, b], paliers, garder")
         d.update(v)
-    a, b = d['largeur']
-    return dict(a=float(a), b=float(b), garder=dict(d.get('garder', {})),
-                contraste=bool(P.get('contrast') or P.get('recipes') == 'serif'))
+    if isinstance(d['largeur'], (list, tuple)): d['jour'], d['largeur'] = d['largeur'], 'constante'
+    if d['largeur'] not in ('constante', 'variable'):
+        raise ValueError(f"\"pochoir\" : largeur {d['largeur']!r} — \"constante\" ou \"variable\"")
+    pal = tuple(float(x) for x in d['paliers'])
+    if not 1 <= len(pal) <= 3: raise ValueError('"pochoir" : paliers — deux ou trois valeurs (une part du jour, du délié au plein)')
+    a, b = d['jour']
+    return dict(a=float(a), b=float(b), mode=d['largeur'], paliers=pal if d['largeur'] == 'variable' else (1.0,),
+                garder=dict(d.get('garder', {})), contraste=bool(P.get('contrast') or P.get('recipes') == 'serif'))
 
 
 def _ww(C, g): return C.W if g.case in ('uc', 'fig') else C.w
 
 
 def largeur(P, C, g):
-    """Le blanc d'un pont dans la lettre g, sur le master C : a × trait + b (trait des capitales pour capitales et chiffres)."""
+    """Le jour d'un pont dans la lettre g, sur le master C : a × trait + b. Largeur constante : le trait du bas de casse,
+    pour toutes les lettres (toutes les coupes ont la même largeur) ; variable : le trait de la lettre (le plein), que le
+    palier du pont réduit dans un délié."""
     r = reglages(P)
-    return r['a']*_ww(C, g)+r['b']
+    return r['a']*(C.w if r['mode'] == 'constante' else _ww(C, g))+r['b']
+
+
+def _palier(r, ep, ww):
+    """La part du jour d'un pont qui coupe un trait d'épaisseur ep (ww : le plein) : un palier par tranche d'épaisseur."""
+    pal = r['paliers']
+    if len(pal) == 1: return pal[0]
+    seuils = (0.6,) if len(pal) == 2 else (0.4, 0.75)
+    return pal[sum(1 for x in seuils if ep >= x*ww)]
 
 
 def formes(P, FORME):
@@ -247,23 +274,72 @@ def _tangente(pieces, a):
 def _marge(ww): return 0.25*ww+8.0
 
 
+def _cadre(axe, cote, pente=0.0):
+    """Le repère d'une coupe droite : dB, le bord du jour (vertical — penché avec la lettre — ou horizontal), et tv, la
+    perpendiculaire, vers le côté gardé du trait qui s'arrête."""
+    dB = unit((pente, 1.0)) if axe == 'v' else (1.0, 0.0)
+    return dB, (-dB[1]*cote, dB[0]*cote)
+
+
+def _interp(table, ww):
+    """(h1, h2) à l'épaisseur ww, linéaire par morceaux entre les masters d'essai (prolongée au-delà)."""
+    t = sorted(table)
+    if len(t) == 1: return tuple(t[0][1:])
+    for i, ((w0, *x0), (w1, *x1)) in enumerate(zip(t, t[1:])):
+        if ww <= w1 or i == len(t)-2:
+            r = (ww-w0)/(w1-w0) if w1 != w0 else 0.0
+            return tuple(a+(b-a)*r for a, b in zip(x0, x1))
+
+
+DEDANS = {'haut': (0.0, -1.0), 'bas': (0.0, 1.0), 'droite': (-1.0, 0.0), 'gauche': (1.0, 0.0)}
+
+
 def _bande_du_pont(pieces, p, gap, ww, pente=0.0):
-    """La bande d'un pont sur un master : elle LONGE le bord du trait continu (son ancre p['appui'] est un
-    point de ce bord, sa direction la tangente du bord en ce point) ; elle va de ce bord, côté du trait qui s'arrête, à un
-    jour de distance (le blanc visible), et s'enfonce dans le trait continu de p['prof'] traits (le bout caché du trait
-    qui s'arrête y disparaît ; dans un croisement, elle ressort d'un jour de l'autre côté). Sa longueur couvre le trait qui
-    s'arrête (p['v0'] à p['v1'], le long du bord, depuis l'ancre).
-    """
+    """La bande d'un pont sur un master. Ses bords sont VERTICAUX ou HORIZONTAUX (dans le dessin droit ; penchés avec la
+    lettre) : une coupe simple.
+    PONT D'INTERSECTION : la bande part d'une ancre sur le bord du trait continu ; le bord côté gardé (h1) est là où le
+    trait qui s'arrête garde un jour franc avec le trait continu, l'autre (h2) au-delà de son bout caché, ou de l'autre
+    côté d'un croisement ; h1 et h2 sont mesurés aux masters d'essai et suivent l'épaisseur, linéairement.
+    MÉPLAT D'UNE COURBE : la bande traverse le trait là où il est le plus haut, le plus bas, le plus à gauche ou à droite
+    (sa tangente y est horizontale ou verticale) ; ses bords sont perpendiculaires au trait, à un demi-jour de part et
+    d'autre."""
     g = gap*p.get('f', 1.0); m = _marge(ww)
-    A = _ancre(pieces, p['appui']); dA = _tangente(pieces, p['appui'])
-    tv = (-dA[1]*p['cote'], dA[0]*p['cote'])                   # vers le trait qui s'arrête
-    lo, hi = -p['prof']*ww, g; v0, v1 = p['v0'], p['v1']
-    if p.get('avale'):                                         # le bout de l'autre côté, ôté jusqu'au bout, à chaque master
-        ds = [-dot(sub(q, A), tv) for poly in _aplat(pieces[p['arrete']][1], 16) for q in poly
-              if v0-m <= dot(sub(q, A), dA) <= v1+m]
-        lo = min(lo, -max(ds, default=0.0)-1.0)
-    C0 = add(A, mul(tv, (lo+hi)/2))
-    return _bande(add(C0, mul(dA, v0)), add(C0, mul(dA, v1)), hi-lo, dA, m, m)
+    if p['mode'] == 'meplat':
+        segs = pieces[p['k']][1][p['ci']]
+        _, _, E = _extremum(segs, [p['j']], p['cote'], pente, courbes=True)
+        d0 = DEDANS[p['cote']]; dd = unit((d0[0]+d0[1]*pente, d0[1]))
+        ep = _epaisseur(pieces, p['k'], E, dd)
+        B = _bande(sub(E, mul(dd, m)), add(E, mul(dd, ep+m)), g, dd, 0.0, 0.0)
+        tv = B['tv']
+        B['jour'] = [add(add(E, mul(dd, l)), mul(tv, u)) for l, u in ((0.5, -g/2+0.5), (ep-0.5, -g/2+0.5), (ep-0.5, g/2-0.5), (0.5, g/2-0.5))]
+        B['centre'] = E
+        return B
+    A = _ancre(pieces, p['appui']); dB, tv = _cadre(p['axe'], p['cote'], pente)
+    h1, h2 = _interp(p['h'], ww); c = (h1+h2)/2
+    B = _bande(add(add(A, mul(tv, c)), mul(dB, p['v0'])), add(add(A, mul(tv, c)), mul(dB, p['v1'])), h1-h2, dB, m, m)
+    B['jour'] = [add(add(A, mul(dB, l)), mul(tv, t)) for l, t in ((p['v0'], h1-g+0.5), (p['v1'], h1-g+0.5), (p['v1'], h1-0.5), (p['v0'], h1-0.5))]
+    B['centre'] = A
+    return B
+
+
+def _extremum(segs, js, cote, pente=0.0, courbes=False):
+    """Le point du contour le plus haut (bas, à droite, à gauche — dans le dessin droit), cherché sur les segments js et
+    leurs voisins : (j, t, point)."""
+    cle = {'haut': lambda q: q[1], 'bas': lambda q: -q[1], 'droite': lambda q: q[0]-q[1]*pente,
+           'gauche': lambda q: -(q[0]-q[1]*pente)}[cote]
+    n = len(segs); best = None
+    for j in sorted({(j0+r) % n for j0 in js for r in (-1, 0, 1)}):
+        if courbes and segs[j][0] == 'L': continue          # un méplat ne glisse pas sur un segment droit
+        for i in range(25):
+            v = cle(_pt(segs[j], i/24))
+            if best is None or v > best[0]: best = (v, j, i/24)
+    _, j, t = best; lo, hi = max(0.0, t-1/24), min(1.0, t+1/24)
+    for _ in range(30):
+        a, b = lo+(hi-lo)/3, hi-(hi-lo)/3
+        if cle(_pt(segs[j], a)) < cle(_pt(segs[j], b)): lo = a
+        else: hi = b
+    t = (lo+hi)/2
+    return j, t, _pt(segs[j], t)
 
 
 def _dans(B, p, marge=None):
@@ -424,7 +500,10 @@ def _appliquer_ponts(pieces, ponts, gap, ww, mesure=None, pente=0.0, deborder=Fa
                 f = _trouver(segs, c['j0'], c['nw'], A, d, c['u'], deborder)
                 if f is None: raise Echec('la coupe sort de sa fenêtre')
                 sq = segs[(c['j0']+f[0]) % len(segs)]; q = _pt(sq, f[1])
-                if mesure is not None: mesure['rasant'] = min(mesure.get('rasant', 1.0), abs(cross(unit(_der(sq, f[1])), d)))
+                if mesure is not None:                     # l'angle de la coupe avec le trait, sur une courbe ou un droit
+                    cle_ = 'rasant_M' if p['mode'] == 'meplat' else 'rasant_C' if sq[0] == 'C' else 'rasant_L'
+                    t_ = _der(sq, f[1]); t_ = unit((t_[0]-t_[1]*pente, t_[1])); d_ = unit((d[0]-d[1]*pente, d[1]))   # dans le dessin droit
+                    mesure[cle_] = min(mesure.get(cle_, 1.0), abs(cross(t_, d_)))
                 par_trait.setdefault(k, []).append(dict(ci=c['ci'], j0=c['j0'], nw=c['nw'], lisse=c.get('lisse', False), r=f[0], t=f[1], p=q, cle=(bi, c['bord']),
                                                         s=dot(sub(q, A), d)))
     # un trait n'est coupé que par SES bandes (la bande d'un pont d'intersection passe aussi dans le trait continu, qu'elle
@@ -487,9 +566,17 @@ def _masters_de_test(P):
     return out
 
 
-REDUIT = (1.0, 0.8, 0.65, 0.5)          # un pont se rétrécit (facteur fixe pour la lettre) quand il ne tient pas en pleine largeur
 FENETRE = 3             # une coupe peut glisser sur trois segments voisins d'une graisse à l'autre (sa fenêtre)
-RASANT = 0.30           # un bord de pont coupe un trait sous au moins 17° (sinus 0,30)
+FRANC_DROIT = 0.40      # une coupe traverse un trait droit sous au moins 24° (sinus 0,40) : le jour qui longe un fût
+                        # coupe la diagonale du M sous 25° ; plus rasant, le bout du trait devient une aiguille
+PROFOND = 1.5           # le jour d'une coupe droite ne recule pas de plus d'un trait et demi au-delà de son blanc :
+                        # sinon, contre une diagonale qui s'écarte lentement, il mangerait le trait qui s'arrête
+FRANC_COURBE = 0.80     # une courbe qui arrive sur un trait droit (la panse sur le fût) : sous au moins 53°, sinon la coupe
+                        # serait dans sa pente ; la coupe d'un MÉPLAT, posée à l'extremum, se contente de FRANC_DROIT
+BIAIS = 0.10            # un trait est « en biais » s'il s'écarte de plus de 6° de la verticale et de l'horizontale (les
+                        # déliés raides du W didone sont des diagonales, pas des fûts)
+DISTANCE = 0.75         # deux ponts d'une même lettre sont à au moins 0,75 hauteur d'x l'un de l'autre (1,5 × x / 2) :
+                        # plus près, leurs jours se rejoignent à l'œil et font un trou dans la lettre
 PAS = 8                 # échantillons de l'axe d'un trait par segment
 # les points, virgules, apostrophes et guillemets restent PLEINS (un point est un bout de trait sans longueur)
 PLEINS = set('period comma colon semicolon exclam question periodcentered quotesingle quotedbl quoteleft quoteright '
@@ -647,11 +734,9 @@ def _u_en(ax, run):
 
 
 def _coupable(axes, s, p, genre, _run, run_s, run_p, contraste):
-    """ON NE COUPE JAMAIS UNE COURBE. Un pont ne se pose qu'où un trait s'arrête devant un trait DROIT (un fût, une
-    diagonale, une barre) ; le trait qui s'arrête est droit lui aussi, ou bien c'est une PANSE qui arrive sur un fût (b d p
-    q B D P R, l'épaule du n) ou le longe : le jour suit alors le fût et la courbe reste entière. Deux courbes qui se
-    touchent, une barre qui arrive sur une courbe (le e), une courbe qui en traverse une autre ou traverse un trait (le $,
-    le €) : pas de pont."""
+    """Un pont ne se pose qu'où un trait s'arrête devant un trait DROIT (un fût, une diagonale, une barre). Le trait qui
+    s'arrête peut être une courbe (la panse du D, le cou du 2 sur sa base) : la coupe, droite, ne la traverse alors que si
+    elle y est presque perpendiculaire (FRANC_COURBE, vérifié sur chaque master) — jamais dans sa pente."""
     ax_s, ax_p = axes[s], axes[p]
     if ax_s is None or ax_p is None: return False
     u_s = _u_en(ax_s, run_s)
@@ -661,10 +746,11 @@ def _coupable(axes, s, p, genre, _run, run_s, run_p, contraste):
         u_p = min((dist(ax_p['f'](ax_p['n']*j/N)[0], Ps), ax_p['n']*j/N) for j in range(N+1))[1]
         u_p = min(u_p, ax_p['n']-1e-9)
     if not _droit_en(ax_p, u_p): return False
-    if _droit_en(ax_s, u_s): return True
-    if not _rangs(ax_p, u_p, contraste)['fut']: return False
-    if genre == 'arrive': return True
-    return abs(cross(ax_s['f'](u_s)[1], ax_p['f'](u_p)[1])) < 0.5          # une panse qui longe le fût (sous 30°)
+    # LA STRUCTURE D'ABORD : deux traits en biais qui se rejoignent (la pointe du M, du V, du W, le sommet du A, le
+    # croisement du X, le bras et la jambe du K) restent ensemble — on ne coupe qu'où l'un des deux est vertical ou
+    # horizontal (un fût, une barre)
+    biais = lambda d: min(abs(d[0]), abs(d[1])) > BIAIS
+    return not (biais(ax_s['f'](u_s)[1]) and biais(ax_p['f'](u_p)[1]))
 
 
 def _epaisseur(pieces, k, P0, d):
@@ -680,45 +766,150 @@ def _longueur(ax, u0, u1, n=12):
     return sum(dist(ax['f'](u0+(u1-u0)*i/n)[0], ax['f'](u0+(u1-u0)*(i+1)/n)[0]) for i in range(n))
 
 
-def _viser_jonction(pieces, axes, s, p, genre, run, gap, ww, avale=False, un_cote=False):
-    """Le pont d'une intersection : la bande qui longe le bord du trait continu p, côté du trait s qui s'arrête. None si
-    l'axe de s ne trouve pas le bord de p. Quand s TRAVERSE p (genre 'croise'), on garde son plus long côté : la bande
-    s'appuie de ce côté-là, et l'autre côté est coupé à un jour de p ou, avec avale=True (un bout trop court pour tenir
-    à toutes les graisses), ôté tout entier."""
-    ax = axes[s]; n = ax['n']; polys_p = _aplat(pieces[p][1], 16)
+def _dense(contours, pas=4.0):
+    """Les contours échantillonnés tous les `pas` unités environ, segments droits compris."""
+    out = []
+    for segs in contours:
+        pts = []
+        for sg in segs:
+            L = dist(sg[1], sg[-1]) if sg[0] == 'L' else sum(dist(_pt(sg, i/8), _pt(sg, (i+1)/8)) for i in range(8))
+            k = max(1, int(L/pas))
+            pts += [_pt(sg, i/k) for i in range(k)]
+        if pts: out.append(pts)
+    return out
+
+
+def _np_dedans(X, polys):
+    """Les points X (N × 2) dans l'encre des polygones (pair-impair), en numpy."""
+    import numpy as np
+    res = np.zeros(len(X), dtype=bool)
+    for poly in polys:
+        Pp = np.asarray(poly, dtype=float)
+        if len(Pp) < 3: continue
+        x, y = X[:, :1], X[:, 1:]
+        x0, y0 = Pp[None, :, 0], Pp[None, :, 1]; x1, y1 = np.roll(Pp[:, 0], -1)[None, :], np.roll(Pp[:, 1], -1)[None, :]
+        c = (y0 > y) != (y1 > y)
+        xc = x0+(y-y0)*(x1-x0)/np.where(y1 == y0, 1e-12, y1-y0)
+        res ^= ((c & (x < xc)).sum(1) % 2).astype(bool)
+    return res
+
+
+def _degagement(S, Pp, polys_p, h, garde, A, R):
+    """Le blanc entre la partie gardée d'un trait coupé à t = h (garde = +1 : t ≥ h ; -1 : t ≤ h) et le trait continu.
+    S : les contours du trait coupé en (l, t, x, y) ; Pp : points du contour du trait continu ; 0 si l'encre se touche."""
+    import numpy as np
+    pts = []
+    for C_ in S:
+        t = C_[:, 1]; ok = (t-h)*garde >= 0
+        pts.append(C_[ok][:, 2:])
+        t2 = np.roll(t, -1); x = (t-h)*(t2-h) < 0
+        if x.any():
+            r = ((h-t)/np.where(t2 == t, 1e-12, t2-t))[x][:, None]
+            q = C_[x][:, 2:]+r*(np.roll(C_[:, 2:], -1, axis=0)[x]-C_[x][:, 2:])
+            l = C_[x][:, 0]+r[:, 0]*(np.roll(C_[:, 0], -1)[x]-C_[x][:, 0])
+            q = q[np.argsort(l)]
+            for a, b in zip(q[::2], q[1::2]): pts.append(a+np.linspace(0, 1, 12)[:, None]*(b-a))
+            pts.append(q)
+    K = np.concatenate(pts) if pts else np.zeros((0, 2))
+    K = K[np.hypot(K[:, 0]-A[0], K[:, 1]-A[1]) < R]                 # près de la jonction seulement
+    if not len(K): return 1e9
+    if _np_dedans(K, polys_p).any(): return 0.0
+    d = K[:, None, :]-Pp[None, :, :]
+    return float(np.sqrt((d*d).sum(-1)).min())
+
+
+def _hauteurs(pieces, v, s, p, genre, g, ww, pente=0.0):
+    """(h1, h2) d'un pont d'intersection sur un master, ou None : h1, le bord du côté gardé, au plus près du trait continu
+    avec un JOUR d'au moins g (le blanc entre les deux encres) ; h2, l'autre bord : au-delà du bout caché du trait qui
+    s'arrête (il arrive, ou son bout d'en face est ôté), au milieu du trait continu (un signe coupé d'un seul côté), ou à
+    un jour de l'autre côté du trait continu (un croisement)."""
+    import numpy as np
+    A = _ancre(pieces, v['appui']); dB, tv = _cadre(v['axe'], v['cote'], pente); R = 4*ww+2*g
+    def lt(q): return (dot(sub(q, A), dB), dot(sub(q, A), tv), q[0], q[1])
+    S = [np.array([lt(q) for q in poly]) for poly in _dense(pieces[s][1])]
+    polys_p = _dense(pieces[p][1])
+    Pp = np.array([q for poly in polys_p for q in poly if dist(q, A) < R+g])
+    if not len(Pp): return None
+    ts = np.concatenate([C_[:, 1] for C_ in S]); near = np.concatenate([np.hypot(C_[:, 2]-A[0], C_[:, 3]-A[1]) < R for C_ in S])
+    tp = [dot(sub(q, A), tv) for q in Pp]
+
+    def borne(garde, depart, fin):                          # le premier h (de depart vers fin) qui laisse un jour g
+        if _degagement(S, Pp, polys_p, fin, garde, A, R) < g: return None
+        lo, hi = depart, fin
+        for _ in range(22):
+            mi = (lo+hi)/2
+            if _degagement(S, Pp, polys_p, mi, garde, A, R) >= g: hi = mi
+            else: lo = mi
+        return hi
+    h1 = borne(1, min(tp), max(tp)+g+3*ww)
+    if h1 is None or h1 > max(tp)+g+PROFOND*ww: return None     # le jour mangerait trop du trait qui s'arrête
+    if v.get('un_cote'): h2 = -_epaisseur(pieces, p, A, (-tv[0], -tv[1]))/2
+    elif genre == 'croise' and not v.get('avale'):
+        h2 = borne(-1, max(tp), min(tp)-g-3*ww)
+        if h2 is None: return None
+    else: h2 = float(ts[near].min())-1.0 if near.any() else min(tp)-1.0
+    return (h1, h2) if h2 < h1-g/2 else None
+
+
+def _viser_jonction(pieces, axes, s, p, genre, run, f, masters, n, P, avale=False, un_cote=False, rang=0):
+    """Le pont d'une intersection : le trait s s'arrête devant le trait continu p. La coupe est VERTICALE ou HORIZONTALE :
+    l'axe le plus proche de la perpendiculaire au trait coupé (une barre se coupe à la verticale, une diagonale raide à
+    l'horizontale). Son ancre est sur le bord de p, là où l'axe de s y entre. Les bords de la bande (h1, h2) sont mesurés
+    sur les masters droits d'essai (référence, maigre, gras). None si l'axe de s ne trouve pas le bord de p, ou si le
+    jour ne tient pas."""
+    ax = axes[s]; nn = ax['n']; polys_p = _aplat(pieces[p][1], 16)
+    C0, gl0 = masters[0]; ww = _ww(C0, gl0[n]); gap = largeur(P, C0, gl0[n])*f
     u0, u1, fin = run
-    ev = lambda u: ax['f'](u % n if ax['ferme'] else min(max(u, 0.0), n))
+    ev = lambda u: ax['f'](u % nn if ax['ferme'] else min(max(u, 0.0), nn))
     if ax['ferme']: u_out, u_in = u0-1.0/PAS, u0
-    elif genre == 'croise' and _longueur(ax, 0.0, u0) < _longueur(ax, u1, n): u_out, u_in = u1+1.0/PAS, u1
+    elif genre == 'croise' and _longueur(ax, 0.0, u0) < _longueur(ax, u1, nn): u_out, u_in = u1+1.0/PAS, u1
     elif genre == 'croise' or u0 > 0: u_out, u_in = u0-1.0/PAS, u0        # s entre dans p par son début...
     else: u_out, u_in = u1+1.0/PAS, u1                                     # ... ou par sa fin (son début est caché dans p)
     ub, Pb = _frontiere(ax, u_out, u_in, polys_p)
     a_ = _proche([pieces[i] if i == p else ['poly', [], []] for i in range(len(pieces))], Pb)
     if a_ is None: return None
-    appui = a_[1]; A = _ancre(pieces, appui); dA = _tangente(pieces, appui)
-    cote = 1 if cross(dA, sub(ev(u_out)[0], A)) > 0 else -1            # le côté de s qui reste
-    tv = (-dA[1]*cote, dA[0]*cote)
-    ep = _epaisseur(pieces, p, A, (-tv[0], -tv[1]))
+    appui = a_[1]; A = _ancre(pieces, appui)
+    # l'axe de la coupe : le long du trait continu quand son bord est vertical ou horizontal (le fût, une barre, le haut
+    # d'un fût) ; sinon (une diagonale), l'axe le plus proche de la perpendiculaire au trait qui s'arrête
+    # (rang 1 : l'autre axe, si le premier ne tient pas)
+    dA = _tangente(pieces, appui); ds = ev(ub)[1]; perp = 'v' if abs(ds[0]) >= abs(ds[1]) else 'h'
+    long_ = 'v' if abs(dA[0]) < 0.09 else 'h' if abs(dA[1]) < 0.09 else None
+    axes_ = [long_ or perp] + [a for a in ('v', 'h') if a != (long_ or perp)]
+    if rang >= len(axes_): return None
+    axe = axes_[rang]
+    dB = (0.0, 1.0) if axe == 'v' else (1.0, 0.0)
+    cote = 1 if cross(dB, sub(ev(u_out)[0], A)) > 0 else -1
+    v = dict(mode='jonction', appui=appui, axe=axe, cote=cote, arrete=s, continu=p, genre=genre, avale=avale, un_cote=un_cote, f=f)
+    table = []                                  # les bords aux masters droits d'essai (référence, maigre, gras)
+    for C, gl in [m for m in masters if m[0].t == 0][:3]:
+        w_ = _ww(C, gl[n]); h = _hauteurs(_pieces(gl[n]), v, s, p, genre, largeur(P, C, gl[n])*f, w_)
+        if h is None: return None
+        table.append((w_, *h))
+    v['h'] = table
+    # la longueur : l'encre de s entre les deux bords, près de l'ancre, projetée le long du bord
+    h1, h2 = _interp(table, ww); tv = (-dB[1]*cote, dB[0]*cote); R = 4*ww+2*gap
+    ls = [dot(sub(q, A), dB) for poly in _dense(pieces[s][1]) for q in poly
+          if h2-1 <= dot(sub(q, A), tv) <= h1+2 and dist(q, A) < R]
+    if not ls: return None
+    v['v0'], v['v1'] = min(ls)-0.25*ww, max(ls)+0.25*ww
+    return v
+
+
+def _viser_meplat(pieces, k, ci, cote, orn):
+    """Le pont d'un MÉPLAT : la courbe k coupée là où son contour ci est le plus haut (bas, à droite, à gauche) — sa
+    tangente y est horizontale (verticale), la coupe, verticale (horizontale), la traverse d'équerre. None si ce point
+    est dans l'encre d'un autre trait (une jonction) ou au bout plat d'un trait."""
+    segs = pieces[k][1][ci]
+    j, t, E = _extremum(segs, list(range(len(segs))), cote)
+    nn = len(segs)                                # un bout de trait, un segment droit : pas un méplat de courbe (son
+    if segs[j][0] == 'L' or (t < 0.04 and segs[(j-1) % nn][0] == 'L') or (t > 0.96 and segs[(j+1) % nn][0] == 'L'):
+        return None                               # extremum glisserait le long du segment d'une graisse à l'autre)
+    dd = DEDANS[cote]; ep = _epaisseur(pieces, k, E, dd)
     if ep <= 0: return None
-    prof = ep+1.0+(gap if genre == 'croise' else 0.0)
-    if un_cote: prof = 0.5*ep               # un SIGNE : coupé d'un seul côté, l'autre côté reste attaché au trait continu
-    # la longueur : l'encre de s à moins d'un jour de p (ou dans p), d'un seul tenant depuis le passage, projetée le long
-    # du bord ; avec avale, tout ce qui est au-delà du bord (le bout de l'autre côté)
-    pas_ = 1.0/(4*PAS); um = (u0+u1)/2
-    if avale:
-        cote_u = 1 if u_out < u_in else -1                             # le sens des u vers le bout à ôter (loin de u_out)
-        prof = max([-dot(sub(ev(u)[0], A), tv)+ev(u)[2] for u in (um+cote_u*pas_*i for i in range(int(n/pas_)+2))
-                    if 0 <= u <= n]+[prof-gap])+1.0
-    vs = []
-    for sens in (-1, 1):
-        u = um
-        while (ax['ferme'] and abs(u-um) < n) or (not ax['ferme'] and 0 <= u <= n):
-            Pu, Tu, hw = ev(u); q = sub(Pu, A); hu = dot(q, tv)
-            if not -prof-hw <= hu <= gap+hw: break
-            vs += [dot(q, dA)-hw, dot(q, dA)+hw]; u += sens*pas_
-    if not vs: return None
-    return dict(mode='jonction', appui=appui, cote=cote, prof=prof/ww, v0=min(vs)-0.25*ww, v1=max(vs)+0.25*ww,
-                arrete=s, continu=p, genre=genre, avale=avale, un_cote=un_cote)
+    milieu = add(E, mul(dd, ep/2))
+    autres = [q for i, pc in enumerate(pieces) if i != k for q in _aplat(pc[1])]
+    if any(_enroulement(q, autres) for q in (E, milieu, add(E, mul(dd, ep)))): return None
+    return dict(mode='meplat', k=k, ci=ci, j=j, cote=cote, f=1.0)
 
 
 def _proche(pieces, p, sauf=()):
@@ -854,30 +1045,19 @@ def _encre(cs):
     return abs(sum(_aire(q) for q in _aplat(cs)))
 
 
-def _suivants(pieces, axes, v, s, p, orn, g, ww):
+def _suivants(pieces, axes, v, s, p, orn, gap, ww):
     """Les autres traits droits que le pont v doit arrêter avec s : ceux qui passent dans son jour, ou dont un bout caché
     est dans la bande (il ressortirait une fois s coupé). Allonge la bande pour qu'elle les couvre."""
-    A = _ancre(pieces, v['appui']); dA = _tangente(pieces, v['appui']); tv = (-dA[1]*v['cote'], dA[0]*v['cote'])
-    prof = v['prof']*ww; out = []
+    A = _ancre(pieces, v['appui']); dB, tv = _cadre(v['axe'], v['cote']); h1, h2 = _interp(v['h'], ww); out = []
     for q in range(len(pieces)):
         if q in (s, p) or q in orn or axes[q] is None or not axes[q]['droit']: continue
-        B = _bande_du_pont(pieces, v, g/v.get('f', 1.0), ww)
+        B = _bande_du_pont(pieces, v, gap, ww)
         cache = any(_dans(B, mul(add(e[0], e[1]), 0.5)) for e in pieces[q][2])
-        if not cache and _commune(_aplat(pieces[q][1]), [], _jour(pieces, v, g/v.get('f', 1.0), ww), seul=True) <= 1.0: continue
-        ax = axes[q]; vs = []
-        for i in range(8*PAS+1):
-            Pu, _, hw = ax['f'](i/(8*PAS)); hu = dot(sub(Pu, A), tv)
-            if -prof-hw <= hu <= g+hw: vs += [dot(sub(Pu, A), dA)-hw, dot(sub(Pu, A), dA)+hw]
-        if vs: v['v0'] = min(v['v0'], min(vs)-0.25*ww); v['v1'] = max(v['v1'], max(vs)+0.25*ww)
+        if not cache and _commune(_aplat(pieces[q][1]), [], B['jour'], seul=True) <= 1.0: continue
+        ls = [dot(sub(x, A), dB) for poly in _dense(pieces[q][1]) for x in poly if h2-1 <= dot(sub(x, A), tv) <= h1+2 and dist(x, A) < 4*ww]
+        if ls: v['v0'] = min(v['v0'], min(ls)-0.25*ww); v['v1'] = max(v['v1'], max(ls)+0.25*ww)
         out.append(q)
     return out
-
-
-def _jour(pieces, p, gap, ww):
-    """Le JOUR d'un pont (le blanc visible) : entre le bord du trait continu et un jour plus loin, sur la longueur du pont."""
-    A = _ancre(pieces, p['appui']); dA = _tangente(pieces, p['appui']); tv = (-dA[1]*p['cote'], dA[0]*p['cote'])
-    g = gap*p.get('f', 1.0)
-    return [add(add(A, mul(dA, v)), mul(tv, u)) for v, u in ((p['v0'], 0.5), (p['v1'], 0.5), (p['v1'], g-0.5), (p['v0'], g-0.5))]
 
 
 def _zone(B, m):
@@ -908,7 +1088,9 @@ def _essai(P, masters, n, ponts):
             try: bon = soudure[1] is not None and len(lignes) == soudure[0] and weld_ok(weld_apply(soudure[1], lignes), lignes)
             except (IndexError, ValueError): bon = False
             if not bon: return 'la soudure des traits droits change de forme selon la graisse'
-        if mes.get('rasant', 1.0) < RASANT: return f"coupe rasante (le bord du pont et le trait font {math.degrees(math.asin(mes['rasant'])):.0f}°)"
+        if mes.get('rasant_L', 1.0) < FRANC_DROIT or mes.get('rasant_C', 1.0) < FRANC_COURBE or mes.get('rasant_M', 1.0) < FRANC_DROIT:
+            x = min(mes.get('rasant_L', 1.0), mes.get('rasant_C', 1.0), mes.get('rasant_M', 1.0))
+            return f"coupe en biais (la coupe et le trait font {math.degrees(math.asin(min(1.0, x))):.0f}°) : une courbe ne se coupe qu'à un méplat"
         polys = [p for _, cs, _ in pieces for p in _aplat(cs)]
         for k, pc in enumerate(pieces):                     # un bout caché reste caché (sauf ceux que la coupe a découverts)
             autres = [q for j, o in enumerate(pieces) if j != k for q in _aplat(o[1])]
@@ -916,6 +1098,8 @@ def _essai(P, masters, n, ponts):
                 m_ = mul(add(a_, b_), 0.5)
                 if any(_enroulement(q, autres) == 0 for q in (add(a_, mul(unit(sub(m_, a_)), 1.5)), m_, add(b_, mul(unit(sub(m_, b_)), 1.5)))):
                     return 'un bout caché ressort de l\'encre'
+        for p, B in zip(ponts, bandes):                     # le jour d'un méplat est un blanc FRANC : aucun autre trait n'y passe
+            if p['mode'] == 'meplat' and _commune(polys, [], B['jour'], seul=True) > 1.0: return 'un autre trait couvre le jour'
         for k in {k for p in ponts for k in p['traits']}:              # un trait coupé ne disparaît pas
             if not pieces[k][1] or _encre(pieces[k][1]) < 0.2*_encre(avant[k][1]): return 'un trait disparaît'
         for p, B in zip(ponts, bandes):
@@ -947,75 +1131,151 @@ def _ornements(g, pieces):
 
 
 def _une_lettre(P, r, masters, n):
-    """Les ponts d'une lettre, un par intersection droite. Rend (ponts, écarts, (morceaux, contre-formes) après) ; ponts
-    vide si la lettre n'a rien à couper."""
+    """Les ponts d'une lettre. Rend (ponts, écarts, (morceaux, contre-formes) après, notes) ; ponts vide si rien ne tient.
+    Les candidats, dans l'ordre : les intersections droites (devant le plein et le fût d'abord), puis les MÉPLATS des
+    courbes (en haut et en bas ; à gauche et à droite seulement si la lettre n'a encore aucune coupe). Chacun est pris
+    s'il tient sur tous les masters d'essai et s'il est à au moins DISTANCE × hauteur d'x des ponts déjà pris."""
     C0, gl0 = masters[0]; g = gl0[n]
     pieces = _pieces(g); ww = _ww(C0, g); gap = largeur(P, C0, g)
     orn = _ornements(g, pieces); axes = [_axe(pc) for pc in pieces]
-    ponts, ecarts = [], []
-    inters = _intersections(pieces, axes, r['contraste'], orn)
-    # les intersections : pour chacune, ses variantes de la meilleure à la moins bonne (pleine largeur, puis plus étroite ;
-    # pour un croisement, l'autre côté coupé à un jour, puis ôté ; pour un SIGNE, un seul côté) ; la première de chacune,
-    # toutes vérifiées d'un coup, puis, si besoin, une par une
-    signe = _signe(n)
+    ponts, ecarts, notes, centres = [], [], [], []
+    signe = _signe(n); dmin = DISTANCE*P['xh']
 
-    def variantes(s, p, genre, run):
-        for f in REDUIT:
-            if signe and genre == 'croise': modes = (dict(un_cote=True),)
-            elif genre == 'croise' and not axes[s]['ferme']: modes = (dict(), dict(avale=True))
-            else: modes = (dict(),)
-            for m in modes:
-                v = _viser_jonction(pieces, axes, s, p, genre, run, gap*f, ww, **m)
-                if v is None: continue
-                v['f'] = f
-                # un autre trait droit qui passe dans le jour, ou dont le bout caché est dans le pont (la jambe du k,
-                # attachée au bras qui s'arrête), s'arrête avec lui : rien ne traverse le jour que le trait continu
-                autres = _suivants(pieces, axes, v, s, p, orn, gap*f, ww)
-                tr = _designer_trait(pieces, v, s, gap, ww)
-                if not tr: continue
-                v['traits'] = {s: tr}
-                for q in autres:
-                    tq = _designer_trait(pieces, v, q, gap, ww)
-                    if not tq: break
-                    v['traits'][q] = tq
-                else:
-                    if _fenetres(P, masters, n, v, pieces): continue
-                    yield v
-    cands = []
-    for s, p, genre, run in inters:
-        gen = variantes(s, p, genre, run); v = next(gen, None)
-        if v is None: ecarts.append(f'trait {s} devant le trait {p} ({genre}) : pas de coupe nette'); continue
-        if cands:                       # déjà séparés par les ponts d'avant (les deux bras du Y, coupés devant le fût)
+    def epaisseur_s(s, run):
+        ax = axes[s]; u = _u_en(ax, run)
+        return 2*ax['f'](u)[2]
+
+    def variantes_j(s, p, genre, run):
+        f = _palier(r, epaisseur_s(s, run), ww)
+        if signe and genre == 'croise': modes = (dict(un_cote=True),)
+        elif genre == 'croise' and not axes[s]['ferme']: modes = (dict(), dict(avale=True))
+        else: modes = (dict(),)
+        for m in [dict(m, rang=k) for k in (0, 1) for m in modes]:
+            v = _viser_jonction(pieces, axes, s, p, genre, run, f, masters, n, P, **m)
+            if v is None: continue
+            autres = _suivants(pieces, axes, v, s, p, orn, gap, ww)
+            tr = _designer_trait(pieces, v, s, gap, ww)
+            if not tr: continue
+            v['traits'] = {s: tr}
+            for q in autres:
+                tq = _designer_trait(pieces, v, q, gap, ww)
+                if not tq: break
+                v['traits'][q] = tq
+            else:
+                if _fenetres(P, masters, n, v, pieces): continue
+                yield v
+
+    def variante_m(k, ci, cote):
+        v = _viser_meplat(pieces, k, ci, cote, orn)
+        if v is None: return
+        E = _bande_du_pont(pieces, v, gap, ww)['centre']; ep = _epaisseur(pieces, k, E, DEDANS[cote])
+        v['f'] = _palier(r, ep, ww)
+        tr = _designer_trait(pieces, v, k, gap, ww)
+        if not tr: return
+        v['traits'] = {k: tr}
+        if _fenetres(P, masters, n, v, pieces): return
+        yield v
+
+    def prendre(centre, gen, quoi):
+        if signe and ponts: return False                    # un signe : une coupure au plus
+        if any(dist(centre, c) < dmin for c in centres):
+            notes.append(f'{quoi} : trop près d\'un autre pont'); return False
+        pb0 = None
+        for v in gen:
+            c = _bande_du_pont(pieces, v, gap, ww)['centre']           # le centre du pont lui-même (son ancre)
+            if any(dist(c, c2) < dmin for c2 in centres): pb0 = pb0 or "trop près d'un autre pont"; continue
+            pb = _essai(P, masters, n, ponts+[v]) or _lecture(P, masters, n, ponts+[v])
+            if pb is None: ponts.append(v); centres.append(c); return True
+            pb0 = pb0 or pb
+        ecarts.append(f"{quoi} : {pb0 or 'pas de coupe nette'}"); return False
+
+    # 1. les intersections droites
+    for s, p, genre, run in _intersections(pieces, axes, r['contraste'], orn):
+        if ponts:                       # déjà séparés par les ponts d'avant (les deux bras du Y, coupés devant le fût)
             pc = _pieces(g)
             try:
-                _appliquer_ponts(pc, [c for c, _ in cands], gap, ww)
-                if _commune(_aplat(pc[s][1]), _aplat(pc[p][1]), _zone(_bande_du_pont(pieces, v, gap, ww), _marge(ww))) < 1.0:
+                _appliquer_ponts(pc, ponts, gap, ww)
+                if _commune(_aplat(pc[s][1]), _aplat(pc[p][1]), [(-9e3, -9e3), (9e3, -9e3), (9e3, 9e3), (-9e3, 9e3)]) < 1.0:
                     continue
             except Echec: pass
-        cands.append((v, gen))
-    if signe:                           # un signe garde sa forme : UNE coupure au plus, la première qui tient
-        for v, gen in cands:
-            while v is not None and _essai(P, masters, n, [v]) is not None: v = next(gen, None)
-            if v is not None: ponts = [v]; break
-    elif cands and _essai(P, masters, n, [v for v, _ in cands]) is None: ponts = [v for v, _ in cands]
-    else:
-        for v, gen in cands:
-            s, p, genre = v['arrete'], v['continu'], v['genre']
-            pb = _essai(P, masters, n, ponts+[v]); pb0 = pb
-            while pb is not None:
-                v = next(gen, None)
-                if v is None: break
-                pb = _essai(P, masters, n, ponts+[v])
-            if pb is None: ponts.append(v)
-            else: ecarts.append(f"trait {s} devant le trait {p} ({genre}) : {pb0}")
-    # les contre-formes que rien n'ouvre (un anneau tout en courbe : o, 0, °, les boucles du 8) restent fermées : on ne
-    # coupe pas les courbes
+        A = _ancre(pieces, _proche([pieces[i] if i == p else ['poly', [], []] for i in range(len(pieces))],
+                                   axes[s]['f'](_u_en(axes[s], run))[0])[1])
+        prendre(A, variantes_j(s, p, genre, run), f'trait {s} devant le trait {p} ({genre})')
+    # 2. les méplats des courbes : en haut et en bas, puis (une lettre encore sans coupe) à gauche et à droite
+    courbes = [(k, max(range(len(pc[1])), key=lambda c: abs(_aire(_aplat([pc[1][c]])[0]))))
+               for k, pc in enumerate(pieces) if pc[0] == 'curve' and k not in orn and axes[k] is not None]
+    for cotes in (('haut', 'bas'), ('gauche', 'droite')):
+        if cotes[0] == 'gauche' and ponts: break
+        for k, ci in courbes:
+            for cote in cotes:
+                v = _viser_meplat(pieces, k, ci, cote, orn)
+                if v is None: continue
+                prendre(_bande_du_pont(pieces, v, gap, ww)['centre'], variante_m(k, ci, cote), f'méplat {cote} du trait {k}')
     pc = _pieces(g)
     if ponts:
         try: _appliquer_ponts(pc, ponts, gap, ww)
         except Echec: pass
     outs, holes = _union([q for _, cs, _ in pc for q in _aplat(cs)])
-    return ponts, ecarts, (len(outs), len(holes))
+    if not ponts and not ecarts: ecarts.append('aucune jonction droite ni méplat où couper')
+    return ponts, ecarts+notes, (len(outs), len(holes))
+
+
+LECTURE = 24            # la lettre coupée se lit encore à 24 px : elle reste plus proche de la lettre entière que de toute
+                        # autre lettre, et sa distance à la lettre la plus proche (sa « marge ») ne tombe pas sous
+TOL_LECTURE = 0.85      # 85 % de celle de la lettre entière. Distance : 1 − corrélation des deux images (la forme, pas la
+                        # quantité d'encre, que toute coupe diminue un peu)
+_IMAGES = {}            # (style, master, glyphe) -> l'image de la lettre entière à 24 px
+
+
+def _image(polys, P, x0):
+    """La lettre en niveaux de gris à LECTURE px de corps (le cadratin), posée à x0 sur sa ligne de base, un peu floue
+    (l'œil à petite taille)."""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFilter
+    ss = 4; px = LECTURE*ss; k = px/float(P.get('upm', 1000))
+    W_, H_ = int(1.2*px), int(1.25*px); base = int(1.0*px)
+    im = Image.new('L', (W_, H_), 0); d = ImageDraw.Draw(im)
+    outs, holes = _union(polys)
+    for q in outs: d.polygon([((x-x0)*k+2*ss, base-y*k) for x, y in q], fill=255)
+    for q in holes: d.polygon([((x-x0)*k+2*ss, base-y*k) for x, y in q], fill=0)
+    im = im.resize((W_//ss, H_//ss), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.6))
+    return np.asarray(im, dtype=float)/255.0
+
+
+def _lecture(P, masters, n, ponts):
+    """None si la lettre coupée se lit comme la lettre entière à 24 px (au master de référence et au plus gras), sinon la
+    lettre dont elle se rapproche trop."""
+    import numpy as np
+    C0, gl0 = masters[0]
+    voisins = [m for m, g in gl0.items() if g.case == gl0[n].case and len(m) == 1 and m.isalpha() or
+               (gl0[n].case in ('uc', 'fig') and g.case in ('uc', 'fig') and (len(m) == 1 or m in ('zero', 'one', 'two', 'three',
+                'four', 'five', 'six', 'seven', 'eight', 'nine')))]
+    for C, gl in (masters[0], masters[2]):
+        cle = (_cle(P), C.w, C.t)
+
+        def entiere(m):
+            if (cle, m) not in _IMAGES:
+                pcs = _pieces(gl[m]); polys = [q for _, cs, _ in pcs for q in _aplat(cs)]
+                x0 = min(x for q in polys for x, _ in q) if polys else 0.0
+                _IMAGES[(cle, m)] = (_image(polys, P, x0), x0)
+            return _IMAGES[(cle, m)]
+        pcs = _pieces(gl[n])
+        try: _appliquer_ponts(pcs, ponts, largeur(P, C, gl[n]), _ww(C, gl[n]), pente=C.t)
+        except Echec: return 'la coupe ne tient pas'
+        a, x0 = entiere(n); b = _image([q for _, cs, _ in pcs for q in _aplat(cs)], P, x0)
+
+        def dist_(u, v):
+            h, w = max(u.shape[0], v.shape[0]), max(u.shape[1], v.shape[1])
+            U = np.zeros((h, w)); V = np.zeros((h, w)); U[:u.shape[0], :u.shape[1]] = u; V[:v.shape[0], :v.shape[1]] = v
+            U -= U.mean(); V -= V.mean()
+            return 1.0-float((U*V).sum()/max(1e-9, np.sqrt((U*U).sum()*(V*V).sum())))
+        autres = [(m, entiere(m)[0]) for m in voisins if m != n and m in gl and gl[m].parts]
+        if not autres: continue
+        marge_a = min(dist_(a, o) for _, o in autres)
+        m_b, marge_b = min(((m, dist_(b, o)) for m, o in autres), key=lambda t: t[1])
+        if dist_(b, a) >= marge_b or marge_b < TOL_LECTURE*marge_a:
+            return f"à {LECTURE} px, la lettre coupée se rapproche du {m_b}"
+    return None
 
 
 def _signe(n):
@@ -1064,25 +1324,32 @@ def appliquer(P, C, gl):
 
 
 # ----------------------------------------------------------------------------- la commande
+def _decrire(p):
+    if p['mode'] == 'meplat': return f"méplat {p['cote']} de {p['k']}"
+    return (f"{p['arrete']}→{p['continu']} " + ('|' if p['axe'] == 'v' else '—')
+            + (' un côté' if p.get('un_cote') else ' bout ôté' if p.get('avale') else ''))
+
+
 def rapport(P):
-    """Lignes de texte : la règle, les ponts de chaque glyphe, et les écarts."""
+    """Lignes de texte : la règle, les ponts de chaque glyphe, et ce qui n'a pas été coupé (avec la raison)."""
     r = reglages(P); dec = decider(P); _, meta, ecarts = _DECISIONS[_cle(P)]; out = []
     ws = sorted(P['weights'].values())
-    out.append(f"pochoir : un pont AVANT CHAQUE INTERSECTION DROITE — jour de {r['a']:g} × trait + {r['b']:g} u "
-               f"(de {r['a']*ws[0]+r['b']:.0f} u au plus maigre à {r['a']*ws[-1]+r['b']:.0f} u au plus gras, bas de casse) ; "
-               "trait continu : " + ("le plein, puis " if r['contraste'] else '') + "le fût, sinon le trait qui arrive s'arrête, "
-               "sinon le plus vertical, puis la diagonale descendante continuent ; jamais dans une courbe (une panse se "
-               "sépare du fût) ; aucun morceau plus petit qu'un point et demi ; un signe : une coupure au plus")
+    out.append(f"pochoir : un pont AVANT CHAQUE INTERSECTION DROITE, et aux MÉPLATS des courbes — coupes verticales ou "
+               f"horizontales ; jour de {r['a']:g} × trait + {r['b']:g} u (de {r['a']*ws[0]+r['b']:.0f} u au plus maigre à "
+               f"{r['a']*ws[-1]+r['b']:.0f} u au plus gras), largeur {r['mode']}"
+               + (f" (paliers {', '.join(f'{x:g}' for x in r['paliers'])} du délié au plein)" if r['mode'] == 'variable' else '')
+               + f" ; trait continu : " + ("le plein, puis " if r['contraste'] else '') + "le fût, sinon le trait qui arrive "
+               "s'arrête, sinon le plus vertical, puis la diagonale descendante ; deux ponts à au moins "
+               f"{DISTANCE:g} hauteur d'x ; aucun morceau plus petit qu'un point et demi ; un signe : une coupure au plus")
     if r['garder']: out.append('gardées entières : ' + ' ; '.join(f'{n} ({v})' for n, v in r['garder'].items()))
     for n, ponts in sorted(dec.items()):
-        etroits = sum(1 for p in ponts if p['f'] < 1)
-        quoi = ', '.join(f"{p['arrete']}→{p['continu']}" + (' (un côté)' if p.get('un_cote') else ' (bout ôté)' if p.get('avale') else '')
-                         for p in ponts)
-        out.append(f"  {n:16s} {len(ponts)} pont(s) [{quoi}] : {meta[n][0]} morceau(x), {meta[n][1]} contre-forme(s) fermée(s)"
-                   + (f", {etroits} pont(s) rétréci(s)" if etroits else ''))
+        largeurs = sorted({round(p['f'], 2) for p in ponts})
+        out.append(f"  {n:16s} {len(ponts)} pont(s) [{', '.join(_decrire(p) for p in ponts)}] : {meta[n][0]} morceau(x), "
+                   f"{meta[n][1]} contre-forme(s) fermée(s)" + (f", jours × {'/'.join(f'{x:g}' for x in largeurs)}" if largeurs != [1.0] else ''))
     out.append(f"{sum(len(p) for p in dec.values())} ponts sur {len(dec)} glyphes.")
-    if ecarts: out.append("Intersections laissées entières (le pont aurait cassé la lettre ; la lettre reste ainsi à toutes les "
-                          "graisses) :\n  " + '\n  '.join(f"{n} : {' ; '.join(e)}" for n, e in sorted(ecarts.items())))
+    sans = sorted(n for n in ecarts if n not in dec)
+    if sans: out.append(f"Sans coupe ({len(sans)}) : " + ' '.join(sans))
+    if ecarts: out.append("Ce qui n'a pas été coupé, et pourquoi :\n  " + '\n  '.join(f"{n} : {' ; '.join(e)}" for n, e in sorted(ecarts.items())))
     return out
 
 
@@ -1107,7 +1374,7 @@ def planche(P, sortie, graisses=(400, 700), lignes=LIGNES):
     larg = max(F.ligne(int(w), t)[1] for w in wg for t in lignes)
     Wp = int(2*marge+60+larg*s_txt); Hp = 90+len(lignes)*len(wg)*h_ligne+20
     img = Image.new('RGB', (Wp*SS, Hp*SS), 'white'); d = ImageDraw.Draw(img)
-    titre = f"{P['family']} — pochoir : un pont avant chaque intersection"
+    titre = f"{P['family']} — pochoir : avant chaque intersection droite, aux méplats, coupes droites"
     ecrire(d, F, int(wg[0]), titre, marge*SS, 50*SS, 20*SS/P['cap'], NOIR)
     d.line([(marge*SS, 64*SS), ((Wp-marge)*SS, 64*SS)], fill=FILET, width=SS)
     y = 70

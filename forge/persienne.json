@@ -1,6 +1,6 @@
 {
  "family": "Persienne",
- "brief": "Démonstration de l'option POCHOIR du moteur (opt_pochoir.py) sur la base « serif » (pleins et déliés), sans toucher à ses recettes : le pochoir didone de la photo de référence. Un pont AVANT CHAQUE INTERSECTION DROITE : le plein reste entier, le délié s'arrête à un jour de lui (0,45 × plein + 22 u), coupé parallèlement au plein ; les empattements et les becs restent à leur trait ; on ne coupe jamais une courbe ; un signe garde sa forme. Pour l'affiche et la couverture. Pas une police à livrer : la base avec l'option.",
+ "brief": "Démonstration de l'option POCHOIR du moteur (opt_pochoir.py) sur la base « serif » (pleins et déliés), sans toucher à ses recettes : le pochoir didone de la photo de référence, largeur VARIABLE (un jour plein dans un plein, 0,6 dans un délié). Coupes verticales ou horizontales, avant chaque intersection droite et aux méplats des courbes ; la structure d'abord ; empattements et becs à leur trait ; un signe garde sa forme. Pour l'affiche et la couverture. Pas une police à livrer : la base avec l'option.",
  "recipes": "serif",
  "xh": 519,
  "cap": 716,
@@ -53,10 +53,5 @@
   "Le Bal des Ombres — Opéra",
   "Saison 2026 · Programme n° 8 & 9"
  ],
- "pochoir": {
-  "largeur": [
-   0.45,
-   22
-  ]
- }
+ "pochoir": {"largeur": "variable", "jour": [0.45, 22], "paliers": [0.6, 1.0]}
 }
