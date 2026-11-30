@@ -1,0 +1,52 @@
+{
+ "family": "Linteau",
+ "brief": "Une linéale INCISÉE, comme gravée au ciseau dans la pierre d'un linteau : chaque trait droit est plus fin en son milieu et s'évase vers ses bouts, chaque bout libre est coupé net en léger creux ; les courbes gardent le trait et s'évasent à leurs bouts ; les anneaux fermés restent constants. Base « incise » de la forge (outil profil.py) sur les squelettes de la base sans. Évasement 0,5 : il se voit en grand et disparaît en petit. Point carré aux côtés creusés, virgule qui en part en un seul arc.",
+ "usage": "titrage",
+ "mots": [
+  "THERMES & SOURCES",
+  "Taillé dans la pierre — 1908",
+  "Bassin, 34 °C · 07:00–22:00"
+ ],
+ "recipes": "incise",
+ "xh": 500,
+ "cap": 700,
+ "asc": 740,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.08,
+ "squareness": 0.58,
+ "squareness_uc": 0.555,
+ "w_ref": 58,
+ "weights": {
+  "300": 50,
+  "400": 68,
+  "500": 86,
+  "600": 104,
+  "700": 122
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "spacing": 1.0,
+ "dot": 0.95,
+ "taper": 0.0,
+ "evase": 0.5,
+ "evase_taille": 0.15,
+ "evase_bout": 0.3,
+ "evase_angle": 28.0,
+ "evase_p": 2.0,
+ "creux": 0.06,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.5,
+ "sb_stem": [
+  76,
+  58
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25
+}
