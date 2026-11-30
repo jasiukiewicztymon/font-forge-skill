@@ -221,8 +221,8 @@ def main(style_path, extra_args):
             if manque:
                 raisons.append(f"la police ne sait pas écrire « {m_} » : il lui manque {' '.join(manque)} (pavé noir à l'usage). Dessine ce signe "
                                "(guides/04-modifier-une-recette.md, « Ajouter un signe »), ou livre en disant clairement que le projet doit l'écrire autrement")
-        nom = P['family'].strip().lower()
-        if not P.get('nom_demande') and any(nom == x.strip(' «»"\'.,!?').lower() for m_ in mots for x in [m_]+m_.split()):
+        famille_min = P['family'].strip().lower()
+        if not P.get('nom_demande') and any(famille_min == x.strip(' «»"\'.,!?').lower() for m_ in mots for x in [m_]+m_.split()):
             raisons.append(f"la police porte le nom du projet (« {P['family']} » est dans \"mots\") : donne-lui un nom à elle. Si le client a "
                            "demandé ce nom, écris \"nom_demande\": true dans le style")
 
