@@ -8,3 +8,4 @@ atelier/
 forge/ref/*/
 !forge/ref/liberation/
 !forge/ref/titillium/
+.claude/worktrees/
