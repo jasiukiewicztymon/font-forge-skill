@@ -13,6 +13,7 @@ dans `processus/`, étape par étape ; les polices seront dans `<modèle>/`.
 | 03. Tour 3 — valider : chaque modèle | `processus/03-tour-3/<modèle>/` | fait ; retour de la personne dans `retour/` |
 | 04. Dessin, contrôles, épreuves : chaque modèle | `processus/04-dessin/<modèle>/LOG.md` | fait |
 | 05. Les polices, la comparaison | `<modèle>/`, `comparaison.png` | fait |
+| 06. Version 2 : refaire proprement d'après les retours, sans nouvelles questions | `processus/05-version-2/` | en cours |
 
 Les trois modèles suivent le même déroulé et rendent leurs tours dans la même forme (`processus/GABARIT-TOURS.md`).
 
@@ -92,6 +93,13 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
   *Arcade* (Sonnet) — deux styles proches l'un de l'autre, la police la plus sage ; *Intaille* (Opus) — la seule où
   chaque mot de la personne est devenu une forme (le coin du burin, l'accent, le O, le M, le V), et la seule qui dit
   à partir de quelle taille son style Titre tient.
+
+- **Retour sur Intaille Texte** (`processus/05-version-2/`, cité avec l'épreuve annotée en rouge) : « le chapeau du 1
+  beaucoup plus court et complètement lié à la base verticale, sans trou » ; « le 5 et le 2, tu peux faire aussi des
+  arrondis à l'intérieur » ; puis « on va recommencer… demande-moi pas les descriptions, mais juste refais proprement
+  à partir de ces bases-là la fonte ». Dans la forge : le bec du 1 de la base serif raccourci et pris dans le fût ;
+  règle 38 étendue aux congés intérieurs. Les trois modèles reprennent leur police (version 2) avec tous les retours,
+  leur copie de la forge et des skills mise à jour (règles 37 à 41), sans nouvelle question.
 
 ## Ce que le processus a appris
 
