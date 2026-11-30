@@ -111,6 +111,14 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
   verif2.png`). Restent : le délié qui disparaît sur o c e a, seulement réglé ; les pointes de v W w ; le petit corps.
   La version 1 est gardée dans `claude-haiku-5-5/premier-jet/`.
 
+- **Version 2 — Sonnet** (6 min 3 s) : LIVRABLE pour les deux styles, 53 et 54 lettres redessinées (contre 15) : le 1
+  au bec court pris dans le fût et le t droit sans empattement (reportés de la base serif), une fonction `conge()` pour
+  les congés intérieurs (5, 2, et les becs de E F L T Z 7 z) et pour raccorder chaque empattement à son trait (les
+  pieds du A), les pointes faites sans croisement de bords, les capitales à l'ancienne, un délié un peu plus épais
+  en Texte. Vérifié en grand par la session qui orchestre (`05-version-2/sonnet/images/verif2.png`). Restent : les
+  pointes perdues à 14 px, le t qui se lit encore un peu f à 700 en petit, les diagonales des capitales sans pointe.
+  Version 1 gardée dans `claude-sonnet-5-5/premier-jet/`.
+
 ## Ce que le processus a appris
 
 - **Écouter d'abord.** Les questions ouvertes du tour 1 ont donné à chaque modèle des réponses riches (« le burin sur

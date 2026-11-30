@@ -39,3 +39,24 @@ Pas de ligatures ; pas d'italique ; latin et français seulement ; aucun effet (
 - forge/out_arcade-texte/Arcade Texte[wght].ttf, .woff2, epreuve.png, epreuve-petit.png, page.html
 - forge/out_arcade-titre/Arcade Titre[wght].ttf, .woff2, epreuve.png, epreuve-petit.png, page.html
 - Sources : forge/arcade-texte.json, forge/arcade-titre.json, forge/arcade_recettes.py
+
+## Version 2
+
+Reprise « à partir de ces bases », sans nouvelle question, après les retours de la personne (RETOURS.md et ses images annotées). Départ : ma fiche du tour 3 et mes recettes de la version 1 (copie gardée : arcade_recettes_v1.py).
+
+Ce qui a changé et pourquoi
+- **1 à bec court, pris dans le fût** (retour : « beaucoup plus court et complètement lié à la base verticale, sans trou », règle 40) : le dessin de serif.py (bec court + congé) est reporté dans mes recettes.
+- **t droit sans empattement au pied** (règle 41 : posé sur l'empattement du f, il se lisait f) : reporté de serif.py.
+- **Angles intérieurs adoucis** (retour sur le 5 et le 2, règle 38) : une fonction commune `conge()` ; congé entre la barre et le bec du 5, du 2 (base), de E F L T Z 7 z, et entre le fût et la barre du 5.
+- **Empattements qui partent de leur trait** (retour sur les coins du A, règle 39) : au pied de chaque fût et de chaque diagonale (A V W K R k v w x y M N X Y…), un petit congé raccorde le bord du trait au dessus de l'empattement, le bord de la diagonale continuant jusqu'à lui ; plus de coin posé à côté. J'ai choisi des congés petits (0,9 x l'épaisseur de l'empattement) pour garder l'allure « coupe nette ».
+- **Les deux bords d'un trait ne se croisent pas** (retour sur mes trois propositions, règle 37) : mes pointes sont des triangles qui partent des deux bords du bout du trait (l'extérieur reste extérieur, l'intérieur reste intérieur), la queue du R s'amincit sans inversion de largeur ; contrôlé en grand sur c e s g y 2 3 5 G J S R.
+- **Mes faiblesses de la version 1** : t lu f (corrigé, ci-dessus) ; capitales de la base (O plus large, E et S plus étroits) ; pointes qui s'émoussent en petit (délié du Texte un peu plus épais, 14 + 0,13 x fût -> 16 + 0,13 x fût) ; Titre 700 à 14 px serré (approche x 1,05) ; circonflexe en deux triangles essayé puis écarté (le sommet se fend) ; lettres redessinées : désormais 53 et 54 pour la mesure de la forge (contre 15).
+
+Contrôles : `faire.py arcade-texte.json` : LIVRABLE ; `faire.py arcade-titre.json` : LIVRABLE ; épreuves et épreuves en petit regardées en entier pour les deux.
+
+Ce qui reste faible
+- Les pointes restent des finesses de grand corps : à 14 px elles se perdent.
+- À 700 et en petit, le t droit (une croix sans pied) se lit encore un peu f.
+- V A K W gardent leurs empattements et n'ont pas de pointe : la signature « entaille » ne touche pas les diagonales capitales.
+- Le circonflexe reste celui de la base ; aucun accent n'est dessiné au-dessus de l'ascendance pour les interlignes très serrés.
+- Congés choisis par moi seuls : si la personne les trouve trop mous, `conge()` se règle dans arcade_recettes.py (rayon 0,9 x t).
