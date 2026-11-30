@@ -1,0 +1,140 @@
+{
+ "titre": "Thermes de Valmont — tour 1 : vérifier et préciser",
+ "intro": "Ton cahier des charges dit presque tout ; voici comment je le lis en dessin. Le ciseau devient UNE règle tenue partout : chaque bout libre d'un trait (pied et tête des fûts, bout des bras, des diagonales, des courbes, des chiffres, des tirets) s'ouvre légèrement et finit par une coupe nette, un peu creusée ; un bout qui entre dans un autre trait reste droit (ni congé ni éperon aux jonctions). Les pointes du A, du V, du M, du N, du W sont coupées à plat, le M a ses jambages écartés, le g est simple, le a (à deux étages) et le e sont grands ouverts, le contraste reste faible pour que rien ne disparaisse dans la vapeur.\nCe que je déduis sans te le demander : une seule police variable (Light 300, Regular 400, Medium 500) ; hauteur d'x généreuse pour le 10 pt ; angles intérieurs vifs ; le l prend un petit pied (sans empattement, c'est la seule façon de ne pas le confondre avec I en 10 pt) ; chiffres alignés et tabulaires par défaut pour les horaires et les cabines.\nLes images sont des esquisses tracées par la forge sur une trentaine de lettres : elles montrent le geste, pas la police finie. Cinq questions, sur ce que le texte ne tranche pas.",
+ "questions": [
+  {
+   "id": "Q1",
+   "titre": "L'évasement : le fût entier se creuse, ou il s'ouvre seulement aux bouts ?",
+   "texte": "Tu as écrit : « le trait est plus fin au milieu du fût et s'évase légèrement aux extrémités, comme une entaille ». Ça se dessine de deux façons. A : le fût se creuse sur toute sa hauteur — c'est exactement la construction d'Optima. B et C : le fût reste droit et ne s'ouvre qu'à l'approche du bout, comme le dernier coup de ciseau ; en B l'ouverture naît en courbe, en C par un pan droit (on voit l'arête). Même ouverture dans les trois. Je recommande B : c'est l'« entaille », et c'est ce qui éloigne le plus de l'Optima « de pharmacie ».",
+   "image": "images/t1-forme.png",
+   "choix": [
+    {
+     "id": "A",
+     "label": "fût creusé",
+     "detail": "le fût se creuse du milieu jusqu'aux bouts (la famille d'Optima)",
+     "image": "images/t1-forme-0.png"
+    },
+    {
+     "id": "B",
+     "label": "entaille en courbe",
+     "detail": "fût droit, il s'ouvre près des bouts en courbe — ma recommandation",
+     "image": "images/t1-forme-1.png"
+    },
+    {
+     "id": "C",
+     "label": "entaille à pans",
+     "detail": "fût droit, il s'ouvre près des bouts par un pan droit, l'arête se voit",
+     "image": "images/t1-forme-2.png"
+    }
+   ],
+   "libre": "Par exemple : « B, mais plus court », « C seulement sur les capitales »… ou dis-le avec tes mots"
+  },
+  {
+   "id": "Q2",
+   "titre": "Jusqu'où pousser le geste ?",
+   "texte": "Ton critère 3 : « on doit voir l'évasement en grand, mais il doit disparaître visuellement en petit ». Les deux intensités le tiennent : à 16 px et en 10 pt, on ne le voit plus (lignes du bas de chaque bloc). La différence est en grand. Prudent : on sent le ciseau sans le voir. Poussé : on le voit à trois mètres sur VALMONT, mais dans le Light (tes titres) le bout poussé commence à ressembler à un petit empattement, ce que tu ne veux pas. La ligne « 0 » est le trait droit, pour comparer.",
+   "image": "images/t1-intensite.png",
+   "choix": [
+    {
+     "id": "A",
+     "label": "prudent",
+     "detail": "chaque bord s'ouvre d'environ 1/7 du demi-trait, coupe à peine creusée",
+     "image": "images/t1-intensite-1.png"
+    },
+    {
+     "id": "B",
+     "label": "poussé",
+     "detail": "environ 1/3 du demi-trait, plus long, coupe nettement creusée",
+     "image": "images/t1-intensite-2.png"
+    },
+    {
+     "id": "AB",
+     "label": "entre les deux",
+     "detail": "ma recommandation : c'est le réglage de toutes les autres planches (environ 1/4 du demi-trait)",
+     "image": "images/t1-forme-1.png"
+    }
+   ],
+   "libre": "Par exemple : « poussé, mais moins creusé », « plus marqué sur les capitales »… ou dis-le avec tes mots"
+  },
+  {
+   "id": "Q3",
+   "titre": "Les capitales de VALMONT : à la romaine, ou régulières ?",
+   "texte": "Tu aimes les inscriptions romaines, mais pas « les capitales romaines trop solennelles ». Ce qui rend une capitale solennelle, en dehors des empattements (il n'y en aura pas), c'est le rythme de ses largeurs : O rond et large, M et N larges, L, E, S étroits. Ton logo est en plein dedans (A L M O N T). Trois rythmes, même geste, en capitales espacées comme un logo et en signalétique. Je recommande B : la mémoire de l'inscription, sans la cérémonie.",
+   "image": "images/t1-capitales.png",
+   "choix": [
+    {
+     "id": "A",
+     "label": "à la romaine",
+     "detail": "O rond et large, A V M N larges, L E T étroits",
+     "image": "images/t1-capitales-0.png"
+    },
+    {
+     "id": "B",
+     "label": "romaines adoucies",
+     "detail": "les écarts de largeur réduits de moitié — ma recommandation",
+     "image": "images/t1-capitales-1.png"
+    },
+    {
+     "id": "C",
+     "label": "régulières",
+     "detail": "toutes les capitales de largeur voisine, plus contemporain",
+     "image": "images/t1-capitales-2.png"
+    }
+   ],
+   "libre": "Par exemple : « comme les fontaines de mon village, plus étroites », « B mais un O bien rond »… ou dis-le avec tes mots"
+  },
+  {
+   "id": "Q4",
+   "titre": "Les flèches de la signalétique : pointe coupée comme le A, ou pointe vive ?",
+   "texte": "Tu veux des V et des A « jamais aigus, pour éviter l'effet flèche », et en même temps de vraies flèches ← → ↑ ↓, lues de loin et parfois dans la vapeur. Le fût de la flèche est toujours un trait du ciseau (sa queue s'ouvre comme un pied de fût). La tête : A, deux traits du ciseau, pointe coupée à plat comme le A et le V ; B, un triangle plein, pointe coupée ; C, un triangle plein à pointe vive, la seule pointe aiguë de la police. Je recommande B : un pictogramme qui se lit de loin, mais de la même main que les lettres.",
+   "image": "images/t1-fleches.png",
+   "choix": [
+    {
+     "id": "A",
+     "label": "chevron, pointe à plat",
+     "detail": "deux traits du ciseau, comme le V couché",
+     "image": "images/t1-fleches-0.png"
+    },
+    {
+     "id": "B",
+     "label": "tête pleine, pointe coupée",
+     "detail": "ma recommandation",
+     "image": "images/t1-fleches-1.png"
+    },
+    {
+     "id": "C",
+     "label": "tête pleine, pointe vive",
+     "detail": "le pictogramme habituel",
+     "image": "images/t1-fleches-2.png"
+    }
+   ],
+   "libre": "Par exemple : « B mais une tête plus petite », « comme les flèches de la gare de … »… ou dis-le avec tes mots"
+  },
+  {
+   "id": "Q5",
+   "titre": "Le point : rond, losange, ou triangle d'inscription ?",
+   "texte": "Le point est partout chez toi : le tréma de Rückzugsraum, les i, le « : » des horaires, le « · » de « 34 °C · Bassin extérieur ». Tu n'en as rien dit, et le ciseau en fait plusieurs. A : rond, le plus discret. B : un losange, deux coups de ciseau. C : le triangle des inscriptions romaines (l'interponct qui séparait les mots), pointe en bas coupée à plat. Une seule forme pour tous : i j ä ö ü . : ; · ! ?. B est le choix sage ; C est le plus singulier, et il va bien avec ton « · ».",
+   "image": "images/t1-point.png",
+   "choix": [
+    {
+     "id": "A",
+     "label": "rond",
+     "image": "images/t1-point-0.png"
+    },
+    {
+     "id": "B",
+     "label": "losange",
+     "detail": "le choix sage",
+     "image": "images/t1-point-1.png"
+    },
+    {
+     "id": "C",
+     "label": "triangle d'inscription",
+     "detail": "le plus singulier",
+     "image": "images/t1-point-2.png"
+    }
+   ],
+   "libre": "Par exemple : « triangle pour le · seulement » (je te le montrerai, mais je déconseille deux points différents), « losange plus petit »… ou dis-le avec tes mots"
+  }
+ ]
+}

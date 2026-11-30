@@ -1,0 +1,69 @@
+{
+ "titre": "Thermes de Valmont — tour 1 (relance) : trois décisions",
+ "intro": "Le geste (fût plus fin au milieu, évasé aux bouts, coupes nettes et légèrement concaves) est décidé et dessiné ; ces trois questions portent sur ce qui change encore le dessin. Réponds en cliquant, ou dis-le avec tes mots.",
+ "questions": [
+  {
+   "id": "Q1",
+   "titre": "L'évasement : jusqu'où ?",
+   "texte": "A : prudente, le fût ne perd que peu d'épaisseur au milieu ; l'évasement se voit en grand, il disparaît en petit. B : poussée, le fût se resserre franchement au milieu (la moitié de la largeur des bouts) ; le geste se lit de loin et reste visible à 10 pt. Les images montrent les deux, en grand puis en petit.",
+   "image": "images/q1-evasement.png",
+   "choix": [
+    {
+     "id": "A",
+     "label": "prudente",
+     "detail": "se voit en grand, disparaît en petit (critère 3)"
+    },
+    {
+     "id": "B",
+     "label": "poussée",
+     "detail": "se lit de loin, reste visible en petit"
+    },
+    {
+     "id": "entre",
+     "label": "entre les deux"
+    }
+   ],
+   "libre": "Ou dis-le avec tes mots"
+  },
+  {
+   "id": "Q2",
+   "titre": "Des capitales régulières, ou à l'ancienne ?",
+   "texte": "A : O et capitales à leur largeur régulière. B : O plus large et plus rond, le trait ne change pas. Seul le O est redessiné ici ; M, L, E, S restent à leur largeur, et ils ne sont pas montrés élargis ou resserrés. Le cahier parle de « capitales gravées » et de « capitales romaines trop solennelles » : ce choix tranche entre les deux.",
+   "image": "images/q2-largeurs.png",
+   "choix": [
+    {
+     "id": "A",
+     "label": "régulières"
+    },
+    {
+     "id": "B",
+     "label": "O large, à l'ancienne",
+     "detail": "O plus large et plus rond, trait inchangé"
+    }
+   ],
+   "libre": "Ou dis-le avec tes mots"
+  },
+  {
+   "id": "Q3",
+   "titre": "Le point et les accents",
+   "texte": "A : rond (la base de la forge). B : carré penché, large comme le fût, coupé net, qui suit la coupe des fûts (ma proposition). C : losange. Les accents suivent la même famille, à 78 % de l'épaisseur du fût.",
+   "image": "images/q3-point.png",
+   "choix": [
+    {
+     "id": "A",
+     "label": "rond"
+    },
+    {
+     "id": "B",
+     "label": "carré coupé net",
+     "detail": "proposition"
+    },
+    {
+     "id": "C",
+     "label": "losange"
+    }
+   ],
+   "libre": "Ou dis-le avec tes mots"
+  }
+ ]
+}

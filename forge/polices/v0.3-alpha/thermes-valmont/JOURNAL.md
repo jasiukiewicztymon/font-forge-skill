@@ -8,7 +8,7 @@ forge et les skills de la v0.3-alpha, la personne dans la boucle. Tout le matér
 | Étape | Où | État |
 |---|---|---|
 | 00. La demande (un cahier des charges complet), le dispositif | `processus/00-demande.md`, `processus/GABARIT-TOURS.md` | fait |
-| 01. Tour 1 — vérifier et préciser : fiche, charte, esquisses, questions | `processus/01-tour-1/<modèle>/` | en cours |
+| 01. Tour 1 — vérifier et préciser : fiche, charte, esquisses, questions | `processus/01-tour-1/<modèle>/` | fait ; réponses attendues |
 
 ## Au fil du processus
 
@@ -20,3 +20,34 @@ forge et les skills de la v0.3-alpha, la personne dans la boucle. Tout le matér
   et change le dessin, écrire la charte (règle 42) avant de dessiner.
 - **Le dispositif.** Trois agents neufs, chacun dans sa copie du dépôt (v0.3-alpha), sans les polices de Maison Vérel ;
   même cahier des charges, mot pour mot ; même déroulé et même format (`GABARIT-TOURS.md`) ; lancés en même temps.
+
+- **Tour 1, lancé à 11 h 30 pour les trois.** Chacun remplit la fiche (donné, déduit, manque), écrit sa charte,
+  esquisse le geste avec la forge et ne pose que ce que le cahier des charges ne dit pas. Aucune base ne dessine le
+  fût évasé : les trois l'écrivent dans leur copie des recettes, Haiku et Opus sur la base `sans`, Sonnet sur la base
+  `pinceau` (la seule dont le trait change de largeur). Les trois relèvent la même tension : le geste décrit est
+  celui d'Optima, que la personne refuse ; et les trois demandent la largeur des capitales de VALMONT.
+- **Haiku** (10 min, puis deux relances). Premier rendu refusé par la session qui orchestre, après lecture des images
+  en grand : la question sur les épaules de h n m r montrait un dessin cassé (marches, un cran sur le r) comme une
+  option ; l'évasement n'était que sur les fûts verticaux ; une question redemandait « légèrement concaves » ; les
+  étiquettes avaient perdu leurs accents ; le nom proposé, Burine, frôlait Burin. Après la relance : les épaules sortent
+  du fût sans marche, l'évasement porte sur les diagonales, 3 questions. Seconde relance pour une seule image : les
+  capitales coupées par le cadre, et la version « à l'ancienne » obtenue en étirant l'image au lieu de la dessiner ;
+  refaite, le O seul redessiné plus large. Il signale lui-même une jonction lourde au haut du M, non corrigée.
+  Noms : Lapide, Ciselure, Rainure.
+- **Sonnet** (15 min, puis une relance). Quatre intensités de l'évasement, une fonction `ciseau()`, de vraies
+  flèches et trois formes de °. Relancé pour deux questions qui redemandaient le cahier des charges (le creux, les
+  pointes) et une tête de h que la session qui orchestre croyait en biais : Sonnet a mesuré le contour, le biais
+  n'existait pas — l'erreur était de lecture —, mais en cherchant il a trouvé et corrigé deux vrais défauts (une marche
+  à l'épaule de n h m, une fente blanche laissée par une coupe creuse sur un bout caché). Ses essais en petit sont faits
+  sur des polices construites : la ligne du critère 4 tient sur une ligne. 5 questions, dont une sans image : le ß,
+  alors que l'allemand de Suisse écrit « ss ». Noms : Entaille, Gneiss, Pierrier.
+- **Opus** (37 min, transmis sans relance). Un trait « ciseau » nouveau sur une trentaine de caractères, `check.py`
+  sans alerte sur l'esquisse ; une charte à un seul écart écrit (le l à pied, pour distinguer l, I et 1 en 10 pt sans
+  empattement). 5 questions : où vit l'évasement (le fût entier creusé, « la famille d'Optima », ou une entaille près
+  des bouts, en courbe ou à pans), jusqu'où le pousser (essais à 10 pt imprimé et à 16 px à l'écran), les capitales,
+  la pointe des flèches, le point (rond, losange, ou le triangle des inscriptions romaines). Il note que la forge ne
+  pose pas la fonction `onum` des chiffres elzéviriens. Noms : Bisse, Lauze, Cippe.
+- **La page.** Les trois tours dans une seule page (`questionnaire.py`, un intertitre par modèle, 16 questions dont
+  un « je pars là-dessus ? » par modèle avec son résumé et sa charte), publiée comme artefact. Dans la forge :
+  `questionnaire.py` apprend les intertitres et un mode `--artefact` ; generate-font demande de regarder chaque image
+  en grand avant de transmettre.

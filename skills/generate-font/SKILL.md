@@ -56,8 +56,12 @@ tête de la personne : il faut la laisser le dire, puis le préciser avec elle.
   autonome : chaque question avec son image, des réponses cliquables (avec leur propre image quand c'est possible :
   découpe la planche, une image par option), un champ « dis-le avec tes mots », et un bouton qui copie toutes les
   réponses en un texte à renvoyer. Une question sans choix est ouverte (le tour 1). Publie la page si l'environnement
-  sait publier une page (un artefact), sinon envoie le fichier HTML ; donne toujours aussi les questions en texte,
-  pour qui préfère répondre dans la conversation. Exemple : `forge/questionnaire-exemple.json`.
+  sait publier une page (un artefact : `--artefact` l'écrit sans squelette ni bouton de téléchargement), sinon envoie
+  le fichier HTML ; donne toujours aussi les questions en texte, pour qui préfère répondre dans la conversation.
+  Plusieurs modèles sur un même projet : une seule page, un intertitre par modèle (`{"section": …}`). Avant de
+  transmettre, regarde chaque image en grand : une image fausse (lettre coupée par le cadre, forme étirée au lieu
+  d'être dessinée, défaut montré comme une option) se corrige avant d'être montrée. Exemple :
+  `forge/questionnaire-exemple.json`.
 
 ## 3. Entrée A — une description détaillée
 

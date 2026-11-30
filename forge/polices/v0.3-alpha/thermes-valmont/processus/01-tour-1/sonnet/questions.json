@@ -1,0 +1,126 @@
+{
+ "titre": "Thermes de Valmont — tour 1 : vérifier et préciser",
+ "intro": "J'ai lu ton cahier des charges : je n'y redemande rien. Ce qu'il dit est décidé, et dit dans la fiche : un creux léger au bout des traits, des pointes de V, A et M coupées à plat de largeur moyenne, un M aux jambages écartés d'environ 3°. Je pars d'un trait de ciseau qui s'évase aux bouts, sans empattement ; une seule famille de lettres, V, A, M, ° et flèches compris. Cinq questions seulement, sur ce qui change le dessin. Les images sont de vraies esquisses faites avec la forge : des propositions, pas des lettres finies (les courbes ouvertes, le a, le g, les chiffres et les accents se dessinent après ton choix).",
+ "questions": [
+  {
+   "id": "Q1",
+   "titre": "Jusqu'où le trait s'évase-t-il ?",
+   "texte": "Tu veux voir l'évasement des fûts en grand et le voir disparaître en petit. Même dessin, quatre intensités, cette fois dans les polices construites (vraies lettres accentuées, vrai ·, vraie flèche) : VALMONT en Light et Thermes · Mélèze en Regular en grand ; à droite, des lignes à la taille réelle d'un 10-11 pt à l'écran, en Regular puis en Medium, dont la ligne de ton critère 4 « 34 °C · Bassin extérieur → 07:00–22:00 », qui compose sur une ligne. À partir de C, le pied et la tête des fûts se lisent en grand ; à droite, rien ne gêne le texte courant. Plus on pousse, plus on se rapproche d'Optima (le fût évasé). (Les chiffres, le ·, les accents et les courbes ouvertes de cette ligne sont encore ceux de la base : ils seront dessinés avec le même ciseau.)",
+   "image": "images/q1-evasement.png",
+   "choix": [
+    {
+     "id": "A",
+     "label": "aucun",
+     "detail": "fûts droits : la gravure est dans la coupe seule"
+    },
+    {
+     "id": "B",
+     "label": "discret",
+     "detail": "on le devine en très grand"
+    },
+    {
+     "id": "C",
+     "label": "net",
+     "detail": "visible sur VALMONT et dans les titres, invisible en 10 pt"
+    },
+    {
+     "id": "D",
+     "label": "poussé",
+     "detail": "franc, un peu « fût de colonne »"
+    }
+   ],
+   "libre": "Entre deux (par ex. entre B et C), ou plus fort sur le Light seulement, ou dis-le avec tes mots"
+  },
+  {
+   "id": "Q2",
+   "titre": "Le flanc du fût : une entaille douce, ou des plans taillés ?",
+   "texte": "Tu as dit « coupées net, légèrement concaves » : c'est décidé, un creux léger au bout de chaque trait (ce n'est pas une question). Reste la manière dont le flanc s'ouvre vers ce bout : raccordé par une courbe (une entaille douce) ou par deux pans droits (des plans taillés). Les deux sont propres ; ici le pied du H et du n est montré en gros plan, au Medium.",
+   "image": "images/q2-coupe.png",
+   "choix": [
+    {
+     "id": "A",
+     "label": "flancs raccordés en courbe",
+     "detail": "une entaille douce, plus proche de la pierre usée par l'eau"
+    },
+    {
+     "id": "B",
+     "label": "flancs à pans droits",
+     "detail": "des plans taillés, plus proche du ciseau frais"
+    }
+   ],
+   "libre": "Courbe sur le Light et pans droits sur le Medium ? Ou dis-le avec tes mots"
+  },
+  {
+   "id": "Q3",
+   "titre": "Le ° et les flèches ← → ↑ ↓",
+   "texte": "Le ° est partout (34 °C). Trois anneaux : rond, aux flancs presque droits, ou à huit pans taillés. Les flèches posent un vrai problème : tu bannis l'effet « flèche » sur le V et le A, et tu en demandes quatre. Deux têtes, toutes deux à pointe plate : un chevron ouvert (deux traits ciselés) ou une tête pleine à pointe tronquée. Chaque tête est assortie à toutes les lettres : on choisit une famille.",
+   "image": "images/q3-signes.png",
+   "choix": [
+    {
+     "id": "A",
+     "label": "° rond"
+    },
+    {
+     "id": "B",
+     "label": "° carré"
+    },
+    {
+     "id": "C",
+     "label": "° octogone"
+    },
+    {
+     "id": "D",
+     "label": "flèches à chevron ouvert"
+    },
+    {
+     "id": "E",
+     "label": "flèches à tête pleine"
+    }
+   ],
+   "plusieurs": true,
+   "libre": "Par exemple : ° rond, flèches pleines mais plus petites… ou dis-le avec tes mots"
+  },
+  {
+   "id": "Q4",
+   "titre": "VALMONT : capitales régulières ou romaines ?",
+   "texte": "Tu aimes les inscriptions romaines mais pas les capitales trop solennelles. La largeur des capitales décide beaucoup de ce côté-là : toutes presque égales (calme, Zumthor), ou à l'ancienne (O large et rond, L et E étroits, M ample). L'espacement du logo (capitales espacées) se règle à la composition ; les capitales seront dessinées pour le supporter.",
+   "image": "images/q4-capitales.png",
+   "choix": [
+    {
+     "id": "A",
+     "label": "régulières",
+     "detail": "calme, un peu de bloc"
+    },
+    {
+     "id": "B",
+     "label": "entre les deux",
+     "detail": "O un peu plus large, M un peu ample"
+    },
+    {
+     "id": "C",
+     "label": "romaines",
+     "detail": "le rythme de l'inscription"
+    }
+   ],
+   "libre": "Plus romain pour le logo seulement ? Ou dis-le avec tes mots"
+  },
+  {
+   "id": "Q5",
+   "titre": "Le ß, alors que l'allemand de Suisse écrit « ss »",
+   "texte": "Tu demandes le ß ; en Valais, l'orthographe suisse l'écrit « ss » (Strasse, pas Straße). Je le dessine quand même si tu le veux, pour la brochure ou des textes venus d'Allemagne ou d'Autriche. Je ne dessinerai pas de ẞ capital : la signalétique écrit SS.",
+   "choix": [
+    {
+     "id": "oui",
+     "label": "dessine le ß",
+     "detail": "pour les textes qui l'utilisent"
+    },
+    {
+     "id": "non",
+     "label": "pas de ß",
+     "detail": "on écrit « ss » partout, un glyphe de moins"
+    }
+   ],
+   "libre": "Ou dis-le avec tes mots"
+  }
+ ]
+}

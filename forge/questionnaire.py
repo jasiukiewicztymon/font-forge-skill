@@ -1,6 +1,9 @@
 """questionnaire.py — un tour de questions dans une PAGE : images, choix cliquables, champ libre (skill generate-font).
 
-    python3 questionnaire.py questions.json sortie.html
+    python3 questionnaire.py questions.json sortie.html [--artefact]
+
+--artefact : la page sans son squelette (<html>, <head>, <body>) et sans le bouton de téléchargement, prête à être
+publiée comme artefact (le visualiseur ajoute le squelette et bloque les téléchargements).
 
 Répondre à des questions sur des formes est plus simple en cliquant sur une image qu'en recopiant « Q3 : b, f… » :
 la page montre chaque question avec son image, ses réponses proposées (avec leur image si elles en ont) et un champ
@@ -19,6 +22,7 @@ Le JSON (les chemins d'images sont relatifs au fichier JSON) :
         "libre": "Ou décris ce que tu vois"}]}
 
 Une question sans "choix" est une question ouverte (seulement le champ libre) : c'est la forme du tour 1.
+Une entrée {"section": "titre", "texte": "…"} pose un intertitre (plusieurs modèles dans une même page).
 """
 import base64, html, json, mimetypes, os, sys
 
@@ -33,10 +37,14 @@ def _img(base, chemin):
     return f"data:{m};base64,{base64.b64encode(open(p, 'rb').read()).decode()}"
 
 
-def page(Q, base):
+def page(Q, base, artefact=False):
     e = lambda s: html.escape(str(s or ''))
     blocs = []
     for i, q in enumerate(Q['questions']):
+        if q.get('section'):                                  # un intertitre (plusieurs auteurs dans une page)
+            blocs.append(f'<h2 class="section">{e(q["section"])}</h2>'
+                         + (f'<p class="texte">{e(q["texte"])}</p>' if q.get('texte') else ''))
+            continue
         qid = q.get('id') or f"Q{i+1}"
         typ = 'checkbox' if q.get('plusieurs') else 'radio'
         im = _img(base, q.get('image'))
@@ -56,22 +64,33 @@ def page(Q, base):
             + f'<textarea name="{e(qid)}-libre" rows="{2 if choix else 4}" placeholder="{e(q.get("libre", "Dis-le avec tes mots"))}"></textarea>'
             '</section>')
     titre = e(Q.get('titre', 'Questions'))
-    return TPL.replace('__TITRE__', titre).replace('__INTRO__', f'<p class="intro">{e(Q["intro"])}</p>' if Q.get('intro') else '') \
+    h = TPL
+    if artefact:
+        h = h.replace('<button class="second" id="telecharger">Télécharger (.txt)</button>', '')
+        h = h.replace(TELE, '')
+        h = h.split('<title>', 1)[1]
+        h = '<title>' + h.replace('</head>\n<body>', '', 1).replace('</body></html>', '')
+        h = h.replace('</title>', '</title>\n<meta name="claude:viewport-fit-sides" content="cover">', 1)
+        h = h.replace('<title>__TITRE__</title>', f"<title>{e(Q.get('nom', Q.get('titre', 'Questions')))}</title>", 1)
+    return h.replace('__TITRE__', titre).replace('__INTRO__', f'<p class="intro">{e(Q["intro"])}</p>' if Q.get('intro') else '') \
               .replace('__BLOCS__', '\n'.join(blocs)).replace('__CLE__', e(Q.get('titre', 'questions')))
 
+
+TELE = "document.getElementById('telecharger').onclick = () => {\n  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texte()], {type:'text/plain;charset=utf-8'})); a.download = 'reponses.txt'; a.click();\n};\n"
 
 TPL = r"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITRE__</title>
 <style>
 :root{--fond:#f6f4ef;--carte:#fff;--encre:#1b1b1b;--doux:#6b6b6b;--trait:#e2ded6;--accent:#8a5a2b;--choisi:#f3e8dc}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fond:#151514;--carte:#1e1e1c;--encre:#ecebe7;--doux:#a3a19b;--trait:#34322f;--accent:#d9a46c;--choisi:#2d2620}}
-:root[data-theme="dark"]{--fond:#151514;--carte:#1e1e1c;--encre:#ecebe7;--doux:#a3a19b;--trait:#34322f;--accent:#d9a46c;--choisi:#2d2620}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fond:#151514;--carte:#1e1e1c;--encre:#ecebe7;--doux:#a3a19b;--trait:#34322f;--accent:#d9a46c;--choisi:#2d2620;color-scheme:dark}}
+:root[data-theme="dark"]{--fond:#151514;--carte:#1e1e1c;--encre:#ecebe7;--doux:#a3a19b;--trait:#34322f;--accent:#d9a46c;--choisi:#2d2620;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:980px;margin:0 auto;padding:24px 16px 140px}
+main{max-width:980px;margin:0 auto;padding-block:24px 160px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1{font-size:26px;margin:8px 0 4px}
 .intro{color:var(--doux);white-space:pre-line}
+.section{font-size:22px;margin:40px 0 4px;padding-top:18px;border-top:2px solid var(--accent)}
 .q{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:18px 18px 14px;margin:18px 0}
 .q h2{font-size:19px;margin:0 0 6px}
 .qid{color:var(--accent);font-weight:700;margin-right:4px}
@@ -88,8 +107,9 @@ figure img{width:100%;height:auto;border-radius:8px;border:1px solid var(--trait
 .clab{font-weight:600}
 .cdet{color:var(--doux);font-size:14px}
 textarea{width:100%;border:1px solid var(--trait);border-radius:10px;padding:10px;font:inherit;background:var(--fond);color:var(--encre);resize:vertical}
-.barre{position:fixed;left:0;right:0;bottom:0;background:var(--carte);border-top:1px solid var(--trait);padding:10px 16px}
+.barre{position:fixed;left:0;right:0;bottom:0;background:var(--carte);border-top:1px solid var(--trait);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .barre div{max-width:980px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button:focus-visible,.choix:focus-within,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--accent);color:#fff;cursor:pointer}
 button.second{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 #etat{color:var(--doux);font-size:14px}
@@ -143,10 +163,11 @@ zf.onclick = () => { zf.style.display = 'none'; };
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3: sys.exit(__doc__)
-    src, out = sys.argv[1], sys.argv[2]
+    args = [a for a in sys.argv[1:] if a != '--artefact']
+    if len(args) != 2: sys.exit(__doc__)
+    src, out = args
     Q = json.load(open(src, encoding='utf-8'))
-    h = page(Q, os.path.dirname(os.path.abspath(src)))
+    h = page(Q, os.path.dirname(os.path.abspath(src)), '--artefact' in sys.argv)
     os.makedirs(os.path.dirname(os.path.abspath(out)) or '.', exist_ok=True)
     open(out, 'w', encoding='utf-8').write(h)
-    print(f"questionnaire -> {out}  ({len(Q['questions'])} questions, {len(h)//1024} ko)")
+    print(f"questionnaire -> {out}  ({sum(1 for q in Q['questions'] if not q.get('section'))} questions, {len(h)//1024} ko)")
