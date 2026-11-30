@@ -1,0 +1,52 @@
+{
+ "titre": "Signes de Calque",
+ "intro": "Pour chaque famille de signes où plusieurs pratiques sont admises, voici les options, montrées dans Calque elle-même. Sur les images, la ligne rouge est le milieu des minuscules (265), la bleue l'axe des chiffres (350). Une information, une seule fois : toutes les polices mesurées (une quarantaine) posent le haut du point supérieur de « : » à la hauteur d'x ; ton choix, juste au-dessus du milieu, est inhabituel. Je le garde tant que tu ne dis rien d'autre.",
+ "questions": [
+  {"id": "Q1", "titre": "L'axe de + − = < > × ÷ ±",
+   "texte": "Les signes mathématiques se centrent tous sur un même axe ; la question est sa hauteur. Aujourd'hui (a), ils sont sur l'axe des chiffres, comme Source Sans ou Noto. Calque a une hauteur d'x haute : les options « un peu sous l'axe » et « près des minuscules » se confondent presque, je n'en montre qu'une. Je propose (a) : dans le cahier des charges, ces signes vivent surtout avec des chiffres.",
+   "choix": [
+    {"id": "a", "label": "sur l'axe des chiffres (aujourd'hui)", "detail": "350 u, la moitié de la capitale : pour les chiffres, les prix, les étiquettes", "image": "calque-q/q1-a.png"},
+    {"id": "c", "label": "près des minuscules", "detail": "292 u, 55 % de la hauteur d'x, comme Inter ou Helvetica : pour des formules en minuscules", "image": "calque-q/q1-c.png"},
+    {"id": "d", "label": "bas entre minuscules, relevés entre chiffres et capitales", "detail": "automatique (calt), comme Inter", "image": "calque-q/q1-d.png"}],
+   "libre": "Ou dis-le avec tes mots"},
+  {"id": "Q2", "titre": "Les tirets – et —",
+   "texte": "Le trait d'union est au milieu des minuscules, comme tu l'as demandé. Les tirets – et — sont restés sur l'axe des chiffres, plus haut. Or, dans 19 polices mesurées sur 20, les trois tirets sont à la même hauteur. Entre chiffres (« 300–700 ») et entre capitales (« A-B »), un tiret au milieu des minuscules paraît bas. Je propose (c).",
+   "choix": [
+    {"id": "a", "label": "les trois au milieu des minuscules", "detail": "une seule hauteur partout", "image": "calque-q/q2-a.png"},
+    {"id": "b", "label": "comme aujourd'hui", "detail": "- au milieu des minuscules, – et — sur l'axe des chiffres", "image": "calque-q/q2-b.png"},
+    {"id": "c", "label": "au milieu des minuscules, relevés tout seuls entre chiffres et capitales", "detail": "automatique (calt), comme Inter", "image": "calque-q/q2-c.png"},
+    {"id": "d", "label": "au milieu des minuscules, relevés seulement à la demande", "detail": "comme (a) à l'écran ; la forme relevée s'active dans le CSS (case)"}],
+   "libre": "Ou dis-le avec tes mots"},
+  {"id": "Q3", "titre": "Le point médian ·",
+   "texte": "Dans le cahier des charges, il sépare des valeurs (« wght 300–700 · 7/7 tests · 0 alerte », « Œuvre · Île »). Aujourd'hui, il est au milieu des minuscules, avec le trait d'union : c'est la pratique pour l'écriture inclusive ou le catalan (l·l). Comme séparateur, il se met plus haut. Je propose (b).",
+   "choix": [
+    {"id": "a", "label": "au milieu des minuscules (aujourd'hui)", "detail": "265 u, avec le trait d'union", "image": "calque-q/q3-a.png"},
+    {"id": "b", "label": "plus haut, au centre des chiffres", "detail": "350 u, vers 2/3 de la hauteur d'x, comme Source Sans ou Noto", "image": "calque-q/q3-b.png"}],
+   "libre": "Ou dis-le avec tes mots"},
+  {"id": "Q4", "titre": "Les flèches ← → ↑ ↓",
+   "texte": "Aujourd'hui, elles sont sur l'axe des signes, au centre des capitales. Je n'ai pas de préférence forte : (a) si elles servent surtout dans les étiquettes et les boutons, (b) si elles sont surtout dans les phrases.",
+   "choix": [
+    {"id": "a", "label": "au centre des capitales, avec + et − (aujourd'hui)", "detail": "350 u : interface, étiquettes, comme IBM Plex", "image": "calque-q/q4-a.png"},
+    {"id": "b", "label": "à la hauteur du trait d'union", "detail": "265 u : dans le texte (« Paris → Lyon »), comme Source Sans", "image": "calque-q/q4-b.png"}],
+   "libre": "Ou dis-le avec tes mots"},
+  {"id": "Q5", "titre": "Les parenthèses et les crochets",
+   "texte": "Aujourd'hui, ils vont d'un peu au-dessus de la capitale à 40 % de la descendante : ils sont courts, comme dans Noto ou Open Sans. Autour de capitales et de chiffres, ils paraissent un peu bas.",
+   "choix": [
+    {"id": "a", "label": "comme aujourd'hui", "image": "calque-q/q5-a.png"},
+    {"id": "b", "label": "avec une forme relevée pour les capitales, à la demande", "detail": "la ligne du bas de l'image : « (ABC) [123] », activée dans le CSS (case)", "image": "calque-q/q5-b.png"},
+    {"id": "c", "label": "plus grands, de l'ascendante à la descendante", "detail": "à redessiner : je ne montre pas d'image étirée"}],
+   "libre": "Ou dis-le avec tes mots"},
+  {"id": "Q6", "titre": "Les guillemets anglais et l'astérisque",
+   "texte": "Le haut des “ ” ‘ ’ est aujourd'hui sur la capitale (700) ; l'ascendante est à 750. L'astérisque est un appel de note, en haut ; dans les noms de fichiers (« *.json »), on le veut parfois centré. Une réponse pour chacun.",
+   "choix": [
+    {"id": "guillemets-H", "label": "“ ” en haut de la capitale (aujourd'hui)", "image": "calque-q/q6-a.png"},
+    {"id": "guillemets-A", "label": "“ ” en haut de l'ascendante", "image": "calque-q/q6-b.png"},
+    {"id": "etoile-haut", "label": "* en haut, appel de note (aujourd'hui)", "detail": "voir la ligne « *.json note* » de la première image"},
+    {"id": "etoile-centre", "label": "* centré, comme un opérateur", "image": "calque-q/q6-c.png"}],
+   "plusieurs": true,
+   "libre": "Ou dis-le avec tes mots"},
+  {"id": "Q7", "titre": "Ce que tu veux ajouter",
+   "texte": "Un signe que je n'ai pas cité, ou une place que tu veux autrement.",
+   "libre": "Dis-le avec tes mots"}
+ ]
+}

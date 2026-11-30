@@ -16,7 +16,7 @@ fiche et sa charte, puis dessine.
 | 01. Fiche DA, charte, deux esquisses | `processus/01-fiche/` (`FICHE.md`, images) | fait |
 | 02. Dessin, contrôles, cinq critères | `processus/02-dessin/` (`LOG.md`, images), `claude-opus-5-5/` | fait : LIVRABLE |
 | 03. Relecture en grand et retouches de la personne | `processus/03-relecture/`, ci-dessous | fait : LIVRABLE |
-| 04. Hauteur des signes : les choix de la personne | à venir | ouvert |
+| 04. Hauteur des signes : les choix de la personne | `processus/04-hauteurs/` (`questions.json`, images) | questions posées |
 
 ## La police : Calque
 
@@ -76,3 +76,21 @@ rapport.
   ; etc devrait être placé comment sur l'axe y? faudrait faire de recherche, créer un skill sur les différentes
   possibilitées et les places selons les règles existant, et si plusieur possibilitées existent demander à l'utilisateur
   ses préférences à chaque fois ». C'est l'étape 04.
+
+## 04. La hauteur des signes
+
+La demande a fait naître le skill `font-forge-signs` (recherche sourcée, mesures sur une quarantaine de polices) et
+l'outil `forge/hauteurs.py`. Appliqué à Calque :
+
+- **Ce qui n'a qu'une pratique, et que Calque ne tenait pas.** Les tirets – — étaient sur l'axe des chiffres, au-dessus
+  du trait d'union, alors que les trois tirets partagent une hauteur dans 19 polices mesurées sur 20. Ce point est
+  devenu une question (le trait d'union, lui, avait été placé par la personne).
+- **Ce qui a plusieurs pratiques** : six questions, une image par option faite dans Calque elle-même
+  (`hauteurs.py --viser`, script `processus/04-hauteurs/faire_options.py`). Les familles sont l'axe de + − = < >, les
+  tirets, le point médian, les flèches, les parenthèses, les guillemets anglais et l'astérisque ; une septième
+  question est libre.
+- **Une information, donnée une seule fois** : toutes les polices mesurées posent le haut du point supérieur de « : »
+  à la hauteur d'x. Le choix de la personne (juste au-dessus du milieu) est inhabituel : il est gardé tant qu'elle ne
+  dit rien d'autre.
+- **Comparaison** : `processus/04-hauteurs/planche-calque-et-inter.png` montre la même planche des contextes pour
+  Calque et pour Inter, qui relève tout seul ses signes entre capitales et chiffres.
