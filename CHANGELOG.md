@@ -1,5 +1,14 @@
 # Journal des versions
 
+## Non publié
+
+- **`questionnaire.py`** : des intertitres (`{"section": …}`) pour réunir plusieurs modèles dans une page, et un mode
+  `--artefact` (sans squelette ni bouton de téléchargement, marges de sécurité du téléphone, thème sombre complet).
+- **generate-font** : regarder chaque image en grand avant de transmettre un tour ; une image fausse (lettre coupée
+  par le cadre, forme étirée au lieu d'être dessinée, défaut montré comme une option) se corrige d'abord.
+- **Polices** : `forge/polices/v0.3-alpha/thermes-valmont/` — en cours : un cahier des charges complet confié à trois
+  modèles ; le tour 1 (fiche, charte, esquisses, questions) est fait, les polices ne sont pas encore dessinées.
+
 ## v0.3-alpha — 2026-11-30
 
 Un projet mené de bout en bout avec la personne et trois modèles (Maison Vérel), et ce qu'il a appris : des questions
