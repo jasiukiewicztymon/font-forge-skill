@@ -255,3 +255,25 @@ Une entrée par étape, dans l'ordre. Chemins relatifs à ma copie
 - `cadrage/DESSIN.md` (réponses citées et ce qu'elles changent, fiche et charte mises à jour, deux écarts à la fiche
   avec leur raison) ; `livraison/RAPPORT.md` (signatures, charte, contrôles, critères un par un, faiblesses, usage).
 - 13:18 — brief final écrit dans bisse.json, `faire.py` relancé : LIVRABLE, épreuve identique au pixel ; police et sources recopiées dans `livraison/`. Fin du dessin (11:30-12:07 tour 1, 12:51-13:18 dessin).
+
+## 13:54 — Retour de la personne : « le point aussi »
+
+- Cité tel quel : « La police Bise a des arrondi vers l'intérieur c'est appliqué dans le plus par exemple mais pas dans
+  le point mais pourquoi? Il faudrait aussi le faire justement c'est ca la consistance aussi ». La session a vérifié :
+  point, virgule, point-virgule à arêtes droites ; « » sans évasement ni creux.
+- Sauvegardes : `forge/out_valmont/Bisse-avant-signes.ttf`, `bisse_recettes.avant-signes.py`.
+- Recettes : `_poly_creux` (polygone dont chaque côté est creusé) et `prof_point` (creux × largeur d'un bout évasé, la
+  règle des coupes) → point losange creusé partout (i j tréma . : ; ! ? ·) ; virgule et apostrophes : même tête, queue
+  aux flancs creusés, coupe en creux ; guillemets « » + ‹ › (ajoutés) et < > : `zig_c(…, perp=True)`, bras évasés et
+  coupés en travers, pointe à plat ; & : pied du ciseau (`depart_c(…, pans=True)`, coupe gardée sur la ligne) ; @ : tête
+  du fût du a ; ajoutés du même geste : \ | [ ] < > * _ ^. Revue des autres signes : + − = × # % / ( ) tirets ' " ! ?
+  € flèches avaient déjà la coupe ; ° anneau fermé, sans bout. { } ~ non dessinés (hors du jeu demandé).
+- Regardé en grand, fûts 55 et 85 (`out_valmont/s1-signes.png`, `s3-ascii.png`) et le point seul très grand
+  (`s2-point.png`) : un losange aux côtés légèrement concaves (≈ 4 u sur un côté de 76 en Regular), pointes plus vives
+  qu'avant mais pas une étoile ; propre aux deux graisses. `structure.py` : 0 glyphe instable ; `check.py` : aucune
+  alerte.
+- `faire.py bisse.json` (13:58) → LIVRABLE ; `coherence.py` refait ; critères et ponctuation refaits.
+- `out_valmont/avant_apres.py` → `out_bisse/signes-avant-apres.png` (les deux .ttf, en grand Light et Medium, à 10 pt, et
+  le point à 300 px) : à 10 pt le point reste un point, identique à l'œil ; en grand, le creux se voit.
+- `livraison/` mise à jour (ttf, woff2, page, sources, images dont signes-avant-apres.png) ; DESSIN.md : ligne « signes
+  et ponctuation » de la charte, écarts mis à jour, § 6 ; RAPPORT.md mis à jour.

@@ -404,11 +404,14 @@ def _diag_c(g, pb, ab, pt_, at, w, libre='', u=(1.0, 0.0), hide='', cb=None, ct=
     B_, T_ = g.f(pb), g.f(pt_)
     cB, cT, _, _ = _diag_geom(B_, ab, T_, at, w, u)
     cutB = (cB, left(unit(sub(cT, cB)))) if cb == 'perp' else (cb if cb is not None else (B_, u))
-    return _trait_c(g, cB, cT, w, cutB, ct if ct is not None else (T_, u), libre, hide)
+    cutT = (cT, left(unit(sub(cT, cB)))) if ct == 'perp' else (ct if ct is not None else (T_, u))
+    return _trait_c(g, cB, cT, w, cutB, cutT, libre, hide)
 
 
-def _zig_c(g, pts, w, libre, first='l', last='r', u=(1.0, 0.0)):
-    """Comme zig (les diagonales partagent leurs pointes, coupées à plat) ; libre : un code par diagonale."""
+def _zig_c(g, pts, w, libre, first='l', last='r', u=(1.0, 0.0), perp=False):
+    """Comme zig (les diagonales partagent leurs pointes, coupées à plat) ; libre : un code par diagonale.
+    perp : les bouts LIBRES du premier et du dernier trait sont coupés en travers (un chevron : coupés le long de u,
+    parallèles à la pointe, ils feraient des coins aigus — des barbelures)."""
     P = [g.f(p) for p in pts]; n = len(P)
     Fw = [w*1.1]*n
     for _ in range(10):
@@ -420,7 +423,12 @@ def _zig_c(g, pts, w, libre, first='l', last='r', u=(1.0, 0.0)):
         es = [_diag_geom(B, a0, T, a1, w, u) for B, a0, T, a1 in geo]
         for j in range(1, n-1):
             Fw[j] = max(es[j-1][3], es[j][2])
-    return [_diag_c(g, F(B), a0, F(T), a1, w, lib, u) for (B, a0, T, a1), lib in zip(geo, libre)]
+    out = []
+    for i, ((B, a0, T, a1), lib) in enumerate(zip(geo, libre)):
+        cb_ = 'perp' if perp and i == 0 and '0' in lib else None
+        ct_ = 'perp' if perp and i == len(geo)-1 and '1' in lib else None
+        out.append(_diag_c(g, F(B), a0, F(T), a1, w, lib, u, cb=cb_, ct=ct_))
+    return out
 
 
 def _une_cubique(cx, cy, rx, ry, k, a, b):
@@ -501,7 +509,7 @@ def ligne_c(g, sk, x, y, w):
     return sk
 
 
-def depart_c(g, x0, y0, x1, y1, w):
+def depart_c(g, x0, y0, x1, y1, w, pans=False):
     """Un trait qui COMMENCE par un bout libre du ciseau sur une droite (la taille du 3 et du ß) : évasé au départ, il
     rejoint le plein trait par une cubique droite, puis file jusqu'à (x1, y1). Rend le squelette, à poursuivre."""
     e, e0, lg, forme, creux = ev_reg(g.C)
@@ -510,7 +518,8 @@ def depart_c(g, x0, y0, x1, y1, w):
     Lf = min((L/2 if lg == 'continu' else lg*w), 0.6*L)
     m = add(q0, mul(d, Lf))
     sk.moveF(q0); sk.ws = [w+2*fl]; sk.wc = w+2*fl
-    sk._add(('C', q0, add(q0, mul(d, Lf/3)), add(q0, mul(d, 2*Lf/3)), m), w)
+    if pans: sk.lineF(m, w)                                   # un départ droit : le bout peut alors se couper sur un repère
+    else: sk._add(('C', q0, add(q0, mul(d, Lf/3)), add(q0, mul(d, 2*Lf/3)), m), w)
     sk.lineF(q1, w)
     return sk
 
@@ -519,6 +528,28 @@ def onglet(g, x0, x1, y, w, cutA, cutB, libre, ext):
     """Barre du ciseau dont un bout est coupé le long d'un bord (point, direction) : la jonction en onglet du z."""
     A, B = g.f((x0, y)), g.f((x1, y))
     return _trait_c(g, A, B, w, cutA or (A, g.C.vdir), cutB or (B, g.C.vdir), libre, '', ext)
+
+
+def prof_point(g):
+    """Le creux d'un côté de point, de virgule, d'apostrophe : celui de la coupe d'un bout libre (creux × la largeur
+    du bout évasé, w + 2 fl) — proportionné au trait, le même partout."""
+    e, e0, lg, forme, creux = ev_reg(g.C); w = g.C.w
+    return creux*(w+2*(e*w/2+e0)) if (e or e0) else 0.0
+
+
+def _poly_creux(g, pts, profs):
+    """Polygone du ciseau (sens anti-horaire) : le côté i est creusé de profs[i] unités vers l'intérieur, en son
+    milieu (le léger creux des coupes) ; 0 : côté droit."""
+    Q = [g.f(p) for p in pts]; n = len(Q)
+    cg = (sum(q[0] for q in Q)/n, sum(q[1] for q in Q)/n)
+    segs = []
+    for i in range(n):
+        P0, P1 = Q[i], Q[(i+1) % n]
+        nrm = left(unit(sub(P1, P0)))
+        if dot(nrm, sub(cg, mul(add(P0, P1), 0.5))) < 0: nrm = mul(nrm, -1)
+        segs.append(_creux(P0, P1, nrm, profs[i]/dist(P0, P1)) if profs[i] > 0 else ('L', P0, P1))
+    cont = _contour(segs)
+    g.curves.append(cont); g.parts.append(('curve', [cont], []))
 
 
 def point(g, cx, cy, dd, cale='centre'):
@@ -531,7 +562,9 @@ def point(g, cx, cy, dd, cale='centre'):
         # j, par le BAS sur la ligne (. : ! ?), par son centre ailleurs (·)
         a, b = 0.74*dd, 0.58*dd
         cy = cy+{'haut': dd/2-b, 'bas': b-dd/2, 'centre': 0.0}[cale]
-        g.poly([(cx-a, cy), (cx, cy-b), (cx+a, cy), (cx, cy+b)])
+        # RETOUR (« des arrondis vers l'intérieur … dans le plus … mais pas dans le point ») : le point est taillé du
+        # même geste que les bouts de trait — chaque côté du losange creusé du creux des coupes
+        _poly_creux(g, [(cx-a, cy), (cx, cy-b), (cx+a, cy), (cx, cy+b)], [prof_point(g)]*4)
     elif f == 'triangle':
         a, t, h = 0.80*dd, 0.10*dd, 0.56*dd
         g.poly([(cx-a, cy+h), (cx-t, cy-h), (cx+t, cy-h), (cx+a, cy+h)])
@@ -1112,7 +1145,11 @@ def build_glyphs(C):
             a_, b_ = 0.74*dd, 0.58*dd; cx_ = dd/2
             cy_ = (dy+dd-b_) if dy > 0 else b_          # virgule : le losange posé sur la ligne ; apostrophes : sous la capitale
             yq = cy_-b_-0.95*dd                         # la pointe de la queue, coupée à plat
-            g.poly([(cx_-a_, cy_), (cx_-0.52*dd, yq), (cx_-0.30*dd, yq), (cx_+a_, cy_), (cx_, cy_+b_)])
+            # la tête du point (ses deux côtés hauts creusés), une queue aux flancs creusés du même creux, et sa
+            # coupe : le creux d'un bout libre (creux × sa largeur)
+            pp = prof_point(g); kq = ev_reg(C)[4]*0.22*dd
+            _poly_creux(g, [(cx_-a_, cy_), (cx_-0.52*dd, yq), (cx_-0.30*dd, yq), (cx_+a_, cy_), (cx_, cy_+b_)],
+                        [pp, kq, pp, pp, pp])
             return
         c, rr = (dd/2, dd/2+dy), dd/2
         tip_r, tip_l = (0.36*dd, -0.95*dd+dy), (0.10*dd, -0.95*dd+dy)
@@ -1236,8 +1273,9 @@ def build_glyphs(C):
     rya_ = 0.24*(hat-bat)-w/2; rxa_ = 0.5*(xsa-1.5*w-(0.22*CAP-0.5*w))
     g = pun('at', 0x40, (0.6, 0.6))
     g.ring(xsa-rxa_, cya, rxa_, rya_, w, sqc)
-    sk = g.sk().move(xsa, cya+rya_+0.25*w).line(xsa, cya).arc(xsa+r2x, cya, r2x, 0.80*rya_, 180, 360)
-    arc_c(g, sk, 0.5*Wat, cya, Rxa, Rya, 0, 300, sqc, w, fin=True); g.courbe_c(sk, w, c0='h', libre='1')
+    sk = depart_c(g, xsa, cya+rya_+0.25*w, xsa, cya, w, pans=True)    # la tête du fût du a : un bout libre aussi
+    sk.arc(xsa+r2x, cya, r2x, 0.80*rya_, 180, 360)
+    arc_c(g, sk, 0.5*Wat, cya, Rxa, Rya, 0, 300, sqc, w, fin=True); g.courbe_c(sk, w, c0='h', libre='01')
     # & : un seul geste (signes.py) — la jambe part du pied, entre tangente dans la boucle du haut, en sort par la
     # traverse qui la croise, fait la panse du bas et finit par le bras. Les hauteurs suivent le squelette, les
     # largeurs grandissent un peu avec la graisse (les deux contre-formes restent ouvertes).
@@ -1249,17 +1287,42 @@ def build_glyphs(C):
     t1e, t2e, b1e = signes.esperluette(pied_e, boucle_e, panse_e, KC)
     pb_, tb_ = signes.sur_ovale(panse_e, KC, -32.0, 1)
     g = pun('ampersand', 0x26, (0.6, 0.5))
-    sk = g.sk().move(*pied_e).arc(*boucle_e, t1e, t2e, KC).arc(*panse_e, b1e, 328.0, KC)
+    d0e = super_arc(*boucle_e, KC, t1e, t2e)[0][0]          # le départ de la boucle, où arrive la jambe
+    sk = depart_c(g, pied_e[0], pied_e[1], d0e[0], d0e[1], w, pans=True)   # la jambe : son pied s'évase (départ droit,
+    sk.arc(*boucle_e, t1e, t2e, KC).arc(*panse_e, b1e, 328.0, KC)          # pour garder la coupe sur la ligne)
     ligne_c(g, sk, pb_[0]+(0.24*He+0.22*w)*tb_[0], pb_[1]+(0.24*He+0.22*w)*tb_[1], w)
-    g.courbe_c(sk, w, c0='h', libre='1')                    # le bras s'évase ; le pied reste coupé droit (voir la charte)
+    g.courbe_c(sk, w, c0='h', libre='01')                   # le pied et le bras : deux bouts libres, évasés en creux
     # guillemets : deux chevrons ; chaque chevron = deux traits qui partagent leur pointe.
     hgt = 0.50*X+0.5*w; dep = 150+0.6*w; wg = 0.5*w+12; ym = X*0.5
 
     def chevron(g, x_apex, x_open):
-        g.zig([(x_open, ym-hgt/2), (x_apex, ym), (x_open, ym+hgt/2)], wg, u=vd)
+        # chaque bras du chevron : un trait du ciseau, évasé et coupé en creux à son bout libre ; la pointe intérieure
+        # reste à plat, comme celle du A
+        g.zig_c([(x_open, ym-hgt/2), (x_apex, ym), (x_open, ym+hgt/2)], wg, ['0', '1'], u=vd, perp=True)
     step = 0.72*dep+0.6*w
     g = pun('guillemotleft', 0xAB, (0.5, 0.5)); chevron(g, 0, dep); chevron(g, step, step+dep)
     g = pun('guillemotright', 0xBB, (0.5, 0.5)); chevron(g, dep, 0); chevron(g, step+dep, step)
+    g = pun('guilsinglleft', 0x2039, (0.5, 0.5)); chevron(g, 0, dep)
+    g = pun('guilsinglright', 0x203A, (0.5, 0.5)); chevron(g, dep, 0)
+    # --- les signes ASCII qui manquaient, du même geste : \ | [ ] < > * _ ^
+    g = pun('backslash', 0x5C, (0.15, 0.15)); g.diag_c((300+0.3*w, -120), 'r', (0, CAP+40), 'l', wd, '01')
+    g = pun('bar', 0x7C, (1.0, 1.0)); g.fut(w/2, pbot, ptop, w)
+    lb_ = 0.20*CAP+0.6*w                                     # crochets : un fût joint, deux bras évasés vers l'intérieur
+    g = pun('bracketleft', 0x5B, (1.0, 0.5)); g.fut(w/2, pbot, ptop, w, libre='')
+    g.bras(w/2, w/2+lb_, ptop-w/2, w, libre='1', ext=(0, -1)); g.bras(w/2, w/2+lb_, pbot+w/2, w, libre='1', ext=(0, 1))
+    g = pun('bracketright', 0x5D, (0.5, 1.0)); g.fut(lb_+w/2, pbot, ptop, w, libre='')
+    g.bras(0, lb_+w/2, ptop-w/2, w, libre='0', ext=(-1, -1)); g.bras(0, lb_+w/2, pbot+w/2, w, libre='0', ext=(1, 1))
+    hl_ = 0.36*pwid; ll_ = 0.80*pwid                         # < > : le chevron des guillemets, au trait des signes, sur l'axe
+    g = pun('less', 0x3C, (0.8, 0.8)); g.zig_c([(ll_, pc-hl_), (0, pc), (ll_, pc+hl_)], wd, ['0', '1'], u=vd, perp=True)
+    g = pun('greater', 0x3E, (0.8, 0.8)); g.zig_c([(0, pc-hl_), (ll_, pc), (0, pc+hl_)], wd, ['0', '1'], u=vd, perp=True)
+    ra_ = 0.17*CAP+0.2*w; ca_ = (ra_, CAP-ra_)               # * : trois traits qui se croisent, six bouts évasés
+    g = pun('asterisk', 0x2A, (0.6, 0.6))
+    for ang_ in (90, 30, -30):
+        d_ = (math.cos(math.radians(ang_)), math.sin(math.radians(ang_)))
+        a_, b_ = g.f(sub(ca_, mul(d_, ra_))), g.f(add(ca_, mul(d_, ra_))); n_ = left(unit(sub(b_, a_)))
+        _trait_c(g, a_, b_, 0.86*w, (a_, n_), (b_, n_), '01')
+    g = pun('underscore', 0x5F, (0.1, 0.1)); g.bras(0, 520, DSC*0.55, w, libre='01')
+    g = pun('asciicircum', 0x5E, (0.6, 0.6)); g.zig_c([(0, 0.52*CAP), (0.21*CAP+0.5*w, CAP), (0.42*CAP+w, 0.52*CAP)], w, ['0', '1'])
     g = pun('space', [0x20, 0xA0], None); g.width = 220+0.2*w
 
     # ======================================================================== ACCENTS

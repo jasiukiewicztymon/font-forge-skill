@@ -2,8 +2,8 @@
 
 ```
 Police : Bisse — base sans de la forge (trait du ciseau dessiné dans les recettes) — wght 300-500
-         instances nommées : Light 300, Regular 400 (défaut), Medium 500 — 165 glyphes, UPM 1000
-Fichiers : Bisse[wght].ttf (129 ko), Bisse[wght].woff2 (50 ko), page.html (page d'essai autonome)
+         instances nommées : Light 300, Regular 400 (défaut), Medium 500 — 176 glyphes, UPM 1000
+Fichiers : Bisse[wght].ttf (140 ko), Bisse[wght].woff2 (54 ko), page.html (page d'essai autonome)
 Sources : sources/bisse.json (le style), sources/bisse_recettes.py (les recettes)
 Contrôles : check.py « OK — aucune alerte » ; faire.py LIVRABLE ; 58 lettres et chiffres redessinés
 ```
@@ -26,8 +26,8 @@ de la personne et ce qu'elles changent sont dans `cadrage/DESSIN.md`.
    ? ! € @ ; accents ; flèches.
 2. **Les pointes coupées à plat** (donné) : A V W M N v w, un plat d'environ un trait.
 3. **Le M aux jambages écartés** (donné), pointe du milieu sur la ligne.
-4. **Le point en losange** (réponse Q5 B) partout : i j ä ö ü . : ; ! ? ·, et la virgule et les apostrophes qui en
-   partent.
+4. **Le point en losange** (réponse Q5 B), ses quatre côtés creusés du creux des coupes (retour de la personne :
+   « c'est ça la consistance aussi ») : i j ä ö ü . : ; ! ? ·, et la virgule et les apostrophes qui en partent.
 5. **Le Q à longue queue couchée** et le **l à pied** (le crochet du t).
 
 Capitales « romaines adoucies » (réponse Q3 B) ; a à deux étages et e grand ouvert ; g simple (donné).
@@ -44,15 +44,17 @@ dans `cadrage/DESSIN.md` § 4. En bref :
 - pointes à plat ;
 - rondes ovales à trait constant ;
 - un seul crochet ;
-- point en losange ;
+- point en losange aux côtés creusés ;
+- signes et ponctuation : tout bout libre prend la coupe (« » ‹ › < > & @ ( ) [ ] / \ | * _ ^ # % + − = × tirets ' " ! ? €) ;
 - flèches à pointe vive (réponse Q4).
 
 Écarts écrits, chacun avec sa raison :
 - le l à pied (l ≠ I sans empattement) ;
 - la pointe vive des flèches (Q4) ;
 - la queue longue du Q ;
-- les « » sans évasement (trop petits) ;
-- le pied du & coupé droit.
+- le ° et les anneaux du % : fermés, sans bout, donc sans coupe ;
+- { } et ~ ne sont pas dessinés : hors du jeu demandé.
+Les écarts du premier dessin (« » sans évasement, pied du & droit) sont levés depuis le retour sur le point.
 
 **Deux écarts à la fiche validée** (raisons dans DESSIN.md § 3) :
 - les rondes restent à trait constant : le contraste prévu à 0,9 abaissait chaque ronde sous son repère, il ne pouvait
@@ -86,6 +88,7 @@ dans `cadrage/DESSIN.md` § 4. En bref :
 | 3 | « On doit voir l'évasement en grand, mais il doit disparaître visuellement en petit » | `../processus/02-dessin/opus/images/c3-evasement.png` | **Tenu.** À 520 et 120 px, le fût s'ouvre et le bout se creuse (Light et Medium) ; en 10 pt et à 16 px (agrandi ×6), plus rien : une linéale propre. L'intensité « prudente » choisie en est la raison. |
 | 4 | « `34 °C · Bassin extérieur → 07:00–22:00` doit composer proprement sur une ligne » | `../processus/02-dessin/opus/images/c4-ligne.png` | **Tenu.** Une ligne de 15,6 corps en Medium. Le ° est large et ouvert, le · en losange, la flèche est centrée sur l'axe des chiffres et l'en dash se pose entre les chiffres. |
 
+Signes et ponctuation, avant / après le retour « le point aussi », en grand et à 10 pt : `../processus/02-dessin/opus/images/signes-avant-apres.png`.
 Mots-tests composés en Light, Regular et Medium, avec la ligne des signes demandés et les chiffres alignés puis
 elzéviriens : `../processus/02-dessin/opus/images/mots-tests.png`. Ponctuation et ß en grand : `../processus/02-dessin/opus/images/ponctuation.png`. Flèches aux deux
 graisses extrêmes : `../processus/02-dessin/opus/images/fleches.png`. Le z avant et après la jonction en onglet : `../processus/02-dessin/opus/images/z-avant.png`,
@@ -107,8 +110,11 @@ graisses extrêmes : `../processus/02-dessin/opus/images/fleches.png`. Le z avan
 - **L'approche** : T devant une minuscule (« Th » de Thermes), Q devant une minuscule (sa queue) et le côté droit du l
   à pied sont lâches (rythme.py : 1,33 à 1,50 le blanc de n n). Pour la signalétique en capitales, je conseille un
   interlettrage de +5 à +8 % : la police est réglée pour le texte.
-- **La virgule et les apostrophes** sont des coins taillés (polygones) : justes en texte, un peu raides en très grand.
-- Les « » ne portent pas l'évasement, et le pied du & est coupé droit.
+- **La virgule et les apostrophes** sont des coins taillés aux flancs creusés : justes en texte, un peu raides en très
+  grand.
+- **Le point creusé** : en très grand, le losange aux côtés concaves prend un air d'étoile à quatre branches ; à 10 pt
+  et à l'écran, il reste un point (`../processus/02-dessin/opus/images/signes-avant-apres.png`). Si on le trouve trop vif en très grand, c'est
+  `creux` dans le style, pour toutes les coupes à la fois.
 - Le **ß** est simple (la panse du 3 sous une arche) ; en Medium, son bout bas reste proche du fût.
 
 ## Usage

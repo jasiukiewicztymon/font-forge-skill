@@ -12,6 +12,7 @@ forge et les skills de la v0.3-alpha, la personne dans la boucle. Tout le matér
 | 02. Les réponses, transmises telles quelles | `processus/01-tour-1/REPONSES.md` | fait |
 | 03. Dessin, contrôles, critères de réussite | `processus/02-dessin/<modèle>/`, `claude-<modèle>/` | fait, les trois LIVRABLE |
 | 04. Le verdict de la personne | ci-dessous | seule Bisse (Opus) est retenue pour un usage sérieux |
+| 05. Bisse, version 2 : la coupe sur les points, la virgule, les guillemets | `claude-opus-5-5/` (v1 dans `version-1/`) | fait |
 
 ## Au fil du processus
 
@@ -128,3 +129,19 @@ pour le projet.
 - **Pour un usage sérieux, le dessin se confie au modèle le plus capable.** Les petits modèles cadrent correctement
   (fiche, charte, tensions) et produisent des polices propres au sens des contrôles ; leur dessin ne tient pas la
   comparaison.
+
+## Après le verdict : la consistance jusque dans les signes
+
+- **Le retour sur Bisse**, cité tel quel : « La police Bise a des arrondi vers l'intérieur c'est appliqué dans le plus
+  par exemple mais pas dans le point mais pourquoi? Il faudrait aussi le faire justement c'est ca la consistance
+  aussi ». Vérifié en grand : les bouts de + − – — × = et de l'apostrophe s'évasaient en creux, mais le point en
+  losange (i j ä ö ü . : ; ! ? ·), la virgule et les guillemets « » restaient à arêtes droites.
+- **Corrigé par Opus** (version 2 de Bisse ; la version 1 dans `claude-opus-5-5/version-1/`) : le point garde son
+  losange, chaque côté creusé du même léger creux que les coupes ; la virgule et les apostrophes partent de ce point ;
+  chaque bras des guillemets s'évase et se coupe en creux, la pointe intérieure à plat ; le pied du & et la tête du a
+  de @ deviennent des bouts libres comme les autres. Signes ajoutés au passage, avec le même geste : \ | [ ] < > * _ ^
+  et ‹ ›. Le ° reste un anneau fermé, sans bout. LIVRABLE, `check.py` sans alerte. En 10 pt, le point reste un point ;
+  en très grand, il prend un air d'étoile à quatre branches (le creux se règle, pour toutes les coupes à la fois).
+  Avant / après : `processus/02-dessin/opus/images/signes-avant-apres.png`.
+- **Dans la forge** : la règle 42 bis — la charte vaut aussi pour les signes et la ponctuation ; un point est un bout
+  de trait sans longueur — et une ligne « signes » dans `coherence.py`.

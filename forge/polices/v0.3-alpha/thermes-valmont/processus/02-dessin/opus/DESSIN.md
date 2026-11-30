@@ -74,7 +74,8 @@ Planche : `livraison/images/coherence.png` (`python3 coherence.py bisse.json …
 | diagonales et pointes | droites ; bouts libres évasés comme les fûts ; pointes partagées coupées à plat (un plat d'environ un trait) | A V W M N X Y K k v w x y z / × # % |
 | rondes | ovales droits, trait constant (écart au § 3) | o b d p q O Q D C G 0 6 8 9 |
 | becs et crochets | un seul crochet, celui du t (l, j, f, J) ; le drapeau du 1 : une diagonale du ciseau coupée en travers | 1 f j t l J g |
-| point et accents | losange (Q5 B), aligné par le haut (i j), par le bas (. : ; ! ?), au centre (·) ; virgule et apostrophes : le losange qui file en coin ; aigu, grave, circonflexe, cédille : traits du ciseau | i j ä ö ü . , ; : ! ? · ’ ‘ “ ” ´ ` ^ ¸ |
+| point et accents | losange (Q5 B) **aux quatre côtés creusés du creux des coupes** (creux × largeur d'un bout évasé, ≈ 4 u en Regular : un losange aux côtés légèrement concaves, pas une étoile ; à 10 pt il reste un point), aligné par le haut (i j), par le bas (. : ; ! ?), au centre (·) ; virgule et apostrophes : la même tête, une queue aux flancs creusés et à la coupe du ciseau ; aigu, grave, circonflexe, cédille : traits du ciseau | i j ä ö ü . , ; : ! ? · ’ ‘ “ ” ´ ` ^ ¸ |
+| signes et ponctuation | **même question pour chaque signe : un bout libre prend la coupe** (évasé, creusé) ; une pointe partagée reste à plat ; un bout joint reste droit ; un anneau fermé n'a pas de bout. Guillemets « » ‹ › et < > : chaque bras s'évase et se coupe en creux, en travers, la pointe intérieure à plat comme celle du A. & : le pied et le bras. @ : la tête du fût du a et la fin du tour. ( ) / \ \| [ ] * _ ^ # % + − = × - – — ' " ! ? € : tous leurs bouts libres. | « » ‹ › < > & @ ( ) [ ] / \ \| * _ ^ # % + − = × - – — ' " € |
 | flèches | fût du ciseau (queue évasée), centrées sur l'axe des chiffres, larges comme un M ; tête en chevron du ciseau à **pointe vive** | ← → ↑ ↓ |
 | ° | un anneau rond, sans bout libre donc sans évasement, à 0,8 trait, plus grand qu'à l'ordinaire (œil ouvert de loin) | ° |
 | chiffres elzéviriens | la même main ; 0 1 2 de la ligne à la hauteur d'x, 6 8 jusqu'à la capitale, 3 4 5 7 9 de la hauteur d'x aux descendantes ; trait du bas de casse | 0-9 .onum |
@@ -84,10 +85,11 @@ Planche : `livraison/images/coherence.png` (`python3 coherence.py bisse.json …
 - la **pointe vive des flèches** : la réponse à Q4 (une flèche doit pointer) ;
 - la **longue queue du Q**, couchée : celle des inscriptions ; plus courte et plus raide, son bout évasé faisait une
   « forme de point » au pied droit (contrôle FAUX POINT) ;
-- les **guillemets « »** gardent les chevrons légers de la base, pointes à plat, bouts non évasés : trop petits pour
-  porter l'évasement (règle 1 ter) ;
-- le **pied du &** reste coupé droit (seul son bras s'évase) : le pied naît d'une droite raccordée à la boucle, que
-  le trait du ciseau ne sait pas évaser proprement.
+- le **° et les anneaux du %** : un anneau fermé n'a pas de bout, il n'a donc pas de coupe ;
+- les **guillemets et les chevrons < >** restent plus légers que les lettres (0,5 trait + 12 u pour « » ‹ ›) : deux
+  pleins collés feraient un pavé (règle 1 ter) — mais ils portent le geste à leurs bouts ;
+- **{ } et ~** ne sont pas dessinés : ils ne sont pas dans le jeu demandé, et leur double courbe est un dessin à part.
+  (Les écarts du premier dessin — « » sans évasement, pied du & coupé droit — sont levés : voir le § 6.)
 
 ## 5. Ce qui a été dessiné
 
@@ -95,5 +97,28 @@ Planche : `livraison/images/coherence.png` (`python3 coherence.py bisse.json …
   sauf D, les chiffres 1 à 7 et 9. Restent celles de la base o, D, 0, 8 : ils n'ont aucun bout libre, et la charte
   n'y touche pas.
 - En plus : ß, les dix elzéviriens, les quatre flèches, la ponctuation et les signes (! ? . , ; : · ’ ‘ “ ” ' " ( ) /
-  + − = × # % @ & € ° – — -) et les accents.
+  + − = × # % @ & € ° – — - « » ‹ › \ | [ ] < > * _ ^) et les accents.
 - Contrôles : `check.py` → « OK — aucune alerte » ; `faire.py bisse.json` → **LIVRABLE**.
+
+## 6. Retour : « le point aussi » (13:54)
+
+Cité tel quel : « La police Bise a des arrondi vers l'intérieur c'est appliqué dans le plus par exemple mais pas dans le
+point mais pourquoi? Il faudrait aussi le faire justement c'est ca la consistance aussi ».
+
+Elle a raison : les bouts de + − – — × = ' portaient la coupe creusée, le point, la virgule et les guillemets non. Ce
+sont des bouts de trait comme les autres (règle 42). Corrigé sur toute la famille, dans `bisse_recettes.py` :
+- **le point** (i j ä ö ü Ä Ö Ü . : ; ! ? ·) : le losange de Q5, chaque côté creusé du creux des coupes (`prof_point` :
+  creux × largeur d'un bout évasé — le même calcul que la coupe d'un fût, donc proportionné au trait) ;
+- **la virgule, le point-virgule, les apostrophes et guillemets anglais** ’ ‘ “ ” : la même tête, une queue aux flancs
+  creusés, coupée en creux ;
+- **les guillemets « »**, et **‹ ›** ajoutés : chaque bras évasé et coupé en creux, en travers (coupé parallèle à la
+  pointe, il ferait un coin aigu), la pointe intérieure à plat ;
+- **& et @** : le pied du & et la tête du fût du a de @ deviennent des bouts du ciseau (départ droit évasé, pour garder
+  la coupe sur la ligne) ;
+- **les signes passés en revue** : + − = × # % / ( ) - – — ' " ! ? € et les flèches avaient déjà la coupe ; ajoutés,
+  du même geste : \ | [ ] < > * _ ^ ; le ° reste un anneau fermé.
+
+Vu en grand, aux graisses 300 et 500 (`forge/out_valmont/s1-signes.png`, `s3-ascii.png`, `s2-point.png`), puis à 10 pt :
+`livraison/images/signes-avant-apres.png`. En très grand, le point est un losange aux côtés légèrement concaves ; à
+10 pt, il reste un point, identique à l'œil à celui d'avant. `check.py` : aucune alerte ; `faire.py` : LIVRABLE ;
+`coherence.py` refait.
