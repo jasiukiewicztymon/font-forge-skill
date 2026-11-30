@@ -1,0 +1,226 @@
+/* Écrit par docs/mettre_a_jour.py : ne pas modifier à la main. */
+@font-face {
+  font-family: "F-calque";
+  src: url("calque.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: oblique 0deg 10deg;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-bisse";
+  src: url("bisse.woff2") format("woff2");
+  font-weight: 300 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-entaille";
+  src: url("entaille.woff2") format("woff2");
+  font-weight: 300 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-lapide";
+  src: url("lapide.woff2") format("woff2");
+  font-weight: 300 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-intaille-titre";
+  src: url("intaille-titre.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-intaille-texte";
+  src: url("intaille-texte.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-arcade-titre";
+  src: url("arcade-titre.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-arcade-texte";
+  src: url("arcade-texte.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-burin";
+  src: url("burin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-arpent";
+  src: url("arpent.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-faste";
+  src: url("faste.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-sillage-texte";
+  src: url("sillage-texte.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-sillage-titre";
+  src: url("sillage-titre.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-encre";
+  src: url("encre.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-roseau";
+  src: url("roseau.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-haiku-criniere";
+  src: url("v01-haiku-criniere.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-haiku-orniere";
+  src: url("v01-haiku-orniere.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-haiku-cadrant";
+  src: url("v01-haiku-cadrant.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-haiku-terreau";
+  src: url("v01-haiku-terreau.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-haiku-brumell";
+  src: url("v01-haiku-brumell.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-haiku-kaiten";
+  src: url("v01-haiku-kaiten.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-haiku-fondation";
+  src: url("v01-haiku-fondation.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-sonnet-larsen";
+  src: url("v01-sonnet-larsen.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-sonnet-crampon";
+  src: url("v01-sonnet-crampon.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-sonnet-routage";
+  src: url("v01-sonnet-routage.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-sonnet-graine";
+  src: url("v01-sonnet-graine.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-sonnet-sceptre";
+  src: url("v01-sonnet-sceptre.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-sonnet-sumi";
+  src: url("v01-sonnet-sumi.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-sonnet-lueur";
+  src: url("v01-sonnet-lueur.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-opus-fulgure";
+  src: url("v01-opus-fulgure.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-opus-crampon";
+  src: url("v01-opus-crampon.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-opus-cuivre";
+  src: url("v01-opus-cuivre.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-opus-semence";
+  src: url("v01-opus-semence.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-opus-hanovre";
+  src: url("v01-opus-hanovre.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-opus-estampe";
+  src: url("v01-opus-estampe.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-v01-opus-enclume";
+  src: url("v01-opus-enclume.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}

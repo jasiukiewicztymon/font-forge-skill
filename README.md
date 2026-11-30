@@ -4,6 +4,9 @@ Dessiner une police d'écriture variable **par le code, comme un dessinateur de 
 de traits, un trait est un squelette épaissi par un outil (plume ronde, plume à contraste, pinceau, calame), et la
 graisse de la famille n'est que la largeur de cet outil. Aucun générateur d'images.
 
+Le site du projet, qui le présente et le documente : https://jasiukiewicztymon.github.io/font-forge-skill/ (dossier
+`docs/`, servi par GitHub Pages ; voir `docs/README.md`).
+
 Ce dépôt contient deux choses :
 
 | Dossier | Contenu |
@@ -54,6 +57,8 @@ plusieurs modèles (règles dans `forge/polices/README.md`).
 | `alpha-test/` | Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau : les essais faits pendant le développement, par plusieurs modèles ; elles servent de bases et de repères, pas de polices finies |
 | `v0.1-alpha/claude-haiku-5-5/`, `claude-sonnet-5-5/`, `claude-opus-5-5/` | un même prompt de sept briefs confié aux trois modèles : 21 polices, leurs sources et le compte rendu de chaque modèle ; `v0.1-alpha/JOURNAL.md` raconte comment elles ont été faites, `v0.1-alpha/comparaison.png` les montre brief par brief |
 | `v0.3-alpha/maison-verel/claude-haiku-5-5/`, `claude-sonnet-5-5/`, `claude-opus-5-5/` | Maison Vérel, parfumerie de luxe parisienne : le processus complet (trois tours de questions, dessin, retours) mené avec les trois modèles — Burin, Arcade Texte et Titre, Intaille Texte et Titre ; la version 2 au premier niveau, la version 1 dans `version-1/` ; `JOURNAL.md` et `processus/` racontent tout, questions et réponses comprises |
+| `v0.3-alpha/thermes-valmont/` | Thermes de Valmont : un cahier des charges complet confié aux trois modèles — Lapide, Entaille, Bisse ; le verdict de la personne : seule Bisse (Opus) convient à un usage sérieux |
+| `v0.3-alpha/la-forge/claude-opus-5-5/` | Calque, la police du projet et de son site : dessinée par Opus d'après `cahiers-des-charges/la-forge.md`, retouchée deux fois avec la personne, hauteur des signes comprise |
 
 `python3 forge/mk_atelier.py` fabrique une page pour les essayer toutes.
 
