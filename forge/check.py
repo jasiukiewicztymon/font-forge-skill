@@ -330,11 +330,14 @@ def run(P, verbose=True):
     # ---------------- BLANCS JUMEAUX (M, W, m, w : deux contre-formes sœurs gardent la même largeur ; jambes du M stables)
     import analyse as A_
     twins = {'M': 0.14, 'W': 0.86, 'm': 0.30, 'w': 0.86}        # hauteur de la mesure, en part de la hauteur de la lettre
+    # Écriture attachée (les recettes déclarent LIEES) : m et w y portent leur entrée et leurs pointes là où se font ces
+    # mesures ; leurs arches sont égales par construction (tests.py). Les capitales sont mesurées, pente de dessin déduite.
+    attachee = hasattr(B.recipes(P), 'LIEES'); incl = P.get('inclinaison', 0.0)
     lean = {}
     for w, s in samples:
         if s != 0: continue
         for n, frac in twins.items():
-            if n not in names: continue
+            if n not in names or attachee and n in ('m', 'w'): continue
             polys = [flat(c_, 10) for c_ in at(w, s, n)]
             Hh = P['cap'] if n.isupper() else P['xh']
             rr = A_.runs(polys, frac*Hh, 1)
@@ -346,7 +349,7 @@ def run(P, verbose=True):
                 f0, f1 = (0.30, 0.70) if P.get('nib_angle') else (0.12, 0.88)   # plume plate : hors des tailles en biais
                 lo, hi = A_.runs(polys, f0*Hh, 1), A_.runs(polys, f1*Hh, 1)
                 if lo and hi:
-                    lean[w] = (math.degrees(math.atan2(hi[0][0]-lo[0][0], (f1-f0)*Hh)), math.degrees(math.atan2(lo[-1][1]-hi[-1][1], (f1-f0)*Hh)))
+                    lean[w] = (math.degrees(math.atan2(hi[0][0]-lo[0][0], (f1-f0)*Hh))-incl, math.degrees(math.atan2(lo[-1][1]-hi[-1][1], (f1-f0)*Hh))+incl)
     if lean:
         ws_ = sorted(lean); a0, a1 = lean[ws_[0]], lean[ws_[-1]]
         for side, k_ in (('gauche', 0), ('droite', 1)):
@@ -482,6 +485,8 @@ def run(P, verbose=True):
     # ---------------- CONTACT et APPROCHE (masters droits : la pente ne change pas les distances rang par rang)
     import numpy as np
     kf = P.get('kern_floor', 0.0); gaps_nn = []
+    lie = getattr(B.recipes(P), 'LIEES', None) or (lambda a_, b_: False)   # écriture attachée : ces paires se touchent
+    # par dessin (la sortie de l'une est l'entrée de l'autre) ; joints.py vérifie qu'elles se lient sans trou ni bosse.
     for m in ms:
         if m['slant'] != 0: continue
         fin = fins[m['name']]; kern = kerns[m['wght']]
@@ -501,7 +506,7 @@ def run(P, verbose=True):
             mn = B.near_all(Rg[i], Lf, max(thr, 12.0))                          # distance en biais comprise
             for j in np.where(mn < 1e8)[0]:
                 R_ = names_[j]
-                if fin[L]['case'] == 'lc' and fin[R_]['case'] == 'uc': continue
+                if fin[L]['case'] == 'lc' and fin[R_]['case'] == 'uc' or lie(L, R_): continue
                 d_ = mn[j]+kern.get((L, R_), 0)
                 if d_ >= thr: continue
                 # la boîte de contact dépend de ce qui se fait face : entière entre deux flancs, réduite pour un bout
@@ -518,6 +523,7 @@ def run(P, verbose=True):
             for a_ in bas:
                 re_ = fin[a_]['width']-prof[a_][1]; mn = B.near_all(re_, Lb, lim+6.0)
                 for j, b_ in enumerate(bas):
+                    if lie(a_, b_): continue
                     k_ = kern.get((a_, b_), 0)
                     d_ = float(B.near_all(re_+k_, Lb[j:j+1], lim+6.0)[0]) if k_ else float(mn[j])
                     # un simple bout (pied de t, bras de r) peut avancer près de sa voisine ; deux flancs, non
@@ -563,6 +569,7 @@ def run(P, verbose=True):
     for w, s in samples:
         wst = B.stroke_at(P, w)
         for n in ('o', 'O', 'zero'):
+            if attachee and n == 'o': continue                # le o d'une écriture attachée porte son entrée et sa sortie
             outs, holes = union(at(w, s, n), 24)
             if len(outs) == 1 and len(holes) == 1:
                 th = [min(seg_d(p, a, b) for a, b in zip(holes[0], holes[0][1:]+holes[0][:1])) for p in outs[0][::2]]
@@ -579,11 +586,13 @@ def run(P, verbose=True):
                     alerts.append(('ÉPAISSEUR', n, f'{w}/{-s:g}', f'trait de {min(th):.1f} à {max(th):.1f} u (attendu {ww:.1f})'))
         if s == 0:
             for n in ('zero', 'six', 'eight', 'nine', 'O', 'o'):
+                if attachee and n == 'o': continue
                 pts = [p for c in at(w, 0, n) for p in flat(c, 12)]
                 ys = [p[1] for p in pts]; xs = [p[0] for p in pts]
                 xt = sum(p[0] for p in pts if p[1] > max(ys)-3)/sum(1 for p in pts if p[1] > max(ys)-3)
                 xb = sum(p[0] for p in pts if p[1] < min(ys)+3)/sum(1 for p in pts if p[1] < min(ys)+3)
                 lean_ = 2*direct[(w, 0)][0].hx if P.get('nib_angle') else 0.0   # plume plate : l'axe penche de ce que le
+                lean_ += (max(ys)-min(ys))*math.tan(math.radians(incl))         # pente de dessin du style (« inclinaison »)
                 if abs(xt-xb-lean_)/(max(xs)-min(xs)) > 0.06:                    # bec impose (haut à droite), pas plus
                     alerts.append(('ÉQUILIBRE', n, f'{w}', f'sommet à {xt-xb:+.0f} u du point bas'+(f' (le bec en impose {lean_:+.0f})' if lean_ else '')))
 
