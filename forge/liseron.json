@@ -1,0 +1,51 @@
+{
+ "family": "Liseron",
+ "recipes": "attachee",
+ "brief": "Base « attachée », temps 1 : une italique normale, monoligne, à la plume ronde (trait constant, bouts ronds), penchée de 12°, aux lettres DÉTACHÉES — validées seules et dans les mots avant qu'on cherche leurs raccords (temps 2). Arches et panses nées haut dans le fût (la branche de l'italique), a et g à un étage, f à jambage, u et y en arche retournée ; une seule sortie, un court crochet sur la ligne au pied des fûts qui finissent la lettre ; jambages en crochet miroir ; courbes ouvertes finies à 45° ; diagonales droites. Capitales romaines à la même plume. Titrage : mariage, pâtisserie, cosmétique, enseigne, signature. Axe : graisse.",
+ "usage": "titrage",
+ "mots": [
+  "bonjour",
+  "pâtisserie",
+  "mariage",
+  "Élise & Noé",
+  "ouvert"
+ ],
+ "xh": 450,
+ "cap": 680,
+ "asc": 760,
+ "dsc": -250,
+ "ov": 0.02,
+ "cap_ratio": 1.0,
+ "squareness": 0.56,
+ "squareness_uc": 0.56,
+ "w_ref": 48,
+ "weights": {
+  "300": 36,
+  "400": 48,
+  "500": 60,
+  "600": 72,
+  "700": 84
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "inclinaison": 12,
+ "spacing": 1.0,
+ "dot": 1.25,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.5,
+ "sb_stem": [
+  56,
+  36
+ ],
+ "sb_stem_uc": [
+  100,
+  84
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "sb_flanc": 0.0
+}

@@ -87,6 +87,17 @@ FORME.update({n: ({2}, zero_) for n in 'f_i f_f_i'.split()})
 OUVERTURES = {'a': 'gm', 'e': 'dm', 's': 'gdm', 'c': 'd', 'g': 'm', 'S': 'gdm', 'C': 'd', 'G': 'dm', 'two': 'g', 'three': 'gm',
               'five': 'gdm', 'six': 'dm', 'nine': 'gm'}
 
+
+def dans_la_pente(P, polys):
+    """Une pente de DESSIN (« inclinaison » : une italique, une écriture penchée) : les ouvertures se mesurent dans
+    l'espace droit du dessin, la colonne suit la pente de la lettre. Penchée, une colonne verticale à 12 % ou 88 % de
+    la largeur ne traverse plus le haut ET le bas de la lettre (ils ne sont plus l'un au-dessus de l'autre) : elle ne
+    voit pas l'ouverture du c, du s, du 2, ou tombe dans l'angle rentrant sous la barre du G. Sans pente de dessin,
+    rien ne change."""
+    t = math.tan(math.radians(P.get('inclinaison', 0.0)))
+    return polys if not t else [[(p[0]-p[1]*t, p[1]) for p in q] for q in polys]
+
+
 # JEU : les caractères que toute police de la forge doit avoir (ceux des six bases).
 JEU = ('!"#%&\'()+,-./0123456789:;=?@ABCDEFGHIJKLMNOPQRSTUVWXYZ`abcdefghijklmnopqrstuvwxyz¨«°´·¸»ÀÁÂÄÇÈÉÊËÌÍÎÏÓÔÖ×ÙÚÛÜ'
        'àáâäçèéêëìíîïóôöùúûüÿıŒœŸˆ–—‘’“”€−')
@@ -305,7 +316,7 @@ def run(P, verbose=True):
                         alerts.append(('CONTRE-FORME', n, f'{w}/{-s:g}', f'trou épais de {th:.0f} u seulement pour un trait de {ww:.0f} u'))
             if s == 0 and n in OUV:                           # ouvertures sur les côtés (s, e, a, 3, 5...) : pas de fente non plus
                 import analyse as A
-                polys = [flat(c_, 10) for c_ in at(w, s, n)]
+                polys = dans_la_pente(P, [flat(c_, 10) for c_ in at(w, s, n)])
                 xs_ = [p[0] for q in polys for p in q]; x0_, x1_ = min(xs_), max(xs_)
                 for side in OUV[n]:                           # 'g' / 'd' : près du bord ; 'm' : au milieu (fente entre deux
                     col = A.runs(polys, x0_+{'g': 0.12, 'd': 0.88, 'm': 0.5}[side]*(x1_-x0_), 0)   # horizontales : 6, 9, a, e, g)
@@ -667,7 +678,7 @@ def cede(P, w):
                 hx = [p[0] for p in h]; hy = [p[1] for p in h]; th = abs(area(h))/max(max(hx)-min(hx), max(hy)-min(hy))
                 if th < hole_min*ww: return f'CONTRE-FORME {n} : trou épais de {th:.0f} u seulement pour un trait de {ww:.0f} u'
         if n in OUV:
-            polys = [flat(c_, 10) for c_ in cs]; xs_ = [p[0] for q in polys for p in q]; x0_, x1_ = min(xs_), max(xs_)
+            polys = dans_la_pente(P, [flat(c_, 10) for c_ in cs]); xs_ = [p[0] for q in polys for p in q]; x0_, x1_ = min(xs_), max(xs_)
             for side in OUV[n]:
                 col = A.runs(polys, x0_+{'g': 0.12, 'd': 0.88, 'm': 0.5}[side]*(x1_-x0_), 0)
                 gaps = [b_[0]-a_[1] for a_, b_ in zip(col, col[1:])]

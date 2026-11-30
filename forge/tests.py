@@ -132,97 +132,94 @@ def test_fonctions_a_la_demande():
         del R.FONCTIONS
 
 
-# ------------------------------------------------------------------ ÉCRITURE ATTACHÉE (base « attachee », Sarment)
-ATTACHEE = 'sarment.json'
+# ------------------------------------------------------------------ ÉCRITURE ATTACHÉE (base « attachee », Liseron) — temps 1
+# La base se fait en deux temps : une italique aux lettres DÉTACHÉES, validée telle quelle ; puis leurs raccords.
+ATTACHEE = 'liseron.json'
 
 
-def test_attachee_liaisons_sur_une_droite():
-    """Chaque minuscule entre et sort sur LA droite de liaison (basse) ou sur le pont (haut), par un trait droit assez
-    long pour cacher le bout rond de la voisine (Lj ≥ 2e + ½ trait) ; la chasse dessinée tombe sur la jonction."""
-    import attachee as Att
-    from pen import dist
+def test_attachee_temps1_lettres_detachees():
+    """Temps 1 : aucune variante contextuelle de lettre (la seule règle calt est le trait d'union bas de casse, commune
+    à toutes les bases), aucune ligature, aucune chasse dessinée, rien de déclaré lié."""
+    P = charger(os.path.join(ICI, ATTACHEE)); R = B.recipes(P)
+    assert not hasattr(R, 'LIEES') and not getattr(R, 'DEBUT_DE_MOT', None), "temps 1 : LIEES ou DEBUT_DE_MOT déclaré avant la validation des lettres"
+    assert [s for s, _, _ in B.apres(P)] == ['hyphen'], f"temps 1 : des variantes contextuelles de lettres : {[d for _, _, d in B.apres(P)]}"
+    assert not B.substitutions(P)[0], "temps 1 : une ligature"
+    _, C, gl = master(ATTACHEE, 'defaut')
+    dessinees = [n for n, g in gl.items() if g.width is not None and n != 'space']
+    assert not dessinees, f"temps 1 : chasses dessinées (l'espacement est celui du moteur) : {dessinees}"
+
+
+def test_attachee_une_seule_sortie():
+    """Règle 42 : la sortie (le crochet au pied du fût qui finit la lettre) est LA MÊME dans a d h i l m n t u ı, à
+    chaque graisse ; les autres lettres n'en ont pas (bout rond, jambage, courbe ouverte, diagonale)."""
     for quoi in ('maigre', 'gras'):
         P, C, gl = master(ATTACHEE, quoi)
-        assert C.Lj >= 2*C.e+C.w/2, f"{quoi} : la partie droite d'une liaison ({C.Lj:.0f} u) ne cache plus le bout rond de la voisine"
-        fins = {'bas': lambda W: (C.tf((W-C.e*C.u[0], C.yj-C.e*C.u[1])), C.tf((W+C.e*C.u[0], C.yj+C.e*C.u[1]))),
-                'haut': lambda W: (C.tf((W-C.ah-C.e, C.top)), C.tf((W-C.ah+C.e, C.top)))}
-        debuts = {'bas': (C.tf((-C.e*C.u[0], C.yj-C.e*C.u[1])), C.tf((C.e*C.u[0], C.yj+C.e*C.u[1]))),
-                  'haut': (C.tf((-C.ah-C.e, C.top)), C.tf((-C.ah+C.e, C.top)))}
-        droits = lambda g: [s for s in g.skel if s[0] == 'L' and dist(s[1], s[2]) >= C.Lj+C.e-0.01]
-        for n, g in gl.items():
-            ent, sor = Att.forme(n)
-            if sor is None: continue
-            a, b = fins[sor](g.width)
-            assert any(dist(s[2], b) < 0.01 and abs((s[2][0]-s[1][0])*(b[1]-a[1])-(s[2][1]-s[1][1])*(b[0]-a[0])) < 1e-3*dist(s[1], s[2])*dist(a, b)
-                       for s in droits(g)), f"{n} ({quoi}) : la sortie ne finit pas sur la droite de liaison {sor}e, à sa chasse"
-            if ent is None: continue
-            a, b = debuts[ent]
-            assert any(dist(s[1], a) < 0.01 for s in droits(g)), f"{n} ({quoi}) : l'entrée ne part pas de la droite de liaison {ent}e"
+        ref = None
+        for n in 'a d h i l m n t u dotlessi'.split():
+            cr = gl[n].crochets
+            assert len(cr) == 1, f"{n} ({quoi}) : {len(cr)} sortie(s) au lieu d'une"
+            o = cr[0][0][1]
+            forme = [(p[0]-o[0], p[1]-o[1]) for s in cr[0] for p in s[1:]]
+            ref = ref or forme
+            assert max(abs(a-b) for p, q in zip(forme, ref) for a, b in zip(p, q)) < 1e-6, f"{n} ({quoi}) : sa sortie n'est pas celle du a"
+        for n in 'b c e f g j k o p q r s v w x y z'.split():
+            assert not gl[n].crochets, f"{n} ({quoi}) : une sortie là où la charte n'en met pas"
 
 
-def test_attachee_liees_et_substitutions():
-    """LIEES : une sortie basse se lie à une entrée basse, une sortie haute (b o v w r) à une forme « .haute » ; rien
-    d'autre. Les règles calt : la forme « .haute » après un pont, la forme « .debut » quand aucune lettre ne précède."""
-    import attachee as Att
-    oui = [('n', 'n'), ('a', 'eacute'), ('o', 'n.haute'), ('ocircumflex', 'u.haute'), ('r.haute', 'e.haute'), ('o.debut', 'a.haute')]
-    non = [('o', 'n'), ('n', 'n.haute'), ('n', 'A'), ('A', 'n'), ('n', 'period'), ('n', 'a.debut')]
-    for a, b in oui: assert Att.LIEES(a, b), f"LIEES({a}, {b}) devrait être vrai"
-    for a, b in non: assert not Att.LIEES(a, b), f"LIEES({a}, {b}) devrait être faux"
-    fea = B.features_fea(charger(os.path.join(ICI, ATTACHEE)), None)
-    for r in ("n' by n.haute;", "eacute' by eacute.haute;", "ignore sub @mot a';", "sub a' by a.debut;", "hyphen' by hyphen.bdc;"):
-        assert r in fea, f"la règle « {r} » n'est plus écrite dans calt"
-    assert fea.index("n' by n.haute;") < fea.index("ignore sub @mot a';"), "les formes de début de mot doivent passer après APRES"
+def test_attachee_formes_italiques():
+    """Une italique sans boucles : a et g à un étage (une contre-forme), aucune forme déclarée « voulue » hors norme."""
+    import check as K
+    P, C, gl = master(ATTACHEE, 'defaut')
+    assert not P.get('formes_voulues'), "l'italique n'a pas de forme hors norme à déclarer"
+    for n, trous in (('a', 1), ('g', 1), ('e', 1), ('b', 1), ('d', 1), ('n', 0), ('f', 0), ('k', 0), ('y', 0)):
+        outs, holes = K.union(B.contours_of(gl[n], {}))
+        assert (len(outs), len(holes)) == (1, trous), f"{n} : {len(outs)} morceau(x), {len(holes)} contre-forme(s) au lieu de 1 et {trous}"
 
 
-def test_attachee_pas_de_crenage_entre_lettres_liees():
-    """Deux lettres qui se lient ne se crénent pas (la liaison bougerait) ; une capitale suivie d'une minuscule, oui."""
-    import attachee as Att
-    P = charger(os.path.join(ICI, ATTACHEE))
-    ms, fins, kerns, topo, bad, raw = B.family(P)
-    for wg, k in kerns.items():
-        liees = [p for p in k if Att.LIEES(*p)]
-        assert not liees, f"graisse {wg} : paires liées crénées : {liees[:5]}"
-    assert any(Att.forme(b)[0] is not None for (a, b) in kerns[min(kerns)] if a in ('T', 'V', 'W', 'Y')), "plus aucun crénage capitale + minuscule"
+def test_attachee_mesures_dans_la_pente():
+    """Une pente de DESSIN (« inclinaison ») se mesure le long de la pente : l'ouverture du c, du s, du C, du 2 est vue
+    (penchée, une colonne verticale près du bord ne traverse plus le haut ET le bas de la lettre), et un fût reçoit
+    l'approche voulue (mesuré penché, son pied avance et sa tête recule : il paraît porter du blanc, que la profondeur
+    limite ne compte qu'en partie — l'approche obtenue n'est plus celle qu'on règle). Sans pente de dessin, rien ne
+    change."""
+    import check as K, analyse as A
+    tri = [[(0.0, 0.0), (10.0, 100.0), (20.0, 0.0)]]
+    for st in BASES:
+        P = charger(os.path.join(ICI, st))
+        assert 'inclinaison' not in P and K.dans_la_pente(P, tri) is tri, f"{st} : les ouvertures ne se mesurent plus à la verticale"
+    P, C, gl = master(ATTACHEE, 'defaut')
+    for n, cote in (('c', 0.88), ('s', 0.12), ('s', 0.88), ('C', 0.88), ('two', 0.12)):
+        polys = [flat(c, 10) for c in B.contours_of(gl[n], {})]
+        vu = []
+        for pp in (polys, K.dans_la_pente(P, polys)):
+            xs = [p[0] for q in pp for p in q]
+            vu.append(len(A.runs(pp, min(xs)+cote*(max(xs)-min(xs)), 0)) >= 2)
+        assert vu == [False, True], f"{n} : l'ouverture devrait être invisible penchée ({vu[0]}) et vue le long de la pente ({vu[1]})"
+    T = C.sb['lc_S']; dx = B.spacing(P, C, gl, {})[0]['p']['dx']                     # le fût du p, à mi-hauteur (pivot)
+    assert abs(dx-T) < 0.12*T, f"p : approche du fût {dx:.0f} u pour {T:.0f} u voulus"
+    P2 = dict(P); del P2['inclinaison']
+    assert abs(B.spacing(P2, C, gl, {})[0]['p']['dx']-T) > 0.2*T, "mesuré penché, le fût du p reçoit l'approche voulue : le test ne voit plus rien"
 
 
-def test_attachee_arches_du_m_egales():
-    """m (dont check.py ne lit pas les blancs dans une écriture attachée) : ses deux arches ont la même largeur."""
-    import analyse as A_
-    for quoi in ('maigre', 'gras'):
-        P, C, gl = master(ATTACHEE, quoi)
-        polys = [flat(c, 10) for c in B.contours_of(gl['m'], {})]
-        rr = A_.runs(polys, 0.30*P['xh'], 1)[1:]                          # sans l'entrée, à gauche du premier fût
-        g0, g1 = rr[1][0]-rr[0][1], rr[2][0]-rr[1][1]
-        assert min(g0, g1) > 0.85*max(g0, g1), f"m ({quoi}) : arches de {g0:.0f} et {g1:.0f} u"
+def test_attachee_temps1_aucune_liaison_dans_la_police():
+    """liaisons.py (appelé par joints.py) reconnaît une écriture attachée à deux n qui se touchent : l'italique du temps 1
+    n'en est pas une (ses lettres restent séparées), et rien n'est substitué dans un mot."""
+    import joints, liaisons as L
+    ttf = os.path.join(ICI, 'polices/alpha-test/Liseron[wght].ttf')
+    if not os.path.exists(ttf): return
+    N = joints.Police(ttf)
+    assert not L.attachee(N), "Liseron (temps 1) : deux n se touchent — les lettres ne sont plus détachées"
+    assert N.forme('bonjour', 400)[0] == list('bonjour'), "temps 1 : une substitution dans « bonjour »"
 
 
 def test_attachee_controles_adaptes_sans_affaiblir():
-    """Les contrôles adaptés à l'écriture attachée (ÉQUILIBRE avec la pente de dessin, o, m et w sautés) ne changent rien
-    pour une base qui ne déclare ni LIEES ni « inclinaison »."""
-    import check as K
+    """Les contrôles adaptés à l'écriture penchée (ÉQUILIBRE et le M avec la pente de dessin) ou liée (o, m, w et les
+    lettres qui se touchent, quand une base déclare LIEES) ne changent rien pour une base qui ne déclare ni LIEES ni
+    « inclinaison »."""
     for st in BASES:
         P = charger(os.path.join(ICI, st))
-        assert not hasattr(B.recipes(P), 'LIEES') and 'inclinaison' not in P, f"{st} : la base se déclarerait attachée"
-    P = charger(os.path.join(ICI, ATTACHEE)); R = B.recipes(P)
-    assert hasattr(R, 'LIEES') and P.get('inclinaison'), "sarment.json : la base attachée ne déclare plus LIEES ou sa pente"
-
-
-def test_attachee_liaisons_police_construite():
-    """liaisons.py (appelé par joints.py) : sur la police construite, deux n se lient sans trou ni marche ; une
-    minuscule suivie d'une capitale ne se lie pas (TROU) ; une seconde lettre décalée de 6 u fait une MARCHE ou un TROU."""
-    import joints, liaisons as L
-    ttf = os.path.join(ICI, 'polices/alpha-test/Sarment[wght].ttf')
-    if not os.path.exists(ttf): return
-    N = joints.Police(ttf)
-    J = L.jonctions(N, N.graisses[0])
-    assert L.mesurer(N, 'nn', N.graisses[0], J)[0] == 'ok', "« nn » ne se lie plus proprement"
-    assert L.mesurer(N, 'nA', N.graisses[0], J)[0] == 'trou', "une minuscule et une capitale ne devraient pas se lier"
-    forme = N.forme
-    N.forme = lambda t, w, f=None: (lambda r: (r[0], r[1], [r[2][0]+6]+r[2][1:]))(forme(t, w, f))
-    try: assert L.mesurer(N, 'nn', N.graisses[0], J)[0] in ('marche', 'trou'), "un décalage de 6 u à la jonction n'est plus vu"
-    finally: N.forme = forme
-    assert N.forme('bonjour', 400)[0] == ['b', 'o.haute', 'n.haute', 'j', 'o', 'u.haute', 'r'], "calt : « bonjour » mal mis en forme"
-    assert N.forme('a', 400)[0] == ['a.debut'] and N.forme('na', 400)[0] == ['n', 'a'], "calt : la forme de début de mot n'est plus posée"
+        assert not hasattr(B.recipes(P), 'LIEES') and 'inclinaison' not in P, f"{st} : la base se déclarerait penchée ou attachée"
+    assert charger(os.path.join(ICI, ATTACHEE)).get('inclinaison'), "liseron.json : la pente de dessin manque"
 
 
 def test_attachee_signes_et_trait_d_union():

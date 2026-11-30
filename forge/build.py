@@ -116,8 +116,19 @@ def mv(cs, dx):
 CHIFFRES = ('zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine')
 
 
+def redresse(cs, t, pivot):
+    """Les contours d'une lettre penchée par sa pente de DESSIN, ramenés à l'espace droit (x - (y - pivot) × tan)."""
+    f = lambda p: (p[0]-(p[1]-pivot)*t, p[1])
+    return [(f(s), [tuple([x[0]]+[f(q) for q in x[1:]]) for x in g]) for s, g in cs]
+
+
 def spacing(P, C, gl, topo):
-    """Blancs latéraux, mesurés sur le master DROIT de cette graisse (les penchés reprennent les mêmes)."""
+    """Blancs latéraux, mesurés sur le master DROIT de cette graisse (les penchés reprennent les mêmes). Une écriture
+    PENCHÉE PAR DESSIN (« inclinaison » : une italique) se mesure le long de sa pente, dans l'espace droit du dessin,
+    comme une italique s'espace : sinon un fût penché paraît porter du blanc (son pied avance, sa tête recule), que la
+    profondeur limite ne compte qu'en partie — l'approche obtenue n'est plus celle qu'on règle, et en gras le plancher
+    d'un flanc prend le relais : le blanc entre deux fûts grandit avec la graisse (APPROCHE)."""
+    incl = math.tan(math.radians(P.get('inclinaison', 0.0)))
     f = P.get('spacing', 1.0)
     ox0, _, ox1, _ = bbox(contours_of(gl['o'], topo))
     o_sb = ((ox1-ox0-2*C.w)*0.10+C.w*0.22)*f; n_sb = o_sb*1.5
@@ -141,6 +152,7 @@ def spacing(P, C, gl, topo):
         if g.width is not None:                       # chasse dessinée par la recette (espace ; écriture attachée)
             sp[n] = dict(dx=0.0, width=round(g.width), ax=g.ax); continue
         cs = contours_of(g, topo)
+        if incl: cs = redresse(cs, incl, C.pivot)
         key = 'uc' if g.case in ('uc', 'fig') else 'lc'
         Su, Ru = U[key+'_S'], U[key+'_R']
         if g.case == 'fig': Su, Ru = Su*0.85, Ru*0.85

@@ -3,19 +3,19 @@
     python3 liaisons.py police.ttf                  toutes les paires de minuscules, aux graisses mini, défaut et maxi
     python3 liaisons.py police.ttf planche.png      et une planche : les liaisons en défaut, sinon un échantillon, en grand
 
-    python3 liaisons.py "polices/alpha-test/Sarment[wght].ttf" out_sarment/liaisons.png
+    python3 liaisons.py "out_<nom>/<Police>[wght].ttf" out_<nom>/liaisons.png
 
 joints.py l'appelle tout seul : une police dont les minuscules se touchent par dessin (« nn ») est une écriture
 attachée, et ses liaisons sont vérifiées avec le reste.
 
-Chaque paire est mise en forme par HarfBuzz, comme dans un navigateur (calt compris : après b o v w r, la lettre prend sa
-forme à pont). À la frontière des deux lettres (l'avance de la première), on lit l'encre colonne par colonne sur ±F
-unités, contours des deux lettres réunis :
+Chaque paire est mise en forme par HarfBuzz, comme dans un navigateur (calt compris : les formes d'entrée et de sortie
+que la police pose selon la voisine). À la frontière des deux lettres (l'avance de la première), on lit l'encre
+colonne par colonne sur ±F unités, contours des deux lettres réunis :
   TROU     à la frontière, l'encre de la première lettre et celle de la seconde ne se rejoignent pas ;
   BOSSE    la hauteur d'encre de la liaison varie de plus de TOL unités dans la fenêtre : un bout rond qui dépasse,
            deux traits décalés, un coude. Coupé à la verticale, un trait droit garde la même hauteur de coupe.
-Les paires sans calt (logiciel qui ignore la feature) ne sont pas vérifiées : après b o v w r, la liaison y est coupée,
-c'est voulu (la lettre d'avant finit proprement, la suivante garde son entrée basse).
+Les paires sans calt (logiciel qui ignore la feature) ne sont pas vérifiées : une liaison posée par calt y est coupée,
+c'est voulu (chaque lettre finit proprement, la suivante garde sa forme par défaut).
 La dernière ligne dit TOUT EST CONFORME, ou le nombre d'écarts ; le code de sortie suit.
 """
 import os, sys
