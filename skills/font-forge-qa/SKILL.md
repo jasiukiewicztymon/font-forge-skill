@@ -86,6 +86,10 @@ entier, puis quelques lettres en grand aux graisses extrêmes :
   courbes, têtes et pieds des fûts, angles intérieurs, diagonales, rondes, becs, point et accents) sur une ligne avec
   toutes ses lettres. Une lettre traitée autrement que sa ligne est un défaut, sauf écart écrit dans la fiche DA
   (règle 42).
+- **La hauteur des signes.** `python3 hauteurs.py out_<nom>/<Police>.ttf --png=out_<nom>/hauteurs.png` : chaque signe
+  par rapport aux repères, dans ses contextes (a-b A-B 1-2, 2+2=4, 10:30, (ABC), « mot »). Ce qui n'a qu'une pratique
+  et n'est pas tenu est un défaut (skill font-forge-signs, § 3) ; ce qui en a plusieurs doit avoir été choisi avec
+  la personne et écrit dans la charte (§ 4).
 - **Les signatures.** Visibles ? Appliquées partout où elles devraient, en haut comme en bas ? Les capitales et les
   chiffres portent-ils aussi la main de la police, ou sont-ils restés ceux de la base ?
 - **Les fins de traits.** Aucune pointe, aucun cheveu, aucune ondulation, la même fin partout.
@@ -149,6 +153,10 @@ Retours déjà reçus, et où était la cause (règles du skill font-forge-drawi
 - « le + dans le symbol plus ou moins devrait rester carré » (Calque) → la branche verticale du + de ± avait été
   écrasée pour faire tenir le signe : un signe composé reprend ses signes tels quels (règle 42 ter), on réduit
   l'ensemble ; compare ± à + et ≤ ≥ à < > avec `peek.py … --mesure` ;
+- « le - devrait être aligné sur le répère du milieu », « les point du haut de ; et : devrait être placé juste au
+  dessus de ce repère » (Calque) → la hauteur des signes n'avait pas été demandée : elle a plusieurs pratiques
+  admises (skill font-forge-signs). Montre les options dans leurs contextes (`hauteurs.py --viser`), demande, à
+  chaque police ; une place hors des pratiques observées se dit une fois, puis se fait ;
 - « retravaille la virgule pour une courbe plus arrondu » (Calque) → une virgule droite qui ne tournait qu'au bout,
   un petit j : une seule courbe régulière de l'empreinte au bout (règle 9 bis), reprise par ; ’ ‘ “ ” ;
 - une loi coudée (`min`, `max`) pour borner un réglage lève FIDÉLITÉ : écrire une droite qui passe par les deux

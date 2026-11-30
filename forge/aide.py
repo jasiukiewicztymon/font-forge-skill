@@ -341,6 +341,9 @@ Commandes :
   python3 check.py <style.json> --limite   la graisse maximale que le dessin supporte (quelques secondes)
   python3 coherence.py <style.json> out_<nom>/coherence.png [graisses]   la charte : chaque décision (fins des courbes,
                                            fûts, angles intérieurs, diagonales, becs, point…) sur toutes ses lettres (règle 42)
+  python3 hauteurs.py <police.ttf> [--wght=400] [--png=out_<nom>/hauteurs.png] [--viser="+−=<>@x/2"]
+                                           la hauteur des signes (+ − = : ; - « » ( ) → …) par rapport aux repères, en
+                                           contexte ; --viser montre une option sur une copie (skill font-forge-signs)
   python3 peek.py <style.json> out_<nom>/a.png "n a e" [traits] [échelle] [--raw] [--mesure]
                                            aperçu direct de lettres, sans construire (noms de glyphes ou caractères : "Il1 0O")
   python3 rythme.py <style.json> <wght>    les côtés de lettres et les paires les plus lâches / serrées

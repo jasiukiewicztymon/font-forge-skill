@@ -24,7 +24,10 @@ FICHE DA — <projet> — <nom de la police>
 8 bis. Charte       : une décision par point, tenue sur TOUS les caractères qu'il touche (règle 42) :
                      fins des courbes ouvertes <…> ; têtes et pieds des fûts <…> ; angles intérieurs <vifs | adoucis> ;
                      diagonales et pointes <…> ; rondes <axe, ovale> ; becs et crochets <…> ; point et accents <…> ;
-                     signes et ponctuation <la même coupe : + − = « » , ’ et le point (règle 42 bis)>
+                     signes et ponctuation <la même coupe : + − = « » , ’ et le point (règle 42 bis)> ;
+                     hauteurs des signes <pour chaque famille à plusieurs pratiques : l'option, et qui l'a choisie
+                     (skill font-forge-signs) : axe de + − = < > ; tirets ; deux-points des heures ; point médian ;
+                     parenthèses ; flèches>
                      écarts : <la lettre, et pourquoi> (aucun par défaut ; une idée « si tu veux » se montre, ne s'impose pas)
 9. Réglages        : largeur <…> ; hauteur d'x <…> ; contraste <…> ; graisses <…> ; pente <oui / non>
 10. Formes choisies : sur la planche des variantes : a <…> ; g <…> ; y <…> ; l, I, 1, 0 <…> ; t, R, 4, 7 <…> ;
@@ -55,7 +58,9 @@ FICHE DA — festival de rock années 80 — Fulgure
                      3) points et ponctuation en losange — i j . : ; ! ? et le tréma
 8 bis. Charte       : fins des courbes en pan droit ; têtes et pieds des fûts coupés à plat ; angles intérieurs vifs,
                      tous ; diagonales à pointe taillée, même angle ; rondes en ogive, axe droit ; crochets en pan
-                     droit (f j t y J) ; points et accents en losange. Écart : aucun.
+                     droit (f j t y J) ; points et accents en losange ; hauteurs des signes : + − = < > sur l'axe
+                     des chiffres (prix et étiquettes) ; trait d'union, tirets et « » au milieu des minuscules ; pas de
+                     deux-points relevé (aucune heure à afficher). Écart : aucun.
 9. Réglages        : largeur un peu étroite ; hauteur d'x haute (lisibilité en petit) ; contraste du bec gardé ;
                      la plus grasse plafonnée à ce que le dessin supporte (`check.py --limite`) ; pas de pente.
 10. Formes choisies : a deux étages ; g simple ; points en losange.

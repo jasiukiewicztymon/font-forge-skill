@@ -9,7 +9,7 @@ Ce dépôt contient deux choses :
 | Dossier | Contenu |
 |---|---|
 | `forge/` | la boîte à outils Python : le moteur, six bases complètes qui passent tous les contrôles, les contrôles automatiques, les guides (`forge/guides/`), les six polices d'essai (`forge/polices/alpha-test/`) |
-| `skills/` | quatre skills pour Claude : `generate-font` (cadrer la direction artistique avec la personne : questions, fiche DA, directions montrées), `font-forge` (la démarche de construction), `font-forge-drawing-rules` (règles de dessin), `font-forge-qa` (contrôle et corrections) |
+| `skills/` | cinq skills pour Claude : `generate-font` (cadrer la direction artistique avec la personne : questions, fiche DA, directions montrées), `font-forge` (la démarche de construction), `font-forge-drawing-rules` (règles de dessin), `font-forge-signs` (la hauteur des signes et de la ponctuation : les pratiques admises, et la question à poser quand il y en a plusieurs), `font-forge-qa` (contrôle et corrections) |
 
 ## Démarrer
 
@@ -23,7 +23,7 @@ python3 nouveau.py pinceau "Ma Police"   # démarrer une police
 python3 faire.py ma-police.json          # style + contrôles + identité + construction + épreuves + page d'essai
 ```
 
-Avec Claude : enregistre les quatre skills (dans l'app, ou en copiant `skills/*` dans `.claude/skills/` pour Claude
+Avec Claude : enregistre les cinq skills (dans l'app, ou en copiant `skills/*` dans `.claude/skills/` pour Claude
 Code), puis demande simplement « crée une police pour… ». Le skill `generate-font` trouve d'abord avec toi la
 direction artistique : à partir d'une description détaillée, d'une fiche à compléter, ou d'un brainstorming guidé
 quand tu ne sais pas encore ce que tu veux ; il pose des questions quand le projet admet plusieurs DA et montre les

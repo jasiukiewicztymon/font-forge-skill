@@ -211,6 +211,10 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
 42 ter. **Un signe composé reprend ses signes tels quels.** Le + de ± est le même + que le signe plus : carré, bras
     égaux ; ≤ ≥ reprennent < > ; ÷ reprend le − et deux points. Pour faire tenir le signe, on réduit l'ensemble ou on le
     laisse monter, jamais une branche seule (Calque : « le + dans le symbol plus ou moins devrait rester carré »).
+42 quater. **La hauteur d'un signe se choisit avec la personne quand plusieurs pratiques existent.** L'axe de
+    + − = < >, les tirets, le deux-points des heures, le point médian, les parenthèses, les flèches : chaque famille
+    a des places admises différentes selon l'usage. Montre les options dans leurs contextes, demande, à chaque police
+    (skill font-forge-signs ; mesure : `python3 hauteurs.py out_<nom>/<Police>.ttf --png=…`).
 
 ## Ce que chaque outil impose
 

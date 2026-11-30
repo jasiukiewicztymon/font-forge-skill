@@ -70,7 +70,8 @@ tête de la personne : il faut la laisser le dire, puis le préciser avec elle.
    petit » et « remarquable sur l'affiche » ; « moderne mais pas trop simple » ; logo ET texte courant).
 3. Pose un tour de questions sur les ambiguïtés et sur ce qui manque ET change le dessin : ouvertes pour ce que la
    personne n'a pas encore dit (sa sensation, ses références, le geste), précises pour le reste (§ 2, § 5 tour 2).
-   Le reste, tu le déduis et tu le dis.
+   Le reste, tu le déduis et tu le dis. La **hauteur des signes** fait partie de ce qui manque presque toujours :
+   pose sa question (skill font-forge-signs), sauf si le cahier des charges tranche.
 4. Montre la fiche résumée (9 lignes) et demande : « je pars là-dessus ? ». Ne dessine qu'après le oui.
 
 ## 4. Entrée B — la fiche à compléter
@@ -128,6 +129,12 @@ Si la personne ne sait pas répondre à une question, propose deux ou trois imag
    - les formes à variantes, sur la planche des lettres (`nuancier.py variantes`) : a, g, y ; l, I, 1, 0 (obligatoire
      pour du texte) ; t, R, 4, 7. Une forme voulue hors planche (un 1 sans drapeau, un V qui descend sous la ligne)
      devient une SIGNATURE à dessiner.
+   - la **hauteur des signes**, dès que la police a de la ponctuation, des signes mathématiques ou des flèches :
+     pour chaque famille où plusieurs pratiques sont admises (l'axe de + − = < >, les tirets, le deux-points des
+     heures, le point médian, les parenthèses, les flèches…), les options dans leurs contextes, une image par option
+     (`hauteurs.py --viser`), et ta recommandation tirée de l'usage. À chaque police, même si une police précédente
+     a déjà eu sa réponse : c'est la demande de la personne. Le skill **font-forge-signs** donne les familles, les
+     options et les questions.
    Le `lexique.md` donne des questions précises pour chaque décision.
 4. **Les faits**, en choix fermés : caractères, chiffres alignés, graisses, pente, langues, mots exacts du projet.
 5. **Le nom** : propose 3 noms à toi (jamais celui du client, d'une marque, d'une police existante ni d'une police
@@ -232,7 +239,9 @@ brief dit et ce que tu en déduis (cite ses mots), puis aux questions précises 
 - La fiche n'est **précise** que si elle nomme : la base, 3 à 5 signatures avec les lettres qu'elles touchent, deux ou
   trois réglages chiffrés (largeur, hauteur d'x, contraste, graisses), une chose à éviter. Une signature sans liste de
   lettres n'est pas encore une décision.
-- La charte (rubrique 8 bis) est écrite : une décision par point, sans exception non justifiée.
+- La charte (rubrique 8 bis) est écrite : une décision par point, sans exception non justifiée, avec la ligne
+  « hauteurs des signes » : pour chaque famille à plusieurs pratiques (skill font-forge-signs), l'option prise et sa
+  raison tirée de l'usage.
 - Aller loin (§ 8) et plusieurs polices (§ 9) s'appliquent : la comparaison des fiches est écrite.
 - Les fiches vont en tête du compte rendu (« Lecture du brief »).
 
@@ -251,6 +260,7 @@ Fiche validée : suis le skill **font-forge** (ou `skills/font-forge/SKILL.md`),
 | chiffres alignés (prix, horaires, tableaux) | `"tabular_figures": true` |
 | graisses, pente | `"weights"`, `"default_wght"` ; la pente existe sur les bases sans et course-titre |
 | charte (8 bis) | se vérifie sur `python3 coherence.py <nom>.json out_<nom>/coherence.png` à chaque épreuve |
+| hauteurs des signes (8 bis) | se règlent dans les recettes (l'axe des signes) ; se vérifient sur `python3 hauteurs.py out_<nom>/<Police>.ttf --png=out_<nom>/hauteurs.png` |
 
 À la première épreuve, montre-la et reviens à la fiche si la personne réagit : « trop sage » → quelle signature
 pousser ; « pas assez lisible » → usage, hauteur d'x, ouvertures ; « ce n'est pas l'époque » → § 7.

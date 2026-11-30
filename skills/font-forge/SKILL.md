@@ -1,6 +1,6 @@
 ---
 name: font-forge
-description: Créer ou retoucher une police d'écriture (font, typeface, police de caractères, police variable) par le code, comme un dessinateur de caractères, avec la boîte à outils « forge ». Utilise ce skill dès qu'on demande de créer, dessiner, décliner ou corriger une police ou un alphabet pour un projet, une marque, une app ou un titre, même si la demande dit seulement « fais-moi une typo », « il me faut des lettres pour mon logo », « une police dans l'esprit de X » ou « rends cette police plus grasse ». Il récupère la forge, donne la démarche en 7 étapes et aiguille vers les guides et vers font-forge-drawing-rules et font-forge-qa. Pour une police nouvelle dont la direction artistique n'est pas encore précise (brief en une phrase, plusieurs DA possibles, personne qui hésite), commence par le skill generate-font, qui pose les questions et écrit la fiche DA. Ne sert pas à choisir une police existante pour une interface, ni à générer une image de lettrage.
+description: Créer ou retoucher une police d'écriture (font, typeface, police de caractères, police variable) par le code, comme un dessinateur de caractères, avec la boîte à outils « forge ». Utilise ce skill dès qu'on demande de créer, dessiner, décliner ou corriger une police ou un alphabet pour un projet, une marque, une app ou un titre, même si la demande dit seulement « fais-moi une typo », « il me faut des lettres pour mon logo », « une police dans l'esprit de X » ou « rends cette police plus grasse ». Il récupère la forge, donne la démarche en 7 étapes et aiguille vers les guides et vers font-forge-drawing-rules, font-forge-signs et font-forge-qa. Pour une police nouvelle dont la direction artistique n'est pas encore précise (brief en une phrase, plusieurs DA possibles, personne qui hésite), commence par le skill generate-font, qui pose les questions et écrit la fiche DA. Ne sert pas à choisir une police existante pour une interface, ni à générer une image de lettrage.
 ---
 
 # Font Forge — créer une police d'écriture par le code
@@ -44,7 +44,7 @@ python3 aide.py                        # les guides et les commandes
 | 3 | Décider les signatures | 3 à 5 règles de dessin qui font que la police n'est PAS la base, et la CHARTE (une décision par point — fins des courbes, fûts, angles intérieurs, diagonales, rondes, becs, point et accents — tenue sur toutes les lettres : règle 42) ; les écrire dans `"brief"`, choisir `"usage"` (`"texte"` ou `"titrage"`) et remplir `"mots"` (le nom du projet tel qu'il s'écrira, un titre type) | le style rempli |
 | 4 | Régler le style | `python3 aide.py reglages <nom>.json` puis modifier le `.json` | proportions, graisses, caractère |
 | 5 | Dessiner les signatures | `python3 aide.py recette <nom>.json <glyphe>` puis modifier `<nom>_recettes.py` | au moins 12 lettres ou chiffres redessinés |
-| 6 | Contrôler et regarder | `python3 faire.py <nom>.json` jusqu'à LIVRABLE, puis ouvrir `out_<nom>/epreuve.png` et `epreuve-petit.png`, et `python3 coherence.py <nom>.json out_<nom>/coherence.png` (la charte tenue sur toutes les lettres, règle 42) | police + épreuves + page |
+| 6 | Contrôler et regarder | `python3 faire.py <nom>.json` jusqu'à LIVRABLE, puis ouvrir `out_<nom>/epreuve.png` et `epreuve-petit.png`, et `python3 coherence.py <nom>.json out_<nom>/coherence.png` (la charte tenue sur toutes les lettres, règle 42), et `python3 hauteurs.py out_<nom>/<Police>.ttf --png=out_<nom>/hauteurs.png` (la hauteur des signes, skill font-forge-signs) | police + épreuves + page |
 | 7 | Livrer | fichiers + compte rendu honnête | voir § 5 |
 
 Les bases (étape 2) se choisissent par l'OUTIL que le brief appelle :
@@ -101,6 +101,7 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 | après avoir modifié la forge elle-même (moteur, contrôles, recettes de base) | `python3 tests.py` : les tests automatisés des règles |
 | montrer une même ligne dans plusieurs polices CONSTRUITES (ligatures et substitutions appliquées) | `python3 planche_construites.py out.png "texte" polices/alpha-test/*.ttf` |
 | vérifier que la charte tient : chaque décision (fins, fûts, angles intérieurs, point…) sur toutes ses lettres | `python3 coherence.py <nom>.json out_<nom>/coherence.png` |
+| placer les signes sur l'axe vertical (+ − = < > : ; - – — « » ( ) → …), montrer les options et demander | skill **font-forge-signs** ; `python3 hauteurs.py out_<nom>/<Police>.ttf --png=… [--viser=…]` |
 | prouver qu'un changement n'a déplacé aucun point des autres lettres | `python3 empreinte.py --ecrire avant.json <styles…>` avant, `--comparer avant.json <styles…>` après |
 | quoi livrer, le compte rendu | `guides/08-livrer.md` |
 | transformer un retour en règle et en contrôle | `guides/09-retour-regle-controle.md` |
@@ -188,7 +189,8 @@ changer un contrôle, le travail n'est plus « une police » mais « l'outil de 
    au-delà : hors de ses graisses, une recette peut ne plus se tracer). Puis `check.py` du style — lis sa dernière ligne.
 4. **Tous les styles** : `check.py` sur les sept styles et sur les styles d'essai, `python3 tests.py`.
 5. **Règle, contrôle, test** pour chaque retour (guide 09), dans les guides ET dans les skills (font-forge,
-   font-forge-drawing-rules, font-forge-qa ; generate-font si le retour porte sur la direction artistique).
+   font-forge-drawing-rules, font-forge-qa ; font-forge-signs si le retour porte sur la hauteur d'un signe ;
+   generate-font si le retour porte sur la direction artistique).
 6. **Reconstruire et montrer** : les polices dans `polices/<version>/<modèle>/` — la version en cours (jamais un
    dossier de version déjà publiée, ni `alpha-test/`) et le nom du modèle qui les construit (`polices/README.md`) —,
    une planche avant / après (`planche_texte.py` sans construire ; `planche_construites.py` dès qu'une substitution

@@ -28,6 +28,17 @@ cohérence, des fonctions OpenType à la demande (chiffres elzéviriens).
   points hauts de « : ; » sur le repère du milieu).
 - **Règle 9 bis** (la virgule tourne d'une seule courbe régulière) et **règle 42 ter** (un signe composé reprend ses
   signes tels quels : « le + dans le symbol plus ou moins devrait rester carré »).
+- **Un cinquième skill, font-forge-signs : la hauteur des signes et de la ponctuation.** Né de la demande de la
+  personne après les retouches de Calque (« faudrait faire de recherche, créer un skill sur les différentes
+  possibilitées […] et si plusieur possibilitées existent demander à l'utilisateur ses préférences à chaque fois »).
+  Une recherche sourcée (32 sources, mesures sur une quarantaine de polices, `sources.md`) : les repères, ce qui n'a
+  qu'une pratique admise, et pour chaque famille à plusieurs pratiques (axe de + − = < >, tirets, deux-points des
+  heures, point médian, parenthèses, guillemets anglais, astérisque, flèches, ~ ^) les options, ce qui fait choisir et
+  la question à poser. generate-font la pose à chaque police (tour de questions, ligne « hauteurs des signes » de la
+  charte) ; règle 42 quater.
+- **`hauteurs.py`** : où sont les signes par rapport aux repères (base, x/2, x, axe des chiffres, capitale), les
+  formes `case` et `calt`, la planche des contextes qui décident ; `--viser` montre une option sur une copie de la
+  police, avant de toucher la recette. Marche aussi sur les polices de référence (Inter, DejaVu…). Test (8/8).
 - **Le verdict sur Valmont** : « on voit que opus uniquement fourni un resultat satisfaisant pour un usage sérieux ».
   La leçon est dans font-forge § 4 : LIVRABLE dit qu'une police est propre, pas qu'elle est bonne ; pour un usage
   réel, le dessin se confie au modèle le plus capable.
