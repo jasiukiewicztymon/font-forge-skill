@@ -11,8 +11,8 @@ dans `processus/`, étape par étape ; les polices seront dans `<modèle>/`.
 | 01. Tour 1 — écouter : chaque modèle | `processus/01-tour-1/<modèle>/` | fait (questions, réponses, journaux) |
 | 02. Tour 2 — traduire et préciser : chaque modèle | `processus/02-tour-2/<modèle>/` | fait (réponses citées) |
 | 03. Tour 3 — valider : chaque modèle | `processus/03-tour-3/<modèle>/` | fait ; retour de la personne dans `retour/` |
-| 04. Dessin, contrôles, épreuves : chaque modèle | `processus/04-dessin/<modèle>/LOG.md` | en cours (Sonnet et Haiku finis) |
-| 05. Les polices, la comparaison | `<modèle>/`, `comparaison.png` | à venir |
+| 04. Dessin, contrôles, épreuves : chaque modèle | `processus/04-dessin/<modèle>/LOG.md` | fait |
+| 05. Les polices, la comparaison | `<modèle>/`, `comparaison.png` | fait |
 
 Les trois modèles suivent le même déroulé et rendent leurs tours dans la même forme (`processus/GABARIT-TOURS.md`).
 
@@ -81,3 +81,28 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
   long, fins coupées net, V à pointe sous la ligne et contraste inversé). Ce qu'il trouve faible : les déliés
   presque nuls à 14 px (Burin est un titrage) ; le délié qui disparaît sur o c e a reste un réglage, pas un dessin ;
   le v à contraste inversé se lisait z en petit, remis au contraste de base.
+- **Dessin — Opus** (23 min 26 s) : *Intaille*, deux fichiers d'un même dessin — Titre (le style B choisi, contraste
+  maximal) et Texte (délié gravable) —, LIVRABLE tous les deux, 51 lettres redessinées dans chacun : empattements en
+  coin de burin au flanc creusé (étendus aux becs de E F L T Z z 2 5 7), accent en triangle couché et circonflexe en
+  deux triangles, capitales resserrées autour d'un O ovale (0,92 → 0,78), pointes sous la ligne et M inversé. Ce
+  qu'il trouve faible : le Titre ne sert qu'en grand (ses déliés passent sous le pixel sous ~150 px : « Rêvcric »,
+  le M qui tend vers « VAISON » en 700) ; le t droit fragile en petit ; les rondes à goutte (c e g o s, 0 3 6 8 9)
+  restées celles de la base. Il a vérifié par une recherche web rapide qu'aucune police publiée ne s'appelle Intaille.
+- **Les trois polices** (`comparaison.png`) : *Burin* (Haiku) — un titrage, le V au contraste inversé comme signe ;
+  *Arcade* (Sonnet) — deux styles proches l'un de l'autre, la police la plus sage ; *Intaille* (Opus) — la seule où
+  chaque mot de la personne est devenu une forme (le coin du burin, l'accent, le O, le M, le V), et la seule qui dit
+  à partir de quelle taille son style Titre tient.
+
+## Ce que le processus a appris
+
+- **Écouter d'abord.** Les questions ouvertes du tour 1 ont donné à chaque modèle des réponses riches (« le burin sur
+  cristal : un trait qui s'affine jusqu'à disparaître », « une didone, pas une Didot de magazine »), que les cases de
+  l'essai 1 n'auraient jamais fait dire.
+- **Ce qu'on montre doit être juste.** Des options mal dessinées (bords qui se croisent, coins détachés, raccords
+  seulement droits) faussent les réponses : règles 37 à 40.
+- **Les réponses en codes sont fragiles** (« a1, g1, R2… » lues sur des planches différentes) : les questions se
+  posent dans une page, avec des réponses cliquables (`questionnaire.py`).
+- **Les petits modèles ont besoin de la relance du processus**, pas de celle du dessin : Haiku s'est arrêté à 5 lettres
+  redessinées, puis a fini quand on lui a rappelé la règle (LIVRABLE, 15 à 20 lettres, des signatures à fort rendement).
+- **Un défaut commun révèle la base.** Deux polices sur trois lisaient « Nofes » : le t droit de la base serif posé sur
+  l'empattement du f — corrigé dans la base (règle 41).
