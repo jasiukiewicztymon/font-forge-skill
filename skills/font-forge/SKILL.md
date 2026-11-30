@@ -129,6 +129,12 @@ Lis le guide de l'étape où tu es, pas tous les guides d'avance.
 
 ## 4. Sans personne pour répondre, ou avec un petit modèle
 
+**Pour une police destinée à un usage réel, confie le dessin au modèle le plus capable.** Sur un même cahier des
+charges (Thermes de Valmont, `forge/polices/v0.3-alpha/thermes-valmont/`), trois modèles ont rendu trois polices
+LIVRABLE ; la personne n'en a retenu qu'une pour un usage sérieux, celle du plus grand modèle. Un petit modèle cadre
+bien (fiche, charte, tensions) et passe les contrôles ; son dessin ne tient pas la comparaison. LIVRABLE dit qu'une
+police est propre, pas qu'elle est bonne : regarde-la en grand et en usage avant de la proposer.
+
 - Écris d'abord la fiche DA de chaque police (skill generate-font, § 10) : la DA choisie et celles écartées, la base,
   3 à 5 signatures AVEC les lettres qu'elles touchent. Une signature sans liste de lettres n'est pas décidée. Mets les
   fiches en tête du compte rendu, et avance.

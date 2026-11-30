@@ -1,6 +1,12 @@
 # Journal des versions
 
-## Non publié
+## v0.3-alpha — 2026-11-30
+
+Deux projets menés de bout en bout avec la personne et trois modèles (Maison Vérel, puis les Thermes de Valmont), et
+ce qu'ils ont appris : des questions posées dans une page, des règles de dessin tirées des retours, une charte de
+cohérence, des fonctions OpenType à la demande (chiffres elzéviriens).
+
+### Depuis Maison Vérel
 
 - **`build.py` : des fonctions OpenType à la demande** — `FONCTIONS` dans les recettes (`onum` pour les chiffres
   elzéviriens, `ss01`… pour un jeu de formes) ; les chiffres tabulaires ne touchent que les chiffres par défaut (des
@@ -12,11 +18,9 @@
 - **Polices** : `forge/polices/v0.3-alpha/thermes-valmont/` — un cahier des charges complet confié à trois modèles :
   un tour de questions (fiche, charte, esquisses), puis Lapide (Haiku), Entaille (Sonnet) et Bisse (Opus), LIVRABLE,
   avec ß et chiffres elzéviriens à la demande ; tout est journalisé.
-
-## v0.3-alpha — 2026-11-30
-
-Un projet mené de bout en bout avec la personne et trois modèles (Maison Vérel), et ce qu'il a appris : des questions
-posées dans une page, des règles de dessin tirées de ses retours, et une charte de cohérence.
+- **Le verdict sur Valmont** : « on voit que opus uniquement fourni un resultat satisfaisant pour un usage sérieux ».
+  La leçon est dans font-forge § 4 : LIVRABLE dit qu'une police est propre, pas qu'elle est bonne ; pour un usage
+  réel, le dessin se confie au modèle le plus capable.
 
 ### Les skills (`skills/`)
 

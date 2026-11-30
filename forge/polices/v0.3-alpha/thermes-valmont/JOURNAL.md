@@ -11,6 +11,7 @@ forge et les skills de la v0.3-alpha, la personne dans la boucle. Tout le matér
 | 01. Tour 1 — vérifier et préciser : fiche, charte, esquisses, questions | `processus/01-tour-1/<modèle>/` | fait |
 | 02. Les réponses, transmises telles quelles | `processus/01-tour-1/REPONSES.md` | fait |
 | 03. Dessin, contrôles, critères de réussite | `processus/02-dessin/<modèle>/`, `claude-<modèle>/` | fait, les trois LIVRABLE |
+| 04. Le verdict de la personne | ci-dessous | seule Bisse (Opus) est retenue pour un usage sérieux |
 
 ## Au fil du processus
 
@@ -99,3 +100,31 @@ forge et les skills de la v0.3-alpha, la personne dans la boucle. Tout le matér
 - **Les trois polices** sont livrables et montrées dans une page de spécimen (artefact) : chacune avec les choix de
   la personne, sa charte, VALMONT aux trois graisses, la ligne de signalétique, les mots-tests, la brochure en 16 px
   et 10 pt, les chiffres alignés et elzéviriens, les signes.
+
+## Le verdict de la personne
+
+Après avoir essayé les trois polices dans la page de spécimen : « on voit que opus uniquement fourni un resultat satisfaisant pour un usage sérieux ».
+
+**Bisse** (`claude-opus-5-5`) est la seule des trois retenue pour un usage réel. **Entaille** (Sonnet) et **Lapide**
+(Haiku) sont livrables au sens de la forge (aucune alerte, critères tenus ou tenus avec réserve), mais ne le sont pas
+pour le projet.
+
+## Ce que le processus a appris
+
+- **LIVRABLE n'est pas « utilisable ».** Les contrôles disent qu'une police est propre, pas qu'elle est bonne. Les
+  trois polices passent `faire.py` ; une seule convainc. La différence se voit en grand et en usage : la régularité du
+  gris en 10 pt, des jonctions qui ne se remarquent pas, des formes de bas de casse (n, m, ß) qui se lisent sans
+  effort.
+- **Le même cadrage, trois niveaux de dessin.** Les trois modèles ont reçu le même cahier des charges, le même déroulé,
+  les mêmes réponses de la personne et les mêmes outils. Opus a rendu un tour 1 transmissible tel quel et une police
+  LIVRABLE en un passage, sur laquelle la vérification en grand n'a rien trouvé. Sonnet a eu besoin d'une relance par
+  étape (des questions qui redemandaient le cahier des charges ; puis les jonctions du M et du N, exactement le défaut
+  que la personne avait nommé). Haiku a eu besoin de deux relances au tour 1 et de trois au dessin, dont un agent neuf
+  quand le premier s'arrêtait après une correction ; ses images de questions montraient des défauts comme des options.
+- **La vérification en grand par la session qui orchestre a servi à chaque étape** : une lettre coupée par le cadre,
+  un O étiré au lieu d'être dessiné, une jonction de M accrochée sous le sommet du fût, un éperon au pied du N, une
+  fausse alerte (le « 1908dans » venait d'une image, pas de la police). Sans elle, la personne aurait vu ces défauts
+  avant les polices.
+- **Pour un usage sérieux, le dessin se confie au modèle le plus capable.** Les petits modèles cadrent correctement
+  (fiche, charte, tensions) et produisent des polices propres au sens des contrôles ; leur dessin ne tient pas la
+  comparaison.

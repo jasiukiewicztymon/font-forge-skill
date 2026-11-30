@@ -84,7 +84,9 @@ quel : les congés intérieurs posés sur le 5 et le 2 seulement, qui cassent le
 
 `thermes-valmont/` : des bains thermaux du Valais, un cahier des charges complet confié aux trois mêmes modèles —
 un tour de questions, puis le dessin. Trois polices variables 300–500, LIVRABLE, avec ß et chiffres elzéviriens à la
-demande (`onum`) : *Lapide* (Haiku), *Entaille* (Sonnet), *Bisse* (Opus). `JOURNAL.md` raconte tout.
+demande (`onum`) : *Lapide* (Haiku), *Entaille* (Sonnet), *Bisse* (Opus). Le verdict de la personne : seule Bisse
+(Opus) donne un résultat satisfaisant pour un usage sérieux ; les deux autres sont propres au sens des contrôles, pas
+au sens du projet. `JOURNAL.md` raconte tout.
 
 ## Les versions suivantes
 
