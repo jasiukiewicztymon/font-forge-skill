@@ -66,6 +66,24 @@ def test_axe_des_signes():
         assert abs(cy('hyphen.bdc')-0.5*xh) < 0.08*xh, f"{style} : hyphen.bdc ({cy('hyphen.bdc'):.0f}) n'est pas au milieu des minuscules ({0.5*xh:.0f})"
 
 
+def test_hauteurs_mesure_et_option():
+    """hauteurs.py lit où sont les signes (Calque : trait d'union au milieu des minuscules, point haut de : juste
+    au-dessus) et --viser déplace un groupe vers un repère sur une copie, pour montrer une option."""
+    import tempfile, hauteurs as Ht
+    ttf = os.path.join(ICI, 'polices/v0.3-alpha/la-forge/claude-opus-5-5/Calque[slnt,wght].ttf')
+    f, R, L, case, calt = Ht.mesurer(ttf)
+    d = {l[0]: l for l in L if 'case' not in l[1]}
+    assert abs(d['-'][5]-R['x/2']) < 3, f"trait d'union de Calque à {d['-'][5]:.0f}, le milieu des minuscules à {R['x/2']:.0f}"
+    assert abs(d['+'][5]-R['cap/2']) < 3, f"+ de Calque à {d['+'][5]:.0f}, l'axe des chiffres à {R['cap/2']:.0f}"
+    assert d[':'][6].startswith('point haut 277'), f"point haut du deux-points de Calque : {d[':'][6]}"
+    assert 'hyphen' in case, "la forme capitale du trait d'union (case) n'est pas lue"
+    copie = Ht.viser(ttf, '+<@x/2 ; :^x', os.path.join(tempfile.mkdtemp(), 'v.ttf'))
+    f2, R2, L2, _, _ = Ht.mesurer(copie); d2 = {l[0]: l for l in L2 if 'case' not in l[1]}
+    assert abs(d2['+'][5]-R2['x/2']) < 3 and abs(d2['<'][5]-R2['x/2']) < 3, "--viser n'a pas centré + et < sur x/2"
+    assert d2[':'][6].endswith(f"–{R2['x']:.0f}"), f"--viser n'a pas posé le haut du point de : sur x : {d2[':'][6]}"
+    assert abs(d2['-'][5]-d['-'][5]) < 1, "--viser a bougé un signe qui n'était pas dans la consigne"
+
+
 def test_trait_d_union_apres_une_minuscule():
     for style in BASES:
         P = charger(os.path.join(ICI, style)); fea = B.features_fea(P, None)
