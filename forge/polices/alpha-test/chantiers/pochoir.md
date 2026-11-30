@@ -2,7 +2,7 @@
 
 > Journal du chantier, tel qu'il a été rendu à la fusion (le fichier s'appelait `NOTES-pochoir.md`, à la racine du
 > dépôt). Son texte prêt à intégrer est maintenant dans les guides, les skills, `aide.py`, le README de la forge et le
-> CHANGELOG (v0.3-alpha). Les principales images de preuve sont gardées dans `images/pochoir/` : `ajour-famille.png`, `persienne-famille.png`, `signes-avant-apres.png`. La règle proposée pour remplacer la 35 est devenue la règle 46, avec les mots de la personne ; la 35 garde
+> CHANGELOG (v0.3-alpha). Les principales images de preuve sont gardées dans `images/pochoir/` : `ajour-famille.png`, `persienne-famille.png`, `signes-avant-apres.png`, `lettres-S0O237-ajour.png`, `lettres-S0O237-persienne.png`. La règle proposée pour remplacer la 35 est devenue la règle 46, avec les mots de la personne ; la 35 garde
 > le pochoir minimal de Crampon, et la 46 dit quand prendre l'un ou l'autre.
 
 Chantier : faire du POCHOIR (des ponts coupés dans les traits) une OPTION du moteur, valable sur plusieurs bases, sans
@@ -58,8 +58,12 @@ toucher à leurs recettes. Fait et vérifié sur `sans`, `course`, `course-titre
 >    trait coupé (une diagonale raide se coupe à l'horizontale : la base du 7 sous sa tête).
 > 2. **Une courbe ne se coupe qu'à un méplat** : en haut ou en bas, là où sa tangente est horizontale (coupe verticale),
 >    à gauche ou à droite, là où elle est verticale (coupe horizontale) — le haut et le bas du S, du 0, du O, du 3, le
->    haut du 2, le sommet de l'arche du n. Jamais dans sa pente. Une courbe qui arrive sur un trait droit (la panse du D,
->    du P sur le fût ; le cou du 2 sur sa base) s'en sépare si la coupe la traverse presque d'équerre.
+>    haut du 2, le sommet de l'arche du n. Jamais dans sa pente. Le méplat peut glisser sur le plat de la courbe (là où sa
+>    tangente ne penche que de 10 ou 20°) pour qu'un bout de trait ne devienne pas un point. Une courbe ne se coupe à
+>    gauche ou à droite que si elle n'a ni haut ni bas où le faire : le 3 est coupé en haut et en bas, JAMAIS au milieu,
+>    là où ses deux lobes se rejoignent. Une courbe qui arrive sur un trait droit à part entière (la panse du D, du P sur
+>    le fût ; le cou du 2 sur sa base) s'en sépare si la coupe la traverse presque d'équerre ; deux courbes ne se séparent
+>    jamais l'une de l'autre, même là où l'une a un passage droit (le milieu du 3).
 > 3. **Un pont avant chaque intersection droite.** Le trait continu (le plein, puis le fût ; sinon celui sur lequel
 >    l'autre arrive ; sinon le plus vertical) reste entier, l'autre s'arrête à un jour de lui — un blanc franc, mesuré
 >    entre les deux encres. Dans un croisement, il est coupé des deux côtés (un bout d'en face trop court est ôté).
@@ -67,7 +71,9 @@ toucher à leurs recettes. Fait et vérifié sur `sans`, `course`, `course-titre
 >    d'une lettre de bas de casse et demie). Plus près, les deux jours se lisent comme un seul trou ; on garde le plus
 >    structurant : les jonctions d'abord (devant le plein, le fût), puis les méplats du haut et du bas ; ceux de gauche et
 >    de droite seulement pour une lettre encore sans coupe.
-> 5. **Aucun morceau qui ne tient à rien** : pas de pièce d'encre ramassée plus petite qu'un point et demi.
+> 5. **Aucun morceau qui ne tient à rien** : pas de pièce d'encre ramassée plus petite qu'un point et demi. « Ramassée » :
+>    à peu près aussi large que longue, comme un point (aire > 0,6 × étendue²) ; un bout de trait plus long que 1,7 fois
+>    sa largeur (le crochet du 3, un bras) n'est pas un point.
 > 6. **Un signe garde sa forme** (# + × € = % @ & « »…) : une coupure au plus, d'un seul côté d'un croisement, ou aucune.
 >
 > Les empattements et les becs restent à leur trait ; points, virgules, guillemets et accents restent pleins.
@@ -97,13 +103,13 @@ toucher à leurs recettes. Fait et vérifié sur `sans`, `course`, `course-titre
 
 Les listes exactes sont dans `rapport-ajour.txt` et `rapport-persienne.txt` (« Sans coupe » et « Ce qui n'a pas été
 coupé, et pourquoi »).
-- **Ajour** (sans, 67 ponts sur 46 glyphes) — sans coupe : E F I J K L T V W X f i j k l r s t u v w x y, et les signes
+- **Ajour** (sans, 81 ponts sur 50 glyphes) — sans coupe : I J K L T V W X f i j k l s t v w x y, °, et les signes
   simples (- – — = − / + × €). Raisons : que des traits en biais (V W X v w x, et la jambe du K sur le bras) ; le
-  morceau serait un point au plus gras (F L T t f r s j J u, les bras courts) ; la coupe rapprochait la lettre d'une
-  autre à 24 px (E, vers F) ; la soudure des traits droits changeait selon la graisse (K, k) ; aucune jonction droite ni
-  méplat (I i l, les signes simples).
-- **Persienne** (serif, 75 ponts sur 50 glyphes) — sans coupe : I J K R T V W X Y f k r t v w x y, et les signes
-  simples. Mêmes raisons ; le R garde sa panse (sa coupe la plus sûre laissait ressortir un bout caché de la jambe).
+  morceau serait un point au plus gras (L T t f s j J) ; la soudure des traits droits changeait selon la graisse (K, k) ;
+  aucune jonction droite ni méplat (I i l, les signes simples).
+- **Persienne** (serif, 79 ponts sur 51 glyphes) — sans coupe : I K R T V W X Y b f i j k l t v w x y, et les signes
+  simples. Mêmes raisons ; le R garde sa panse (sa coupe la plus sûre laissait ressortir un bout caché de la jambe) ; le
+  b, son seul méplat le rapprochait du h à 24 px.
 
 ### Revue à l'œil des lettres à pointe et à croisement (A M N V W X Y K Z 4 7), en grand et à 24 px
 
@@ -117,6 +123,20 @@ Images `lecture-MNWVAXK-ajour.png`, `lecture-MNWVAXK-persienne.png` (sans pochoi
   barres détachées de la diagonale (jours horizontaux) ; **4** : la diagonale détachée du fût ; **7** : la tête détachée
   de la base (jour horizontal).
 - À 24 px, toutes se lisent comme la lettre entière (contrôle LECTURE, et à l'œil).
+
+### Le 3, le 5, le 6, le 8 et le 9 (retour : « en haut du 3 et en bas du 3 »)
+
+Le 3 de Persienne était coupé horizontalement au milieu à droite, là où ses deux lobes se rejoignent : un méplat de
+droite, pris faute de haut et de bas (le crochet du haut devenait un « point » au plus gras), et un pont entre les deux
+lobes. Corrigé :
+- une courbe qui a un méplat en haut ou en bas n'est jamais coupée à gauche ou à droite ;
+- deux courbes ne se séparent jamais l'une de l'autre (le milieu du 3, même là où le lobe a un passage droit) ;
+- le méplat peut glisser sur le plat de la courbe (tangente à 10 ou 20°), et un « point » est une pièce ramassée
+  (aire > 0,6 × étendue²) : le crochet du 3 n'en est pas un.
+
+Résultat, dans Ajour comme dans Persienne : le 3 est coupé en haut et en bas, verticalement, comme le S et le 0 ; le 6 et
+le 9, en haut et en bas ; le 8, en haut et en bas (pas à la taille) ; le 5, son drapeau détaché de la barre et le bas de
+sa panse. Images : `lettres-S0O237-ajour.png`, `lettres-S0O237-persienne.png`, et les familles.
 
 ## 2. Ce que j'ai ajouté
 
