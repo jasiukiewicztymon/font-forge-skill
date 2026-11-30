@@ -68,7 +68,7 @@ chaque fois une image ; termine par « ou décris ce que tu vois ». Les répons
 | la hauteur d'x | haute (lisible en petit) · basse (élégant, titrage) |
 | les points | ronds · carrés · losanges |
 | a et g | à deux étages (classique, lisible) · à un étage (géométrique, enfantin) |
-| les empattements | aucun · plats et épais (égyptienne) · fins (didone) · raccordés par une courbe (garalde) |
+| les empattements | aucun · plats et épais (égyptienne) · fins (didone) · raccordés par une courbe (garalde) · en coin, à pans droits ou aux flancs courbes (gravure) |
 | le pochoir | pas de pochoir · un pont par contre-forme, large, à la même place partout (centré, ou désaxé : plus de caractère) · ponts partout (illisible : à éviter) |
 | l'outil, l'effet | géométrique (règle et compas) · plume ronde, trait constant · plume à contraste · pinceau · plume plate (calligraphie) · pochoir, marquage · gravure, néon, tampon, découpe (la base la plus proche + des signatures) |
 
@@ -79,7 +79,7 @@ la base ; une forme absente se dessine (c'est alors une signature de la fiche).
 
 | Lettre | Formes de la forge | Formes à dessiner si on les veut |
 |---|---|---|
-| 1 | drapeau (un trait en pente) · à pied · bec courbe (base serif) · attaque du pinceau (base pinceau) | sans drapeau (un fût seul : à éviter en texte, il se confond avec l et I) · drapeau courbe dans une linéale · drapeau horizontal |
+| 1 | drapeau (un trait en pente) · à pied · bec courbe tenu au fût par un congé (base serif) · attaque du pinceau (base pinceau) | sans drapeau (un fût seul : à éviter en texte, il se confond avec l et I) · drapeau courbe dans une linéale · un simple élargissement du haut du fût · drapeau horizontal |
 | a | deux étages (classique, lisible) · un étage (géométrique, enfantin) | queue au pied, fût coupé en biais |
 | g | simple (le q prolongé) · deux étages (œil et boucle, classique) | queue ouverte, boucle anguleuse |
 | y | queue droite · queue courbe | queue en crochet relevé, queue coupée en biais |

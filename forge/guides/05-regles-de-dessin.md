@@ -128,3 +128,20 @@ Six règles venues des retours sur les signes et les variantes ; elles prolongen
     droite (A K k R X x) fait une vaguelette répétée qui se lit comme un défaut, pas comme un geste. Par défaut, ces
     jambes finissent comme les autres traits de la police ; le geste se garde pour une variante, ou pour une ou deux
     lettres choisies où il porte l'identité.
+
+## Bords, raccords et becs (retours sur les propositions pour Maison Vérel)
+
+37. **Les deux bords d'un trait ne se croisent pas.** Pour amincir un trait vers sa fin (pointe, coupe, délié), on
+    rapproche ses deux bords chacun de son côté : le bord extérieur reste à l'extérieur, l'intérieur à l'intérieur,
+    jusqu'au bout. S'ils se croisent, le trait s'étrangle en un point très fin AVANT sa fin, puis se rouvre : un
+    pincement qui se voit en grand et se bouche en petit (au haut d'un S, d'un c, au bout d'une courbe). La largeur
+    décroît, ou reste constante, sans jamais s'inverser ; la goutte le fait d'elle-même, une coupe ou une pointe doit
+    le faire aussi.
+38. **Un raccord se propose aussi en courbe.** Un empattement en coin, un bec, un pied qui s'évase : à côté de la
+    version à pans droits, montre la version raccordée par un congé (une courbe tangente au fût et à l'empattement).
+    C'est souvent elle qui fait « gravé » ou « écrit ». Ce n'est pas à la personne de la réclamer.
+39. **Un empattement part du trait qu'il termine.** Son flanc continue le bord du trait, diagonale comprise : pas de
+    décrochement, pas de morceau posé à côté. Sur un délié, on peut chercher la verticalité et donner un peu
+    d'épaisseur au pied (un pied qui s'évase) sans gonfler le coin ; un coin ni franc ni fin se lit comme une indécision.
+40. **Un drapeau ou un bec tient à son fût.** Le bec d'un 1 (ou une tête de fût) n'a pas à être un crochet détaché ni à
+    aller loin : un élargissement du fût qui file en pointe, raccordé par un congé, suffit souvent et se lit mieux.

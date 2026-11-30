@@ -129,6 +129,12 @@ Retours déjà reçus, et où était la cause (règles du skill font-forge-drawi
   aucun pont décoratif en plus (règle 35) ; regarde u, d, a, e en petit : un pont mal placé y crée une confusion ;
 - « une vaguelette moche en bas à droite » (A k R) → un geste de sortie appuyé appliqué à toutes les jambes par défaut
   (règle 36) : finis ces jambes comme les autres traits, garde le geste pour une variante ;
+- « ça se croise, c'est très très fin à un moment » au bout d'une courbe → les deux bords du trait se croisent (règle
+  37) : rapproche-les chacun de son côté, la largeur décroît sans s'inverser ;
+- « tu ne m'as proposé que des versions plates » → propose aussi le raccord courbe (règle 38) ;
+- « le coin ne rejoint pas le trait », « ni gros ni fin » → l'empattement part du trait qu'il termine (règle 39) ;
+- « le chapeau du 1 n'est pas obligatoirement détaché » → un bec tient à son fût, par un congé (règle 40 ; variante
+  « bec » de la base serif) ;
 - une loi coudée (`min`, `max`) pour borner un réglage lève FIDÉLITÉ : écrire une droite qui passe par les deux
   valeurs voulues, et gagner le blanc ailleurs.
 

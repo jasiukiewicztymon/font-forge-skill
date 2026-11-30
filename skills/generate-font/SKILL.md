@@ -146,6 +146,10 @@ python3 nuancier.py variantes out_<projet>/lettres.png bio:marche               
   réglage, ajoute une direction sur mesure (`nom=base:clé=valeur,…` ; les clés : `python3 aide.py reglages
   <style de la base>.json`, les lettres à variantes, `pente`). Les 3 ou 4 directions répondent TOUTES au brief, par
   des chemins différents : pas trois variantes d'une même idée, et pas une direction hors sujet pour faire nombre.
+- **Des options propres et complètes.** Ce qu'on montre, la personne le prend pour une proposition : une option mal
+  dessinée fausse sa réponse. Chaque image d'option respecte les règles de dessin (les deux bords d'un trait ne se
+  croisent pas, un empattement part du trait qu'il termine, un bec tient à son fût : règles 37, 39, 40 du skill
+  font-forge-drawing-rules), et chaque raccord se montre AUSSI en courbe, à côté de la version à pans droits (règle 38).
 - **Chaque esquisse dit ce qui se dessinera ensuite** (« à dessiner ensuite : pochoir à pont désaxé… ») : l'esquisse
   montre la texture et l'allure, les signatures feront la police. Dis-le à la personne.
 - Montre l'image, nomme chaque piste par sa lettre et une phrase, recommande-en une. Demande ce qu'il faudrait de

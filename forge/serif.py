@@ -45,7 +45,7 @@ VARIANTES = {
     't': {'crochet': "le fût tourne sur la ligne et repart vers la droite", 'droit': "un fût droit posé sur un empattement : une croix"},
     'R': {'jambe-droite': "une diagonale droite, de la panse au pied, sur un empattement", 'queue': "la même jambe, sans empattement : elle finit par une queue en délié qui file à droite et se relève"},
     '4': {'ferme': "la diagonale rejoint le haut du fût", 'ouvert': "la diagonale monte seule ; le fût, plus court, ne la touche pas"},
-    '1': {'drapeau': "un fût et un drapeau droit, en délié", 'bec': "le drapeau est un bec : un trait courbe, large au fût, fin à la pointe"},
+    '1': {'drapeau': "un fût et un drapeau droit, en délié", 'bec': "le drapeau est un bec : un trait courbe, large au fût, fin à la pointe, qui tient au fût par un congé (un élargissement, pas un crochet posé à côté)"},
 }
 
 
@@ -694,10 +694,30 @@ def build_glyphs(C):
         # "variantes": {"1": "bec"} : le drapeau n'est plus un délié droit mais un trait COURBE qui s'épaissit — fin à la
         # pointe, large là où il entre dans le fût. Une forme de triangle, arrondie : elle tient mieux en petit corps
         # qu'un délié, et le 1 ne se lit plus comme un l coiffé.
-        wj_ = 0.62*SF+0.6*HF; rxh_ = 0.40*W0+0.6*wj_; ryh_ = 0.225*CAP
+        wj_ = 0.62*SF+0.6*HF; rxh_ = 0.30*W0+0.6*wj_; ryh_ = 0.19*CAP
         # le bec part de sa pointe presque à plat et se REDRESSE jusqu'à entrer dans le fût à la verticale, par le haut :
         # le dessus est creux, comme un trait d'attaque écrit — pas un chapeau bombé
-        g.stroke(g.sk().arc(x1_+wj_/2-rxh_, CAP, rxh_, ryh_, 280, 360, KC, Q(r=wj_, b=1.3*HF, h=HF), p))    # presque un quart d'ovale : bien rond
+        cxh_ = x1_+wj_/2-rxh_
+        g.stroke(g.sk().arc(cxh_, CAP, rxh_, ryh_, 280, 360, KC, Q(r=wj_, b=1.3*HF, h=HF), p))    # presque un quart d'ovale : bien rond
+        # LE BEC TIENT AU FÛT. Sous le bec, un congé comble le creux qu'il laissait contre le fût : une courbe tangente
+        # au flanc du fût (en bas) et au bec (en haut), comme le raccord d'un empattement. Le bec n'est plus un crochet
+        # posé à côté du fût mais un élargissement du fût qui file en pointe (retour de l'auteur : « pas obligatoirement
+        # détaché de la base… juste un petit élargissement »).
+        xL_ = x1_; yS_ = CAP-0.30*CAP                            # flanc gauche du fût (vstem part de x1_) ; où le congé le quitte
+        a_t_ = math.radians(297.0)                                # où il rejoint le bec (sur son squelette : dans l'encre)
+        T_ = (cxh_+rxh_*math.cos(a_t_), CAP+ryh_*math.sin(a_t_))
+        tx_, ty_ = -rxh_*math.sin(a_t_), ryh_*math.cos(a_t_)      # tangente du bec en T (vers le fût)
+        # la tangente du bec, prolongée, coupe la verticale du flanc : c'est le sommet du congé (une courbe de Bézier
+        # quadratique tangente aux deux)
+        yK_ = T_[1]+(xL_-T_[0])*ty_/tx_
+        K_ = (xL_, min(yK_, CAP-0.06*CAP))
+        pts_ = [(xL_+0.35*SF, yS_), (xL_, yS_)]
+        for i in range(1, 9):
+            u = i/9.0
+            pts_.append(((1-u)**2*xL_+2*u*(1-u)*K_[0]+u*u*T_[0], (1-u)**2*yS_+2*u*(1-u)*K_[1]+u*u*T_[1]))
+        pts_ += [T_, (x1_+0.35*SF, CAP-0.04*CAP)]
+        aire_ = sum(pts_[i][0]*pts_[(i+1) % len(pts_)][1]-pts_[(i+1) % len(pts_)][0]*pts_[i][1] for i in range(len(pts_)))
+        g.poly(pts_ if aire_ > 0 else pts_[::-1])                  # sens anti-horaire
     else:
         g.band((x1_-0.30*W0, 0.80*CAP), (x1_+SF/2, CAP), 1.15*HF, 'R', 'perp', ('v', x1_+SF/2), hide='1')
 
