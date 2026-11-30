@@ -552,6 +552,110 @@ def test_profil_outil_pour_une_autre_base():
                 assert bords_croises(tr, 8) is None, f"outil sur la base sans : les bords d'un trait de {n} se croisent ({w:.0f} u)"
 
 
+# ------------------------------------------------------------------ OPTIONS DU MOTEUR : bouts ronds, empattements égyptiens
+_OPT = ('sans.json', 'sillage-texte.json')                  # les deux modules de recettes à plume ronde : glyphs, course
+
+
+def _ligne_encre(gl, n, y):
+    """(x le plus à gauche, x le plus à droite) de l'encre d'un glyphe à la hauteur y, ou None."""
+    import analyse as A
+    rs = A.runs([flat(c, 16) for c in B.contours_of(gl[n], {})], y, 1)
+    return (min(r[0] for r in rs), max(r[1] for r in rs)) if rs else None
+
+
+def test_terminaisons_sans_option_rien_ne_bouge():
+    """Sans les clés "bouts" et "empattements", ou avec leurs valeurs par défaut, les bases tracent exactement les mêmes
+    contours : les options ne touchent à rien tant qu'on ne les demande pas (opt_terminaisons.py)."""
+    for style in _OPT:
+        P = charger(os.path.join(ICI, style)); w = max(P['weights'].values())
+        C, gl = B.raw_master(P, w, 0.0)
+        assert not hasattr(C, '_term'), f"{style} : sans option, opt_terminaisons a quand même équipé les glyphes"
+        _, gl2 = B.raw_master(dict(P, bouts='plats', empattements='aucun'), w, 0.0)
+        for n in gl:
+            assert B.contours_of(gl[n], {}) == B.contours_of(gl2[n], {}), f"{style} : {n} change avec les valeurs par défaut des options"
+
+
+def test_terminaisons_option_inconnue():
+    import opt_terminaisons as T
+    P = charger(os.path.join(ICI, 'sans.json'))
+    for cle, val, attendu in (('bouts', 'rond', 'ronds'), ('empattements', 'egyptienne', 'egyptiens')):
+        try: B.raw_master(dict(P, **{cle: val}), 72, 0.0)
+        except T.OptionInconnue as e: assert attendu in str(e), f"le message pour {cle}={val} ne cite pas « {attendu} » : {e}"
+        else: raise AssertionError(f'"{cle}": "{val}" (faute de frappe) passe en silence')
+    try: B.raw_master(dict(charger(os.path.join(ICI, 'faste.json')), bouts='ronds'), 60, 0.0)
+    except T.OptionInconnue: pass
+    else: raise AssertionError('"bouts": "ronds" sur la base serif (un autre outil) passe en silence')
+
+
+def test_bouts_ronds():
+    """La pointe ronde : un bout posé sur un repère le touche ; un fût libre finit en demi-cercle (son aire est celle
+    d'une capsule) ; le point est l'empreinte (un disque de diamètre w) ; la pointe d'un v tourne (elle est étroite près
+    du repère, pas un plat) ; l'angle extérieur d'un E est rond ; un bout caché reste dans l'encre ; la structure des
+    contours est la même à toutes les graisses et aux deux pentes."""
+    import math, check as K
+    for style in _OPT:
+        P = dict(charger(os.path.join(ICI, style)), bouts='ronds'); ws = sorted(P['weights'].values())
+        X, CAP = P['xh'], P['cap']
+        for w in (ws[0], ws[-1]):
+            C, gl = B.raw_master(P, w, 0.0)
+            x0, y0, x1, y1 = boite(gl['dotlessi'])
+            assert abs(y0) < 0.6 and abs(y1-X) < 0.6, f"{style} [{w}] : le ı rond ne touche pas ses repères ({y0:.1f}, {y1:.1f})"
+            aire = sum(abs(B.area(o)) for o in K.union(B.contours_of(gl['dotlessi'], {}), 24)[0])
+            cap_ = C.w*(X-C.w)+math.pi*C.w**2/4
+            assert abs(aire-cap_) < 0.015*cap_, f"{style} [{w}] : le ı n'est pas une capsule (aire {aire:.0f}, attendue {cap_:.0f})"
+            px0, py0, px1, py1 = boite(gl['period'])
+            assert abs(px1-px0-C.w) < 1.0 and abs(py1-py0-C.w) < 1.0 and abs(py0) < 0.6, \
+                f"{style} [{w}] : le point n'est pas l'empreinte de la pointe ({px1-px0:.0f} × {py1-py0:.0f} pour un trait de {C.w:.0f})"
+            vb = boite(gl['v'])[1]; lv = _ligne_encre(gl, 'v', vb+0.1*C.w)
+            assert lv and lv[1]-lv[0] < 0.8*C.w, f"{style} [{w}] : la pointe du v est un plat ({lv[1]-lv[0]:.0f} u à 0,1 w du bas)"
+            ex0, _, _, ey1 = boite(gl['E']); outs, holes = K.union(B.contours_of(gl['E'], {}), 24)
+            coin = (ex0+0.08*C.W, ey1-0.08*C.W)
+            assert K.winding(coin, outs) == 0, f"{style} [{w}] : l'angle extérieur du E n'est pas rond"
+            for n, g in gl.items():                                   # BOUT CACHÉ, comme check.py
+                for i, (kind, shape, ends) in enumerate(g.parts):
+                    autres = []
+                    for j, (k2, sh2, _) in enumerate(g.parts):
+                        if j != i: autres += [sh2] if k2 == 'poly' else [flat(c, 10) for c in sh2]
+                    for a, b in ends:
+                        mid = ((a[0]+b[0])/2, (a[1]+b[1])/2)
+                        assert K.winding(mid, autres) != 0, f"{style} [{w}] : {n}, un bout caché sort de l'encre en ({mid[0]:.0f},{mid[1]:.0f})"
+        # même structure de points partout (STRUCTURE) : maigre, gras, et penché si le style a une pente
+        sl = float(P.get('slant_max', 0))
+        ref = {n: [[x[0] for x in g_] for _, g_ in B.contours_of(g, {})] for n, g in B.raw_master(P, ws[0], 0.0)[1].items()}
+        for w, s in ((ws[-1], 0.0), (ws[-1], sl), (ws[len(ws)//2], sl/2)):
+            for n, g in B.raw_master(P, w, s)[1].items():
+                assert [[x[0] for x in g_] for _, g_ in B.contours_of(g, {})] == ref[n], f"{style} : {n} n'a pas la même structure à {w}/{s}"
+
+
+def test_empattements_egyptiens():
+    """Les empattements égyptiens : posés sur les repères, presque aussi épais que le fût, des deux côtés d'un pied, à
+    gauche seulement en tête d'un fût de bas de casse ; aucun sur une pointe (le bas du v, le haut du 1), ni sur une
+    ronde, ni sur les signes ; une lettre reste d'un seul morceau."""
+    import check as K, analyse as A, opt_terminaisons as T
+    for style in _OPT:
+        P0 = charger(os.path.join(ICI, style)); P = dict(P0, empattements='egyptiens'); ws = sorted(P['weights'].values())
+        X = P['xh']
+        for w in (ws[0], ws[-1]):
+            C, gl = B.raw_master(P, w, 0.0); _, base = B.raw_master(P0, w, 0.0)
+            ep = 0.85*C.w; e = T._debord(P, C.w)
+            for n in ('o', 'c', 's', 'e', 'O', 'S', 'slash', 'numbersign', 'exclam', 'quotesingle', 'hyphen', 'plus', 'period'):
+                assert B.contours_of(gl[n], {}) == B.contours_of(base[n], {}), f"{style} [{w}] : {n} a reçu un empattement (rondes et signes n'en ont pas)"
+            fut = _ligne_encre(gl, 'dotlessi', X/2); pied = _ligne_encre(gl, 'dotlessi', 0.5*ep); tete = _ligne_encre(gl, 'dotlessi', X-0.5*ep)
+            assert abs(fut[0]-pied[0]-e) < 1.0 and abs(pied[1]-fut[1]-e) < 1.0, f"{style} [{w}] : le pied du ı n'a pas ses deux empattements de {e:.0f} u"
+            assert abs(fut[0]-tete[0]-e) < 1.0 and abs(tete[1]-fut[1]) < 1.0, f"{style} [{w}] : la tête du ı n'est pas une attaque à gauche seule"
+            dessus = _ligne_encre(gl, 'dotlessi', 1.15*ep)
+            assert abs(dessus[0]-fut[0]) < 1.0, f"{style} [{w}] : l'empattement du ı est plus épais que 0,85 fût"
+            rs = A.runs([flat(c, 16) for c in B.contours_of(gl['n'], {})], 0.5*ep, 1)
+            rs_b = A.runs([flat(c, 16) for c in B.contours_of(base['n'], {})], 0.5*ep, 1)
+            assert len(rs) == 2 and len(rs_b) == 2, f"{style} [{w}] : les deux pieds du n se touchent"
+            n_out, n_in = rs_b[0][0]-rs[0][0], rs[0][1]-rs_b[0][1]
+            assert 0 < n_in < n_out, f"{style} [{w}] : le débord vers la contre-forme du n ({n_in:.0f}) n'est pas plus court que vers l'extérieur ({n_out:.0f})"
+            vb = boite(gl['v'])[1]; vb0 = boite(base['v'])[1]
+            assert _ligne_encre(gl, 'v', vb+2) == _ligne_encre(base, 'v', vb0+2), f"{style} [{w}] : la pointe du v a reçu un empattement"
+            for n in ('n', 'h', 'm', 'k', 'x', 'y', 'A', 'K', 'M', 'N', 'R', 'one', 'four'):
+                assert len(K.union(B.contours_of(gl[n], {}), 16)[0]) == 1, f"{style} [{w}] : {n} n'est plus d'un seul morceau"
+
+
 if __name__ == '__main__':
     mots = sys.argv[1:]; tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith('test_') and callable(f)]
     tests = [(n, f) for n, f in tests if not mots or any(m in n for m in mots)]
