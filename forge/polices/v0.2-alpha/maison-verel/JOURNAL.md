@@ -11,7 +11,7 @@ dans `processus/`, étape par étape ; les polices seront dans `<modèle>/`.
 | 01. Tour 1 — écouter : chaque modèle | `processus/01-tour-1/<modèle>/` | fait (questions, réponses, journaux) |
 | 02. Tour 2 — traduire et préciser : chaque modèle | `processus/02-tour-2/<modèle>/` | fait (réponses citées) |
 | 03. Tour 3 — valider : chaque modèle | `processus/03-tour-3/<modèle>/` | fait ; retour de la personne dans `retour/` |
-| 04. Dessin, contrôles, épreuves : chaque modèle | `processus/04-dessin/<modèle>/LOG.md` | en cours (Sonnet fini) |
+| 04. Dessin, contrôles, épreuves : chaque modèle | `processus/04-dessin/<modèle>/LOG.md` | en cours (Sonnet et Haiku finis) |
 | 05. Les polices, la comparaison | `<modèle>/`, `comparaison.png` | à venir |
 
 Les trois modèles suivent le même déroulé et rendent leurs tours dans la même forme (`processus/GABARIT-TOURS.md`).
@@ -74,3 +74,10 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
   Deux retours en arrière : des gouttes de rayon nul (alertes GOUTTE et BOUT CACHÉ) remplacées par une pointe ; une
   approche corrigée dans les recettes. Ce qu'il trouve faible : les pointes s'émoussent à 14 px ; le t droit se lit
   comme un f (« Nofes ») ; les capitales sont restées celles de la base ; le circonflexe n'a pas le triangle effilé.
+- **Dessin — Haiku** : *Burin*, un style. Premier passage (9 min 18 s) arrêté à PAS ENCORE LIVRABLE : 5 lettres
+  redessinées sur 12. Une relance de la session qui orchestre, sans les remarques de la personne (« une police n'est
+  faite que LIVRABLE ; vise 15 à 20 lettres, par des signatures à fort rendement ; le délié qui disparaît est à
+  dessiner ») ; second passage (1 min 25 s) : LIVRABLE, 15 lettres redessinées (têtes et pieds des fûts en biseau
+  long, fins coupées net, V à pointe sous la ligne et contraste inversé). Ce qu'il trouve faible : les déliés
+  presque nuls à 14 px (Burin est un titrage) ; le délié qui disparaît sur o c e a reste un réglage, pas un dessin ;
+  le v à contraste inversé se lisait z en petit, remis au contraste de base.
