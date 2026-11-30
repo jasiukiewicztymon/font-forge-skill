@@ -25,7 +25,9 @@ BASES = {
     'serif': dict(style='faste.json', outil='plume à deux largeurs (plein et délié), empattements, gouttes',
                   pour="sérif à fort contraste : titres, couvertures, luxe, édition ; graisse 300-800",
                   ecarts="le contraste (hair0, hair_k : bas = didone, haut = garalde) ; la forme des empattements (fins et plats, "
-                         "à congé, en biseau) ; l'axe des rondes (stress) ; gouttes ou terminaisons coupées ; l'œil du e, la queue du Q, du R"),
+                         "à congé, en biseau) ; le passage du délié au plein dans les épines (stress : 1 doux, 3 abrupt ; l'axe des "
+                         "rondes reste droit — pour un axe oblique, la base serif-texte) ; gouttes ou terminaisons coupées ; "
+                         "l'œil du e, la queue du Q, du R"),
     'serif-texte': dict(style='lutrin.json', outil='plume biaise : pleins et déliés, axe des rondes oblique, empattements en congé',
                         pour="sérif de texte, une garalde : livres, sites, texte long, à lire de 9 à 14 pt ; graisse 300-700, "
                              "chiffres elzéviriens à la demande (onum)",

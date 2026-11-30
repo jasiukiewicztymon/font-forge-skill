@@ -1,5 +1,11 @@
 # Chantier « terminaisons » : les bouts ronds et les empattements égyptiens, options du moteur
 
+> Journal du chantier, tel qu'il a été rendu à la fusion (le fichier s'appelait `NOTES-terminaisons.md`, à la racine
+> du dépôt). Son texte prêt à intégrer est maintenant dans les guides, les skills, `aide.py`, le README de la forge et
+> le CHANGELOG (v0.3-alpha). Les images qu'il cite étaient dans un dossier de travail temporaire : elles n'ont pas été
+> gardées. Les règles proposées sous les numéros 43 et 44 sont devenues les règles 44 et 45 (la 43 est celle du trait
+> incisé).
+
 Deux traitements refaits jusqu'ici à la main, police par police (la pointe ronde de Calque, les dalles d'Enclume),
 deviennent deux CLÉS DE STYLE, valables sur les bases à plume ronde : `sans`, `course` et `course-titre`.
 

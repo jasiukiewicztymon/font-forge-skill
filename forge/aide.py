@@ -11,7 +11,8 @@
     python3 aide.py variantes <style.json>       les lettres qui existent en plusieurs formes (a, g, y, l, I, 0, 7) :
                                                  leurs noms, leur description, celle que le style a choisie
 
-Les recettes d'un style sont dans le module nommé par "recipes" dans le .json (glyphs.py si absent).
+Les recettes d'un style sont dans le module nommé par "recipes" dans le .json (glyphs.py si absent ; sans_humaniste.py ou
+sans_grotesque.py si le style choisit ce "squelette").
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # marche aussi avec python3 -I (mode isolé)
@@ -38,17 +39,20 @@ REGLAGES = {
     'asc': ("hauteur des ascendantes (b d h k l)", "de cap à cap + 80 (au-delà, l'interligne devient difficile)", '*'),
     'dsc': ("profondeur des descendantes (g j p q y), négatif", "-180 à -240", '*'),
     'ov': ("dépassement des rondes au-delà des repères, en part de la hauteur", "0.012-0.022 ; ne pas mettre 0 : un o posé pile sur la ligne paraît plus petit qu'un n", '*'),
-    'cap_ratio': ("épaisseur du trait des capitales / celui des minuscules", "1.0-1.10", 'glyphs serif course'),
+    'cap_ratio': ("épaisseur du trait des capitales / celui des minuscules ; base modulaire : 1.0 (le même module partout)", "1.0-1.10", 'glyphs serif garalde course trame'),
     'w_ref': ("épaisseur de trait à laquelle les cotes des recettes ont été réglées", "ne pas changer : toutes les formules en dépendent", '*'),
-    'weights': ("les graisses : {valeur wght: épaisseur du fût en unités}. Chaque entrée est un master", "5 entrées bien réparties ; la plus grasse sous la limite donnée par `check.py style.json --limite` (quelques secondes)", '*'),
+    'weights': ("les graisses : {valeur wght: épaisseur du fût en unités}. Chaque entrée est un master. Base modulaire : le côté du "
+                "MODULE, du plus maigre (sous la cellule : des modules séparés) au plus gras (au-dessus : des traits pleins)",
+                "5 entrées bien réparties ; la plus grasse sous la limite donnée par `check.py style.json --limite` (quelques secondes)", '*'),
     'default_wght': ("la graisse par défaut (doit être une des clés de weights)", "une des clés de weights, obligatoirement (un master) : 400 pour du texte, la clé la plus proche de 600-700 pour un titrage", '*'),
     'slant_max': ("pente maximale en degrés (0 = pas d'axe de pente)", "0 ou 8-14 ; vérifié sur sans et course-titre seulement. L'axe est DROIT par défaut : la pente se choisit à l'usage (font-variation-settings: 'slnt' -12)", 'glyphs course'),
     'slant_mid': ("ajoute un master à mi-pente (traits épais + pente)", "true dès que la fidélité dépasse 2,5 u en penché", 'glyphs course'),
     'squareness': ("rondeur des panses des minuscules : 0.5523 = cercle, plus haut = plus carré", "0.55-0.66", 'glyphs'),
     'squareness_uc': ("idem pour les capitales", "un peu moins que squareness", 'glyphs'),
-    'roundness': ("rondeur des panses : 0.5523 = ellipse, 0.72+ = rond carré", "serif 0.58-0.68 ; course 0.66-0.80 ; pinceau et calame 0.56-0.64", 'serif course encre roseau'),
-    'roundness_uc': ("idem pour les capitales", "un peu moins que roundness", 'serif course encre roseau'),
-    'dot': ("taille du point (i, j, ponctuation) en épaisseurs de trait", "1.05-1.30", 'glyphs'),
+    'roundness': ("rondeur des panses : 0.5523 = ellipse, 0.72+ = rond carré", "serif 0.58-0.68 ; course 0.66-0.80 ; pinceau et calame 0.56-0.64", 'serif garalde course encre roseau'),
+    'roundness_uc': ("idem pour les capitales", "un peu moins que roundness", 'serif garalde course encre roseau'),
+    'dot': ("taille du point (i, j, ponctuation) en épaisseurs de trait ; base incise : sa largeur en traits (sa hauteur est "
+            "celle de sa coupe évasée)", "1.05-1.30 ; base incise 0.85-1.1", 'glyphs incise'),
     'taper': ("amincissement du trait aux jonctions (piège à encre)", "0 = trait pur ; 0.1-0.25 pour une police de petit corps", 'glyphs'),
     'spacing': ("facteur global d'approche (blanc entre les lettres)", "0.9-1.15 ; préférer sb_stem pour régler finement", '*'),
     'spacing_mode': ("'optique' : approche d'un côté = approche d'un fût − blanc que ce côté porte déjà", "laisser 'optique'", '*'),
@@ -72,22 +76,27 @@ REGLAGES = {
     'formes_voulues': ("lettres dont la forme sort volontairement de l'ordinaire : {glyphe: raison} (pochoir, barre interrompue, o ouvert)",
                        "déclarer chaque lettre, avec sa raison ; le contrôle FORME ne les juge plus", '*'),
     'reference_ttf': ("police de référence dont on garde la CHARPENTE (contrôle RÉFÉRENCE)", "chemin relatif ; seulement si le brief nomme une police", '*'),
-    'reference_ecarts': ("écarts voulus à la référence : {glyphe: raison}", "déclarer chaque écart voulu", '*'),
+    'reference_ecarts': ("écarts voulus à la référence : {caractère: raison}", "déclarer chaque écart voulu, par caractère (\"=\", \"%\")", '*'),
+    'reference': ("ce qu'est la police de référence, en une phrase (pour mémoire ; c'est reference_ttf qui compte)", "texte libre", '*'),
     'base': ("relevé de proportions d'une police de base (analyse.py --proportions)", "ne pas changer sans refaire le relevé", 'course'),
     'width': ("largeur des lettres par rapport à la base", "0.90 (étroit) à 1.30 (large)", 'course'),
     'cut_angle': ("angle de la coupe en biais au bout des traits horizontaux, en degrés", "0 = coupe droite ; 6-16", 'course'),
     'joint': ("épaisseur du trait au fond d'une jonction courbe/fût, en part du trait", "0.4 (entaille marquée) à 1.0 (aucune)", 'course'),
     'joint_p': ("progressivité du pincement", "laisser 1.0", 'course'),
     'l_tail': ("ancien nom du l à pied — écris plutôt \"variantes\": {\"l\": \"pied\"}", "true pour du texte", 'course'),
-    'hair0': ("épaisseur du délié : hair0 + hair_k × plein", "8-20 ; plus haut = moins de contraste, plus lisible en petit", 'serif'),
-    'hair_k': ("part du plein ajoutée au délié", "0.04-0.12", 'serif'),
-    'hair_cap': ("délié des capitales / celui des minuscules", "1.0-1.10", 'serif'),
-    'serif0': ("débord d'un empattement : serif0 + serif_k × plein", "20-40", 'serif'),
-    'serif_k': ("part du plein ajoutée au débord", "0.12-0.24", 'serif'),
-    'ball0': ("rayon d'une goutte : ball0 + ball_k × plein", "10-18", 'serif'),
-    'ball_k': ("part du plein ajoutée au rayon", "0.3-0.5", 'serif'),
-    'stress': ("inclinaison de l'axe des rondes", "0-4", 'serif'),
-    'contrast': ("le style a des pleins et des déliés (active le contrôle CONTRASTE)", "ne pas changer", 'encre'),
+    'hair0': ("épaisseur du délié : hair0 + hair_k × plein", "8-20 ; plus haut = moins de contraste, plus lisible en petit", 'serif garalde'),
+    'hair_k': ("part du plein ajoutée au délié", "serif 0.04-0.12 ; sérif de texte 0.15-0.25", 'serif garalde'),
+    'hair_cap': ("délié des capitales / celui des minuscules", "1.0-1.10", 'serif garalde'),
+    'serif0': ("débord d'un empattement : serif0 + serif_k × plein", "serif 20-40 ; sérif de texte 15-25", 'serif garalde'),
+    'serif_k': ("part du plein ajoutée au débord", "0.12-0.30", 'serif garalde'),
+    'ball0': ("rayon d'une goutte : ball0 + ball_k × plein", "10-18", 'serif garalde'),
+    'ball_k': ("part du plein ajoutée au rayon", "0.3-0.5", 'serif garalde'),
+    'stress': ("exposant de la loi de largeur des traits à épine de la base serif (S s 2 3 5 ? et les arcs tracés sans deux "
+               "ovales) : comment le trait passe du délié au plein entre deux points cardinaux. Ce n'est PAS un angle : l'axe des "
+               "rondes de la base serif reste droit ; pour un axe oblique, la base serif-texte et sa clé \"biais\"",
+               "1 doux, 2 classique (défaut), 3 abrupt (didone) ; 0 supprime le délié des épines, au-delà de 4 le plein arrive "
+               "d'un coup", 'serif'),
+    'contrast': ("le style a des pleins et des déliés (active le contrôle CONTRASTE)", "ne pas changer", 'encre garalde'),
     'h_ratio': ("épaisseur des barres horizontales / celle des fûts", "0.5-0.8 ; 1.0 = plus de contraste du tout", 'encre'),
     'rise': ("les barres montent vers la droite de tant de degrés", "0-8", 'encre'),
     'head': ("biais de la tête des fûts, en degrés", "0 (plat) à 30", 'encre'),
@@ -97,8 +106,62 @@ REGLAGES = {
     'brush_max': ("largeur maximale du pinceau, en fûts", "laisser 1.0", 'encre'),
     'trait_rules': ("active les règles d'équilibre du trait (contrôle TRAIT)", "laisser true", 'encre'),
     'smooth_handles': ("poignées exactes pour les traits de largeur variable", "laisser true", 'encre'),
-    'nib_angle': ("angle du bec plat, en degrés", "40-65 ; plus bas = verticales plus fines, horizontales plus épaisses", 'roseau'),
-    'nib_flat': ("épaisseur du bec / sa largeur", "0.2-0.4 ; plus haut = moins de contraste", 'roseau'),
+    'nib_angle': ("angle du bec plat, en degrés", "calame 40-65 ; gothique 35-45 ; plus bas = verticales plus fines, horizontales plus épaisses", 'roseau gothique'),
+    'nib_flat': ("épaisseur du bec / sa largeur", "0.2-0.4 ; plus haut = moins de contraste ; gothique : sous 0.3, le délié passe sous 30 % de l'outil", 'roseau gothique'),
+    # ------------------------------------------------ base serif-texte (garalde.py) : la plume biaise
+    'biais': ("angle de la plume : la contre-forme des rondes penche d'autant (plein vers 2 h et 8 h)", "0-14 ; 0 = axe droit, 11 = garalde, 14 = très penché", 'garalde'),
+    'tete': ("pente de la tête en biais des fûts du bas de casse, en degrés", "15-30", 'garalde'),
+    'serif_t': ("épaisseur d'un empattement, en part du délié", "0.8-1.2", 'garalde'),
+    'conge': ("taille des congés qui raccordent les empattements aux traits", "0.6-1.4 ; 0 n'est pas prévu (prendre la base serif)", 'garalde'),
+    # ------------------------------------------------ base gothique (gothique.py) : le bec plat aux coins vifs
+    'nib_coins': ("forme du bec : 2 = l'ellipse du calame, 6 = un bec presque rectangulaire (coins nets)", "4-8 ; laisser 6", 'gothique'),
+    'brisure': ("pente du plein d'une ogive (le pan qui descend), en degrés", "30-45 ; plus haut = ogives plus pointues, épaules plus hautes", 'gothique'),
+    'losange': ("longueur du losange de tête et de pied, en largeurs de bec", "0.4-0.8 ; 1.0 = le carré entier de la textura", 'gothique'),
+    'point': ("longueur du point (i, j, ponctuation), en largeurs de bec", "0.7-1.0 ; laisser 0.9", 'gothique'),
+    # ------------------------------------------------ base incise (incise.py, profil.py) : le trait incisé
+    'evase': ("évasement du trait incisé : un trait droit plus fin au milieu, évasé vers ses bouts libres ; 0 = trait constant",
+              "0.3-0.7 pour du texte et des titres ; 1 = fort (affiche) ; l'évasement se voit en grand et disparaît en petit", 'incise'),
+    'evase_taille': ("de combien le milieu d'un trait droit s'amincit (part du trait, à évasement 1)",
+                     "laisser 0.15 : avec evase_bout = 2 × evase_taille, la graisse moyenne ne bouge pas", 'incise'),
+    'evase_bout': ("de combien un bout libre s'élargit (part du trait, à évasement 1)", "0.2-0.4", 'incise'),
+    'evase_angle': ("sur combien de degrés de son tournant le bout d'une courbe s'évase (sa naissance : le double)", "20-40", 'incise'),
+    'evase_p': ("forme de l'évasement : 2 = trompe régulière, plus haut = concentré près du bout", "1.5-3", 'incise'),
+    'evase_dedans': ("part de l'évasement du côté creux d'une courbe", "0.3-0.6 ; plus haut fait une lèvre au bout des crochets (j t f)", 'incise'),
+    'creux': ("flèche de la coupe d'un bout libre, en part de sa largeur", "0 (coupe droite) à 0.1", 'incise'),
+    # ------------------------------------------------ base modulaire (modulaire.py, trame.py) : un module par case
+    'cellule': ("base modulaire : le pas de la grille, en unités (le côté d'une case, la hauteur d'un rang). Avec \"chasse_fixe\" : "
+                "la largeur de la cellule de chaque caractère", "modulaire 80-110 (xh, cap, asc, dsc en sont des multiples) ; "
+                "chasse fixe 600 (l'usage), 550-700, seulement avec chasse_fixe", 'trame *'),
+    'proportion': ("largeur d'une case / sa hauteur ; le module suit la case (base modulaire)", "0.75-1.0 ; au-dessus de 1, les horizontales s'amincissent", 'trame'),
+    'module': ("la forme du module : carre, rond (des points en maigre), arrondi (base modulaire)", "carre, rond ou arrondi", 'trame'),
+    'arrondi': ("arrondi des coins de jonction [au plus maigre, au plus gras], en part du demi-module (base modulaire)",
+                "0-1 en maigre ; 0 au plus gras, sinon les modules ne se soudent pas", 'trame'),
+    'arrondi_bouts': ("arrondi des coins libres (bouts des traits, coins des rondes), à toutes les graisses (base modulaire)", "0 (vif) à 1 (rond)", 'trame'),
+    # ------------------------------------------------ la charpente de la base sans (squelettes.py)
+    'squelette': ("la charpente des lettres de la base sans, sur le même outil : \"geometrique\" (défaut), \"humaniste\" "
+                  "(ovales tendus, ouvertures larges, arches en biais, a deux étages, g ouvert, largeurs variées) ou "
+                  "\"grotesque\" (ouvertures fermées, courbes coupées à l'horizontale, largeurs régulières, G à éperon, a à queue)",
+                  "un choix de DA, à décider avant les signatures ; pour redessiner sur une charpente : nouveau.py sans-humaniste / "
+                  "sans-grotesque (une copie de glyphs.py ne change pas de charpente)", 'glyphs sans_humaniste sans_grotesque'),
+    # ------------------------------------------------ les options du moteur (opt_*.py) : un réglage, pas un dessin
+    'bouts': ("la fin des traits : \"plats\" (ceux de la base) ou \"ronds\" (la pointe ronde : demi-cercle de rayon w/2, "
+              "angle extérieur rond, point = empreinte de la pointe, virgule = un arc de la même pointe)",
+              "\"plats\" (défaut) ou \"ronds\" ; toute la famille, signes compris ; bases sans, course, course-titre", 'glyphs course'),
+    'empattements': ("des empattements égyptiens (mécane) sur chaque fût et diagonale d'une lettre ou d'un chiffre qui finit "
+                     "libre sur un repère", "\"aucun\" (défaut) ou \"egyptiens\" ; ni sur les pointes, ni sur les signes", 'glyphs course'),
+    'empattements_epaisseur': ("épaisseur d'un empattement égyptien, en part du fût", "0.7-1.0 (défaut 0.85)", 'glyphs course'),
+    'empattements_debord': ("débord d'un empattement vers l'extérieur [au plus maigre, au plus gras], en unités ; vers une "
+                            "contre-forme : 0,7 de cela", "défaut [0.11 x, 0.08 x], jamais moins de 0,36 fût au plus gras ; le gras plus "
+                            "court, sinon les lettres s'écartent", 'glyphs course'),
+    'empattements_conge': ("un congé entre le trait et l'empattement, en part de ce qui reste de l'empattement sur sa face ; "
+                           "seulement dans les angles droits ou obtus", "0 (angle vif, défaut) ; 0.4-0.6 = congé léger", 'glyphs course'),
+    'chasse_fixe': ("police à chasse fixe (code, terminal, tableaux) : toutes les chasses égales, aucun crénage, formes "
+                    "de code pour les lettres étroites, signes | [ ] { } < > \\ _ ~ ^ * $", "true ou absent ; bases sans, course, course-titre", '*'),
+    'pochoir': ("des ponts coupés dans les traits (opt_pochoir.py) : true, ou "
+                "{\"largeur\": [a, b], \"garder\": {glyphe: raison}}",
+                "un pont avant chaque intersection droite, le long du trait continu (plein, fût…) ; jamais dans une courbe ; "
+                "aucun morceau plus petit qu'un point et demi ; un signe : une coupure au plus. Largeur 0.45 × trait + 22 par "
+                "défaut ; python3 opt_pochoir.py <style>.json liste les ponts, --planche les montre", '*'),
 }
 
 
@@ -117,6 +180,9 @@ def reglages(path):
     src = open(os.path.join(ICI, mod+'.py'), encoding='utf-8').read()
     lus = set(re.findall(r"P\.get\('([a-zA-Z_0-9]+)'", src)) | set(re.findall(r"P\['([a-zA-Z_0-9]+)'\]", src))
     if re.search(r"^VARIANTES\s*=", src, re.M): lus.add('variantes')      # lu par variantes.acces, pas par P.get
+    if mod in ('glyphs', 'course') or "class Glyph" in src:               # lues par opt_terminaisons.py, pas par les recettes
+        lus |= {'bouts', 'empattements'}
+    if mod in ('glyphs', 'sans_humaniste', 'sans_grotesque'): lus.add('squelette')      # lue par squelettes.py
     print(f"Style {os.path.basename(path)} — recettes : {mod}.py")
     print("Les plages sont des CONSEILS (lisibilité, équilibre), pas des limites techniques : tu peux en sortir si le brief\n"
           "le demande, les contrôles diront si quelque chose casse. À respecter tels quels : « ne pas changer », « laisser ».\n")
@@ -334,12 +400,17 @@ def accueil():
     print("""
 Commandes :
   python3 nuancier.py [univers | out.png "mots" <univers[:direction]…>]   esquisser 3-4 directions pour un projet, avec ses
-                                           mots (rock, moto, tech, bio, luxe, londres, japon… ou nom=base:clé=valeur)
+                                           mots (rock, moto, tech, bio, luxe, londres, japon… ou nom=base:clé=valeur ; une
+                                           charpente ou une option aussi : "huma=sans:squelette=humaniste", "rond=sans:bouts=ronds")
   python3 nuancier.py variantes out.png <direction>   les formes au choix de chaque lettre (a g y l I 0 7 t R 4 1)
   python3 questionnaire.py questions.json out.html   un tour de questions dans une page : images, choix cliquables, champ
                                            libre, réponses à copier (skill generate-font ; exemple : questionnaire-exemple.json) ;
                                            --artefact : prête à publier comme artefact
-  python3 nouveau.py                       les bases, puis : python3 nouveau.py <base> "Nom"
+  python3 nouveau.py                       les quatorze bases, puis : python3 nouveau.py <base> "Nom" (le choix : guide 03 § 1 ;
+                                           les options du moteur — chasse fixe, bouts ronds, empattements, pochoir — : guide 03 § 3)
+  python3 opt_pochoir.py <style.json> [--planche out_<nom>/pochoir.png]
+                                           un pochoir ("pochoir" dans le style) : les ponts lettre par lettre, les intersections
+                                           laissées entières et pourquoi ; --planche montre toute la famille en 400 et 700
   python3 faire.py <style.json> [--comparer]   style + contrôles + identité + construction + épreuves + page d'essai
                                            (--comparer : la page d'essai montre aussi les polices de la forge)
   python3 check.py <style.json>            les contrôles seuls

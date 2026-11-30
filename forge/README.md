@@ -9,10 +9,38 @@
     python3 faire.py ma-police.json            # style + contrôles + identité + construction + épreuves + page d'essai
 
 On ne repart jamais d'une page blanche : on choisit une base par son OUTIL, on décide 3 à 5 signatures, on règle le
-style, on dessine les signatures dans la copie des recettes, on contrôle, on regarde. Les guides (`guides/01` à `09`)
+style, on dessine les signatures dans la copie des recettes, on contrôle, on regarde. Les guides (`guides/01` à `11`)
 tiennent chacun sur une page ; la suite de ce fichier est le journal de ce qui a été appris, police après police.
-Les six polices déjà faites sont des essais de développement, dans `polices/alpha-test/` (`polices/README.md`) ;
+Les polices d'essai et de démonstration des bases sont dans `polices/alpha-test/` (`polices/README.md`) ;
 `python3 mk_atelier.py` fabrique la page qui les fait essayer.
+
+## Les bases et les options
+
+`python3 nouveau.py` propose **quatorze bases** : un outil d'écriture et un alphabet complet qui passe tous les
+contrôles, avec la police de la forge faite avec lui.
+
+| Base | Outil | Recettes | Police |
+|---|---|---|---|
+| `sans` | plume ronde, trait constant (charpente géométrique) | `glyphs.py` | Sans de base (`sans.json`) ; Arpent |
+| `sans-humaniste` | la même plume, charpente humaniste (`"squelette": "humaniste"`) | `sans_humaniste.py` | Lisière |
+| `sans-grotesque` | la même plume, charpente néo-grotesque (`"squelette": "grotesque"`) | `sans_grotesque.py` | Socle |
+| `sans-ronde` | la base sans avec l'option `"bouts": "ronds"` | `glyphs.py` | Galet |
+| `mecane` | la base sans avec l'option `"empattements": "egyptiens"` | `glyphs.py` | Madrier |
+| `serif` | plume à contraste (plein et délié), empattements, gouttes | `serif.py` | Faste |
+| `serif-texte` | plume biaise : axe oblique, empattements en congé | `garalde.py` | Lutrin |
+| `course` | plume ronde, ronds carrés, bras à plat | `course.py` | Sillage Texte |
+| `course-titre` | la même, plus large, avec une pente | `course.py` | Sillage Titre |
+| `pinceau` | pinceau à largeur maximale | `encre.py` | Encre |
+| `calame` | bec plat tenu à angle fixe | `roseau.py` | Roseau |
+| `gothique` | bec plat aux coins vifs : la lettre brisée | `gothique.py` | Psautier |
+| `incise` | trait incisé, à largeur variable le long du trait (`profil.py`) | `incise.py` | Linteau |
+| `modulaire` | un module par case d'une grille | `trame.py` (`modulaire.py`) | Trame |
+
+Et **quatre options du moteur**, qui se posent sur une base sans réécrire ses recettes (un crochet dans
+`build.raw_master`) : la chasse fixe (`"chasse_fixe": true`, `opt_chasse_fixe.py` ; police de démonstration Réglette),
+les bouts ronds (`"bouts": "ronds"`) et les empattements égyptiens (`"empattements": "egyptiens"`, `opt_terminaisons.py` ;
+Galet, Madrier), le pochoir (`"pochoir": true`, `opt_pochoir.py` ; Ajour, Persienne). Une option, comme une charpente
+ou une variante, est un réglage : elle ne compte pas parmi les lettres redessinées. Le choix : guide 03.
 
 ---
 
@@ -85,7 +113,7 @@ graisse (la bouche du e s'ouvre, l'épaule du a s'enroule moins), on le dit par 
 | `pen.py` | le moteur : squelette (`Sk`), plume (`Stroke`, `Line`), courbe parallèle, soudure (`weld_*`) |
 | `glyphs.py` | les lettres, écrites comme des gestes ; `Ctx` = un master (trait, pente, repères) |
 | `build.py` | masters → approche → crénage → accents → UFO → designspace → fontmake → drapeaux |
-| `check.py` | contrôles : fidélité, structure, bouts cachés, pointes, gouttes, blancs jumeaux, contact, approche, morceaux, contre-formes et fentes, repères, épaisseur, équilibre, référence |
+| `check.py` | contrôles : fidélité, structure, bouts cachés, pointes, gouttes, blancs jumeaux, contact, approche, morceaux, contre-formes et fentes, repères, épaisseur, équilibre, référence ; grille (base modulaire), chasse (chasse fixe) |
 | `proof.py`, `sheet.py` | épreuves et planche de construction |
 | `rythme.py` | le rythme des blancs : côtés de lettres et paires trop lâches ou trop serrés |
 | `arpent.json` | le style : repères, tension des panses, graisses (`wght` → épaisseur du trait), pente maximale |
@@ -94,6 +122,16 @@ graisse (la bouche du e s'ouvre, l'épaule du a s'enroule moins), on le dit par 
 - `encre.py`, `encre.json`, `roseau.py`, `roseau.json` : recettes et réglages des deux styles « écritures ».
 - `pistes.py`, `mk_pistes.py`, `pistes_tpl.html` : esquisses de pistes et page de choix (avant de dessiner).
 - `mk_duo.py`, `duo_tpl.html` : page d'essai commune d'Encre et de Roseau.
+- `squelettes.py`, `sans_humaniste.py`, `sans_grotesque.py`, `lisiere.json`, `socle.json` : les trois charpentes de la
+  base sans (clé `"squelette"`) et les polices de démonstration des deux nouvelles.
+- `garalde.py`, `lutrin.json` : la base `serif-texte` (la plume biaise) et Lutrin.
+- `gothique.py`, `psautier.json` : la base `gothique` (le bec aux coins vifs, `BecCarre`) et Psautier.
+- `profil.py`, `incise.py`, `linteau.json` : l'outil à largeur variable le long du trait, la base `incise` et Linteau.
+- `modulaire.py`, `trame.py`, `trame.json` : l'outil de la base `modulaire` (grille, module, approche et crénage en
+  cases, contrôles refaits sur la grille), ses recettes en cases et Trame.
+- `opt_chasse_fixe.py`, `reglette.json` : l'option chasse fixe et Réglette ; `opt_terminaisons.py`, `galet.json`,
+  `madrier.json` : les options bouts ronds et empattements égyptiens, Galet et Madrier ; `opt_pochoir.py`, `ajour.json`,
+  `persienne.json` : l'option pochoir, Ajour et Persienne.
 
 ## Détails techniques qui comptent
 
@@ -788,6 +826,178 @@ Le processus complet (trois tours de questions, puis le dessin) mené avec trois
   aux flancs courbes, c'était à nous de la montrer (règle 38). Les coins d'une esquisse ne partaient pas de leur trait
   (règle 39).
 - **Le 1 à bec** de la base serif était un crochet détaché du fût : il tient maintenant au fût par un congé (règle 40).
+
+## Huit chantiers : de nouvelles bases et des options du moteur (30 novembre 2026)
+
+Huit chantiers menés chacun dans sa copie du dépôt, puis fusionnés. Chacun a gardé son journal de fabrication, avec
+les essais écartés, les preuves et les limites : `polices/alpha-test/chantiers/<sujet>.md`. Une règle commune : aucune
+base existante ne bouge. Après chaque chantier, `empreinte.py --comparer` sur les sept styles d'origine (sans, arpent,
+faste, sillage-texte, sillage-titre, encre, roseau) dit IDENTIQUE, et plusieurs polices construites avant et après ont
+été comparées glyphe par glyphe avec fontTools. Les polices de démonstration sont dans `polices/alpha-test/`.
+
+### Le module sur une grille : la base `modulaire` (`modulaire.py`, `trame.py`, Trame)
+
+Des lettres dessinées en cases, un module (carré, rond ou carré aux coins arrondis : `"module"`) par case pleine. La
+graisse est la taille du module dans sa cellule : des modules séparés en 300, des traits pleins en 700. La grille de
+Trame : 5 rangs de hauteur d'x (trois horizontales et deux blancs), 7 de capitales (la barre du H au milieu exact),
+8 d'ascendantes (l ≠ I), 2 de descendantes ; cellule de 90 u.
+- **Une recette est un dessin en cases** ; le moteur pose un module centré dans chaque case pleine, un contour à lui,
+  sans soudure. Toutes les cotes sont linéaires dans la taille du module : FIDÉLITÉ vaut 0,0 u. Un coin LIBRE garde son
+  arrondi, un coin de JONCTION se ferme au plus gras (les modules se soudent, l'escalier tient).
+- **L'approche et le crénage se comptent en cases** : une demi-case de chaque côté, une chasse qui ne change pas avec
+  la graisse, une case vide entre deux lettres (crochets `approche` et `crenage` dans `build.py`).
+- **Les contrôles qui supposent un trait sont refaits sur la grille** (`modulaire.REMPLACES`, crochet `controles` dans
+  `check.py`) : FORME, MORCEAUX, CONTRE-FORME et REPÈRE ; ÉPAISSEUR, FÛT et FAUX POINT sont remplacés par GRILLE (un
+  module, le même partout, un par case : la charte d'une police modulaire). Aucun seuil n'a changé pour les autres bases.
+- **Ce qui ne marche pas** : la pente (un module penché n'est plus sur la grille) ; un autre nombre de rangs (les
+  dessins ne s'étirent pas) ; entre la graisse où le module atteint la cellule et le plus gras, des traits « rayés ».
+
+### La chasse fixe, une option du moteur (`opt_chasse_fixe.py`, Réglette)
+
+`"chasse_fixe": true` sur `sans`, `course` ou `course-titre` : une police de code où chaque caractère occupe une
+cellule de `"cellule"` unités (600 par défaut).
+- **Resserrer sur le squelette, pas sur l'image** : une lettre trop large est resserrée AVANT la plume, comme la pente ;
+  les traits gardent leur épaisseur, seuls les blancs cèdent. Une homothétie de l'image finie amincirait les fûts :
+  c'est le défaut des faux monospaces.
+- **Une loi douce, exacte à chaque master et linéaire entre deux** : une loi recalculée à chaque graisse faisait des
+  coudes (FIDÉLITÉ à 7 u sur W penché) ; une seule droite du maigre au gras resserrait trop le milieu.
+- **Ce que font les polices de code de référence, mesuré** (JetBrains Mono, DejaVu Sans Mono) : les lettres larges
+  s'allègent en gras (m 0,80 à 0,88 du fût), les étroites se remplissent (i à barre, l à queue, 1 à pied), A % # sont
+  redessinés, le zéro est pointé ; les signes du code `| [ ] { } < > \ _ ~ ^ * $` s'ajoutent.
+- **Deux pièges des recettes `course`** (une largeur de plat ou une longueur de bras calculée dans un espace et posée
+  dans l'autre) sont rattrapés dans le module, sans toucher aux recettes.
+- Contrôle CHASSE ; SIGNES y demande 0,70 du fût de H au lieu de 0,80 (règle 1). Pas encore : `serif`, `pinceau`,
+  `calame`, les ligatures de code, le deux-points relevé entre chiffres.
+
+### Trois charpentes sur la même plume : le squelette (`squelettes.py`, Lisière, Socle)
+
+« Une linéale » n'est pas une direction : géométrique, humaniste et grotesque sont trois charpentes différentes sur
+le même outil. La base `sans` les a toutes les trois : `"squelette": "geometrique"` (glyphs.py, le défaut),
+`"humaniste"` (sans_humaniste.py) et `"grotesque"` (sans_grotesque.py). Ce qui a été appris en les dessinant :
+- **La charpente tient dans peu de décisions** : la largeur des rondes, l'angle où s'arrêtent les courbes ouvertes,
+  la coupe de leurs bouts, l'angle où l'arche quitte le fût, les formes de a, g, G, R, et les largeurs des
+  capitales. Les diagonales, les signes et les accents ne bougent pas.
+- **Une coupe sur un axe se calcule** (`coupe`) : le moteur ne coupe qu'un segment droit ; le trait se prolonge donc
+  tout droit au-delà de la courbe, juste assez pour que la coupe le traverse (un coin au bout de la courbe, l'autre
+  sur le prolongement). Sur un trait presque couché, une coupe horizontale fait une corne : la parenthèse grotesque a
+  des bouts plus redressés, et le tour de @, qui finit presque à plat, est coupé à la verticale comme f et j.
+- **Une ouverture fermée se paie en gras** : la bouche du e grotesque tombait à 23 u au plus gras de sans.json ; elle
+  reste ouverte parce que la barre ne descend pas (elle monte même un peu) et que le bas s'arrête un peu plus tôt en
+  gras (30° → 34°).
+- **Le coin de l'œil du e** : quand le flanc droit penche au-dessus de la barre, l'œil finit en lame dans son coin, et
+  la mesure des ouvertures (colonne à 88 % de la largeur) la voit à une graisse précise (2 u au 250 de Socle). Le e
+  grotesque monte donc tout droit le long de la barre, puis tourne par un quart d'ovale plus court : un angle droit,
+  comme dans les néo-grotesques.
+- **Le m d'une arche en biais** part de l'axe de la première arche, sur son épaule, à la même hauteur que la première
+  quitte le fût (la construction de Calque) ; un m à trois fûts reste à essayer.
+- **Une copie ne change pas de charpente en silence** : la clé sur une copie de glyphs.py lève une erreur ; on
+  démarre sur la base du squelette (`nouveau.py sans-humaniste`).
+
+### Le trait incisé : `profil.py` et la base `incise` (Linteau)
+
+Une loi de largeur LE LONG du trait, à la place d'une largeur par direction (plume à contraste) ou d'une largeur
+constante (plume ronde) : le trait droit est plus fin au milieu et s'évase vers ses bouts libres, coupés net en léger
+creux ; un bout tenu garde la taille ; les courbes gardent le trait et s'évasent à leurs bouts. Une clé, `evase` (0 à
+1) ; à 0, la plume ronde revient. L'outil est séparé des recettes : `outiller(glyphs.Glyph)` le donne à toute base qui
+a l'interface de la base sans. Appris en route : (1) une loi lisse au raccord (3x² − 2x³) donne un bord en S, que le
+contrôle POINTE lit comme un repli — vers un bout, la loi est une trompe, sans inflexion ; (2) au-delà du bout d'un
+trait coupé en biais, la loi continue en ligne droite ; (3) un trait qui naît au bord nominal d'un fût creusé en sort
+(BOUT CACHÉ sur l'arche du n) : il naît de la taille (règle 43) ; (4) sur le bord intérieur d'un crochet serré, passer
+de la taille au trait en 28° fait un coude : la naissance prend le double ; (5) l'évasement plein vers l'intérieur
+d'une courbe fait une lèvre au bout des crochets : `evase_dedans`. La charpente reste celle de la base sans ; des
+capitales romaines sont un autre chantier.
+
+### Les bouts ronds et les empattements égyptiens, options du moteur (`opt_terminaisons.py`, Galet, Madrier)
+
+Deux traitements refaits jusqu'ici à la main, police par police (la pointe ronde de Calque, les dalles d'Enclume),
+deviennent deux clés, sur les bases à plume ronde : `"bouts": "ronds"` et `"empattements": "egyptiens"`.
+- **Rien n'est réécrit dans les recettes** : chaque glyphe reçoit des gestes qui tracent exactement comme la base et
+  notent ce qu'ils font (squelette, coupe de chaque bout, bouts cachés, coins d'ancrage) ; après la recette, chaque
+  bout est décidé une fois par style, sur le master le plus gras, et la décision vaut pour tous les masters.
+- **Un bout rond garde l'étendue de la base** : premier essai, un demi-cercle ajouté au bout ; la bouche du e et
+  l'ouverture du 2 se fermaient en gras. Le demi-cercle prend la place du bout coupé (règle 44).
+- **Le coin du stylo** : un bout coupé dont l'axe passe par le centre d'un bout devenu rond y est prolongé ; sans cela,
+  la panse du B et la barre du E dépassaient du demi-cercle du fût (70 alertes BOUT CACHÉ sur B et D).
+- **Un empattement se pose là où il y a la place** : sur un bout libre posé sur un repère, des deux côtés au pied, une
+  attaque à gauche en tête du bas de casse, jamais sur une pointe, plus court vers une contre-forme, plus court en gras
+  (règle 45). Ils sont notés comme ornements : `analyse.py` compare la structure sans eux.
+- **Trois mesures de `check.py`** apprennent à ignorer ce que l'option ajoute : la jambe du M se mesure au-dessus des
+  empattements, les ouvertures sur la lettre sans ses empattements (`corps_x`), l'équilibre d'une ronde sans le bout
+  rond de son bras. Sans option, rien ne change.
+- Limites : pas de becs aux bras de E F L T Z ; course-titre avec empattements lève APPROCHE au plus gras (son approche
+  est à reprendre).
+
+### Un sérif de texte : la base `serif-texte` (`garalde.py`, Lutrin)
+
+Une garalde, pour lire longtemps. L'outil est la plume biaise : le dehors des rondes est un ovale droit, la
+contre-forme un ovale de même tension penché de l'angle de la plume (`biais`, 11°), cherché par Newton pour que le trait
+vaille exactement le plein et le délié ; les traits droits ont la graisse de leur rôle ; chaque empattement est raccordé
+par un congé creux ; la tête des fûts du bas de casse est coupée en biais ; les chiffres elzéviriens viennent à la
+demande (`onum`). Pourquoi pas le calame : tenu à 20–30°, le bec plat donne aux barres 0,39 à 0,64 du fût et aux
+montées 0,75 à 0,82 — l'humanistique ; la garalde a rationalisé le contraste et n'a gardé de la plume que l'axe des
+rondes et l'attaque en biais. Ce qui a été appris en route :
+- une largeur réglée selon la direction du trait, décalée du bord, gondole au plus gras (le bord intérieur se replie
+  là où la largeur change vite) ; deux ovales, l'un penché, ne gondolent jamais ;
+- une contre-forme penchée de 11° dans une ronde étroite (le 0) ou plate (la boucle du g) n'a pas de solution : la
+  pente se réduit avec le rapport des rayons ;
+- une ronde qui part d'un fût s'y APPUIE : son dedans touche le bord du fût 5 u en deçà ; sinon ses bouts cachés
+  sortent du fût (BOUT CACHÉ) ou la panse a un « talon » dans la contre-forme ;
+- une police de texte se compare à des références sur le même paragraphe et au même corps (`blancs.py`, et un
+  paragraphe à 13, 16, 20 px) : la première version composait 13 % plus large que Caladea ;
+- le bas des chiffres elzéviriens descendants n'est sur aucun repère : les recettes le déclarent (`C.reperes`), et
+  REPÈRE le lit.
+La hauteur des signes a été choisie sans personne pour répondre (skill font-forge-signs : axe des signes à 0,44 de la
+capitale, tirets à 0,53 x) ; elle se repose pour chaque police tirée de la base.
+
+### La lettre brisée : la base `gothique` (`gothique.py`, Psautier)
+
+Une textura modernisée et lisible, pas une fraktur : presque tout y est trait droit, elle se dessine avec l'outil du
+calame sans rien inventer, et c'est la gothique que tout le monde reconnaît ; une rotunda ou une fraktur s'en tirent
+ensuite. L'outil est le bec du calame aux coins vifs (`BecCarre`, un super-ovale : p = 2 redonne exactement l'ellipse
+du calame, p = 6 un bec presque rectangulaire). Les essais écartés, dans l'ordre :
+1. traits séparés et empreintes posées (comme Roseau) : les pieds en losange ont la forme et la taille du point final
+   (FAUX POINT sur presque toutes les lettres) ;
+2. un geste lisse aux coins arrondis d'un rayon minuscule : dans un virage serré, le point d'appui du bec court d'un
+   bout à l'autre, et le bord s'effondre (jusqu'à 29 u d'écart) ;
+3. des traits prolongés en onglet : justes quand le coin est fait par une pointe du bec, faux quand il l'est par un côté
+   (au haut du 5, la vraie plume laisse un pan coupé) ;
+4. un polygone d'empreinte à chaque coin : des sommets presque confondus, qui se confondent à l'arrondi dans un master
+   et pas dans l'autre — fontmake refuse la police.
+Retenu : le contour exact de la trace du bec le long de la ligne brisée, en UN polygone, avec deux contraintes écrites
+dans le code — un geste ne repasse pas sur lui-même, et les pentes des traits sont fixes. Lisibilité : le n à tête de
+losange était le u retourné (15 % d'écart d'encre à 24 px) ; le fût qui porte une épaule n'a plus de tête (37 %).
+`check.py` mesure un anneau fait de côtés droits au milieu de ses côtés (`points_de_mesure`), la sortie des autres
+styles est inchangée. Une base de titrage : 18 px et plus ; pas encore de variantes de lettres.
+
+### Le pochoir, option du moteur (`opt_pochoir.py`, Ajour, Persienne)
+
+`"pochoir"` dans le style coupe des ponts dans les traits de n'importe quelle base à traits, sans toucher aux recettes :
+le crochet est dans `build.raw_master`. Trois retours de la personne ont fait la règle. Sur le premier jet, un pont
+« à 1 h » dans chaque contre-forme : « les placement des ouverture dans pochoir ne sont pas réflechis ils sont trop
+aléatoire ». Devant la photo d'un pochoir du commerce : « tu dois choisir une règle par exemple ici c'est avant toute
+intersections ». Puis : on ne coupe pas les courbes, et « un hashtag doit ressembler à un hashtag » (le texte entier
+est dans la règle 46). D'où une règle unique : un pont avant chaque intersection droite, le long du trait continu ;
+jamais dans une courbe ; aucun morceau plus petit qu'un point et demi ; un signe, une coupure au plus. Les ponts sont
+décidés une fois par style sur un master de référence, retenus comme des ancres sur les contours, et coupés sur chaque
+master le long des deux bords d'une bande ; chaque coupe garde sa fenêtre de segments, la police s'interpole. FORME
+attend les morceaux que donnent les ponts ; REPÈRE, BLANCS, ÉQUILIBRE et RÉFÉRENCE mesurent la lettre sans eux. Le
+placement « à l'horloge » a disparu du code ; le pochoir minimal de Crampon reste une pratique, à dessiner (règle 35).
+Point à dire : o O 0 Q ° 8 % @ & e gardent leurs contre-formes fermées, la police ne se découpe pas telle quelle.
+
+### En fusionnant
+
+- **« cellule » avait deux sens** (le pas de la grille de la base modulaire, la largeur d'un caractère en chasse
+  fixe) : la validation de faire.py refusait Trame. Elle ne le refuse plus dans la base modulaire (test).
+- **La clé `stress` de la base serif n'est pas un angle** : c'est l'exposant de la loi de largeur des épines
+  (`pen.width_law`). `aide.py` la décrivait comme l'inclinaison de l'axe des rondes, et `nuancier.py` la réglait à 12
+  pour des directions « axe incliné » (garalde, géorgien), à 6 pour le sérif d'édition, à 0 pour la didone. Ces trois
+  directions partent maintenant de la base serif-texte, qui a un vrai axe oblique (`biais`) ; la didone garde la base
+  serif avec un passage abrupt (`stress` 3). Test.
+- **Deux styles d'essai de Faste levaient RÉFÉRENCE sur « = »** : faste.json déclare cet écart depuis que les signes
+  sont centrés sur l'axe des chiffres (règle 27), ses copies plus anciennes ne l'avaient pas. L'écart est ajouté, le
+  contrôle n'a pas bougé (test : sans l'écart, il voit encore le =).
+- **faire.py annonçait `out_lisière/`** au lieu de `out_lisiere/` : la variable du dossier était réutilisée pour le nom
+  de famille. Le dossier se calcule une fois, depuis le nom du fichier de style (test).
 
 ## Sources lues
 

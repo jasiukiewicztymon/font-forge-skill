@@ -109,7 +109,10 @@ par défaut, et des formes relevées vers 49 % H devant capitales et chiffres (`
 chiffres ; (b) de l'interface ou du code : un peu sous cet axe ; (c) du texte et des formules en minuscules : plus
 bas, près du milieu des minuscules ; (d) les deux : bas par défaut, relevés entre chiffres et capitales. »
 
-La forge, par défaut : (a), `axe = 0.5*CAP` dans les recettes des bases.
+La forge, par défaut : (a), `axe = 0.5*CAP` dans les recettes des bases. Sauf la base `serif-texte`, faite pour le
+texte courant : (b), 0,44 de la capitale, avec les trois tirets à 0,53 x (4.2 a) — un choix fait sans personne pour
+répondre, à reposer pour chaque police tirée de cette base. La base `modulaire` centre ses signes sur le rang du milieu
+des capitales.
 
 ### 4.2 Les tirets (- – —)
 
@@ -214,6 +217,15 @@ Le ^ est le plus souvent haut, près de H ; certaines le centrent comme un opér
 
 **Question**, seulement si la police vise le code : « ~ et ^ : (a) comme des opérateurs, sur l'axe ; (b) ~ sur l'axe
 et ^ en haut. »
+
+### 4.10 Une police de code (`"chasse_fixe": true`)
+
+L'option choisit d'elle-même les pratiques du code, et le dit : trait d'union au niveau du moins, sans forme basse
+après une minuscule (4.2 d — « x-1 » est une soustraction) ; astérisque centré sur l'axe, comme un opérateur
+(4.7 b) ; `~` sur l'axe et `^` en haut, sa pointe sur la capitale (4.9 b) ; `< >` sur l'axe des signes ; `| [ {` à
+l'étendue des parenthèses ; `_` sous la ligne. Une police de code se lit avec ces signes-là : on ne pose la question
+que si la personne veut une autre pratique (un astérisque d'appel de note pour une police de terminal qui sert
+aussi au texte). Pas encore de deux-points relevé entre chiffres (4.3 b) ni de forme `case` dans l'option.
 
 ## 5. Les pièges
 

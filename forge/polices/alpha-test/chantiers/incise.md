@@ -1,5 +1,10 @@
 # Notes — l'outil à largeur variable (`profil.py`) et la base « incise » (Linteau)
 
+> Journal du chantier, tel qu'il a été rendu à la fusion (le fichier s'appelait `NOTES-incise.md`, à la racine du
+> dépôt). Son texte prêt à intégrer est maintenant dans les guides, les skills, `aide.py`, le README de la forge et le
+> CHANGELOG (v0.3-alpha). Les images qu'il cite étaient dans un dossier de travail temporaire : elles n'ont pas été
+> gardées. La règle proposée garde son numéro : 43.
+
 Chantier : un outil dont la largeur change LE LONG du trait — plus fin au milieu, évasé vers ses bouts, bouts coupés
 net en léger creux —, réglé par une clé (`evase`, de 0 à 1, nul à 0), et une base qui s'en sert, avec un alphabet
 complet : la base `incise`, police de démonstration **Linteau**.

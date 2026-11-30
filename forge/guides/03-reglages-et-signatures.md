@@ -2,16 +2,27 @@
 
 ## 1. Choisir la base = choisir l'outil
 
-`python3 nouveau.py` liste les bases. Choisis par l'OUTIL que le brief appelle, pas par ressemblance de surface :
+`python3 nouveau.py` liste les quatorze bases. Choisis par l'OUTIL que le brief appelle, pas par ressemblance de
+surface :
 
 | Le brief demande… | Base | Pourquoi |
 |---|---|---|
 | neutre, géométrique, interface, texte court | `sans` | plume ronde à trait constant ; graisse 100-700 et pente |
+| humaniste, chaleureux, lisible : édition, texte courant, signalétique | `sans-humaniste` | la plume ronde de `sans` sur une charpente humaniste : ovales tendus, ouvertures larges, arches en biais, largeurs variées |
+| neutre, institutionnel, interface : « à la Helvetica » | `sans-grotesque` | la plume ronde de `sans` sur une charpente néo-grotesque : ouvertures fermées, courbes coupées à l'horizontale, largeurs régulières |
+| linéale arrondie, douce, signalétique, enfance | `sans-ronde` | la pointe ronde : bouts en demi-cercle, angles extérieurs ronds (la base `sans` avec l'option `"bouts": "ronds"`) |
+| égyptienne, mécane, presse, affiche, western | `mecane` | empattements rectangulaires épais, sans congé (la base `sans` avec l'option `"empattements": "egyptiens"`) |
 | élégance, luxe, édition, couverture, fort contraste | `serif` | plein et délié, empattements, gouttes |
+| livre, site, texte long, édition sobre | `serif-texte` | une garalde : axe oblique, contraste modéré, empattements en congé, chiffres elzéviriens à la demande |
 | technique, sport, industrie, tech ; texte lisible | `course` | ronds carrés, bras à plat, jonctions pincées |
 | affiche, titre large et dynamique, penché | `course-titre` | la même, plus large, avec une pente |
 | chaleur, geste, artisanat, restauration, culture | `pinceau` | fûts pleins, barres légères, contraste doux |
 | calligraphie, identité forte, plume plate | `calame` | pleins et déliés donnés par l'angle du bec |
+| lettre brisée, gothique, blackletter : bière, métal, tatouage, menus, affiches | `gothique` | bec plat aux coins vifs à 40° : fûts à losanges, courbes brisées en ogive (textura modernisée) |
+| gravé, lapidaire, glyphique, signalétique, inscription | `incise` | trait incisé : fûts creusés au milieu, bouts libres évasés et coupés en creux ; l'évasement se règle (`evase`) et disparaît en petit |
+| signalétique, écrans, jeux, tech, affiches ; une grille visible | `modulaire` | un module (carré, rond ou arrondi) par case pleine ; la graisse est la taille du module : modules séparés en 300, traits pleins en 700 |
+| code, terminal, tableaux de chiffres | `sans`, `course` ou `course-titre`, avec l'option `"chasse_fixe": true` | une cellule de même largeur pour chaque caractère, formes de code (§ 3, point 4 ter ; guide 07) |
+| pochoir, marquage, caisse, affiche | une base à traits (`sans`, `course`, `course-titre`, `serif`), avec l'option `"pochoir": true` | des ponts avant chaque intersection droite (§ 3, point 4 ter ; guide 05, règle 46) |
 
 `nouveau.py` affiche, à la création, ce que la base est DÉJÀ (la police de la forge faite avec elle) et les points où
 une nouvelle police peut s'en écarter. Lis ces lignes. Si ton brief recoupe la raison d'être de la base (un brief
@@ -19,8 +30,24 @@ une nouvelle police peut s'en écarter. Lis ces lignes. Si ton brief recoupe la 
 déjà : ta police doit s'en distinguer par AUTRE CHOSE (un autre angle de bec, d'autres attaques, d'autres proportions,
 des capitales qui portent le geste), sinon tu livres la police de la forge sous un autre nom.
 
+**La charpente se choisit aussi.** La base `sans` a trois SQUELETTES sur le même outil : `"squelette": "geometrique"`
+(le défaut, rondes presque circulaires), `"humaniste"` (ovales tendus, ouvertures larges, coupes qui suivent le geste,
+arches qui partent du fût en biais, a à deux étages, g à un étage ouvert, largeurs variées) et `"grotesque"`
+(ouvertures fermées, bouts des courbes coupés à l'horizontale, largeurs régulières, R à jambe droite, G à éperon, a à
+deux étages à queue). Le squelette est un choix de direction artistique, à faire avant de dessiner : il change la
+charpente de toutes les lettres (et la façon de couper les bouts des courbes), pas l'outil. Pour REDESSINER sur une
+charpente, démarre sur sa base (`python3 nouveau.py sans-humaniste "Nom"`, `sans-grotesque`) : tu reçois une copie de
+SES recettes. Sur un style de la base `sans` qui n'a pas encore été copié, la clé seule suffit pour essayer
+(`essai-sans-humaniste.json`). Comme une variante, c'est un réglage : faire.py compare la police à la base tracée avec
+le même squelette, il ne compte pas parmi les lettres redessinées.
+
+**Une option du moteur se pose sur une base** (§ 3, point 4 ter) : la chasse fixe, les bouts ronds, les empattements
+égyptiens, le pochoir. `sans-ronde` et `mecane` sont la base `sans` avec une option déjà posée ; la même option vaut
+sur `course` et `course-titre` (et le pochoir aussi sur `serif`).
+
 Aucune base ne convient ? Prends la plus proche par l'outil et dis-le. Créer un outil nouveau est possible (voir
-`gestes.py` : `Nib`, `flow`) mais c'est un autre travail : ne le fais que si le brief l'exige.
+`gestes.py` : `Nib`, `flow` ; `gothique.py` : `BecCarre` ; `profil.py` ; `modulaire.py`, et comment chacun a été fait
+dans `polices/alpha-test/chantiers/`) mais c'est un autre travail : ne le fais que si le brief l'exige.
 
 ## 2. Décider les signatures AVANT de dessiner
 
@@ -75,11 +102,37 @@ sont des conseils de lisibilité, pas des limites techniques : tu peux en sortir
    La plus grasse ne dépasse pas ce que le dessin supporte : `python3 check.py <nom>.json --limite` le mesure en
    quelques secondes et nomme la lettre qui cède. `default_wght` doit être une des clés de `weights` (un master).
 3. **Le caractère global** : rondeur (`roundness` / `squareness`), largeur (`width`, base course), contraste (`hair0`,
-   `h_ratio`, `nib_flat`), angles (`cut_angle`, `rise`, `head`, `nib_angle`).
+   `h_ratio`, `nib_flat`), angles (`cut_angle`, `rise`, `head`, `nib_angle`, `biais`, `tete`).
 4. **Les variantes de lettres** : `"variantes": {"a": "un-etage"}` choisit la forme des lettres qui en ont plusieurs (le a
    et le g à un ou deux étages, le y à queue droite ou courbe, le l à pied, le I à empattements, le 0 barré ou pointé,
    le 7 barré) ; `python3 aide.py variantes <nom>.json` les liste. C'est un réglage : il
    ne compte pas parmi les 12 lettres redessinées (guide 04, « Variantes de lettres »).
+4 bis. **Le squelette** (base `sans`) : `"squelette": "geometrique"`, `"humaniste"` ou `"grotesque"` — la charpente
+   de toutes les lettres (§ 1). Il se décide avec la DA, avant les signatures ; une police copiée d'une base garde la
+   charpente de sa copie (`nouveau.py sans-humaniste` / `sans-grotesque` pour en changer).
+4 ter. **Les options du moteur** : elles changent l'OUTIL ou la chasse, pas les squelettes, et touchent toute la famille
+   d'un coup, signes et ponctuation compris. Ce sont des réglages : elles ne comptent pas parmi les 12 lettres
+   redessinées.
+   - `"bouts": "ronds"` (la pointe ronde : tout bout libre en demi-cercle, le point est l'empreinte de la pointe, les
+     pointes tournent) et `"empattements": "egyptiens"` (une mécane : un empattement rectangulaire sur chaque fût et
+     diagonale qui finit libre sur un repère), sur les bases `sans`, `course`, `course-titre`. Les bases `sans-ronde`
+     (Galet) et `mecane` (Madrier) de `nouveau.py` les ont déjà. Guide 04, « Les options de terminaison ».
+   - `"pochoir": true` coupe des ponts dans les traits, sans toucher aux recettes, sur toutes les bases à traits (sans,
+     course, course-titre, serif). Une règle unique : un pont AVANT CHAQUE INTERSECTION DROITE — le trait continu (le
+     plein, puis le fût) reste entier, l'autre s'arrête à un jour de lui, coupé parallèlement à son bord. On ne coupe
+     jamais une courbe (o, 0, 8 restent fermés ; une panse se sépare du fût), aucun morceau ne doit être plus petit
+     qu'un point et demi, et un signe garde sa forme (une coupure au plus). `python3 opt_pochoir.py <nom>.json` liste
+     les ponts et les intersections laissées entières ; `--planche out_<nom>/pochoir.png` montre la famille. Le pochoir
+     minimal (une ouverture par contre-forme) n'est pas une option : il se dessine (guide 05, règles 35 et 46).
+   - `"chasse_fixe": true` et `"cellule": 600` (largeur de la cellule en unités) : une police de code, de terminal, de
+     tableaux. Toutes les lettres, chiffres, signes et l'espace prennent la même chasse ; les lettres larges se
+     resserrent sur leur squelette (les traits gardent leur épaisseur), m w M W @ œ Œ s'allègent, les lettres étroites
+     prennent la forme du code (i à barre de pied, l à queue, 1 à pied, I à deux barres…), le zéro est pointé, et la
+     police reçoit les signes du code `| [ ] { } < > \ _ ~ ^ * $`. Bases : `sans`, `course`, `course-titre`. Guide 07,
+     « La chasse fixe ».
+   Les bouts ronds et les empattements se combinent (des empattements tracés à la pointe ronde) ; le pochoir posé sur
+   l'une ou l'autre n'a pas encore été essayé : contrôle tout, et regarde. La chasse fixe ne se combine encore avec
+   aucune autre option : build.py refuse les bouts ronds et les empattements, et le pochoir n'y est pas appliqué.
 5. **L'approche** : voir le guide 07. Ne la touche qu'après le dessin.
 
 Les réglages ne suffisent jamais à faire une police : ils déplacent la base, ils ne la changent pas. Le contrôle

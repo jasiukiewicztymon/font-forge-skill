@@ -32,6 +32,18 @@ POLICES = [
     ('alpha-test/Sillage Titre[slnt,wght].woff2', 'sillage-titre'),
     ('alpha-test/Encre[wght].woff2', 'encre'),
     ('alpha-test/Roseau[wght].woff2', 'roseau'),
+    # les polices de démonstration des bases et des options (forge/polices/alpha-test/chantiers/)
+    ('alpha-test/Lisière[slnt,wght].woff2', 'lisiere'),
+    ('alpha-test/Socle[slnt,wght].woff2', 'socle'),
+    ('alpha-test/Galet[slnt,wght].woff2', 'galet'),
+    ('alpha-test/Madrier[slnt,wght].woff2', 'madrier'),
+    ('alpha-test/Lutrin[wght].woff2', 'lutrin'),
+    ('alpha-test/Psautier[wght].woff2', 'psautier'),
+    ('alpha-test/Linteau[wght].woff2', 'linteau'),
+    ('alpha-test/Trame[wght].woff2', 'trame'),
+    ('alpha-test/Réglette[wght].woff2', 'reglette'),
+    ('alpha-test/Ajour[slnt,wght].woff2', 'ajour'),
+    ('alpha-test/Persienne[wght].woff2', 'persienne'),
 ] + [(f'v0.1-alpha/claude-{m}-5-5/{n}.woff2', f'v01-{m}-{n.split("[")[0].lower().replace("è", "e")}')
      for m, noms in (('haiku', 'Criniere[slnt,wght] Ornière[wght] Cadrant[wght] Terreau[wght] Brumell[wght] Kaiten[wght] Fondation[slnt,wght]'),
                      ('sonnet', 'Larsen[slnt,wght] Crampon[slnt,wght] Routage[wght] Graine[slnt,wght] Sceptre[wght] Sumi[wght] Lueur[wght]'),

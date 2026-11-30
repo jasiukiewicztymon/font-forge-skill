@@ -1,6 +1,6 @@
 """tests.py — les tests automatisés de la forge : chaque retour devenu règle a ici un test qui échoue si le défaut revient.
 
-    python3 tests.py              tous les tests (une à deux minutes)
+    python3 tests.py              tous les tests (trois à quatre minutes)
     python3 tests.py dent axe     seulement ceux dont le nom contient un de ces mots
 
 Un test fait deux choses : il FABRIQUE le défaut (ou le cherche) et vérifie que la mesure le voit ; il vérifie que les
@@ -1017,6 +1017,81 @@ def test_pochoir_avant_chaque_intersection_droite():
                 outs = O._union([q for c in B.contours_of(gp[n], {}) for q in [flat(c, 12)]])[0]
                 mi = O._miettes(outs, O._pieces(gl[n]), gl, O._ww(C, gl[n]))
                 assert not mi, f"{style}, trait {C.w:g} : {n} a un morceau qui ne tient à rien ({mi[0][0]:.0f} u², point : {O._point(gl, O._ww(C, gl[n]))[0]:.0f})"
+
+
+# ------------------------------------------------------------------ défauts relevés pendant les chantiers des bases et des options
+def test_stress_n_est_pas_un_axe():
+    """La clé "stress" de la base serif est l'EXPOSANT de la loi de largeur des épines (pen.width_law : 1 doux, 2 classique,
+    3 abrupt), pas un angle : elle ne penche pas les rondes. aide.py la décrivait comme « inclinaison de l'axe des rondes »
+    et le nuancier la réglait à 12 pour des directions « axe incliné ». Ces directions partent maintenant de la base
+    serif-texte, dont la clé "biais" penche vraiment la contre-forme des rondes."""
+    import aide, nuancier, re
+    desc = aide.REGLAGES['stress'][0]
+    assert 'exposant' in desc and 'inclinaison' not in desc, f"aide.py décrit mal stress : {desc}"
+    P = charger(os.path.join(ICI, 'faste.json'))
+
+    def contours(st, n):
+        _, gl = B.raw_master(dict(P, stress=st), 88.0, 0.0); return B.contours_of(gl[n], {})
+    assert contours(2.0, 'o') == contours(12.0, 'o'), "stress change le o de la base serif : ce n'est plus seulement l'exposant des épines"
+    assert contours(2.0, 's') != contours(12.0, 's'), "stress ne change plus l'épine du s : la description d'aide.py est à revoir"
+    for u, (_, ds) in nuancier.UNIVERS.items():
+        for nom, quoi, base, reg, _ in ds:
+            if 'stress' in reg: assert 1.0 <= reg['stress'] <= 3.0, f"{u}:{nom} règle stress à {reg['stress']} (un exposant : 1 à 3)"
+            if re.search(r"axe[^,;:]*(inclin|obliqu)", quoi):               # « axe incliné », « axe à peine oblique »
+                Q = nuancier.style(nom, base, reg)
+                assert B.recipes(Q).__name__ == 'garalde' and Q.get('biais', 0) > 0, f"{u}:{nom} promet un axe incliné sur la base {base}"
+    for u, d in (('luxe', 'garalde'), ('londres', 'georgien'), ('institution', 'serif-edition')):
+        assert next(x for x in nuancier.UNIVERS[u][1] if x[0] == d)[2] == 'serif-texte', f"{u}:{d} ne part pas de la base serif-texte"
+    for base, f in nuancier.BASES.items():
+        assert os.path.exists(os.path.join(ICI, f)), f"nuancier : la base {base} pointe vers {f}, introuvable"
+
+
+def test_reference_des_essais_de_faste():
+    """essai-faste-gy.json et essai-faste-texte.json levaient RÉFÉRENCE sur « = » : ces copies de faste.json n'avaient pas
+    l'écart voulu que faste.json déclare depuis que les signes sont centrés sur l'axe des chiffres (règle 27). Le contrôle
+    se tait sur elles, voit encore le = si l'on retire l'écart, et tout style d'essai qui partage la référence de sa police
+    en déclare les écarts (sauf une lettre que sa variante change)."""
+    import check, glob, json
+    for f in ('essai-faste-gy.json', 'essai-faste-texte.json'):
+        al = check.reference(charger(os.path.join(ICI, f)), verbose=False)
+        assert not al, f"{f} : RÉFÉRENCE " + ', '.join(n for _, n, _, _ in al)
+    P = charger(os.path.join(ICI, 'essai-faste-gy.json'))
+    P['reference_ecarts'] = {k: v for k, v in P['reference_ecarts'].items() if k != '='}
+    assert any(k == 'RÉFÉRENCE' and n == 'equal' for k, n, _, _ in check.reference(P, verbose=False)), \
+        "sans l'écart déclaré, RÉFÉRENCE ne voit plus le = : le contrôle s'est affaibli"
+    polices = {os.path.basename(f)[:-5]: json.load(open(f, encoding='utf-8'))
+               for f in glob.glob(os.path.join(ICI, '*.json')) if not os.path.basename(f).startswith('essai-')}
+    for f in sorted(glob.glob(os.path.join(ICI, 'essai-*.json'))):
+        E = json.load(open(f, encoding='utf-8')); nom = os.path.basename(f)[6:-5]
+        p = max((x for x in polices if nom.startswith(x+'-')), key=len, default=None)
+        if not p or not E.get('reference_ttf') or polices[p].get('reference_ttf') != E['reference_ttf']: continue
+        manque = [c for c in polices[p].get('reference_ecarts', {}) if c not in E.get('reference_ecarts', {}) and c not in E.get('variantes', {})]
+        assert not manque, f"{os.path.basename(f)} n'a pas les écarts voulus de {p}.json : {' '.join(manque)}"
+
+
+def test_faire_annonce_le_bon_dossier():
+    """faire.py annonçait out_lisière/ au lieu de out_lisiere/ : la variable du nom de dossier était réutilisée pour le
+    nom de famille quand le style a des "mots". Le dossier se calcule une fois, depuis le nom du FICHIER de style."""
+    import faire, inspect
+    out = faire.dossier_de_sortie(os.path.join(ICI, 'lisiere.json'))
+    assert os.path.basename(out) == 'out_lisiere', out
+    P = dict(charger(os.path.join(ICI, 'lisiere.json')), mots=['Lisière', 'La lisière des bois'])
+    assert faire.porte_le_nom_du_projet(P, P['mots']), "le nom du projet dans les mots n'est plus vu"
+    texte = '\n'.join(faire.conclusion(out, os.path.join(out, 'Lisière[slnt,wght].ttf'), P))
+    assert 'out_lisiere/epreuve.png' in texte and 'out_lisiere/titre.png' in texte and 'out_lisière' not in texte, texte
+    src = inspect.getsource(faire.main)
+    assert "'out_'" not in src and 'conclusion(out,' in src, "faire.main refait le nom du dossier lui-même"
+
+
+def test_cellule_de_la_grille_et_de_la_chasse_fixe():
+    """« cellule » a deux sens : le pas de la grille (base modulaire) et la largeur d'un caractère (chasse fixe). Après la
+    fusion des deux chantiers, faire.py refusait Trame (« "cellule" n'a de sens qu'avec "chasse_fixe" »)."""
+    import faire
+    for f in ('trame.json', 'essai-trame-rond.json', 'essai-trame-arrondi.json', 'essai-trame-variantes.json', 'reglette.json'):
+        pb = faire.valider(charger(os.path.join(ICI, f)))
+        assert not pb, f"{f} : {pb}"
+    pb = faire.valider(dict(charger(os.path.join(ICI, 'sans.json')), cellule=600))
+    assert any('cellule' in x for x in pb), "une cellule sans chasse fixe, hors de la base modulaire, passe en silence"
 
 
 if __name__ == '__main__':

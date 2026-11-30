@@ -1,5 +1,11 @@
 # Chantier : la chasse fixe (police de code), une option du moteur
 
+> Journal du chantier, tel qu'il a été rendu à la fusion (le fichier s'appelait `NOTES-chasse-fixe.md`, à la racine du
+> dépôt). Son texte prêt à intégrer est maintenant dans les guides, les skills, `aide.py`, le README de la forge et le
+> CHANGELOG (v0.3-alpha). Les images qu'il cite étaient dans un dossier de travail temporaire : elles n'ont pas été
+> gardées. Le défaut de `faire.py` signalé à la fin (« out_réglette/ ») a été corrigé à la fusion, comme le conflit
+> entre les deux sens de « cellule » (la grille de la base modulaire, la cellule de la chasse fixe).
+
 La chasse fixe (monospace) est une OPTION du style, pas une base : `"chasse_fixe": true` sur un style de la base
 `sans`, `course` ou `course-titre` (ou sur une copie de leurs recettes faite par `nouveau.py`) donne une police de code
 et de terminal où chaque caractère, espace compris, occupe une cellule de même largeur.

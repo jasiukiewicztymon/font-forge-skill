@@ -54,9 +54,9 @@
     </div>
     <div class="chiffres">
       <div><strong>5</strong><span class="legende">skills pour Claude</span></div>
-      <div><strong>6</strong><span class="legende">bases d'outils</span></div>
-      <div><strong>51</strong><span class="legende">règles de dessin, nées de retours</span></div>
-      <div><strong>36</strong><span class="legende">polices construites, avec leurs sources</span></div>
+      <div><strong>14</strong><span class="legende">bases, et 4 options du moteur</span></div>
+      <div><strong>55</strong><span class="legende">règles de dessin, nées de retours et d'erreurs</span></div>
+      <div><strong>47</strong><span class="legende">polices construites, avec leurs sources</span></div>
     </div>
   </section>
 
@@ -75,15 +75,31 @@
         <div class="planche"><img src="images/construction.webp" alt="Les lettres f o r g e n a en Calque Bold, chaque trait détouré en rouge : les bouts cachés dans les jonctions sont visibles." width="1600" height="463" loading="lazy"></div>
       </figure>
     </div>
-    <h3>Les six bases</h3>
-    <p class="legende">Chaque police part d'une base : un outil et un jeu complet de recettes qui passent tous les contrôles. Les échantillons sont les polices d'essai faites pendant le développement.</p>
+    <h3>Les quatorze bases</h3>
+    <p class="legende">Chaque police part d'une base : un outil et un jeu complet de recettes qui passent tous les contrôles. Les échantillons sont les polices d'essai faites pendant le développement, puis les polices de démonstration des bases ajoutées ensuite, chacune avec le <a href="https://github.com/jasiukiewicztymon/font-forge-skill/tree/main/forge/polices/alpha-test/chantiers">journal de son chantier</a>.</p>
     <div class="bases">
-      <div class="base"><span class="etiquette">sans · plume ronde</span><p class="echantillon" style="font-family:'F-arpent'">Hamburgefonstiv</p><span class="legende">Arpent : trait constant, pente possible</span></div>
+      <div class="base"><span class="etiquette">sans · plume ronde</span><p class="echantillon" style="font-family:'F-arpent'">Hamburgefonstiv</p><span class="legende">Arpent : trait constant, charpente géométrique, pente possible</span></div>
+      <div class="base"><span class="etiquette">sans-humaniste · charpente humaniste</span><p class="echantillon" style="font-family:'F-lisiere'">Hamburgefonstiv</p><span class="legende">Lisière : la même plume, ovales tendus, ouvertures larges</span></div>
+      <div class="base"><span class="etiquette">sans-grotesque · charpente grotesque</span><p class="echantillon" style="font-family:'F-socle'">Hamburgefonstiv</p><span class="legende">Socle : ouvertures fermées, bouts coupés à l'horizontale</span></div>
+      <div class="base"><span class="etiquette">sans-ronde · pointe ronde</span><p class="echantillon" style="font-family:'F-galet'">Hamburgefonstiv</p><span class="legende">Galet : la base sans, bouts en demi-cercle</span></div>
+      <div class="base"><span class="etiquette">mecane · empattements égyptiens</span><p class="echantillon" style="font-family:'F-madrier'">Hamburgefonstiv</p><span class="legende">Madrier : la base sans, empattements plats et épais</span></div>
       <div class="base"><span class="etiquette">serif · plume à contraste</span><p class="echantillon" style="font-family:'F-faste'">Hamburgefonstiv</p><span class="legende">Faste : pleins, déliés, empattements</span></div>
+      <div class="base"><span class="etiquette">serif-texte · plume biaise</span><p class="echantillon" style="font-family:'F-lutrin'">Hamburgefonstiv</p><span class="legende">Lutrin : une garalde de texte, axe oblique, congés</span></div>
       <div class="base"><span class="etiquette">course · ronds carrés</span><p class="echantillon" style="font-family:'F-sillage-texte'">Hamburgefonstiv</p><span class="legende">Sillage Texte : pour le texte</span></div>
       <div class="base"><span class="etiquette">course-titre · penchée</span><p class="echantillon" style="font-family:'F-sillage-titre';font-weight:700">Hamburgefonstiv</p><span class="legende">Sillage Titre : pour les titres, avec pente</span></div>
       <div class="base"><span class="etiquette">pinceau</span><p class="echantillon" style="font-family:'F-encre'">Hamburgefonstiv</p><span class="legende">Encre : appuis, sorties, ligatures</span></div>
       <div class="base"><span class="etiquette">calame · bec plat</span><p class="echantillon" style="font-family:'F-roseau'">Hamburgefonstiv</p><span class="legende">Roseau : le bec ne tourne jamais</span></div>
+      <div class="base"><span class="etiquette">gothique · bec aux coins vifs</span><p class="echantillon" style="font-family:'F-psautier'">Hamburgefonstiv</p><span class="legende">Psautier : une textura modernisée, courbes brisées en ogive</span></div>
+      <div class="base"><span class="etiquette">incise · trait incisé</span><p class="echantillon" style="font-family:'F-linteau'">Hamburgefonstiv</p><span class="legende">Linteau : fûts creusés au milieu, bouts évasés</span></div>
+      <div class="base"><span class="etiquette">modulaire · un module par case</span><p class="echantillon" style="font-family:'F-trame';font-weight:700">Hamburgefonstiv</p><span class="legende">Trame : une grille ; en maigre, les modules se séparent</span></div>
+    </div>
+    <h3>Les quatre options du moteur</h3>
+    <p class="legende">Une option se pose sur une base sans réécrire ses recettes, et touche toute la famille d'un coup. Comme une charpente ou une variante, c'est un réglage : la police a toujours besoin de ses signatures.</p>
+    <div class="bases">
+      <div class="base"><span class="etiquette">chasse fixe · police de code</span><p class="echantillon" style="font-family:'F-reglette'">x != l1 + I0;</p><span class="legende">Réglette : la base course, une cellule par caractère</span></div>
+      <div class="base"><span class="etiquette">bouts ronds · pointe de stylo</span><p class="echantillon" style="font-family:'F-galet'">rustique 147 !</p><span class="legende">Galet : tout bout libre en demi-cercle, le point est l'empreinte de la pointe</span></div>
+      <div class="base"><span class="etiquette">empattements égyptiens · mécane</span><p class="echantillon" style="font-family:'F-madrier'">Minuit 1924</p><span class="legende">Madrier : un empattement sur chaque bout libre posé sur un repère</span></div>
+      <div class="base"><span class="etiquette">pochoir · avant chaque intersection</span><p class="echantillon" style="font-family:'F-ajour';font-weight:700">POCHOIR #4</p><p class="echantillon" style="font-family:'F-persienne';font-weight:700">POCHOIR #4</p><span class="legende">Ajour (base sans) et Persienne (base serif) : les courbes restent entières, un signe garde sa forme</span></div>
     </div>
   </section>
 
@@ -231,12 +247,13 @@
     </div>
     <p class="mesure">Une boîte à outils Python. Les principaux, dans l'ordre où on s'en sert ; <code>python3 aide.py</code> donne tous les autres et les onze guides.</p>
     <dl class="outils">
-      <div><dt><code>nouveau.py</code></dt><dd>Démarre une police à partir d'une base : <code>python3 nouveau.py pinceau "Ma Police"</code>.</dd></div>
+      <div><dt><code>nouveau.py</code></dt><dd>Démarre une police à partir d'une des quatorze bases : <code>python3 nouveau.py pinceau "Ma Police"</code>.</dd></div>
       <div><dt><code>nuancier.py</code></dt><dd>Les esquisses : des directions et des formes de lettres à montrer à la personne.</dd></div>
       <div><dt><code>questionnaire.py</code></dt><dd>Un tour de questions dans une page : images, choix cliquables, champ libre, réponses à copier.</dd></div>
       <div><dt><code>peek.py</code></dt><dd>L'aperçu direct de quelques lettres, sans construire ; <code>--raw</code> montre chaque trait, <code>--mesure</code> ses bords.</dd></div>
       <div><dt><code>faire.py</code></dt><dd>Tout en une commande : style, contrôles, identité, construction, épreuves et page d'essai. Finit par LIVRABLE ou par la liste de ce qui ne va pas.</dd></div>
       <div><dt><code>check.py</code></dt><dd>Les contrôles seuls ; <code>--limite</code> donne la graisse maximale que le dessin supporte.</dd></div>
+      <div><dt><code>opt_pochoir.py</code></dt><dd>Un pochoir : les ponts lettre par lettre, les intersections laissées entières et pourquoi ; <code>--planche</code> montre toute la famille.</dd></div>
       <div><dt><code>coherence.py</code></dt><dd>La planche de cohérence : chaque décision de la charte sur tous les caractères qu'elle touche, signes compris.</dd></div>
       <div><dt><code>hauteurs.py</code></dt><dd>Où sont les signes par rapport aux repères, dans les contextes qui décident ; <code>--viser</code> montre une option sur une copie de la police, avant de la dessiner.</dd></div>
       <div><dt><code>epreuve.py</code></dt><dd>L'épreuve standard d'une police construite, en grand et en petit corps.</dd></div>
@@ -249,7 +266,7 @@
       <p class="etiquette">Les règles de dessin</p>
       <h2 id="t-regles">Chaque règle vient d'un retour</h2>
     </div>
-    <p class="mesure">Quand la personne dit qu'une lettre cloche, la remarque est citée, corrigée, puis écrite en règle pour que le défaut ne revienne pas. En voici six, avec les mots qui les ont fait naître.</p>
+    <p class="mesure">Quand la personne dit qu'une lettre cloche, la remarque est citée, corrigée, puis écrite en règle pour que le défaut ne revienne pas. En voici neuf, avec les mots qui les ont fait naître.</p>
     <div class="regles">
       <div class="carte regle"><span class="num">42</span><h3>Une charte, tenue partout</h3><p>Quelques décisions (la fin des courbes, les fûts, les angles intérieurs, le point…) valent pour tous les caractères qu'elles touchent, ou pour aucun.</p><q>« soit tu l'utilises partout, soit nulle part »</q></div>
       <div class="carte regle"><span class="num">42 bis</span><h3>La charte vaut aussi pour les signes</h3><p>Un point est un bout de trait sans longueur : si les bouts du + se creusent, le point et la virgule aussi.</p><q>« appliqué dans le plus mais pas dans le point, mais pourquoi ? c'est ça la consistance aussi »</q></div>
@@ -257,6 +274,9 @@
       <div class="carte regle"><span class="num">42 quater</span><h3>La hauteur des signes se choisit avec la personne</h3><p>Quand plusieurs pratiques existent, on montre les options dans leurs contextes et on demande, à chaque police.</p><q>« si plusieur possibilitées existent demander à l'utilisateur ses préférences à chaque fois »</q></div>
       <div class="carte regle"><span class="num">9 bis</span><h3>La virgule est une seule courbe</h3><p>Elle part du point et tourne d'un bout à l'autre ; un trait droit qui ne tourne qu'au bout se lit comme un petit j.</p><q>« retravaille la virgule pour une courbe plus arrondu »</q></div>
       <div class="carte regle"><span class="num">41</span><h3>Deux lettres qui partagent un trait se distinguent ailleurs</h3><p>Avant de donner à une lettre la forme d'une voisine, vérifier ce qui les sépare encore, dans un mot, en petit.</p><span class="legende">Née d'un « notes » qui se lisait « nofes ».</span></div>
+      <div class="carte regle"><span class="num">46</span><h3>Un pochoir suit une règle, la même partout</h3><p>Un pont avant chaque intersection droite, le long du trait qui continue ; on ne coupe jamais une courbe, et un signe garde sa forme.</p><q>« un hashtag doit ressembler à un hashtag »</q></div>
+      <div class="carte regle"><span class="num">35</span><h3>Un pochoir minimal : un pont par contre-forme, et large</h3><p>L'autre pochoir, plus discret : une seule ouverture par contre-forme fermée, un blanc franc, aucun pont décoratif.</p><q>« les trous doivent être plus larges, et moins nombreux »</q></div>
+      <div class="carte regle"><span class="num">36</span><h3>Un geste appuyé se dose</h3><p>Une sortie balayée au bout de toutes les jambes fait une vaguelette répétée : elle se garde pour une variante, ou pour une ou deux lettres.</p><q>« une vaguelette moche en bas à droite »</q></div>
     </div>
     <p class="legende"><a href="https://github.com/jasiukiewicztymon/font-forge-skill/blob/main/skills/font-forge-drawing-rules/SKILL.md">Toutes les règles</a></p>
   </section>
@@ -271,6 +291,7 @@
       <li><strong>Deux polices livrables sur sept, au premier passage.</strong><span>En v0.1 alpha, Haiku a eu besoin de deux relances, la seconde avec une piste par police tirée de ses propres diagnostics. Trois de ses polices, refaites sur la même base, se ressemblaient.</span></li>
       <li><strong>Un congé posé sur deux lettres seulement.</strong><span>Sur Maison Vérel, une idée donnée « si tu veux » a été appliquée au 5 et au 2, et a cassé leur courbe. Elle aurait dû être montrée sur toute la famille, avec et sans. D'où la règle 42.</span></li>
       <li><strong>Un premier cadrage refusé.</strong><span>Toujours sur Maison Vérel, des questions à cases ne laissaient pas la personne dire ce qu'elle voulait. Le tour 1 pose maintenant des questions ouvertes, et le tour 2 seulement des choix illustrés.</span></li>
+      <li><strong>Un pochoir aux ponts posés au hasard.</strong><span>Le premier pochoir du moteur posait une ouverture « à 1 h » dans chaque contre-forme : « les placement des ouverture dans pochoir ne sont pas réflechis ils sont trop aléatoire ». La version suivante coupait les courbes et les signes, jusqu'à ce qu'un # ne ressemble plus à un #. La règle 46 en est née.</span></li>
       <li><strong>Des signes placés sans demander.</strong><span>Calque a été livrée avec les tirets et le deux-points au réglage par défaut de la forge. Les retouches de la personne ont fait naître une recherche, un skill et une page de questions.</span></li>
     </ul>
     <figure>

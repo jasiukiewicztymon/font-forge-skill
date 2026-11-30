@@ -2,7 +2,7 @@
 
     python3 mk_atelier.py [sortie.html] [polices_en_plus.json]
 
-Sans argument : les six polices de la forge (dossier polices/alpha-test/, voir polices/README.md), vers
+Sans argument : les polices de la forge (dossier polices/alpha-test/, voir polices/README.md), vers
 atelier/index.html. Le second argument ajoute d'autres polices (un tableau JSON de {"name", "woff2", "desc", "group"}),
 par exemple une police qu'on vient de faire.
 Chaque police est lue avec fontTools : ses axes, ses graisses et son jeu de caractères viennent du fichier lui-même.
@@ -13,7 +13,8 @@ import base64, json, os, sys
 from fontTools.ttLib import TTFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# les six polices d'essai faites pendant le développement, par plusieurs modèles (polices/README.md)
+# les six polices d'essai du développement (plusieurs modèles), puis les démonstrations des bases et des options
+# ajoutées ensuite (polices/README.md)
 DOSSIER = 'polices/alpha-test'
 FORGE = [
     dict(name='Arpent', woff2=f'{DOSSIER}/Arpent[slnt,wght].woff2', group='Forge',
@@ -28,6 +29,29 @@ FORGE = [
          desc="Les gestes du pinceau de l'écriture régulière chinoise et japonaise, sans ses pointes."),
     dict(name='Roseau', woff2=f'{DOSSIER}/Roseau[wght].woff2', group='Forge',
          desc="Le calame de l'écriture arabe : un bec plat tenu à 58°, qui ne tourne jamais."),
+    # les polices de démonstration des bases et des options ajoutées ensuite (polices/alpha-test/chantiers/)
+    dict(name='Lisière', woff2=f'{DOSSIER}/Lisière[slnt,wght].woff2', group='Bases et options',
+         desc="La plume ronde sur une charpente humaniste : ovales tendus, ouvertures larges, arches en biais."),
+    dict(name='Socle', woff2=f'{DOSSIER}/Socle[slnt,wght].woff2', group='Bases et options',
+         desc="La plume ronde sur une charpente néo-grotesque : ouvertures fermées, courbes coupées à l'horizontale."),
+    dict(name='Galet', woff2=f'{DOSSIER}/Galet[slnt,wght].woff2', group='Bases et options',
+         desc="L'option bouts ronds sur la base sans : la pointe ronde d'un stylo technique."),
+    dict(name='Madrier', woff2=f'{DOSSIER}/Madrier[slnt,wght].woff2', group='Bases et options',
+         desc="L'option empattements égyptiens sur la base sans : une mécane."),
+    dict(name='Lutrin', woff2=f'{DOSSIER}/Lutrin[wght].woff2', group='Bases et options',
+         desc="Un sérif de texte, une garalde à la plume biaise : axe oblique, empattements en congé."),
+    dict(name='Psautier', woff2=f'{DOSSIER}/Psautier[wght].woff2', group='Bases et options',
+         desc="La lettre brisée : une textura modernisée, au bec plat tenu à 40°, aux coins vifs."),
+    dict(name='Linteau', woff2=f'{DOSSIER}/Linteau[wght].woff2', group='Bases et options',
+         desc="Le trait incisé : plus fin au milieu, évasé vers ses bouts, coupés en léger creux."),
+    dict(name='Trame', woff2=f'{DOSSIER}/Trame[wght].woff2', group='Bases et options',
+         desc="Un module par case d'une grille : des modules séparés en maigre, des traits pleins en gras."),
+    dict(name='Réglette', woff2=f'{DOSSIER}/Réglette[wght].woff2', group='Bases et options',
+         desc="L'option chasse fixe sur la base course : une police de code."),
+    dict(name='Ajour', woff2=f'{DOSSIER}/Ajour[slnt,wght].woff2', group='Bases et options',
+         desc="L'option pochoir sur la base sans : un pont avant chaque intersection droite."),
+    dict(name='Persienne', woff2=f'{DOSSIER}/Persienne[wght].woff2', group='Bases et options',
+         desc="L'option pochoir sur la base serif : le plein reste entier, le délié s'arrête."),
 ]
 
 

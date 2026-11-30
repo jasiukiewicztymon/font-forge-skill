@@ -78,4 +78,6 @@ forme du G, largeurs relatives), et sers-t'en comme liste de vérification. Ne t
 
 Le piège est le cliché : des lettres latines déguisées. La règle : **on reprend l'outil et la logique du trait, jamais
 la silhouette des lettres d'origine.** Une écriture, c'est d'abord un outil tenu d'une certaine façon (un pinceau qui
-appuie, un bec plat à angle fixe). Cherche l'outil, l'angle, l'ordre des traits — et écris du latin avec.
+appuie, un bec plat à angle fixe). Cherche l'outil, l'angle, l'ordre des traits — et écris du latin avec. Pour
+« gothique », la base `gothique` a déjà cet outil (le bec plat aux coins vifs, la textura) : la question devient
+laquelle (textura, rotunda, fraktur) et ce qui distinguera la police de Psautier (skill generate-font, § 7).

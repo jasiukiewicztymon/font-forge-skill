@@ -85,7 +85,8 @@ Donne la fiche courte ci-dessous, à recopier et compléter ; un « ? » veut di
 4. Trois adjectifs pour la personnalité :
 5. Époque, lieu, culture ou univers à évoquer :
 6. Des polices, logos ou lettrages que tu aimes — et un que tu n'aimes pas :
-7. L'outil ou l'effet : géométrique (règle et compas) / technique / à empattements / pinceau / plume / pochoir / autre :
+7. L'outil ou l'effet : géométrique (règle et compas) / technique / à empattements / pinceau / plume / pochoir /
+   gravé / lettre brisée (gothique) / modulaire (des cases, une grille visible) / code (chasse fixe) / autre :
 8. Des formes qui te tiennent à cœur (bouts ronds ou coupés, lettres larges ou étroites, contraste…) :
    et des lettres : un 1 avec drapeau courbe, en pente, droit ou sans drapeau ; a et g à un ou deux étages ; 0 barré… :
 9. Contraintes : caractères (€ & @ …), chiffres alignés, graisses, italique, langues :
@@ -125,6 +126,13 @@ Si la personne ne sait pas répondre à une question, propose deux ou trois imag
    - l'idée forte : où elle touche les lettres et jusqu'où on la pousse ;
    - la lettre du nom (la pointe du V, l'accent de l'É, la jambe du R…), dessinée de deux ou trois façons ;
    - la fin des traits (goutte, coupe nette, pointe, virgule, boule) et la façon dont les traits fins sont faits ;
+   - la **charpente**, dès que la base est `sans` : géométrique (rondes au compas, O rond, E étroit), humaniste
+     (ovales tendus, ouvertures larges, coupes qui suivent le geste, a à deux étages et g ouvert, largeurs variées) ou
+     grotesque (ouvertures fermées, bouts coupés à l'horizontale, largeurs régulières, G à éperon, a à queue). Montre
+     les trois sur SES mots, côte à côte (`nuancier.py … "geo=sans" "huma=sans:squelette=humaniste"
+     "grot=sans:squelette=grotesque"`) : c'est la question qui sépare « une linéale » en trois directions ;
+   - une **option du moteur**, quand le brief l'appelle : bouts ronds ou coupés (`"rond=sans:bouts=ronds"`),
+     empattements égyptiens ou aucun, pochoir minimal ou classique (lexique, « le pochoir »), police de code ;
    - la largeur et le rythme des capitales (toutes égales, ou à l'ancienne : O large, E étroit), l'espacement ;
    - les formes à variantes, sur la planche des lettres (`nuancier.py variantes`) : a, g, y ; l, I, 1, 0 (obligatoire
      pour du texte) ; t, R, 4, 7. Une forme voulue hors planche (un 1 sans drapeau, un V qui descend sous la ligne)
@@ -179,6 +187,33 @@ python3 nuancier.py variantes out_<projet>/lettres.png bio:marche               
 Quand la DA est choisie et la base créée, on peut aller plus loin : 2 à 4 esquisses de la police elle-même sur
 quelques lettres (`n a e g R k` et un mot, skill font-forge, guide 03 § 2), et le choix de la personne.
 
+**Quelle base, quelle charpente, quelle option proposer.** La forge a quatorze bases, trois charpentes pour la plume
+ronde et quatre options du moteur ; le tableau « Les bases, les charpentes et les options » du `lexique.md` dit quand
+proposer chacune. Les cas qui reviennent :
+
+- **`serif-texte`** dès que la police doit se LIRE longtemps avec des empattements : un livre, un journal, le texte
+  d'un site, une revue, un rapport ; ou un ton « classique, littéraire, cultivé, institutionnel ». Le contraste modéré
+  et l'axe oblique tiennent à 9–14 pt. Pour des titres de luxe à fort contraste, `serif` (didone) ; pour une écriture
+  visible, `calame` ; pour du texte sans empattement, `course` ou `sans`. Si la personne hésite entre une garalde et
+  une didone, montre les deux (`nuancier.py`, `luxe:garalde` et `luxe:didone`).
+- **`gothique`** quand le brief dit gothique, blackletter, médiéval, « old english », bière artisanale, brasserie,
+  métal, tatouage, enseigne de taverne, diplôme, faire-part ancien, en-tête de journal. C'est une base de TITRAGE :
+  elle tient en mots et en lignes courtes (18 px et plus ; 14 px en gras seulement), pas en paragraphe. Deux DA au
+  moins s'y cachent (§ 7). Signatures qui l'éloignent de Psautier : les capitales (Psautier les garde romaines
+  brisées, à épine), l'angle du bec, la pente des ogives, le losange.
+- **`incise`** pour des lettres gravées, glyphiques, lapidaires : une inscription, une enseigne, une signalétique, une
+  identité « taillée dans la pierre ». L'évasement se voit en grand et disparaît en petit : un titrage, ou un texte
+  court en grand corps.
+- **`modulaire`** pour des lettres en cases, sobres : signalétique, écrans, jeux, tech, affiches. Une grille de modules
+  n'est pas un effet « pixel » : sans demande, pas de glitch, de néon ni d'écran ; elle se dessine comme une police
+  (escaliers réguliers, ronds lisibles, une charte). La forme du module (carré, rond, arrondi) est une question à poser.
+- **La charpente de `sans`** est un choix de DA, pas un réglage de fin : humaniste (chaleureux, lisible, texte
+  courant), grotesque (neutre, institutionnel, interface), géométrique (net, construit). Elle se montre (§ 5, tour 2).
+- **Les options** : la pointe ronde (`sans-ronde` : doux, enfance, signalétique amicale), les empattements égyptiens
+  (`mecane` : presse, affiche, western, solide), le pochoir (minimal pour un clin d'œil en texte court, classique
+  quand le pochoir est le sujet), la chasse fixe (code, terminal, tableaux). Une option est un réglage : la police a
+  toujours besoin de ses signatures.
+
 ## 7. Plusieurs DA possibles : demander
 
 Un projet admet plusieurs DA quand :
@@ -190,7 +225,10 @@ Un projet admet plusieurs DA quand :
 - **une culture** est citée. « Japonais » : le pinceau de l'écriture régulière, la gravure des caractères d'imprimerie,
   les enseignes, la géométrie des katakana. Dans tous les cas on reprend l'outil et le geste, jamais des lettres
   latines déguisées en idéogrammes.
-- **un mot large** porte la demande : « moderne », « original », « identitaire », « élégant ».
+- **un mot large** porte la demande : « moderne », « original », « identitaire », « élégant ». « Une linéale » aussi :
+  géométrique, humaniste ou grotesque (la charpente, § 5 tour 2).
+- **« gothique »** : la textura (droite, dense, solennelle — la base `gothique` telle quelle) ou la rotunda / fraktur
+  (plus ronde, plus « allemande ») ; et l'époque : manuscrite (bec visible) ou gravée, imprimée (coins plus durs).
 - **deux usages** se cachent dans une seule police : logo + texte courant, affiche + petit corps.
 
 Alors **demande d'abord ce que la personne y met**, en question ouverte, avec les directions possibles comme
@@ -225,7 +263,8 @@ sont faites d'un coup. Le cadrage pousse dans l'autre sens :
   au plus par tour), en commençant par celles dont la DA est la plus ouverte.
 - **Des polices différentes.** Avant de dessiner, compare les fiches : deux polices d'une même demande diffèrent par
   l'outil (la base) OU par au moins deux signatures fortes. Une base employée deux fois se justifie par les deux briefs,
-  jamais par « je sais la modifier ».
+  jamais par « je sais la modifier ». Deux polices sur la base `sans` qui n'ont pas le même squelette diffèrent déjà
+  par la charpente de toutes leurs lettres ; il leur faut quand même chacune ses signatures.
 - Après la construction, une planche commune (`planche_construites.py` avec la même ligne) montre si elles se
   ressemblent trop.
 
@@ -251,14 +290,16 @@ Fiche validée : suis le skill **font-forge** (ou `skills/font-forge/SKILL.md`),
 
 | Fiche | Style (`<nom>.json`) |
 |---|---|
-| outil, base | `python3 nouveau.py <base> "<Nom>"` |
+| outil, base, charpente | `python3 nouveau.py <base> "<Nom>"` — base `sans`, `sans-humaniste` ou `sans-grotesque` pour la plume ronde |
+| options du moteur (bouts ronds, empattements égyptiens, pochoir, chasse fixe) | `"bouts": "ronds"`, `"empattements": "egyptiens"`, `"pochoir": true`, `"chasse_fixe": true` (guide 03 § 3) ; ou les bases `sans-ronde`, `mecane` |
+| module carré, rond ou arrondi ; grille | `"module"`, `"cellule"` (base modulaire) |
 | usage | `"usage": "texte"` ou `"titrage"` |
 | mots | `"mots"` |
 | personnalité, signatures, base et écart | `"brief"` (gabarit du guide 02) |
 | formes de lettres choisies sur la planche des variantes (a, g, y, l, I, 0, 7, t, R, 4, 1) | `"variantes"` ; une forme hors planche est une signature à dessiner |
 | réglages de l'esquisse retenue (contraste, largeur, hauteur d'x…) | les mêmes clés dans le style : c'est le point de départ |
 | chiffres alignés (prix, horaires, tableaux) | `"tabular_figures": true` |
-| graisses, pente | `"weights"`, `"default_wght"` ; la pente existe sur les bases sans et course-titre |
+| graisses, pente | `"weights"`, `"default_wght"` ; la pente existe sur la base sans (et celles qui en sont tirées) et sur course-titre |
 | charte (8 bis) | se vérifie sur `python3 coherence.py <nom>.json out_<nom>/coherence.png` à chaque épreuve |
 | hauteurs des signes (8 bis) | se règlent dans les recettes (l'axe des signes) ; se vérifient sur `python3 hauteurs.py out_<nom>/<Police>.ttf --png=out_<nom>/hauteurs.png` |
 
