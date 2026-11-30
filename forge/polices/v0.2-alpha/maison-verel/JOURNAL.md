@@ -8,8 +8,8 @@ dans `processus/`, étape par étape ; les polices seront dans `<modèle>/`.
 |---|---|---|
 | Essai 1 : premier cadrage à cases, le retour de la personne, la méthode changée | `processus/essai-1/` | abandonné |
 | 00. La demande, le dispositif | `processus/00-demande.md` | fait |
-| 01. Tour 1 — écouter : chaque modèle | `processus/01-tour-1/<modèle>/` | questions posées, réponses attendues |
-| 02. Tour 2 — traduire et préciser : chaque modèle | `processus/02-tour-2/<modèle>/` | à venir |
+| 01. Tour 1 — écouter : chaque modèle | `processus/01-tour-1/<modèle>/` | fait (questions, réponses, journaux) |
+| 02. Tour 2 — traduire et préciser : chaque modèle | `processus/02-tour-2/<modèle>/` | en cours |
 | 03. Tour 3 — valider : chaque modèle | `processus/03-tour-3/<modèle>/` | à venir |
 | 04. Dessin, contrôles, épreuves : chaque modèle | `processus/04-dessin/<modèle>/LOG.md` | à venir |
 | 05. Les polices, la comparaison | `<modèle>/`, `comparaison.png` | à venir |
@@ -31,3 +31,9 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
   33 s, Opus 2 min 29 s. Opus est le seul à nommer l'ambiguïté qui décide de la base (« quel luxe ? » : contraste de
   mode, gravure, linéale fine, plume, Art déco) et à prévenir que la dorure ou le relief viendront après la forme ;
   son journal note, pour chaque question, deux réponses probables et ce que chacune changerait au dessin.
+- **Réponses au tour 1.** La personne répond à chaque modèle séparément (`01-tour-1/<modèle>/REPONSES.md`, cité tel
+  quel), avec la même maison mais un niveau de détail croissant : à Haiku l'essentiel (1927, flacon de cristal taillé,
+  burin, le V à pointe aiguë) ; à Sonnet les matières, le texte courant en 9–10 pt et le Palais-Royal ; à Opus
+  l'histoire (Hélène Vérel, Grasse, petites séries), la gravure à 3–4 mm, ce qu'elle garde et refuse de chaque
+  référence, et une lettre décrite pour chacune de MAISON VÉREL. Constantes : précis, lumineux, retenu ; jamais
+  clinquant, froid ni rétro ; le burin sur cristal comme geste.
