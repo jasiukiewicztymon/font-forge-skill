@@ -9,8 +9,8 @@ dans `processus/`, étape par étape ; les polices seront dans `<modèle>/`.
 | Essai 1 : premier cadrage à cases, le retour de la personne, la méthode changée | `processus/essai-1/` | abandonné |
 | 00. La demande, le dispositif | `processus/00-demande.md` | fait |
 | 01. Tour 1 — écouter : chaque modèle | `processus/01-tour-1/<modèle>/` | fait (questions, réponses, journaux) |
-| 02. Tour 2 — traduire et préciser : chaque modèle | `processus/02-tour-2/<modèle>/` | questions posées, réponses attendues |
-| 03. Tour 3 — valider : chaque modèle | `processus/03-tour-3/<modèle>/` | à venir |
+| 02. Tour 2 — traduire et préciser : chaque modèle | `processus/02-tour-2/<modèle>/` | fait (réponses citées) |
+| 03. Tour 3 — valider : chaque modèle | `processus/03-tour-3/<modèle>/` | en cours |
 | 04. Dessin, contrôles, épreuves : chaque modèle | `processus/04-dessin/<modèle>/LOG.md` | à venir |
 | 05. Les polices, la comparaison | `<modèle>/`, `comparaison.png` | à venir |
 
@@ -49,3 +49,8 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
     seul style ; images dessinées sur les contours de l'esquisse : les facettes du cristal à quatre intensités,
     quatre sens du coup de burin de l'É et trois formes du point, la fin des traits, le R ; il demande la largeur du
     plus fin trait que le graveur tient.
+- **Réponses au tour 2** (`02-tour-2/<modèle>/REPONSES.md`, citées telles quelles avec leur lecture). La personne
+  répond en codes : la même série de formes de lettres pour les trois (a à deux étages, g simple, y à queue courbe,
+  0 plein, 7 barré, t droit, R à queue, 4 ouvert, 1 à bec). À Haiku et à Sonnet : « A » (l'esquisse A de chacun),
+  sans répondre au reste ; à Opus : le style Titre seul, pas de facettes, l'accent couché au plein en haut, le point
+  rond, la goutte gardée en petit, un empattement en coin aux côtés arrondis.
