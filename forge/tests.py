@@ -100,6 +100,20 @@ def test_variantes_declarees():
                 assert gl, f"{style} : la variante {lettre}={nom} ne se dessine pas"
 
 
+# ------------------------------------------------------------------ FONCTIONS à la demande (onum, ssXX)
+def test_fonctions_a_la_demande():
+    P = charger(os.path.join(ICI, 'sans.json')); R = B.recipes(P)
+    assert not B.fonctions(P), "sans.json : une base ne déclare pas de FONCTIONS (elles sont propres à une police)"
+    R.FONCTIONS = {'onum': [(c, c+'.onum') for c in B.CHIFFRES]}
+    try:
+        fea = B.features_fea(P, None)
+        assert 'feature onum {' in fea and 'sub zero by zero.onum;' in fea, "FONCTIONS : la fonction onum n'est pas écrite"
+        assert B.cotes(P).get('one.onum') == ('one', 'one'), "FONCTIONS : un chiffre elzévirien n'a pas les côtés de son chiffre"
+        assert B.chiffre('seven.onum') and not B.chiffre('s.onum'), "chiffre() : les variantes de chiffres ne sont pas reconnues"
+    finally:
+        del R.FONCTIONS
+
+
 if __name__ == '__main__':
     mots = sys.argv[1:]; tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith('test_') and callable(f)]
     tests = [(n, f) for n, f in tests if not mots or any(m in n for m in mots)]

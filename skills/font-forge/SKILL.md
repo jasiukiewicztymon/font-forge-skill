@@ -92,6 +92,7 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 | graisses, graisse maximale, pente, approche, crénage | `guides/07-graisses-et-approche.md` |
 | lettres qui bavent, mots qui se collent : les boîtes de contact | `guides/07-graisses-et-approche.md`, `python3 blancs.py police.ttf` |
 | choisir une autre forme d'une lettre (a et g à un ou deux étages, y à queue droite ou courbe, l à pied, I à empattements, 0 barré ou pointé, 7 barré, t droit, R à jambe courbe ou à queue, 4 ouvert ou fermé, 1 à pied ou à bec) | `python3 aide.py variantes <nom>.json`, clé `"variantes"` du style (guide 04) |
+| chiffres elzéviriens (`onum`), jeux de formes (`ss01`) : des formes que le logiciel active à la demande | `FONCTIONS` dans les recettes : `guides/10-joints-et-variantes-contextuelles.md`, « Une forme à la demande » |
 | les signes `& @ % # ×` (ils sont dans toutes les bases), ajouter un autre signe | `guides/04-modifier-une-recette.md`, « Ajouter un signe » ; `signes.py` |
 | joints entre lettres (barres de t communes), bouts qui changent selon la voisine, signe qui se règle sur la lettre d'avant (trait d'union : `APRES`) | `guides/10-joints-et-variantes-contextuelles.md` |
 | comparer des signes, des chiffres ou des variantes entre styles, sans construire | `python3 planche_texte.py out.png "texte" <styles…>` |

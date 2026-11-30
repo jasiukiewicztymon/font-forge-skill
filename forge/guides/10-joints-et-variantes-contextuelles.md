@@ -213,6 +213,23 @@ la règle dans la feature `calt` (`sub @apres_1 hyphen' by hyphen.bdc;`), lui do
 d'union, et ajoute les lettres accentuées. Liste ou fonction du style, comme `CONTEXTUELLES`. Pour le voir :
 `python3 epreuve.py police.ttf out.png 96 "400|peut-être 5-3 A-B"` (planche_texte.py n'applique pas les substitutions).
 
+## Une forme à la demande : chiffres elzéviriens, jeux de formes (`FONCTIONS`)
+
+`liga` et `calt` sont actives par défaut. D'autres formes ne doivent venir que si le logiciel les demande : les
+chiffres elzéviriens d'un texte courant (`onum`), un jeu de formes (`ss01`…). Dessine les glyphes d'arrivée sans code
+Unicode (`G('zero.onum', None)`…), puis déclare-les dans les recettes, au niveau du module :
+
+```python
+FONCTIONS = {"onum": [(c, c+".onum") for c in ("zero", "one", "two", "three", "four",
+                                               "five", "six", "seven", "eight", "nine")]}
+```
+
+`build.py` écrit la fonction (`feature onum { sub zero by zero.onum; … } onum;`) ; une variante de chiffre garde la
+chasse tabulaire des chiffres et n'est jamais crénée si le style a `"tabular_figures": true`. À l'usage : CSS
+`font-variant-numeric: oldstyle-nums`, ou la case « chiffres elzéviriens » du logiciel de mise en page. Les chiffres
+alignés restent ceux par défaut (signalétique, horaires, prix). Vérifie avec une police CONSTRUITE (`epreuve.py`,
+`planche_construites.py`) : `peek.py` dessine les glyphes un à un.
+
 ## Les limites, à dire au commanditaire
 
 - **Ça ne s'active pas partout.** `liga` et `calt` sont actives par défaut dans les navigateurs et, en général, dans

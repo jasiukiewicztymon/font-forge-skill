@@ -211,7 +211,7 @@ def spacing(P, C, gl, topo):
     if P.get('tabular_figures'):
         # CHIFFRES TABULAIRES : les dix chiffres ont la même chasse (la plus large), chacun centré dans la sienne. Des
         # colonnes de nombres s'alignent, une heure ou une altitude qui change ne fait pas bouger la ligne.
-        chif = [n for n in CHIFFRES if n in sp]
+        chif = [n for n in sp if chiffre(n)]                # les chiffres et leurs variantes (zero.onum…)
         if chif:
             Wt = max(sp[n]['width'] for n in chif)
             for n in chif:
@@ -320,7 +320,7 @@ def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6, tip=1.0, lplus=
             cl, cr = case(L), case(R)
             if cl == 'lc' and cr == 'uc': continue
             if 'fig' in (cl, cr) and 'punct' not in (cl, cr): continue
-            if getattr(C, 'tabular', False) and (bl in CHIFFRES or br in CHIFFRES): continue   # chiffres tabulaires : jamais crénés
+            if getattr(C, 'tabular', False) and (chiffre(bl) or chiffre(br)): continue   # chiffres tabulaires : jamais crénés
             if (sub_(L), sub_(R)) == (L, R): continue
             mm = metric(L, R); rr = metric(sub_(L), sub_(R))
             if mm is None or rr is None: continue
@@ -336,7 +336,7 @@ def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6, tip=1.0, lplus=
             for j in np.where(mn < 1e8)[0]:
                 R = names[j]
                 if case(L) == 'lc' and case(R) == 'uc': continue
-                if getattr(C, 'tabular', False) and (L in CHIFFRES or R in CHIFFRES) \
+                if getattr(C, 'tabular', False) and (chiffre(L) or chiffre(R)) \
                         and case(L) in ('fig', 'punct') and case(R) in ('fig', 'punct'): continue   # 12:45 et 11:11 gardent la même largeur
                 cur = out.get((L, R), 0); fl_ = fl(L, R); miss = fl_-(mn[j]+cur)
                 if miss >= min(4.0, 0.2*fl_): out[(L, R)] = int(cur+math.ceil(miss/5)*5)
@@ -399,6 +399,38 @@ def apres(P, glyphes=None):
     return out
 
 
+def fonctions(P, glyphes=None):
+    """Les fonctions OpenType à la demande (que le logiciel active : chiffres elzéviriens, jeux de formes), déclarées par
+    les recettes au niveau du module :
+
+        FONCTIONS = {"onum": [("zero", "zero.onum"), ("one", "one.onum"), …],    # chiffres elzéviriens
+                     "ss01": [("a", "a.simple")]}                                    # un jeu de formes
+
+    Chaque entrée remplace un glyphe par un autre quand la fonction est active (CSS : font-variant-numeric: oldstyle-nums
+    pour onum, font-feature-settings: "ss01" pour un jeu). Les glyphes d'arrivée se dessinent dans les recettes sans code
+    Unicode, comme ceux de LIGATURES. Une variante de chiffre (nom d'un chiffre suivi d'un point) suit les chiffres :
+    même chasse s'ils sont tabulaires, jamais crénée. Dictionnaire, ou fonction du style comme CONTEXTUELLES."""
+    R = recipes(P); v = getattr(R, 'FONCTIONS', {}); out = {}
+    for tag, regles in (v(P) if callable(v) else v).items():
+        if len(tag) != 4 or not tag.isalnum():
+            sys.exit(f"FONCTIONS : « {tag} » n'est pas un nom de fonction OpenType (quatre lettres ou chiffres : onum, ss01…)")
+        out[tag] = [(src, dst) for src, dst in regles]
+    if glyphes is not None:
+        connus = set(glyphes) | {c[0] for c in getattr(R, 'COMPOSITES', [])}
+        for tag, regles in out.items():
+            for src, dst in regles:
+                manque = [n for n in (src, dst) if n not in connus]
+                if manque:
+                    sys.exit(f"FONCTIONS : glyphe(s) déclaré(s) mais pas dessiné(s) : {' '.join(manque)} ({tag} : « {src} -> {dst} »). "
+                             f"Dessine-le dans les recettes (G('{manque[0]}', None)) ou retire la règle.")
+    return out
+
+
+def chiffre(n):
+    """Vrai pour un chiffre et ses variantes (zero, zero.onum, one.ss01…) : ils partagent la chasse tabulaire."""
+    return n.split('.')[0] in CHIFFRES
+
+
 def cotes(P):
     """{glyphe: (lettre dont il a le côté GAUCHE, lettre dont il a le côté DROIT)} pour les glyphes d'arrivée des
     substitutions : une ligature a le côté gauche de sa première lettre et le côté droit de sa dernière, une variante
@@ -409,6 +441,9 @@ def cotes(P):
         out[dst] = (out.get(comps[0], (comps[0],)*2)[0], out.get(comps[-1], (comps[-1],)*2)[1])
     for src, _, dst in ctx+apres(P):
         out[dst] = out.get(src, (src, src))
+    for regles in fonctions(P).values():
+        for src, dst in regles:
+            out.setdefault(dst, out.get(src, (src, src)))
     return out
 
 
@@ -420,8 +455,8 @@ def features_fea(P, glyphes):
     donc le glyphe de ligature, pas ses lettres (pour qu'une ligature change elle aussi devant une ronde, déclare
     ("t_t", "a c d e g o q", "t_t.rond")). La feature `kern` n'est pas écrite ici : fontmake la tire du crénage des
     UFO, comme avant, et l'ajoute à ce texte."""
-    lig, ctx = substitutions(P, glyphes); ap = apres(P, glyphes)
-    if not lig and not ctx and not ap: return ''
+    lig, ctx = substitutions(P, glyphes); ap = apres(P, glyphes); fx = fonctions(P, glyphes)
+    if not lig and not ctx and not ap and not fx: return ''
     L = ['# écrit par build.py depuis LIGATURES et CONTEXTUELLES des recettes — ne pas modifier à la main',
          'languagesystem DFLT dflt;', 'languagesystem latn dflt;', '']
     if lig:
@@ -440,6 +475,11 @@ def features_fea(P, glyphes):
         for i, (src, dr, dst) in enumerate(ap):
             L.append(f"    sub @apres_{i+1} {src}' by {dst};")
         L += ['} calt;', '']
+    for tag, regles in sorted(fx.items()):                             # à la demande : onum, ss01…
+        L.append(f'feature {tag} {{')
+        for src, dst in regles:
+            L.append(f"    sub {src} by {dst};")
+        L += [f'}} {tag};', '']
     return '\n'.join(L)
 
 
@@ -561,10 +601,11 @@ def main(sp, out):
     f['maxp'].maxStackElements = max(2, getattr(f['maxp'], 'maxStackElements', 0))
     f.save(ttf); f.flavor = 'woff2'; f.save(ttf.replace('.ttf', '.woff2'))
     if fea:
-        lig, ctx = substitutions(P); ctx = ctx+apres(P)
-        sans = sorted(n for n in first if not first[n]['uni'] and n in {d for _, d in lig} | {d for _, _, d in ctx})
-        print(f"substitutions : {len(lig)} ligature(s) (liga), {len(ctx)} variante(s) contextuelle(s) (calt) | "
-              f"glyphes sans code Unicode : {' '.join(sans)}")
+        lig, ctx = substitutions(P); ctx = ctx+apres(P); fx = fonctions(P)
+        arr = {d for _, d in lig} | {d for _, _, d in ctx} | {d for r in fx.values() for _, d in r}
+        sans = sorted(n for n in first if not first[n]['uni'] and n in arr)
+        print(f"substitutions : {len(lig)} ligature(s) (liga), {len(ctx)} variante(s) contextuelle(s) (calt)"
+              + ''.join(f", {tag} ({len(r)})" for tag, r in sorted(fx.items())) + f" | glyphes sans code Unicode : {' '.join(sans)}")
     print('OK', ttf, '| paires de crénage', len(keys))
     return ttf
 
