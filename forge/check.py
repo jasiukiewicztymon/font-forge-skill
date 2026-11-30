@@ -623,25 +623,7 @@ def run(P, verbose=True):
                                f'(python3 dents.py <style>.json "{n}")'))
 
     # ---------------- RÉFÉRENCE : si le style nomme une police de référence, nos lettres doivent en avoir la structure
-    ref_path = P.get('reference_ttf')
-    if ref_path and os.path.exists(ref_path):
-        import analyse as A
-        ours, nm = A.our_polys({k: v for k, v in P.items() if k != 'pochoir'}, B.stroke_at(P, P['default_wght']))   # sans les ponts
-        # Écarts voulus : ceux que le style déclare, et les lettres dont il a CHOISI une autre forme que celle des
-        # recettes ("variantes") — c'est une décision de dessin, pas une dérive ; leurs lettres accentuées suivent.
-        voulus = dict(P.get('reference_ecarts', {}))
-        VAR = getattr(B.recipes(P), 'VARIANTES', {})
-        for lettre, forme in P.get('variantes', {}).items():
-            if lettre in VAR and forme != next(iter(VAR[lettre])):
-                voulus.setdefault(lettre, f'variante {forme}')
-                for cn, cu, base, _ in getattr(B.recipes(P), 'COMPOSITES', []):
-                    if base == lettre: voulus.setdefault(chr(cu), f'variante {forme}')
-        rows, al = A.structure_report(A.ref_polys(ref_path), ours, nm, assumes=voulus)
-        for t_, p_, n, ch, det in al:
-            alerts.append(('RÉFÉRENCE', n, '', f'structure différente de la référence ({t_} lignes, décalage {p_:.1f} %) ' + '; '.join(det[:2])))
-        if verbose: print(f"référence : {os.path.basename(ref_path)} — {len(rows)} lettres comparées, {len(P.get('reference_ecarts', {}))} écart(s) voulu(s)")
-    elif ref_path and verbose:
-        print(f"référence : {ref_path} introuvable — structure non comparée")
+    alerts += reference(P, verbose)
 
     # Une base qui ne trace pas de traits (modulaire.py : des modules sur une grille) refait sur sa grille les contrôles
     # qui supposent un trait ; sa table REMPLACES dit lesquels et pourquoi. Les autres bases n'ont pas cette fonction.
@@ -661,6 +643,32 @@ def run(P, verbose=True):
         for (k, n), lst in sorted(grp.items()):
             print(f"⚠ {k:12} {n:14} {len(lst):2}×  ex. [{lst[0][0]}] {lst[0][1]}")
     return alerts, fid
+
+
+def reference(P, verbose=True):
+    """RÉFÉRENCE : si le style nomme une police de référence ("reference_ttf"), chaque lettre en a la structure. Rend les
+    alertes. Un écart voulu se déclare dans "reference_ecarts", par caractère ; une variante choisie compte d'office."""
+    alerts = []
+    ref_path = P.get('reference_ttf')
+    if ref_path and os.path.exists(ref_path):
+        import analyse as A
+        ours, nm = A.our_polys({k: v for k, v in P.items() if k != 'pochoir'}, B.stroke_at(P, P['default_wght']))   # sans les ponts
+        # Écarts voulus : ceux que le style déclare, et les lettres dont il a CHOISI une autre forme que celle des
+        # recettes ("variantes") — c'est une décision de dessin, pas une dérive ; leurs lettres accentuées suivent.
+        voulus = dict(P.get('reference_ecarts', {}))
+        VAR = getattr(B.recipes(P), 'VARIANTES', {})
+        for lettre, forme in P.get('variantes', {}).items():
+            if lettre in VAR and forme != next(iter(VAR[lettre])):
+                voulus.setdefault(lettre, f'variante {forme}')
+                for cn, cu, base, _ in getattr(B.recipes(P), 'COMPOSITES', []):
+                    if base == lettre: voulus.setdefault(chr(cu), f'variante {forme}')
+        rows, al = A.structure_report(A.ref_polys(ref_path), ours, nm, assumes=voulus)
+        for t_, p_, n, ch, det in al:
+            alerts.append(('RÉFÉRENCE', n, '', f'structure différente de la référence ({t_} lignes, décalage {p_:.1f} %) ' + '; '.join(det[:2])))
+        if verbose: print(f"référence : {os.path.basename(ref_path)} — {len(rows)} lettres comparées, {len(P.get('reference_ecarts', {}))} écart(s) voulu(s)")
+    elif ref_path and verbose:
+        print(f"référence : {ref_path} introuvable — structure non comparée")
+    return alerts
 
 
 def cede(P, w):

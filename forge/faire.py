@@ -155,9 +155,29 @@ def valider(P):
     return pb
 
 
+def dossier_de_sortie(style_path):
+    """Le dossier où faire.py écrit tout : out_<nom du fichier de style>, à l'intérieur de la forge (jamais le nom de
+    famille : « Lisière » s'écrit dans out_lisiere/ parce que le style s'appelle lisiere.json)."""
+    return os.path.join(ICI, 'out_'+os.path.splitext(os.path.basename(style_path))[0])
+
+
+def porte_le_nom_du_projet(P, mots):
+    """La police porte-t-elle le nom du client ou du projet (un des mots du projet) sans l'avoir demandé ?"""
+    famille = P['family'].strip().lower()
+    return not P.get('nom_demande') and any(famille == x.strip(' «»"\'.,!?').lower() for m_ in mots for x in [m_]+m_.split())
+
+
+def conclusion(out, ttf, P):
+    """Les deux dernières lignes d'une police LIVRABLE : où regarder les épreuves, comment montrer un titre en grand."""
+    d = os.path.basename(out)
+    return ['LIVRABLE : aucun contrôle en alerte. Reste à REGARDER les épreuves (%s/epreuve.png et epreuve-petit.png) avant de livrer.' % d,
+            'Un mot ou un titre du projet, en grand : python3 epreuve.py "%s" %s/titre.png 160 "%s|Le titre du projet"'
+            % (os.path.relpath(ttf, ICI), d, P['default_wght'])]
+
+
 def main(style_path, extra_args):
     from style import charger
-    P = charger(style_path); nom = os.path.splitext(os.path.basename(style_path))[0]; out = os.path.join(ICI, 'out_'+nom)
+    P = charger(style_path); out = dossier_de_sortie(style_path)
     raisons = []; comparer = '--comparer' in extra_args; extra_args = [a for a in extra_args if a != '--comparer']
 
     pb = valider(P)
@@ -225,8 +245,7 @@ def main(style_path, extra_args):
             if manque:
                 raisons.append(f"la police ne sait pas écrire « {m_} » : il lui manque {' '.join(manque)} (pavé noir à l'usage). Dessine ce signe "
                                "(guides/04-modifier-une-recette.md, « Ajouter un signe »), ou livre en disant clairement que le projet doit l'écrire autrement")
-        nom = P['family'].strip().lower()
-        if not P.get('nom_demande') and any(nom == x.strip(' «»"\'.,!?').lower() for m_ in mots for x in [m_]+m_.split()):
+        if porte_le_nom_du_projet(P, mots):
             raisons.append(f"la police porte le nom du projet (« {P['family']} » est dans \"mots\") : donne-lui un nom à elle. Si le client a "
                            "demandé ce nom, écris \"nom_demande\": true dans le style")
 
@@ -251,8 +270,7 @@ def main(style_path, extra_args):
               "  logiciel qui ignore liga / calt redonnent les lettres ordinaires (guides/10-joints-et-variantes-contextuelles.md, « Les limites »)")
     if raisons:
         print('PAS ENCORE LIVRABLE :\n  - ' + '\n  - '.join(raisons)); sys.exit(1)
-    print('LIVRABLE : aucun contrôle en alerte. Reste à REGARDER les épreuves (out_%s/epreuve.png et epreuve-petit.png) avant de livrer.' % nom)
-    print('Un mot ou un titre du projet, en grand : python3 epreuve.py "%s" out_%s/titre.png 160 "%s|Le titre du projet"' % (os.path.relpath(ttf, ICI), nom, P['default_wght']))
+    print('\n'.join(conclusion(out, ttf, P)))
 
 
 if __name__ == '__main__':

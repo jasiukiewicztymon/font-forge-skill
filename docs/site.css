@@ -104,8 +104,9 @@ figure { margin: 0; display: grid; gap: 0.5rem; }
 .planche.sombre-ok { background: var(--surface); }
 
 /* — les bases — */
-.bases { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1px; background: var(--repere); border: 1px solid var(--repere); }
-.base { background: var(--papier); padding: 1rem 1.1rem 1.2rem; display: grid; gap: 0.35rem; min-width: 0; }
+/* chaque case trace son propre filet : une dernière rangée incomplète ne laisse pas de case grise vide */
+.bases { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1px; padding: 1px; }
+.base { background: var(--papier); padding: 1rem 1.1rem 1.2rem; display: grid; gap: 0.35rem; min-width: 0; outline: 1px solid var(--repere); }
 .base .echantillon { font-size: 2.2rem; line-height: 1.15; overflow-wrap: anywhere; }
 
 /* — la démarche — */

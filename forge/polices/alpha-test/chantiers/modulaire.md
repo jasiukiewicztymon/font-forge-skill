@@ -1,5 +1,10 @@
 # Base « modulaire » — notes du chantier
 
+> Journal du chantier, tel qu'il a été rendu à la fusion (le fichier s'appelait `NOTES-modulaire.md`, à la racine du
+> dépôt). Son texte prêt à intégrer est maintenant dans les guides, les skills, `aide.py`, le README de la forge et le
+> CHANGELOG (v0.3-alpha). Les images qu'il cite étaient dans un dossier de travail temporaire : elles n'ont pas été
+> gardées.
+
 Une nouvelle base pour la forge : des lettres dessinées en cases sur une grille, un module (carré, rond ou carré aux
 coins arrondis) par case pleine. La graisse est la taille du module dans sa cellule : en 300 des modules séparés
 (pixels ou points), en 700 des modules qui débordent un peu de leur cellule et se touchent (traits pleins). Police de

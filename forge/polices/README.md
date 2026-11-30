@@ -2,10 +2,11 @@
 
 ```
 polices/
-├── alpha-test/                    les essais faits pendant le développement (plusieurs modèles)
+├── alpha-test/                    les essais du développement, et les démonstrations des bases et des options
 │   ├── Arpent[slnt,wght].ttf
 │   ├── Arpent[slnt,wght].woff2
-│   └── …
+│   ├── …
+│   └── chantiers/                 le journal de fabrication de chaque nouvelle base ou option
 ├── <version>/                     la version de la forge qui les a construites (le tag Git, ex. v0.1-alpha)
 │   ├── comparaison.png            (si un même brief a été confié à plusieurs modèles)
 │   └── <modèle>/                  l'identifiant du modèle qui a construit ces polices
@@ -34,6 +35,32 @@ bases. Ce sont des essais, pas des polices finies. Leurs styles (`arpent.json`�
 | Roseau | `roseau.json` | calame (bec plat) | wght 300–700 | 150 |
 
 Les six ont le même jeu de 145 caractères (latin de base et français, signes & @ % # ×).
+
+### Les polices de démonstration des bases et des options
+
+Huit chantiers ont ajouté des bases et des options à la forge. Chacun a mis ici la police qui le montre — une base
+telle qu'elle est livrée, ou une base avec une option, sans signature à elle : ce ne sont pas des polices à livrer — et
+son journal de fabrication, dans `chantiers/` : ce qui a été ajouté, les essais écartés, les preuves, les limites, les
+retours de la personne. Leurs styles (`trame.json`…) sont dans `forge/` ; ceux des bases sont ceux de `nouveau.py`.
+Axes et nombre de glyphes lus dans les fichiers avec fontTools.
+
+| Police | Style | Base ou option | Axes | Glyphes | Journal du chantier |
+|---|---|---|---|---|---|
+| Trame | `trame.json` | base `modulaire` (un module par case d'une grille) | wght 300–700, défaut 700 | 150 | [`chantiers/modulaire.md`](alpha-test/chantiers/modulaire.md) |
+| Réglette | `reglette.json` | option chasse fixe, sur `course` (une police de code) | wght 300–700 | 163 (158 caractères : les signes du code en plus) | [`chantiers/chasse-fixe.md`](alpha-test/chantiers/chasse-fixe.md) |
+| Lisière | `lisiere.json` | base `sans-humaniste` (squelette humaniste, `sans_humaniste.py`) | wght 100–700, slnt −12–0 | 150 | [`chantiers/squelettes.md`](alpha-test/chantiers/squelettes.md) |
+| Socle | `socle.json` | base `sans-grotesque` (squelette grotesque, `sans_grotesque.py`) | wght 100–700, slnt −12–0 | 150 | [`chantiers/squelettes.md`](alpha-test/chantiers/squelettes.md) |
+| Linteau | `linteau.json` | base `incise` (trait incisé, `profil.py`) | wght 300–700 | 150 | [`chantiers/incise.md`](alpha-test/chantiers/incise.md) |
+| Galet | `galet.json` | option bouts ronds, sur `sans` (la base `sans-ronde`) | wght 100–700, slnt −12–0 | 150 | [`chantiers/terminaisons.md`](alpha-test/chantiers/terminaisons.md) |
+| Madrier | `madrier.json` | option empattements égyptiens, sur `sans` (la base `mecane`) | wght 100–700, slnt −12–0 | 150 | [`chantiers/terminaisons.md`](alpha-test/chantiers/terminaisons.md) |
+| Lutrin | `lutrin.json` | base `serif-texte` (plume biaise, une garalde) | wght 300–700 ; `onum` | 159 (145 caractères + 10 elzéviriens à la demande) | [`chantiers/serif-texte.md`](alpha-test/chantiers/serif-texte.md) |
+| Psautier | `psautier.json` | base `gothique` (bec plat aux coins vifs, lettre brisée) | wght 300–700 | 150 | [`chantiers/gothique.md`](alpha-test/chantiers/gothique.md) |
+| Ajour | `ajour.json` | option pochoir, sur `sans` | wght 100–700, slnt −12–0 | 150 | [`chantiers/pochoir.md`](alpha-test/chantiers/pochoir.md) |
+| Persienne | `persienne.json` | option pochoir, sur `serif` | wght 300–800 | 150 | [`chantiers/pochoir.md`](alpha-test/chantiers/pochoir.md) |
+
+Chacune a fini LIVRABLE (`python3 faire.py <style>.json`) dans son chantier ; `python3 tests.py` garde ce que chaque
+base et chaque option promettent. Les journaux citent des images rangées pendant le travail dans un dossier
+temporaire : elles n'ont pas été gardées.
 
 ## v0.1-alpha
 
@@ -105,7 +132,9 @@ hauteur des signes reste à choisir avec la personne. `JOURNAL.md` raconte tout.
 - **Une police refaite dans un même projet** (après un retour) : la dernière version au premier niveau du dossier du
   modèle, les précédentes dans `version-1/`, `version-2/`…, telles qu'elles ont été rendues.
 - **Une police rangée ne se réécrit pas** : reconstruite avec une forge plus récente, elle va dans le dossier de cette
-  version-là. `alpha-test/` ne reçoit plus rien.
+  version-là. `alpha-test/` ne reçoit plus de police de projet : il reçoit les polices de démonstration des bases et
+  des options de la forge (une par nouvelle base ou option, la base telle qu'elle est livrée), avec le journal de leur
+  chantier dans `alpha-test/chantiers/<sujet>.md`.
 - **Les fichiers gardent leur nom** : `<Famille>[axes].ttf` et `.woff2`, tels que `build.py` les produit.
 - `mk_atelier.py` montre les polices du dossier écrit dans sa constante `DOSSIER` : change-la quand une version
   devient la référence. Le workflow de release joint l'archive de tout ce dossier (`polices/`) à chaque version publiée.

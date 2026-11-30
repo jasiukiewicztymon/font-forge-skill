@@ -11,6 +11,15 @@ python3 aide.py glyphes <nom>.json            # tous les glyphes ; les lettres a
 python3 aide.py variantes <nom>.json          # les lettres qui existent déjà en plusieurs formes (a, g, y)
 ```
 
+Une police de la base `sans` sur un autre squelette (`"squelette": "humaniste"` ou `"grotesque"`) est dessinée par
+`sans_humaniste.py` ou `sans_grotesque.py` : `aide.py recette` le sait et montre la bonne recette. Pour la modifier,
+il faut SA copie : démarre la police avec `python3 nouveau.py sans-humaniste "Nom"` (ou `sans-grotesque`). Une copie
+de glyphs.py à qui l'on ajoute la clé s'arrête avec un message : elle dessine le squelette géométrique, et changer de
+charpente en silence effacerait ses retouches.
+
+Trois bases ne s'écrivent pas avec les traits ordinaires : `modulaire` (un dessin en cases), `incise` (des traits qui
+disent ce que sont leurs bouts) et `gothique` (des lignes brisées). Leurs sections sont plus bas.
+
 Une ligne de recette se lit ainsi : `g = G('n', 0x6E)` crée le glyphe (nom, code Unicode), puis chaque appel pose UN
 trait : `g.stem(...)` un fût, `arch(g, ...)` une arche. Les noms courts sont des repères : `X` hauteur d'x, `CAP`,
 `ASC`, `DSC`, `ov` dépassement des rondes, `w` ou `W` épaisseur du trait (elle change avec la graisse).
@@ -22,12 +31,18 @@ test sur son nom dans la boucle (`if name == 'i': …`) ou sors-la de la boucle 
 Les LARGEURS des lettres sont des variables définies avant les recettes, par famille : cherche-les avec
 `aide.py recette <nom>.json o n` (section « dépend de »). Pinceau et calame : `Wo` (largeur du o, d'où partent c e),
 `Wa`, `Wn` (n h u), `Wc`, `Ws`… Sérif et sans : la contre-forme du o, `c_o` (le blanc intérieur ; les autres rondes en
-sont une part : `0.95*c_o`). Course : la fonction `wid('o')`, qui lit les proportions de `"base"` et le réglage
+sont une part : `0.95*c_o`). Sérif de texte : `Wo` (o), `Wc`, `We` (parts de `Wo`), `c_n`, `c_b`, `c_a`, `c_m`
+(contre-formes). Course : la fonction `wid('o')`, qui lit les proportions de `"base"` et le réglage
 `"width"`. Pour élargir une famille, change SA variable, par une formule linéaire de `w` — pas chaque lettre.
 
 Plume plate (calame) : le bec a une largeur et une épaisseur. `vx, vy` sont les demi-étendues d'un fût coupé (son bout
 finit à `± vy` de son nœud) ; `hx, hy` celles de l'empreinte du bec posé (`g.pose` : elle monte et descend de `hy`).
 Un nœud suivi d'une empreinte se place donc à `repère − hy`, pas à `repère − vy`.
+
+Bec carré (gothique) : un geste est une ligne brisée, pas une courbe ; il ne repasse pas sur lui-même (coupe-le en deux
+morceaux qui se recouvrent, au milieu d'un trait droit : `mi(p, q)`), et ses pentes ne dépendent pas de la graisse (une
+pente qui suivrait la graisse changerait le nombre de points du coin, et la police ne s'interpolerait plus). Une ogive
+se lit avec `oh(x1, x2, y)` (délié de x1 à la pointe, plein jusqu'à x2) et `ob(x1, x2, y)` (le bas).
 
 ## Le vocabulaire commun
 
@@ -42,6 +57,10 @@ Un nœud suivi d'une empreinte se place donc à `repère − hy`, pas à `repèr
 | geste au pinceau | `g.flow([(point, direction, largeur[, tension]), ...], c0=, c1=)` : une courbe lisse dont chaque nœud porte sa largeur | pinceau |
 | geste à la plume plate | `g.pl([(point, direction[, tension]), ...])` : le bec ne tourne pas, le contraste vient tout seul | calame |
 | caler | `g.cale(lambda dy: <tracé décalé de dy>, repère)` : tracer, mesurer, retracer pour tomber pile sur le repère | pinceau, calame |
+| ronde à la plume biaise | `g.panse(contre_forme(ovale, C.th, S, H))` ; un arc : `g.ronde(D, a0, a1)` ; une ronde qui entre dans un fût : `contre_forme(..., appuis=[(0, Rx-S), (90, Ry-H)])` | sérif de texte |
+| geste brisé | `brisee(g, [nœuds…])` : une ligne brisée de traits droits, le bec posé à chaque coin, UN polygone ; `tete(x, y)` / `pied(x, y)` : les losanges ; `oh` / `ob` : le haut / le bas d'une ogive ; `vise` : des nœuds dont le bord visible tombe sur un repère | gothique |
+| bouts d'un trait incisé | `libre='01'` (bouts qui s'évasent), `cote={bout: côté}`, `plat='haut'` ; `g.point(cx, cy, d)` | incise |
+| dessin en cases | `G('a', 0x61, """…""")` : un rang par ligne, « # » plein, « . » vide ; `bas`, `ancre`, `debord` | modulaire |
 
 ## Les règles qui font qu'une recette marche à TOUTES les graisses
 
@@ -62,6 +81,10 @@ Un nœud suivi d'une empreinte se place donc à `repère − hy`, pas à `repèr
 **Changer une famille de terminaisons** (c, e, s, a, r, f, j, t, 2, 3, 5, 6, 9...). Trouve la fonction ou l'angle commun
 (`aide.py recette … c s e`) : souvent un angle d'arrêt d'arc ou une coupe. Change-le au même endroit pour toutes les
 lettres de la famille, en haut comme en bas, puis `peek.py … "c e s a r 2 3 5 6 9"` aux graisses extrêmes.
+Squelette grotesque : les bouts sont coupés sur un axe par la fonction `coupe(g, P, T, w, u)` — `P` le bout de la
+courbe, `T` la direction qui en sort, `u` = `HORIZ` (à l'horizontale) ou `C.vdir` (à la verticale) ; `fin(...)` et
+`ouvert(...)` l'appliquent à un trait courbe. Change l'angle d'arrêt (`A_C`, `A_E`…), jamais la coupe à la main : le
+trait se prolonge juste assez pour que la coupe le traverse, à toutes les graisses et à toutes les pentes.
 
 **Changer la forme d'une lettre** (a à un étage, g simple, y à queue droite, R à queue). Lis la recette d'une lettre
 VOISINE qui a déjà la forme voulue (un a à un étage est un o + un fût, comme le d sans son ascendante ; voir `q`, `d`).
@@ -72,8 +95,10 @@ de choisir (section « Variantes de lettres », plus bas).
 
 **Changer le point, la ponctuation, les accents.** Ils forment UNE famille : point du i et du j, `.` `:` `;` `!` `?`,
 tréma, et la virgule qui part du point. Change la fonction du point une fois, pour toute la famille. Elle s'appelle
-`g.dot(cx, cy, rayon)` (sans, sérif), `g.spot(cx, cy, largeur, hauteur)` (course), `point(g, x0, ybas)` (pinceau),
-`nuqta(g, cx, cy)` (calame) : `grep -n "dot(\|spot(\|point(\|nuqta(" <nom>_recettes.py` montre tous les appels.
+`g.dot(cx, cy, rayon)` (sans, sérif, sérif de texte), `g.spot(cx, cy, largeur, hauteur)` (course), `point(g, x0, ybas)`
+(pinceau), `nuqta(g, cx, cy)` (calame), `point(g, cx, yhaut)` (gothique : le carré du bec sur la pointe), `g.point(cx,
+cy, d)` (incise : un bout de trait sans longueur) : `grep -n "dot(\|spot(\|point(\|nuqta(" <nom>_recettes.py` montre
+tous les appels. Dans la base modulaire, le point est une case pleine, comme le reste.
 Un accent a la graisse du texte : mesure son épaisseur EN TRAVERS du trait, pas à l'horizontale.
 
 ## Trois exemples écrits, vérifiés sur la base `sans` (à adapter aux noms de ta base)
@@ -120,10 +145,13 @@ graisse ; une cote calculée depuis la géométrie voisine marche à toutes.
 ## Variantes de lettres
 
 Une même lettre peut exister en plusieurs formes dans les recettes. Aujourd'hui : le **a** (à deux étages ou à un
-étage), le **g** (simple ou à deux étages) et le **y** (queue droite ou queue courbe), dans toutes les bases ; le **0**
-(plein, barré ou pointé) et le **7** (simple ou barré), dans toutes aussi ; le **l** (droit ou à pied) et le **I**
-(bâton ou à empattements) dans les bases où ils se confondent (`sans`, `course`, `pinceau`). La forme se CHOISIT dans
-le style ; on ne touche pas aux recettes. Les variantes se combinent librement.
+étage), le **g** (simple ou à deux étages) et le **y** (queue droite ou queue courbe), dans toutes les bases sauf
+`gothique` (qui n'a pas encore de variantes) ; le **0** (plein, barré ou pointé) et le **7** (simple ou barré), dans
+les mêmes ; le **l** (droit ou à pied) et le **I** (bâton ou à empattements) dans les bases où ils se confondent
+(`sans` et ses charpentes, `course`, `pinceau`, `modulaire`, `incise`). Les bases tirées de `sans` (`sans-humaniste`,
+`sans-grotesque`, `sans-ronde`, `mecane`), `modulaire` et `incise` ont les mêmes lettres et les mêmes noms de variantes
+que `sans`, redessinées avec leur charpente ou leur outil ; `serif-texte` a celles du a, du g, du y, du 0 et du 7. La
+forme se CHOISIT dans le style ; on ne touche pas aux recettes. Les variantes se combinent librement.
 
 ```
 python3 aide.py variantes <nom>.json      # les lettres à variantes, leurs noms, leur description, celle qui est choisie
@@ -139,16 +167,19 @@ Le **a** :
 |---|---|---|
 | `sans` | `deux-etages` | `un-etage` : l'anneau et le fût du d, arrêté à la hauteur d'x |
 | `serif` | `deux-etages` (épaule à goutte) | `un-etage` : la panse du d, l'empattement du d au pied, tête nue comme le q |
+| `serif-texte` | `deux-etages` (l'épaule du n en petit, goutte au départ, petite panse appuyée au fût) | `un-etage` : la panse et le fût du d, empattement au pied, sans tête |
 | `course`, `course-titre` | `deux-etages` (bras à plat, toit plat) | `un-etage` : le rond carré pincé du d, fût coupé à plat |
 | `pinceau` | `un-etage` | `deux-etages` : tête et fût d'un seul geste, petite panse en bas |
 | `calame` | `un-etage` | `deux-etages` : tête et hampe d'un geste, cuve du u, barre du e |
 
-Le **g** — partout la forme par défaut est `simple` (une panse, une descendante en crochet) :
+Le **g** — partout la forme par défaut est `simple` (une panse, une descendante en crochet), sauf `serif-texte` (deux
+étages, comme les garaldes) :
 
 | Base | L'autre forme : `deux-etages` |
 |---|---|
 | `sans` | un œil et une boucle fermée (deux anneaux), un lien à gauche, une oreille à plat sur la hauteur d'x |
 | `serif` | un œil à deux pleins, une oreille en délié à goutte, un lien en délié, puis une cuvette OUVERTE à gauche : le crochet du g simple (plein à droite, délié en bas, même goutte) |
+| `serif-texte` | (à l'inverse : `deux-etages` par défaut — un œil et une boucle fermée à la plume biaise, une oreille en délié à goutte, un lien en délié tangent à la boucle) ; l'autre forme est `simple` : la panse et le fût du q, un crochet en délié, goutte au bout |
 | `course`, `course-titre` | un œil en rond carré dont le toit se prolonge en oreille (un bras à plat, coupé en biais), un lien à gauche, une boucle fermée large et plate — la forme de la police de base |
 | `pinceau` | un œil (une panse plus petite, calée à gauche), une boucle large et plate, un lien léger qui arrive en travers de la boucle, une oreille qui monte de 6° comme une barre de t |
 | `calame` | un œil et une boucle qui partagent le plein de la taille (trois pleins, comme le 8), une oreille à plat ; pas de lien |
@@ -159,6 +190,7 @@ Le **y** :
 |---|---|---|
 | `sans` | `queue-droite` | `queue-courbe` : la branche droite tourne à gauche par le crochet du j |
 | `serif` | `queue-droite` (délié et goutte) | `queue-courbe` : le crochet du j, d'un bout à l'autre en délié, même goutte |
+| `serif-texte` | `queue-droite` (le délié file tout droit, goutte au bout) | `queue-courbe` : le crochet du j, sa goutte au bout |
 | `course`, `course-titre` | `queue-droite` | `queue-courbe` : le crochet à plat du j (même rond carré, même bras, même coupe en biais) |
 | `pinceau` | `queue-droite` (la montée légère file jusqu'aux descendantes) | `queue-courbe` : la montée tourne sous la ligne et file à plat, coupée en biais — la fin du j |
 | `calame` | `queue-courbe` (la cuve du u, la cuvette du g) | `queue-droite` : le v, dont le délié file jusqu'aux descendantes |
@@ -168,10 +200,10 @@ l ≠ I ≠ 1, 0 ≠ O) ou qui servent un usage (code, tableaux, écriture à la
 
 | Lettre | Forme par défaut | Autres formes | Bases |
 |---|---|---|---|
-| `l` | `droit` : un fût nu | `pied` : le fût tourne sur la ligne et repart à droite — le pied du t de la base | `sans`, `course`, `pinceau` (le l de `serif` a ses empattements, celui de `calame` se couche déjà sur la ligne) |
-| `I` | `baton` : un fût nu | `empattements` : le fût entre deux barres (des bras à coupe de vitesse en `course`, deux barres qui montent au `pinceau`) | `sans`, `course`, `pinceau` (`serif` et `calame` les ont déjà) |
-| `0` | `plein` | `barre` : une barre oblique dans l'œil, ses deux bouts cachés sur l'axe de l'anneau ; `pointe` : le point de la police au centre | toutes |
-| `7` | `simple` | `barre` : une courte barre à mi-hauteur, centrée sur la diagonale | toutes |
+| `l` | `droit` : un fût nu | `pied` : le fût tourne sur la ligne et repart à droite — le pied du t de la base | `sans` et les bases qui en sont tirées, `course`, `pinceau`, `modulaire`, `incise` (le l de `serif` et de `serif-texte` a ses empattements, celui de `calame` se couche déjà sur la ligne) |
+| `I` | `baton` : un fût nu | `empattements` : le fût entre deux barres (des bras à coupe de vitesse en `course`, deux barres qui montent au `pinceau`) | les mêmes (`serif`, `serif-texte` et `calame` les ont déjà) |
+| `0` | `plein` | `barre` : une barre oblique dans l'œil, ses deux bouts cachés sur l'axe de l'anneau ; `pointe` : le point de la police au centre | toutes sauf `gothique` |
+| `7` | `simple` | `barre` : une courte barre à mi-hauteur, centrée sur la diagonale | toutes sauf `gothique` |
 
 ```json
 "variantes": {"l": "pied", "I": "empattements", "0": "barre", "7": "barre"}
@@ -201,6 +233,11 @@ Ce qu'il faut savoir :
   déclarent, avec leur raison, dans `"reference_ecarts"`. Dans l'autre sens, une variante peut RAMENER la lettre à la
   référence : la base `course` a un g simple alors que sa police de base a un g à deux étages (écart déclaré dans le
   style) ; avec `"g": "deux-etages"`, retire `"g"` de `reference_ecarts` — l'écart n'existe plus.
+- **En chasse fixe**, les lettres i ı j l f r t I J 1 A % # sont dessinées par l'option elle-même
+  (`opt_chasse_fixe.py`), à leur place dans la cellule ; leurs variantes (`l`, `I`, `t`, `1`) ne s'y appliquent pas.
+  Pour leur donner la main de ta police, recopie leur fonction (`_dessins_course` ou `_dessins_sans`) dans tes recettes
+  et appelle-la à la fin de `build_glyphs` quand `C.P.get('chasse_fixe')` : un glyphe recréé avec `G(nom, …)` remplace
+  celui de l'option. Une lettre dessinée trop large pour la cellule est resserrée toute seule, sur son squelette.
 
 ### Ajouter une variante à tes recettes
 
@@ -320,6 +357,80 @@ extrêmes, `check.py`, et une planche à montrer : `python3 planche_variantes.py
 plage" <nom>.json` (une lettre), ou `python3 planche_variantes_gy.py out_<nom>/planche.png "g y" "yoga gypse bagage"
 <nom>.json` (plusieurs lettres sur la même planche).
 
+## Une recette en cases (base `modulaire`)
+
+Dans la base modulaire, une recette n'est pas un geste : c'est un dessin en cases, une ligne par rang, du haut vers
+le bas, « # » plein et « . » vide. Le moteur pose un module dans chaque case pleine.
+
+    G('a', 0x61, """
+        .###.
+        ....#
+        .####
+        #...#
+        .####""")
+
+`bas` donne le rang de la dernière ligne (0 sur la ligne de base, -2 au fond des descendantes, 6 et 8 pour les
+accents), `ancre` la colonne où se posent les accents, `debord` les colonnes de gauche qui passent sous la lettre
+d'avant (le crochet du j). Rien n'est à calculer : les cotes sont des cases. Les règles :
+
+- une diagonale est un escalier à 45°, une case par rang ; plus raide, elle se fait droite puis à 45° ;
+- une ronde est un anneau dont on retire le module de chaque coin ; une courbe ouverte finit à plat, au bout du plat ;
+- deux cases pleines qui se touchent par un coin font UN trait (au plus gras, les modules s'y soudent) ; deux cases
+  qu'on veut séparées gardent une case vide entre elles, coins compris ;
+- entre deux lettres, une case vide : le crénage l'assure, en cases entières ;
+- le haut et le bas d'une lettre sont sur un rang-repère (REPÈRE le vérifie).
+
+Réglages : `python3 aide.py reglages <nom>.json` ; la forme du module (`"module"`, `"arrondi"`, `"arrondi_bouts"`),
+la cellule (`"cellule"`, `"proportion"`), la taille du module à chaque graisse (`"weights"`). Les repères (`xh`, `cap`,
+`asc`, `dsc`) sont des multiples de la cellule. Changer le nombre de rangs veut dire redessiner l'alphabet.
+
+## Le trait incisé (base `incise`)
+
+Dans la base `incise`, chaque trait dit ce que sont ses bouts. `libre='01'` : les bouts libres, qui s'évasent et sont
+coupés en creux (par défaut : ceux qui ne sont pas `hide`). Un bout tenu (caché dans un autre trait, ou posé contre
+lui) garde la taille du trait : `libre='0'` pour le fût du T, tenu en haut par sa barre. `cote={0: 'droite'}` : à ce
+bout, seul ce côté s'évase — le pied du fût du d (vers la panse, l'évasement ferait un éperon) ; sur un bout tenu,
+c'est un coin : le fût du E s'évase vers l'extérieur sous ses bras (`libre='', cote={0: 'gauche', 1: 'gauche'}`).
+`plat='haut'` : le bord posé sur un repère reste droit (bras du E, barres de f et t). Le point est `g.point(cx, cy,
+d)` : un petit trait droit libre à ses deux bouts, la coupe de tous les bouts. Un trait qui en rejoint un autre se
+pose sur son VRAI bord : un trait droit rend une `Ligne` dont `xat(y, 'w')`, `side('w')` et les coins lisent le bord
+creusé (le haut du 4, les bras du Y). Pour une autre base, l'outil s'emploie sans recettes nouvelles :
+`Classe = profil.outiller(glyphs.Glyph)` et `C.profil = profil.Profil.du_style(P)`. La loi de largeur et ses réglages
+(`evase`, `evase_bout`, `creux`…) sont en tête de `profil.py` et dans `aide.py reglages`.
+
+## Les options de terminaison : bouts ronds, empattements égyptiens
+
+Deux traitements touchent toute la famille sans changer une recette : on les choisit dans le style (bases `sans`,
+`course`, `course-titre` et les copies de leurs recettes).
+
+```json
+"bouts": "ronds"
+"empattements": "egyptiens", "empattements_epaisseur": 0.85, "empattements_debord": [55, 43], "empattements_conge": 0
+```
+
+- **Ce que fait le moteur.** Il note chaque trait que la recette pose, puis décide de chaque bout : un bout caché
+  (`hide`) reste coupé, un bout qui s'appuie contre un autre trait reste coupé, un bout LIBRE s'arrondit (ou reçoit
+  un empattement s'il est sur un repère). Ta recette n'a rien à savoir ; elle doit seulement déclarer ses bouts
+  cachés, comme toujours (règle 3).
+- **Ce qui en découle pour une recette.** Un trait qui part de l'AXE d'un autre (règle 3) finit, avec les bouts
+  ronds, au centre du bout rond de l'autre : le coin du stylo (dehors rond, dedans vif). Une diagonale ancrée par un
+  coin (`'l'`, `'r'`) sur le coin d'un fût finit au même centre que lui. Un bout libre garde l'étendue qu'il avait :
+  le demi-cercle prend la place du bout coupé.
+- **Les signes.** Bouts ronds : tous les signes, la ponctuation, les accents, la cédille (règle 42 bis) ; le point
+  devient l'empreinte de la pointe ; la virgule, l'apostrophe, les guillemets, un arc de la même pointe. Seule
+  exception : une forme fermée sans bout (°, o). Empattements : les lettres et les chiffres seulement ; un signe ne se
+  pose pas sur la ligne comme une lettre (un + ou un / à empattements se lit comme un ornement).
+- **Une pointe n'a pas d'empattement.** Deux traits qui finissent au même endroit (bas du V, haut du A, haut du M de
+  la base sans, coins du N, haut du 1 et du 4) forment une pointe : l'empattement irait d'un côté dans le blanc de
+  la lettre. Si tu veux une pointe empattée (le haut du M), dessine-la dans tes recettes.
+- **Regarde, puis contrôle** : `peek.py <nom>.json out_<nom>/x.png "n a e s k x A K M R 1 4" <maigre>,<gras> 0.4 --raw`
+  (`--raw` montre les traits : un bout caché ou un coin du stylo s'y lisent), puis `check.py`, puis
+  `coherence.py` : une seule fin de trait sur chaque ligne.
+- **Ce que les options ne font pas** : des becs au bout des bras de E F L T Z, un empattement sur une pointe, une
+  goutte au bout des courbes ouvertes. Cela se dessine dans tes recettes ; la mesure IDENTITÉ le compte comme du dessin.
+- **Une recette qui pose un contour à la main** (directement dans `g.curves`, sans `seg`, `stroke`, `dot`, `poly`,
+  `diag`, `zig`, `spot` ni `taper`) garde ses bouts tels quels : l'option ne voit que les traits qu'elle a notés.
+
 ## Ajouter un signe qui manque
 
 Les bases ont le même jeu de 143 caractères (le moins `−` s'y est ajouté) : latin de base, français, chiffres, ponctuation, et les signes des noms
@@ -351,8 +462,9 @@ vaut mieux qu'un pavé noir découvert par le client.
 
 ## Deux détails d'outillage
 
-- `g.dot(cx, cy, rayon)` (un disque) et `g.poly([...])` (un polygone) existent dans toutes les bases, même celles qui ont
-  leur propre fonction de point : ce sont les formes les plus simples pour un point rond ou anguleux.
+- `g.dot(cx, cy, rayon)` (un disque) et `g.poly([...])` (un polygone) existent dans toutes les bases à traits, même
+  celles qui ont leur propre fonction de point : ce sont les formes les plus simples pour un point rond ou anguleux. La
+  base modulaire n'a que des cases.
 - `g.cale(trace, repère)` appelle ta fonction `trace(dy)` plusieurs fois et ne garde que le dernier tracé : tout ce que
   `trace` pose (y compris un `g.dot` au bout d'une courbe) est donc refait à chaque appel, sans doublon. Une recette
   écrite en `lambda` se transforme en fonction (`def trace(dy): …`) dès qu'elle doit poser deux choses.

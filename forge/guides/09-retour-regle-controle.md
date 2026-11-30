@@ -25,7 +25,7 @@ défaut pour lequel il a été écrit. Chaque retour devenu règle a donc un tes
 `test_<nom>` qui FABRIQUE le défaut (un trait de bec arrêté dix degrés après son délié), vérifie que la mesure le voit,
 vérifie qu'elle se tait sur le cas propre, et vérifie que les bases de la forge ne l'ont pas.
 
-    python3 tests.py              tous les tests (une à deux minutes)
+    python3 tests.py              tous les tests (trois à quatre minutes)
     python3 tests.py dent         ceux dont le nom contient « dent »
 
 Exemple complet, la petite dent du e de Roseau (29 novembre 2026). Le retour : « une petite imperfection dans la version

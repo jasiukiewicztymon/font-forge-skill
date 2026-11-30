@@ -13,10 +13,15 @@ l'épaisseur du fût en unités (sur 1000). Chaque entrée devient un master : l
 - **Pour aller plus gras** que la limite, c'est le DESSIN qu'on change (lettres plus larges en gras, horizontales plus
   fines que les verticales), pas le réglage.
 - Repères d'épaisseur pour une hauteur d'x de 500 : maigre 40-55, normal 70-90, gras 110-125.
+- **Base `modulaire`** : `"weights"` donne le côté du MODULE à chaque graisse, pas l'épaisseur d'un fût. Le plus maigre
+  reste sous la cellule (des modules séparés), le plus gras la dépasse de quelques unités (les modules se chevauchent :
+  des traits pleins, sans liseré au rendu). La chasse ne change pas avec la graisse ; le crénage est en cases entières.
 
 ## La pente
 
-`"slant_max": 12` ajoute un axe `slnt` (bases `sans` et `course-titre`). La pente s'applique au squelette, avant la
+`"slant_max": 12` ajoute un axe `slnt` (bases `sans` et celles qui en sont tirées — `sans-humaniste`, `sans-grotesque`,
+`sans-ronde`, `mecane` —, et `course-titre`). La base `modulaire` n'en a pas : un module penché n'est plus sur la
+grille (`slant_max` reste 0). La pente s'applique au squelette, avant la
 plume : les traits gardent leur épaisseur. Avec un trait épais, ajoute `"slant_mid": true` (un master à mi-pente).
 L'axe est DROIT par défaut (`slnt` 0) : la police s'ouvre droite, et la pente se demande à l'usage
 (`font-variation-settings: "slnt" -12` en CSS). Si le brief veut une police penchée, dis-le dans le compte rendu avec
@@ -71,6 +76,31 @@ paires de minuscules ont moins d'un tiers de fût entre deux flancs ; `ESPACE` q
 tombe sous 2,1 fois le blanc entre deux fûts (les références sont entre 2,3 et 2,7) : c'est le cas d'une police dont
 les lettres finissent par une sortie qui entre dans l'espace, et il faut alors élargir l'espace lui-même.
 
-Trois bases fixent elles-mêmes leurs unités d'approche dans leurs recettes, par une formule linéaire de l'épaisseur :
-pinceau et calame (`C.sb = dict(lc_S=…, lc_R=…, uc_S=…, uc_R=…)` au début de `build_glyphs`), sérif (`C.sb_n`).
-Pour elles, `sb_stem` est sans effet : change la formule (cherche `C.sb` dans `<nom>_recettes.py`), ou règle `spacing`.
+Plusieurs bases fixent elles-mêmes leurs unités d'approche dans leurs recettes, par une formule linéaire de
+l'épaisseur : pinceau, calame et gothique (`C.sb = dict(lc_S=…, lc_R=…, uc_S=…, uc_R=…)` au début de `build_glyphs`),
+sérif (`C.sb_n`), sérif de texte (`C.sb`, capitales et chiffres à 1,16 × le fût : une police de texte). Pour elles,
+`sb_stem` est sans effet : change la formule (cherche `C.sb` dans `<nom>_recettes.py`), ou règle `spacing`. La base
+modulaire a sa propre approche : une demi-case de chaque côté de la lettre, et un crénage en cases entières.
+
+## La chasse fixe (police de code)
+
+`"chasse_fixe": true` remplace l'approche et le crénage par une seule règle : chaque glyphe occupe une cellule de
+`"cellule"` unités (600 par défaut, pour une capitale de 690 à 730). Rien à régler dans `sb_stem` ni `kern_*` : la
+place d'une lettre dans sa cellule suit l'équilibre de ses approches optiques, avec une marge minimale de chaque côté
+(0,06 cellule en maigre, 0,045 en gras). `kern_floor` garde son rôle : CONTACT vérifie que deux cellules voisines ne
+se touchent pas.
+
+- **Cellule** : 600 est l'usage (JetBrains Mono, Liberation Mono, DejaVu Sans Mono ≈ 602). Plus étroite (550), les
+  lettres se resserrent davantage et le gras se bouche plus tôt ; plus large (650-700), elles gardent leur dessin.
+  Mesure la graisse maximale avec `check.py --limite` : le resserrement la fait baisser.
+- **Le resserrement** se fait sur le squelette, avant la plume, comme la pente : les traits gardent leur épaisseur,
+  seuls les blancs cèdent. Les lettres larges (m w M W @ œ Œ) s'allègent en gras, comme dans les polices de code de
+  référence ; les étroites (i j l f r t I J 1) prennent les formes du code.
+- **La pente** se garde (`sans`, `course-titre`) ; avec des traits épais, ajoute `"slant_mid": true`.
+- **Les signes de la police de code** suivent les choix du skill font-forge-signs pour le code : trait d'union au
+  niveau du moins (4.2 d), `*` centré comme un opérateur (4.7 b), `~` sur l'axe et `^` en haut (4.9 b).
+- **Contrôle CHASSE** : même chasse partout, aucune paire crénée, aucune encre hors de sa cellule. SIGNES y demande
+  0,70 du fût de H au lieu de 0,80.
+- Ce qui ne marche pas encore : les bases `serif`, `serif-texte`, `pinceau`, `calame`, `gothique`, `incise` et
+  `modulaire` (le style le dit dès `faire.py`) ; les autres options du moteur avec la chasse fixe ; des ligatures de
+  code (`->`, `!=`, `<=`), une forme `case`, un deux-points relevé entre chiffres.

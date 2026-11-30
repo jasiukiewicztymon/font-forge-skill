@@ -76,11 +76,18 @@ def famille(P):
         'course-titre (et les copies de leurs recettes faites par nouveau.py, qui portent "base_de").')
 
 
+def _grille(P):
+    """Les recettes du style dessinent-elles sur une grille (base modulaire) ? Là, "cellule" est le pas de la grille."""
+    import build as B
+    try: return getattr(B.recipes(P), 'approche', None) is not None
+    except ImportError: return False
+
+
 def valider(P):
     """Les erreurs du style qui concernent l'option (liste vide si tout va bien) — appelé par faire.valider."""
     pb = []
-    if 'cellule' in P and not actif(P):
-        pb.append('"cellule" n\'a de sens qu\'avec "chasse_fixe": true')
+    if 'cellule' in P and not actif(P) and not _grille(P):     # la base modulaire a sa propre "cellule" : le pas de sa grille
+        pb.append('"cellule" n\'a de sens qu\'avec "chasse_fixe": true (ou dans la base modulaire, où c\'est le pas de la grille)')
     if not actif(P): return pb
     try: famille(P)
     except ChasseFixeIndisponible as e: pb.append(str(e))

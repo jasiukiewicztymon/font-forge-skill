@@ -4,7 +4,87 @@
 
 Deux projets menés de bout en bout avec la personne et trois modèles (Maison Vérel, puis les Thermes de Valmont), et
 ce qu'ils ont appris : des questions posées dans une page, des règles de dessin tirées des retours, une charte de
-cohérence, des fonctions OpenType à la demande (chiffres elzéviriens).
+cohérence, des fonctions OpenType à la demande (chiffres elzéviriens). Puis huit chantiers qui ont porté la forge de
+six à quatorze bases, avec quatre options du moteur.
+
+### Nouvelles bases et options
+
+Chaque chantier a sa police de démonstration dans `forge/polices/alpha-test/` et son journal de fabrication dans
+`forge/polices/alpha-test/chantiers/`. Sans les nouvelles clés, aucune base existante ne bouge : `empreinte.py
+--comparer` sur les sept styles d'origine dit IDENTIQUE après chaque chantier, et des polices construites avant et
+après ont été comparées glyphe par glyphe avec fontTools. `nouveau.py` propose maintenant quatorze bases.
+
+- **La base `modulaire`** : des lettres dessinées en cases sur une grille (5 rangs de hauteur d'x, 7 de capitales,
+  8 d'ascendantes, 2 de descendantes), un module par case pleine — carré, rond ou carré aux coins arrondis
+  (`"module"`). La graisse est la taille du module dans sa cellule : des modules séparés en 300, des traits pleins en
+  700. `modulaire.py` : la grille, le module (coins libres et coins de jonction), l'approche et le crénage en cases
+  entières, et les contrôles qui supposent un trait refaits sur la grille (FORME, MORCEAUX, CONTRE-FORME, REPÈRE ;
+  GRILLE remplace ÉPAISSEUR, FÛT et FAUX POINT). Police de démonstration : Trame (`trame.json`, `trame.py`), LIVRABLE.
+- **La base `serif-texte` : un sérif de texte, une garalde** (`garalde.py`, Lutrin, `wght` 300–700). Un outil : la
+  plume biaise — le dehors des rondes est un ovale droit, la contre-forme un ovale penché de l'angle de la plume,
+  cherché pour que le trait vaille exactement le plein et le délié ; les traits droits ont la graisse de leur rôle.
+  Empattements raccordés par un congé creux qui suit le bord du trait (règle 39), têtes du bas de casse en biais,
+  gouttes, a et g à deux étages, proportions anciennes, chiffres alignés et elzéviriens à la demande (`onum`),
+  variantes a g y 0 7. LIVRABLE ; comparée sur un paragraphe à Liberation Serif, Caladea et EB Garamond (`blancs.py`).
+- **La base `gothique`** : la lettre brisée — une textura modernisée et lisible, au bec plat tenu à 40° —, et sa police
+  *Psautier* (`wght` 300–700, LIVRABLE). L'outil est le bec du calame aux coins vifs (un super-ovale, `BecCarre` ;
+  p = 2 redonne l'ellipse) ; un geste est une ligne brisée tracée en UN polygone, le bec posé à chaque coin (un angle
+  net entre ses pointes, un pan coupé le long d'un côté). Fûts à losanges, courbes brisées en ogive, point = le carré
+  du bec, capitales sobres à épine. Lisibilité : le n à tête de losange était le u retourné (15 % d'écart d'encre à
+  24 px) ; le fût qui porte une épaule n'a plus de tête (37 %) ; test des confusions n-u, m-w, c-e, f-s, i-l, r-t.
+- **Un outil à largeur variable le long du trait, `profil.py`, et la base `incise`** (Linteau, `wght` 300–700,
+  LIVRABLE) : la loi w(t) du trait incisé — un trait droit plus fin au milieu, évasé vers ses bouts libres, coupés net
+  en léger creux ; un bout tenu garde la taille ; une clé, `evase` (0 = trait constant, 1 = fort). L'outil est séparé
+  des recettes (`outiller(glyphs.Glyph)`) et vérifie la règle 37 (`bords_croises`). Des lettres gravées, glyphiques,
+  sur la charpente de la base sans ; le point est un bout de trait sans longueur, la virgule en part (règle 42 bis).
+- **Trois squelettes pour la base `sans`** : la clé `"squelette"` choisit la charpente des lettres sur le même outil —
+  `"geometrique"` (défaut, rien ne bouge sans la clé), `"humaniste"` (ovales tendus, ouvertures larges, coupes qui
+  suivent le geste, arches en biais, a à deux étages, g à un étage ouvert, largeurs variées ; la charpente de Calque
+  sans ses bouts ronds) et `"grotesque"` (ouvertures fermées, courbes coupées à l'horizontale, largeurs régulières,
+  R à jambe droite, G à éperon, a à deux étages à queue). `squelettes.py`, `sans_humaniste.py`, `sans_grotesque.py` ;
+  deux bases de `nouveau.py`, `sans-humaniste` et `sans-grotesque` ; mêmes variantes de lettres sur les trois.
+  Polices de démonstration : Lisière (humaniste) et Socle (grotesque), `wght` 100–700 et `slnt`, LIVRABLE ; et
+  `essai-sans-humaniste.json`, `essai-sans-grotesque.json` (sans.json + la seule clé). Le squelette devient une
+  question de direction artistique (skill generate-font).
+- **La chasse fixe, une option du moteur** (`"chasse_fixe": true`, `"cellule": 600`) : une police de code et de
+  terminal à partir des bases `sans`, `course` et `course-titre`. Les lettres larges se resserrent sur leur
+  squelette (les traits gardent leur épaisseur), m w M W @ œ Œ s'allègent comme dans les polices de code de
+  référence, i j l f r t I J 1 prennent les formes du code, A % # sont redessinés pour la cellule, le zéro est pointé ;
+  les signes du code `| [ ] { } < > \ _ ~ ^ * $` s'ajoutent ; aucun crénage ; la police se déclare à chasse fixe
+  (post.isFixedPitch). Tout le code est dans `opt_chasse_fixe.py`. Contrôle CHASSE (même chasse partout, aucun
+  crénage, l'encre dans sa cellule) ; en chasse fixe, le seuil de SIGNES passe à 0,70 du fût de H. Réglette (tirée de
+  `course`, `wght` 300–700), LIVRABLE ; styles d'essai `essai-sans-chasse-fixe.json`, `essai-sillage-texte-chasse-fixe.json`.
+- **Deux options du moteur : les bouts ronds et les empattements égyptiens** (`opt_terminaisons.py`), sur les bases
+  `sans`, `course` et `course-titre` : `"bouts": "ronds"` (la pointe ronde d'un stylo technique : demi-cercle qui
+  touche son repère, coin du stylo, pointes qui tournent, point = empreinte, virgule = un arc) et `"empattements":
+  "egyptiens"` (une mécane : un empattement rectangulaire de 0,85 fût sur chaque fût et diagonale libre posé sur un
+  repère ; attaque à gauche en tête du bas de casse ; ni sur une pointe, ni sur les signes ; débord, épaisseur et
+  congé léger réglables). Aucune recette réécrite. Deux bases de plus dans `nouveau.py`, `sans-ronde` (Galet) et
+  `mecane` (Madrier), LIVRABLE.
+- **Le pochoir devient une option du moteur** (`opt_pochoir.py`) : `"pochoir": true` coupe des ponts dans les traits,
+  sur les bases sans, course, course-titre et serif, sans toucher aux recettes. Une règle unique, celle de la photo de
+  référence : un pont AVANT CHAQUE INTERSECTION DROITE — le trait continu (plein, fût) reste entier, l'autre s'arrête à
+  un jour de lui, coupé parallèlement à son bord. Par-dessus, les deux règles de la personne : on ne coupe jamais une
+  courbe, et un signe garde sa forme (une coupure au plus) ; aucun morceau plus petit qu'un point et demi.
+  `python3 opt_pochoir.py <style>.json` liste les ponts, `--planche` montre la famille. Ajour (base sans, 100–700 et
+  pente) et Persienne (base serif, 300–800), LIVRABLE.
+- **`check.py`** apprend ce que ces bases et ces options ajoutent, sans rien changer pour les autres : les contrôles
+  refaits sur la grille (crochet `controles`), CHASSE, REPÈRE qui lit les repères que les recettes déclarent
+  (`C.reperes` : le bas des elzéviriens), un anneau fait de côtés droits mesuré au milieu de ses côtés
+  (`points_de_mesure`), la jambe du M mesurée au-dessus des empattements, les ouvertures mesurées sur la lettre sans
+  ses empattements ni ses coins arrondis, l'équilibre d'une ronde sans le bout rond de son bras ; avec le pochoir,
+  FORME attend les morceaux que donnent les ponts, et REPÈRE, BLANCS, ÉQUILIBRE et RÉFÉRENCE mesurent la lettre sans
+  eux.
+- **Règles de dessin 43 à 46** : un trait incisé ne s'évase que vers un bout libre (43) ; un outil change les bouts,
+  pas l'étendue (44) ; un empattement se pose sur un bout libre, sur un repère (45) ; dans un pochoir, une règle unique
+  place les ponts — avant chaque intersection, jamais dans une courbe, un signe garde sa forme — avec les mots de la
+  personne, et les deux pochoirs, minimal (règle 35, Crampon) ou classique, et quand prendre l'un ou l'autre (46). Le
+  tableau « Ce que chaque outil impose » reçoit chaque nouvel outil et chaque option ; le guide 05 l'a maintenant aussi.
+- **Les tests** : 38 de plus (`python3 tests.py modulaire squelette profil incise terminaisons bouts empattements
+  serif_texte gothique plume pochoir chasse_fixe`), dont les tests communs des bases rejoués sur chaque nouvelle base.
+- **La documentation** : le texte de chaque chantier est intégré aux guides (03, 04, 05, 06, 07, 10), aux skills
+  (quand proposer chaque base, chaque charpente et chaque option : generate-font, son lexique et sa fiche DA), à
+  `aide.py reglages` (toutes les nouvelles clés) et au site ; les huit journaux sont rangés dans `alpha-test/chantiers/`.
 
 ### Depuis Maison Vérel
 
@@ -38,8 +118,8 @@ cohérence, des fonctions OpenType à la demande (chiffres elzéviriens).
   la question à poser. generate-font la pose à chaque police (tour de questions, ligne « hauteurs des signes » de la
   charte) ; règle 42 quater.
 - **Le site du projet** (`docs/`, GitHub Pages) : une page qui présente et documente font-forge-skill, composée en
-  Calque, avec les vraies polices de la forge (les 36), la démarche, les skills, les outils, des règles avec les mots
-  qui les ont fait naître, et ce qui a raté. `docs/mettre_a_jour.py` recopie polices et images ; `docs/README.md` dit
+  Calque, avec les vraies polices de la forge (les 47, démonstrations des nouvelles bases et des options comprises),
+  la démarche, les skills, les outils, des règles avec les mots qui les ont fait naître, et ce qui a raté. `docs/mettre_a_jour.py` recopie polices et images ; `docs/README.md` dit
   comment le publier.
 - **`hauteurs.py`** : où sont les signes par rapport aux repères (base, x/2, x, axe des chiffres, capitale), les
   formes `case` et `calt`, la planche des contextes qui décident ; `--viser` montre une option sur une copie de la
@@ -71,6 +151,20 @@ cohérence, des fonctions OpenType à la demande (chiffres elzéviriens).
   (exemple : `questionnaire-exemple.json`).
 - **Base serif** : la variante « bec » du 1 est courte et tient au fût par un congé ; la variante « droit » du t n'a
   plus d'empattement au pied (elle se lisait f). Formes par défaut inchangées.
+- **`stress` n'est pas un angle** : c'est l'exposant de la loi de largeur des épines de la base serif ; `aide.py` le
+  décrivait comme l'inclinaison de l'axe des rondes, et `nuancier.py` le réglait pour des directions « axe incliné ».
+  Les directions garalde, géorgien et sérif d'édition partent maintenant de la base serif-texte (clé `biais`, un vrai
+  axe oblique) ; la didone garde un axe droit et un passage abrupt (`stress` 3). `nuancier.py` connaît les quatorze
+  bases, les charpentes et les options (`"huma=sans:squelette=humaniste"`), et trois directions de plus
+  (`rock:gothique`, `tech:modulaire`, le pochoir de `moto:pochoir` par l'option). Test.
+- **Deux styles d'essai de Faste** (`essai-faste-gy.json`, `essai-faste-texte.json`) levaient RÉFÉRENCE sur « = » : il
+  leur manquait l'écart voulu que `faste.json` déclare depuis que les signes sont centrés sur l'axe des chiffres. Le
+  contrôle RÉFÉRENCE devient une fonction de `check.py` (même sortie) ; un test vérifie qu'il voit encore le = sans
+  l'écart, et que tout style d'essai déclare les écarts de sa police.
+- **`faire.py`** annonçait `out_<famille>/` (« out_lisière ») au lieu du vrai dossier quand le style a des « mots » :
+  la variable du dossier était réutilisée. Le dossier se calcule une fois (`dossier_de_sortie`). Test.
+- **« cellule »** a deux sens, le pas de la grille de la base modulaire et la largeur d'un caractère en chasse fixe :
+  après la fusion, `faire.py` refusait Trame. Corrigé, avec un test.
 
 ### Les polices (`forge/polices/`)
 

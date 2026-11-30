@@ -16,6 +16,8 @@ sauf demande contraire explicite du brief.
    Cela vaut pour les SIGNES (`& @ % # × + = −`) : ils ont le trait des lettres — leurs pleins et leurs déliés dans une
    police à contraste — et le même entre eux. On n'allège pas un signe pour qu'il tienne en gras : on l'élargit, et ses
    blancs s'écrivent comme un budget. Seuls les très petits signes (`°`, chevrons) restent allégés. Contrôle : SIGNES.
+   Une exception : la chasse fixe (police de code), où la largeur ne peut pas s'adapter ; les signes et les lettres
+   larges s'y allègent, comme dans les polices de code de référence (SIGNES y demande 0,70 du fût de H, au lieu de 0,80).
 2. **Un outil a une largeur maximale.** Rien n'est plus large que la pleine pression : ni un pied, ni un point, ni une goutte.
 3. **Un trait droit garde sa graisse.** Jamais une moitié grosse et une moitié fine le long d'un même axe. La variation
    vient du RÔLE du trait (fût plein, barre légère) ou se fait DANS un virage. Petite variation locale tolérée (25 % au plus).
@@ -121,11 +123,12 @@ Six règles venues des retours sur les signes et les variantes ; elles prolongen
 
 ## Pochoir et gestes appuyés (retours sur Crampon et Estampe)
 
-35. **Un pochoir : un pont par contre-forme, et large.** Le pont n'est là que pour tenir la contre-forme dans le
+35. **Un pochoir minimal : un pont par contre-forme, et large.** Le pont n'est là que pour tenir la contre-forme dans le
     pochoir : une seule coupure par contre-forme fermée (o O Q 0 6 9 : en haut ; 8 et B : une par œil au plus), là où
     le fût continue pour b d p q n h m r u. Une lettre sans contre-forme fermée (E F H L T k) reste entière ou prend un
     seul pont. Le pont est un blanc franc, visible en petit, pas une rayure. Des ponts partout éparpillent la lettre
-    et fabriquent des confusions (u lu « ıı », d lu « cl »).
+    et fabriquent des confusions (u lu « ıı », d lu « cl »). C'est l'un des deux pochoirs (celui de Crampon) ; l'autre,
+    le pochoir classique de l'option `"pochoir"`, et quand prendre l'un ou l'autre : règle 46.
 36. **Un geste d'écriture appuyé se dose : ce n'est pas une forme par défaut.** Une sortie balayée (le harai du
     pinceau japonais, un paraphe, une queue qui ondule) posée au bout de toutes les jambes qui finissent en bas à
     droite (A K k R X x) fait une vaguelette répétée qui se lit comme un défaut, pas comme un geste. Par défaut, ces
@@ -176,3 +179,76 @@ Six règles venues des retours sur les signes et les variantes ; elles prolongen
     + − = < >, les tirets, le deux-points des heures, le point médian, les parenthèses, les flèches : chaque famille
     a des places admises différentes selon l'usage. Montre les options dans leurs contextes, demande, à chaque police
     (skill font-forge-signs ; mesure : `python3 hauteurs.py out_<nom>/<Police>.ttf --png=…`).
+
+## Nouveaux outils et options du moteur (chantiers des bases et des options)
+
+Quatre règles nées des chantiers qui ont ajouté des bases et des options à la forge (journaux dans
+`polices/alpha-test/chantiers/`) ; elles prolongent la numérotation du skill.
+
+43. **Un trait incisé ne s'évase que vers un bout libre.** Il est plus fin en son milieu et s'ouvre vers ses bouts
+    libres, coupés net en léger creux ; là où il est tenu, il garde sa taille — un fût porte sa barre par sa taille, une
+    arche sort du fût par sa taille. Un trait qui s'évaserait sous une barre ou dans une jonction ferait une bosse ou un
+    éperon. Les traits qui le rejoignent se posent sur son VRAI bord (creusé), pas sur son bord nominal : sinon un coin
+    dépasse (les bras du Y, la barre du 4).
+44. **Un outil change les bouts, pas l'étendue.** Quand on remplace une coupe par un bout rond (ou par tout autre
+    bout), le nouveau bout tient dans la longueur de l'ancien : sur un repère il le touche, au bout d'une courbe il
+    prend la place de ce qu'on retire. Ajouté au bout du trait, un demi-cercle allonge chaque courbe de w/2 : la
+    bouche du e et l'ouverture du 2 se ferment en gras. Et un trait qui partait de l'axe d'un autre finit au centre du
+    bout rond de l'autre (le coin du stylo : dehors rond, dedans vif), sinon son coin dépasse du demi-cercle.
+45. **Un empattement se pose sur un bout libre, sur un repère.** Pied d'un fût : des deux côtés, là où il y a la
+    place ; tête d'un fût de bas de casse : une attaque à gauche ; diagonale libre : des deux côtés. Jamais sur une
+    pointe (deux traits qui finissent au même endroit : l'empattement irait dans le blanc de la lettre), jamais dans
+    une contre-forme qu'il fermerait, plus court vers une contre-forme que vers l'extérieur, et il raccourcit en
+    gras (sinon les lettres s'écartent). Les signes et la ponctuation n'en ont pas : la charte le dit (règle 42 bis).
+46. **Dans un pochoir, une règle unique place les ponts.** Une ouverture posée « à l'horloge » dans chaque contre-forme
+    se lit comme un semis au hasard : « les placement des ouverture dans pochoir ne sont pas réflechis ils sont trop
+    aléatoire ». Devant la photo d'un pochoir du commerce : « regarde cette photo tu dois choisir une règle par exemple
+    ici c'est avant toute intersections ». Puis la règle de la personne, qui passe avant celle des intersections :
+    « Ok, pour le pochoir, on va ajouter une règle, c'est que on ne met pas de trucs dans les courbes, du coup on ne
+    coupe pas les courbes. Parfois, ça nous fait apparaître des points qui ne sont connectés à rien. Et puis les
+    symboles un peu plus complexes, comme le hashtag, le plus, la multiplication, etc., ils doivent garder tout de même
+    la forme. C'est-à-dire un hashtag doit ressembler à un hashtag. On peut juste éventuellement rajouter une coupure
+    quelque part, mais dans l'ensemble, ça doit rester un hashtag. Parce que là, typiquement, un hashtag ne ressemble
+    plus du tout à un hashtag, un plus, on ne le croit non plus. Du coup, il faut fixer ça. »
+    Le pochoir classique, celui de l'option `"pochoir"`, applique donc, dans cet ordre :
+    1. **On ne coupe jamais une courbe.** Aucun pont au milieu d'une courbe, ni au bout d'une courbe ouverte : les bouts
+       de C G S J 2 3 5 6 9 & restent attachés à leur courbe. Un anneau tout en courbe (o O 0 Q °, les boucles du 8,
+       les zéros du %) n'est pas coupé. Seule exception : une PANSE qui arrive sur un fût ou le longe (b d p q B D P R,
+       l'épaule du n h m) s'en sépare — le jour suit le fût, la courbe reste entière.
+    2. **Un signe garde sa forme** (# + × ÷ = ± * % @ & < > € « ») : une coupure au plus, d'un seul côté d'un
+       croisement, là où elle ne casse pas la lecture — ou aucune. Le # a une seule barre entaillée près d'un fût ; le
+       + et le × restent entiers.
+    3. **Un pont, seulement là où un trait s'arrête devant un trait DROIT** (un fût, une diagonale, une barre). L'un
+       reste entier — le trait CONTINU : le plein sur une base à contraste, puis le fût ; sinon celui sur lequel l'autre
+       arrive ; sinon le plus vertical, puis la diagonale descendante (le `/` s'arrête devant le `\`). Le jour longe le bord
+       du trait continu, parallèle, d'une largeur fixe (une part du trait) ; seul le trait continu traverse un jour.
+    4. **Aucun morceau qui ne tient à rien** : pas de pièce plus petite qu'un point et demi ; sinon le trait reste
+       attaché (la barre du T et du t, l'x, le z restent entiers en linéale).
+    Les empattements, les becs, les points, les virgules, les guillemets et les accents restent entiers.
+    **Deux pochoirs, et quand prendre l'un ou l'autre.** Le pochoir *minimal* (règle 35, celui de Crampon) : une
+    ouverture par contre-forme, désaxée, un pont au plus par lettre ; les lettres sans contre-forme restent entières et
+    la lettre garde presque son dessin. À prendre quand la police doit rester une linéale lisible en texte court, avec
+    un clin d'œil « pochoir » discret (signalétique douce, marque) ; il se dessine dans les recettes. Le pochoir
+    *classique*, « avant chaque intersection » (le pochoir des plaques de caisse) : la coupe devient un motif, toutes
+    les jonctions droites sont ouvertes, au même endroit d'une lettre à l'autre. À prendre pour le titrage, le marquage,
+    l'affiche, quand le pochoir est le sujet ; c'est l'option `"pochoir"`. Avec la règle de la personne, o O 0 Q ° 8 % @
+    & e gardent leurs contre-formes fermées : la police se lit comme un pochoir, mais ne se découpe pas telle quelle —
+    à dire à la personne.
+
+## Ce que chaque outil impose
+
+| Outil | Ce qui en découle |
+|---|---|
+| plume ronde (linéale) | trait constant ; les rondes d'une casse dérivent d'une panse de référence ; deux diagonales partagent leur pointe ; trois charpentes sur le même outil (`"squelette"` : géométrique, humaniste, grotesque) changent les ouvertures, la coupe des bouts des courbes et les largeurs, pas le trait |
+| pointe ronde (stylo technique, option `"bouts": "ronds"`) | le squelette est le chemin du centre de la pointe : bouts en demi-cercle qui touchent leur repère ; angle extérieur rond, angle intérieur vif ; les pointes tournent et dépassent comme une ronde ; le point est l'empreinte de la pointe ; la virgule un arc de la même pointe ; le bout rond tient dans l'étendue de l'ancien bout (règle 44) |
+| empattements égyptiens (mécane, option `"empattements": "egyptiens"`) | un empattement rectangulaire épais sur chaque fût et diagonale qui finit libre sur un repère : des deux côtés au pied, une attaque à gauche en tête du bas de casse ; jamais sur une pointe, une ronde, un signe ; plus court vers une contre-forme et en gras (règle 45) |
+| plume à contraste (sérif) | plein = ce qui descend et les flancs des rondes ; délié = ce qui monte, les horizontales, le haut et le bas des rondes ; un délié naît sur l'axe du fût ; une panse est un ovale dans un ovale ; un bout de courbe finit par une goutte (bas de casse) ou un plein interrompu (capitales), jamais par un bec vertical ; les signes mathématiques ont le trait du trait d'union, pas le délié ; une jambe naît à fleur d'un délié sous un angle net, jamais tangente |
+| plume biaise (sérif de texte) | les rondes ont un dehors droit et une contre-forme penchée de l'angle de la plume : plein vers 2 h et 8 h, délié en haut à gauche et en bas à droite, la même pente pour toutes les rondes (o c e b d p q a g O C G D Q 0 6 8 9) ; les traits droits ont la graisse de leur rôle (montée et barre déliées, même si la plume les ferait plus pleines) ; une ronde qui part d'un fût s'y appuie, une ronde qui y entre en prend la graisse ; chaque empattement est raccordé par un congé creux qui suit le bord du trait, diagonale comprise ; la tête des fûts du bas de casse est coupée dans la pente de l'attaque ; goutte en haut des courbes ouvertes, coupe déliée en bas |
+| ronds carrés (technique) | toute courbe ouverte finit par un bras à plat ; jonctions pincées qui gardent le blanc en petit corps ; coupes en biais vers l'avant |
+| pinceau | fûts pleins à tête en biais, barres légères qui montent, courbes pleines sur les flancs ; rondes ouvertes qui suivent leur courbe, crochets qui tournent puis filent à plat ; aucune pointe ; une barre qui PORTE la lettre (base du 2, du Z) reste à plat sur la ligne ; un geste de sortie appuyé (harai) se dose, il ne finit pas toutes les jambes par défaut (règle 36) |
+| bec plat (calame) | le bec ne tourne jamais : pleins et déliés viennent tout seuls de l'angle ; bouts taillés dans l'angle du bec ; à un sommet, l'empreinte du bec fait la jonction ; un trait finit AU délié ou franchement après, il part juste après : coupé dans le repli qui suit le délié, il garde une petite dent (règle 34) ; après son délié, un trait qui continue reprend de la graisse et finit en pointe taillée |
+| bec plat aux coins vifs (gothique) | le bec du calame, mais rectangulaire : les brisures gardent leur angle net ; chaque courbe se brise en ogive (un délié dans l'angle du bec, un plein qui descend), la même partout ; chaque fût a un losange de tête et de pied, sauf celui qui porte une épaule (n m r : il se lirait u) ; à un coin, la plume fait un angle net entre ses deux pointes et un pan coupé le long d'un côté (haut du 5) — jamais un onglet ; le point est le carré du bec sur la pointe ; les pentes des traits sont fixes (une pente qui suivrait la graisse ferait varier le dessin du coin) ; n-u, m-w, i-l se vérifient en petit corps |
+| trait incisé (gravé, glyphique) | un trait droit est plus fin au milieu et s'évase vers ses bouts libres, coupés net en léger creux ; un bout tenu garde la taille ; un fût qui porte une barre s'évase vers l'extérieur du coin seulement ; un bord posé sur un repère reste droit ; une courbe garde le trait, ses bouts libres s'évasent moins vers l'intérieur du virage ; les anneaux fermés n'ont pas de bout ; le point est un bout de trait sans longueur, la virgule en part ; les deux bords ne se croisent jamais (règles 37, 43) |
+| module sur une grille (modulaire) | un seul module partout, signes, point et accents compris ; les ronds sont un anneau à biseau d'une case ; les diagonales sont des escaliers à 45° (une case par rang), et ce qui est plus raide se fait droit puis à 45° — jamais de marches inégales ; une courbe ouverte finit à plat, au bout du plat de l'anneau ; deux cases qui se touchent par un coin font un trait, deux traits voulus séparés gardent une case vide ; une case vide entre deux lettres ; la graisse est la taille du module, la grille ne bouge pas |
+| chasse fixe (police de code, option `"chasse_fixe": true`) | chaque caractère dans une cellule de même largeur, aucun crénage ; une lettre trop large se resserre sur son squelette (les traits gardent leur épaisseur), jamais en écrasant l'image ; les lettres larges (m w M W @ œ Œ) et les signes s'allègent au lieu de s'élargir (règle 1) ; les étroites (i j l f r t I J 1) se remplissent avec les formes du code ; le zéro est pointé ; 0 O, l 1 I \|, rn m se vérifient dans un vrai bout de code |
+| pochoir (option `"pochoir"`) | un pont avant chaque intersection droite, le long du trait continu (le plein, puis le fût) ; jamais dans une courbe ; aucun morceau plus petit qu'un point et demi ; un signe garde sa forme (une coupure au plus) ; empattements, becs, points et accents entiers (règle 46) ; le pochoir minimal, lui, se dessine (règle 35) |

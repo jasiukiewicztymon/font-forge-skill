@@ -93,6 +93,77 @@
   font-display: swap;
 }
 @font-face {
+  font-family: "F-lisiere";
+  src: url("lisiere.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-socle";
+  src: url("socle.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-galet";
+  src: url("galet.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-madrier";
+  src: url("madrier.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-lutrin";
+  src: url("lutrin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-psautier";
+  src: url("psautier.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-linteau";
+  src: url("linteau.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-trame";
+  src: url("trame.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-reglette";
+  src: url("reglette.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-ajour";
+  src: url("ajour.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+}
+@font-face {
+  font-family: "F-persienne";
+  src: url("persienne.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+@font-face {
   font-family: "F-v01-haiku-criniere";
   src: url("v01-haiku-criniere.woff2") format("woff2");
   font-weight: 400 800;

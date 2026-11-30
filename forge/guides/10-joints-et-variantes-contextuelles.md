@@ -231,6 +231,11 @@ elzéviriens tabulaires feraient lire « 1908 » comme « 1 908 »). À l'usage 
 alignés restent ceux par défaut (signalétique, horaires, prix). Vérifie avec une police CONSTRUITE (`epreuve.py`,
 `planche_construites.py`) : `peek.py` dessine les glyphes un à un.
 
+La base `serif-texte` déclare déjà `onum` : ses chiffres sont dessinés dans un cadre (bas, hauteur), une seule
+recette pour les deux jeux — 0 1 2 à la hauteur d'x, 6 8 à la capitale, 3 4 5 7 9 sous la ligne (−0,42 x), avec le
+trait du bas de casse. Le bas des descendants n'est sur aucun repère de la forge : les recettes le déclarent
+(`C.reperes`), `check.py` le lit (REPÈRE).
+
 ## Les limites, à dire au commanditaire
 
 - **Ça ne s'active pas partout.** `liga` et `calt` sont actives par défaut dans les navigateurs et, en général, dans

@@ -22,7 +22,12 @@ from PIL import Image, ImageDraw, ImageFont
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 BASES = {'sans': 'sans.json', 'serif': 'faste.json', 'course': 'sillage-texte.json', 'course-titre': 'sillage-titre.json',
-         'pinceau': 'encre.json', 'calame': 'roseau.json'}
+         'pinceau': 'encre.json', 'calame': 'roseau.json',
+         'serif-texte': 'lutrin.json', 'modulaire': 'trame.json', 'incise': 'linteau.json', 'gothique': 'psautier.json',
+         'sans-humaniste': 'lisiere.json', 'sans-grotesque': 'socle.json', 'sans-ronde': 'galet.json', 'mecane': 'madrier.json'}
+# Les clés qui ne sont pas des réglages de recettes mais des choix du style : la charpente de la base sans
+# ("squelette=humaniste"), les options du moteur ("bouts=ronds", "empattements=egyptiens", "pochoir=true",
+# "chasse_fixe=true"). Elles s'écrivent comme les autres : nom=base:clé=valeur.
 
 # univers : [(direction, ce que l'esquisse montre, base, réglages et variantes, ce qui se dessinera ensuite)]
 # Des réponses DIFFÉRENTES au même projet. L'esquisse montre la texture (outil, contraste, largeur, proportions) ;
@@ -37,12 +42,15 @@ UNIVERS = {
          "coupes en biais plus vives, bouts des barres en flèche, chiffres larges"),
         ('glam', "contraste extrême, gouttes, petite hauteur d'x", 'serif', {'hair_k': 0.0, 'xh': 450, 'ball_k': 0.6},
          "empattements filiformes, gouttes en larme, capitales hautes"),
+        ('gothique', "lettre brisée au bec plat : la textura des pochettes de metal", 'gothique', {'brisure': 38},
+         "capitales plus ornées (épine, délié doublant le fût), losanges plus longs, ogives plus pointues"),
     ]),
     'moto': ("sport mécanique, moto-cross, course, garage", [
         ('plaque', "très large, coupes obliques, penché", 'course-titre', {'width': 1.45, 'cut_angle': 18, 'pente': -12},
          "chiffres de plaque larges, coupes à 45°, points carrés"),
-        ('pochoir', "étroit, ronds carrés, coupes droites : le marquage d'atelier", 'course', {'width': 0.9, 'cut_angle': 0, 'xh': 530},
-         "pochoir : un pont large par contre-forme, désaxé, à la même place partout"),
+        ('pochoir', "étroit, ronds carrés, coupes droites, pochoir classique : le marquage d'atelier", 'course',
+         {'width': 0.9, 'cut_angle': 0, 'xh': 530, 'pochoir': True},
+         "la largeur des ponts ; ou le pochoir minimal (un pont par contre-forme, désaxé), à dessiner"),
         ('carree', "rondes presque rectangulaires, grande hauteur d'x", 'sans', {'squareness': 0.86, 'squareness_uc': 0.84, 'xh': 545},
          "coins à pan coupé, contre-formes rectangulaires, bouts coupés droit"),
         ('terre', "pinceau large, barres qui montent fort", 'pinceau', {'rise': 12, 'head': 32},
@@ -57,6 +65,8 @@ UNIVERS = {
          "terminaisons en flèche, barres qui dépassent d'un côté"),
         ('humaniste', "linéale souple, ronds ovales, g à deux étages", 'sans', {'squareness': 0.6, 'xh': 520, 'g': 'deux-etages'},
          "bouts coupés en biais comme à la plume"),
+        ('modulaire', "des cases sur une grille, un module par case : net, sans effet « pixel »", 'modulaire', {},
+         "la forme du module (carré, rond, arrondi), le dessin case par case des lettres-clés (a g k M W)"),
     ]),
     'bio': ("bio, épicerie, marché, alimentaire, artisanal", [
         ('ronde-douce', "ronde, ouverte, grande hauteur d'x", 'sans', {'squareness': 0.56, 'xh': 535, 'a': 'deux-etages'},
@@ -69,18 +79,18 @@ UNIVERS = {
          "attaques de plume, sorties légères, lettres un peu larges"),
     ]),
     'luxe': ("luxe, hôtel, mode, joaillerie", [
-        ('didone', "contraste extrême, axe vertical", 'serif', {'hair_k': 0.0, 'stress': 0.0, 'xh': 460},
+        ('didone', "contraste extrême, axe vertical, passage abrupt du délié au plein", 'serif', {'hair_k': 0.0, 'stress': 3.0, 'xh': 460},
          "empattements filiformes, gouttes rondes, capitales larges"),
-        ('garalde', "contraste doux, axe incliné", 'serif', {'hair_k': 0.12, 'stress': 12.0, 'xh': 480},
-         "empattements raccordés en courbe, têtes taillées en biais"),
+        ('garalde', "contraste doux, axe incliné (la plume biaise)", 'serif-texte', {'biais': 12.0, 'xh': 430},
+         "capitales amples, gouttes plus marquées, une ligature ou un paraphe discret"),
         ('lineale-fine', "linéale légère, grandes capitales", 'sans', {'squareness': 0.5523, 'xh': 460},
          "capitales larges, contraste léger, espacement généreux"),
         ('calligraphie', "plume plate élégante, contraste net", 'calame', {'nib_angle': 30, 'nib_flat': 0.2, 'xh': 470},
          "attaques et sorties de plume, une capitale à paraphe discret"),
     ]),
     'londres': ("Londres, Angleterre, époque géorgienne, victorienne ou 1916", [
-        ('georgien', "contraste doux, axe incliné : la gravure du XVIIIᵉ", 'serif', {'hair_k': 0.12, 'stress': 12.0, 'xh': 480},
-         "empattements raccordés, têtes en biais, gouttes"),
+        ('georgien', "contraste plus franc, axe moins incliné : la gravure du XVIIIᵉ", 'serif-texte', {'biais': 7.0, 'hair_k': 0.16, 'xh': 450},
+         "empattements plus fins et plus plats, gouttes rondes, capitales larges"),
         ('victorien', "contraste fort, gouttes lourdes : les affiches victoriennes", 'serif', {'hair_k': 0.02, 'ball_k': 0.5, 'xh': 520},
          "contraste massif en gras (fat face), capitales larges"),
         ('metro-1916', "linéale aux ronds pleins, l à pied : le métro de 1916", 'sans', {'squareness': 0.5523, 'xh': 480, 'l': 'pied'},
@@ -109,8 +119,8 @@ UNIVERS = {
          "chiffres alignés, l à pied, détails discrets"),
         ('technique', "ronds carrés, sérieux, lisible", 'course', {'cut_angle': 0},
          "coupes droites, chiffres alignés"),
-        ('serif-edition', "sérif sobre, contraste modéré", 'serif', {'hair_k': 0.15, 'stress': 6.0, 'xh': 500},
-         "empattements raccordés, contraste modéré"),
+        ('serif-edition', "sérif de texte sobre, contraste modéré, axe à peine oblique", 'serif-texte', {'biais': 8.0, 'xh': 460},
+         "détails discrets : la tête des fûts, la goutte, la queue du Q (les elzéviriens sont déjà dans la base)"),
     ]),
 }
 

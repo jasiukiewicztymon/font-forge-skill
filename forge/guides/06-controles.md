@@ -20,11 +20,13 @@ Regarde la lettre à la graisse nommée : `python3 peek.py <nom>.json out_<nom>/
 | POINTE | le bord d'une courbe se replie (boucle) | virage plus serré que la plume en gras | agrandir le rayon avec la graisse, ou laisser le moteur poser un coin (ne pas forcer une poignée) |
 | MORCEAUX | un morceau se décolle ou un trou apparaît/disparaît selon la graisse | deux traits qui ne se recouvrent plus en maigre ; contre-forme qui se bouche en gras | allonger le recouvrement ; faire bouger la géométrie avec la graisse |
 | JEU | un caractère du jeu commun manque (il s'affichera comme un pavé noir) | glyphe supprimé ou renommé dans les recettes | le redessiner ; la recette d'une base sert de modèle (`aide.py recette <base>.json degree`) |
-| FORME | une lettre n'a pas le nombre de morceaux ou de contre-formes fermées que sa forme exige (un o : 1 morceau, 1 trou ; un i : 2 morceaux) | un trait qui déborde et bouche tout (signe devenu un pavé noir) ; une ouverture refermée ; un point soudé à son fût | regarder la lettre (`peek.py`) ; rouvrir, raccourcir ou décoller le trait fautif. Forme voulue (pochoir, barre interrompue) : la déclarer, `"formes_voulues": {"A": "barre interrompue"}` |
+| FORME | une lettre n'a pas le nombre de morceaux ou de contre-formes fermées que sa forme exige (un o : 1 morceau, 1 trou ; un i : 2 morceaux) | un trait qui déborde et bouche tout (signe devenu un pavé noir) ; une ouverture refermée ; un point soudé à son fût | regarder la lettre (`peek.py`) ; rouvrir, raccourcir ou décoller le trait fautif. Forme voulue (barre interrompue, pochoir dessiné à la main) : la déclarer, `"formes_voulues": {"A": "barre interrompue"}`. **Pochoir** (`"pochoir"` dans le style) : FORME attend, pour chaque lettre coupée, les morceaux et les contre-formes que donnent ses ponts (`python3 opt_pochoir.py <nom>.json` les liste) ; REPÈRE, BLANCS, ÉQUILIBRE et RÉFÉRENCE mesurent la lettre sans ses ponts. Un style penché : `"slant_mid": true` si FIDÉLITÉ lève sur un petit signe |
 | POINT | le point final est plus fin que le fût | point réduit avec les accents | le point a au moins 0,9 × l'épaisseur du fût |
 | CONFUSION | (usage « texte ») l et I, ou 1 et l / I, ont la même silhouette ; 0 et O aussi | fûts nus, zéro de la largeur du O | le plus simple : `"variantes": {"l": "pied"}` ou `{"I": "empattements"}`, `{"0": "barre"}` ou `"pointe"` (`aide.py variantes`) ; ou les dessiner : un pied ou une tête au l, des empattements au I, un drapeau net au 1, zéro plus étroit, barré ou pointé (exemples : guide 04) |
-| SIGNES | `&`, `@`, `%` ou `#` a un plein plus fin que 0,8 fût de capitale | signe allégé « pour tenir en gras » (un facteur 0,7 ou 0,8 sur le trait) | le trait des lettres ; élargir le signe et écrire ses blancs un par un (guide 04, « Ajouter un signe ») |
+| SIGNES | `&`, `@`, `%` ou `#` a un plein plus fin que 0,8 fût de capitale | signe allégé « pour tenir en gras » (un facteur 0,7 ou 0,8 sur le trait) | le trait des lettres ; élargir le signe et écrire ses blancs un par un (guide 04, « Ajouter un signe »). En chasse fixe, le seuil est 0,70 : un signe ne peut plus s'élargir, il s'allège (polices de code de référence : % 0,63 à 0,72, # 0,70) |
 | CHIFFRES | (`"tabular_figures": true`) les chiffres n'ont pas la même chasse, ou sont crénés | une retouche d'approche sur un chiffre | retirer la retouche (`sb_adj`) |
+| CHASSE | (`"chasse_fixe": true`) une chasse n'est pas celle de la cellule, une paire est crénée, ou l'encre d'un glyphe sort de sa cellule | une retouche (`g.width`, `sb_adj`) ou un glyphe ajouté trop large | redessiner le glyphe dans la cellule ; un signe ajouté se pose dans la cellule (`g.cf_cellule = True`, coordonnées de 0 à la cellule) |
+| GRILLE | (base modulaire) un contour n'est pas un module de la graisse, n'est pas centré dans sa case, ou deux modules sont dans la même case | un module posé à la main dans une recette | ne poser des modules que par le dessin en cases (guide 04, « Une recette en cases ») |
 | CONTRE-FORME | un trou ou une ouverture trop petits (le cou du 5, la gorge du a, la bouche du e sont mesurés dans toutes les bases) | gras trop gras pour ce dessin ; lettre trop étroite ; un blanc qui n'est que le reste d'une soustraction (hauteur − panse − deux traits) | écrire ce blanc comme une cote, fonction du trait : c'est la panse voisine qui cède ; baisser la graisse maximale (`--limite` la mesure) ; élargir la lettre avec la graisse ; ouvrir la bouche |
 | REPÈRE | le haut ou le bas d'une lettre n'est pas sur son repère | un bout coupé en biais ou un ventre de courbe calculé « de tête » | `g.cale(...)` ; donner les cotes par les bords visibles |
 | ÉPAISSEUR / PLUME / CONTRASTE | l'anneau du o n'a pas l'épaisseur attendue | panse faite d'un squelette décalé au lieu de deux ovales | `arc(..., wq={0:…, 90:…, 180:…, 270:…})` : la largeur aux 4 points cardinaux |
@@ -40,6 +42,20 @@ Regarde la lettre à la graisse nommée : `python3 peek.py <nom>.json out_<nom>/
 | CONTACT | deux lettres se touchent, crénage compris | accent large, crochet, bras du f ; `kern_floor` trop bas | `"kern_open": true`, monter `kern_floor` ; réduire l'accent ou le crochet |
 | APPROCHE | le blanc entre deux fûts grandit avec la graisse | approche qui suit l'épaisseur du trait | `"sb_stem": [maigre, gras]` avec gras < maigre |
 | RÉFÉRENCE | une lettre n'a pas la structure de la police de référence | recette reprise d'un autre style | refaire la recette depuis la fiche (`analyse.py`) ; ou déclarer l'écart voulu dans `reference_ecarts` |
+
+Base `modulaire` : FORME, MORCEAUX, CONTRE-FORME, REPÈRE se mesurent sur la grille (les modules sont séparés en
+maigre), ÉPAISSEUR, FÛT et FAUX POINT sont remplacés par GRILLE (chaque contour est un module, le même partout, un par
+case). `check.py` le dit en tête de sa sortie ; la raison de chaque remplacement est dans `modulaire.REMPLACES`.
+
+Une lettre faite de traits droits (base `gothique`) : PLUME la mesure au milieu de ses côtés, pas à ses coins
+(`check.points_de_mesure`). Si fontmake refuse la police (« differing number of points »), deux sommets d'un contour
+se confondent à l'arrondi dans un master : `python3 tests.py points_compatibles` nomme la lettre.
+
+Avec les options de terminaison (`"bouts": "ronds"`, `"empattements": "egyptiens"`) : un BOUT CACHÉ ou un petit coin
+qui dépasse d'un bout rond vient d'un trait qui ne part pas de l'axe de l'autre (le moteur le fait finir au centre du
+bout rond quand l'axe y passe : règle 3 du guide 04) ; un REPÈRE sur un fût coupé en biais, d'un bout rond qui ne
+touche pas le repère du coin le plus haut ; une FORME ou une CONTRE-FORME sur une lettre à empattements, de deux
+empattements qui se touchent (réduis `empattements_debord`, ou dessine cette lettre sans, son bout déclaré caché).
 
 `faire.py` ajoute deux vérifications qui ne sont pas des alertes de dessin. **STYLE** : le fichier de style est-il
 cohérent (usage décidé, `default_wght` parmi les graisses, repères dans l'ordre) ? **IDENTITÉ** : la police est-elle
