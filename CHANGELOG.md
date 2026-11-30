@@ -1,17 +1,43 @@
 # Journal des versions
 
-## Non publié
+## v0.3-alpha — 2026-11-30
 
-- **`forge/questionnaire.py`** : un tour de questions dans une page autonome — chaque question avec son image, des
-  réponses cliquables, un champ « dis-le avec tes mots », un bouton qui copie les réponses. generate-font pose
-  désormais chaque tour dans cette page (publiée comme artefact quand l'environnement le permet).
-- **Règles de dessin 37 à 40**, tirées des retours sur les propositions pour Maison Vérel : les deux bords d'un trait
-  ne se croisent pas ; un raccord se propose aussi en courbe ; un empattement part du trait qu'il termine ; un bec
-  tient à son fût. generate-font : des options propres, et la version courbe de chaque raccord.
-- **Base serif** : la variante « bec » du 1 est plus courte et tient au fût par un congé ; la variante « droit » du
-  t n'a plus d'empattement au pied (elle se lisait f : règle 41). Formes par défaut inchangées.
-- **Polices** : `forge/polices/v0.2-alpha/maison-verel/` — le processus complet avec trois modèles, journalisé
-  (questions, réponses, esquisses, journaux de bord, polices).
+Un projet mené de bout en bout avec la personne et trois modèles (Maison Vérel), et ce qu'il a appris : des questions
+posées dans une page, des règles de dessin tirées de ses retours, et une charte de cohérence.
+
+### Les skills (`skills/`)
+
+- **generate-font** : chaque tour de questions se pose dans une page (`questionnaire.py`), publiée comme artefact quand
+  l'environnement le permet. Les options montrées sont propres et complètes (règles 37, 39, 40), chaque raccord est
+  montré aussi en courbe (règle 38). Une idée donnée « si tu veux » se montre sur toute sa famille, avec et sans :
+  elle ne s'impose pas sur la lettre citée. La fiche DA a une rubrique « Charte » (8 bis), validée au tour 3.
+- **font-forge-drawing-rules** : règles 37 à 42, tirées des retours sur Maison Vérel — les deux bords d'un trait ne se
+  croisent pas (37) ; un raccord se propose aussi en courbe (38) ; un empattement part du trait qu'il termine (39) ;
+  un bec tient à son fût (40) ; deux lettres qui partagent un trait se distinguent ailleurs (41, « Nofes ») ; **une
+  charte, tenue partout** : quelques décisions (fins des courbes, fûts, angles intérieurs, diagonales, rondes, becs,
+  point et accents), chacune sur toutes les lettres qu'elle touche, ou sur aucune (42).
+- **font-forge**, **font-forge-qa** : la charte dans la démarche (étape 3) et la planche de cohérence dans la revue
+  (étape 6) ; les retours reçus et leur règle.
+
+### La forge (`forge/`)
+
+- **`coherence.py`** (nouveau) : la planche de cohérence — chaque point de la charte sur une ligne, avec toutes les
+  lettres qu'il touche, aux graisses extrêmes. Une lettre traitée autrement que sa ligne saute aux yeux.
+- **`questionnaire.py`** (nouveau) : un tour de questions dans une page autonome — chaque question avec son image, des
+  réponses cliquables, un champ « dis-le avec tes mots », un bouton qui copie les réponses
+  (exemple : `questionnaire-exemple.json`).
+- **Base serif** : la variante « bec » du 1 est courte et tient au fût par un congé ; la variante « droit » du t n'a
+  plus d'empattement au pied (elle se lisait f). Formes par défaut inchangées.
+
+### Les polices (`forge/polices/`)
+
+- `v0.3-alpha/maison-verel/` : Maison Vérel, parfumerie de luxe parisienne, avec `claude-haiku-5-5` (Burin),
+  `claude-sonnet-5-5` (Arcade Texte et Titre) et `claude-opus-5-5` (Intaille Texte et Titre). Tout est journalisé
+  (`JOURNAL.md`, `processus/`) : le premier cadrage à cases refusé, les trois tours (questions, réponses citées,
+  esquisses), le dessin, les retours annotés, la version 2 refaite sans nouvelles questions (au premier niveau de
+  chaque dossier ; la version 1 dans `version-1/`), les planches avant / après et de cohérence. Les tours ont été
+  menés avec les skills de la v0.2-alpha, le dessin avec la forge de cette version. Défaut connu, laissé tel quel :
+  les congés intérieurs posés sur le 5 et le 2 seulement (règle 42).
 
 ## v0.2-alpha — 2026-11-29
 

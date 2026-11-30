@@ -1,8 +1,16 @@
 # Maison Vérel — journal de création
 
 Une police pour une parfumerie de luxe parisienne, créée trois fois — par `claude-haiku-5-5`, `claude-sonnet-5-5`
-et `claude-opus-5-5` — avec la forge et les skills de la v0.2-alpha, la personne dans la boucle. Tout le matériel est
-dans `processus/`, étape par étape ; les polices seront dans `<modèle>/`.
+et `claude-opus-5-5` — la personne dans la boucle. Tout le matériel est dans `processus/`, étape par étape.
+
+**Les polices.** Dans `claude-<modèle>/` : la version 2 (la dernière), ses sources et le compte rendu du modèle ; dans
+`claude-<modèle>/version-1/` : la première version, telle qu'elle a été rendue.
+
+**Les versions de la forge.** Les tours de questions (01 à 03) ont été menés avec les skills de la v0.2-alpha. Le
+dessin, version 1 comme version 2, s'est fait avec la forge d'après : les règles 37 à 41 tirées des retours de ce
+projet, le 1 à bec et le t droit de la base serif, `questionnaire.py`. Ces changements sont publiés dans la
+v0.3-alpha : c'est pour cela que le projet est rangé ici. La règle 42 et `coherence.py` sont venus après la version 2,
+de son dernier retour.
 
 | Étape | Où | État |
 |---|---|---|
@@ -12,8 +20,9 @@ dans `processus/`, étape par étape ; les polices seront dans `<modèle>/`.
 | 02. Tour 2 — traduire et préciser : chaque modèle | `processus/02-tour-2/<modèle>/` | fait (réponses citées) |
 | 03. Tour 3 — valider : chaque modèle | `processus/03-tour-3/<modèle>/` | fait ; retour de la personne dans `retour/` |
 | 04. Dessin, contrôles, épreuves : chaque modèle | `processus/04-dessin/<modèle>/LOG.md` | fait |
-| 05. Les polices, la comparaison | `<modèle>/`, `comparaison.png` | fait |
-| 06. Version 2 : refaire proprement d'après les retours, sans nouvelles questions | `processus/05-version-2/`, `comparaison-v1-v2.png` | fait |
+| 05. Les polices (version 1), la comparaison | `claude-<modèle>/version-1/`, `comparaison.png` | fait |
+| 06. Version 2 : refaire proprement d'après les retours, sans nouvelles questions | `claude-<modèle>/`, `processus/05-version-2/`, `comparaison-v1-v2.png` | fait |
+| 07. Le dernier retour : la cohérence | `processus/06-coherence/` | règle 42 ; polices non retouchées |
 
 Les trois modèles suivent le même déroulé et rendent leurs tours dans la même forme (`processus/GABARIT-TOURS.md`).
 
@@ -107,17 +116,17 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
 
 - **Version 2 — Haiku, après relance** (4 min 10 s) : LIVRABLE, 18 lettres redessinées. Le 1 au bec court pris dans le
   fût (repris de la base serif), des congés intérieurs au 5 et au 2 ; il reconnaît que son rapport précédent était
-  faux sur le 1. Vérifié par la session qui orchestre, en grand aux graisses extrêmes (`05-version-2/haiku/images/
+  faux sur le 1. Vérifié par la session qui orchestre, en grand aux graisses extrêmes (`processus/05-version-2/haiku/images/
   verif2.png`). Restent : le délié qui disparaît sur o c e a, seulement réglé ; les pointes de v W w ; le petit corps.
-  La version 1 est gardée dans `claude-haiku-5-5/premier-jet/`.
+  La version 1 est gardée dans `claude-haiku-5-5/version-1/`.
 
 - **Version 2 — Sonnet** (6 min 3 s) : LIVRABLE pour les deux styles, 53 et 54 lettres redessinées (contre 15) : le 1
   au bec court pris dans le fût et le t droit sans empattement (reportés de la base serif), une fonction `conge()` pour
   les congés intérieurs (5, 2, et les becs de E F L T Z 7 z) et pour raccorder chaque empattement à son trait (les
   pieds du A), les pointes faites sans croisement de bords, les capitales à l'ancienne, un délié un peu plus épais
-  en Texte. Vérifié en grand par la session qui orchestre (`05-version-2/sonnet/images/verif2.png`). Restent : les
+  en Texte. Vérifié en grand par la session qui orchestre (`processus/05-version-2/sonnet/images/verif2.png`). Restent : les
   pointes perdues à 14 px, le t qui se lit encore un peu f à 700 en petit, les diagonales des capitales sans pointe.
-  Version 1 gardée dans `claude-sonnet-5-5/premier-jet/`.
+  Version 1 gardée dans `claude-sonnet-5-5/version-1/`.
 
 - **Version 2 — Opus** (14 min 30 s) : LIVRABLE pour les deux styles, 55 lettres redessinées. Le coin vient de son
   trait (un congé qui finit tangent au bord du trait, diagonale comprise : le pied droit du A n'est plus « détaché ») ;
@@ -128,10 +137,30 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
   légers (« les courbes ne sont pas des cercles purs ») ; un coin détaché trouvé en regardant, en tête du bras du y.
   Il note que le croisement de bords vu par la personne était dans ses schémas du tour 2, pas dans la police. Ce
   qu'il trouve faible : l'effet « coup de burin » s'est adouci ; le 1 sans pied n'est pas validé ; S et 0 3 6 8 9
-  restent ceux de la base. Vérifié en grand par la session qui orchestre (`05-version-2/opus/images/verif2.png`).
+  restent ceux de la base. Vérifié en grand par la session qui orchestre (`processus/05-version-2/opus/images/verif2.png`).
 - **Avant / après** (`comparaison-v1-v2.png`) : le changement le plus visible est Intaille Titre, de nouveau lisible
   en corps moyen ; Arcade s'est raffermie (congés, capitales à l'ancienne) ; Burin a peu bougé, et son r se lit encore
   mal en petit (« iose »).
+
+- **Le dernier retour, sur la version 2.** « Sur le 5, ce que je t'ai dit de faire, il fallait pas le faire. C'était
+  juste une possibilité que je t'ai ajoutée. Là, ça casse complètement la courbe. Soit tu l'utilises partout, soit tu
+  l'utilises nulle part, et ainsi de suite. […] Sache que toujours le résultat il est insatisfaisant encore. » Puis :
+  « il faut que tu aies un truc de consistance. Tu choisisses des points sur lesquels tu es consistant pour toutes
+  les lettres, pour tous les caractères. »
+  Ce qui s'était passé : la phrase « tu peux faire aussi des arrondis à l'intérieur si tu veux » a été transmise aux
+  trois modèles comme une consigne, et ils l'ont posée sur les lettres citées. Les planches de cohérence
+  (`processus/06-coherence/`, une par style) et les lettres vues en grand (`le-5-et-le-2.png` : Burin, Arcade Texte,
+  Intaille Texte) le montrent : chez Sonnet et Opus, le coin
+  du 5 où la barre rencontre le fût est arrondi, et le pied du 2 aussi, alors que l'angle où le fût du 5 entre dans
+  sa panse reste vif, comme les angles intérieurs de E F L T : une seule lettre porte deux traitements. Chez Haiku,
+  le congé n'est qu'au bec du 2. Les planches montrent aussi des écarts qu'on n'avait pas regardés ensemble : dans
+  Burin, les fins des courbes changent d'une lettre à l'autre (c coupé net, r et f en crochet filiforme, 2 3 5 en
+  petit point) ; dans Intaille Titre, des gouttes sur c r f 2 3 5, mais un t coupé en biais et un 4 à tête carrée et
+  lourde au bout d'une diagonale filiforme.
+  Dans la forge : la règle 42 (une charte de quelques décisions, chacune tenue sur toutes les lettres qu'elle touche ;
+  une idée donnée « si tu veux » se montre sur toute la famille, elle ne s'impose pas), la rubrique « Charte » de la
+  fiche DA, et `coherence.py`, qui aligne chaque point de la charte avec toutes ses lettres. Les polices de ce projet
+  ne sont pas retouchées : elles restent telles qu'elles ont été rendues, avec ce défaut connu.
 
 ## Ce que le processus a appris
 
@@ -144,5 +173,10 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
   posent dans une page, avec des réponses cliquables (`questionnaire.py`).
 - **Les petits modèles ont besoin de la relance du processus**, pas de celle du dessin : Haiku s'est arrêté à 5 lettres
   redessinées, puis a fini quand on lui a rappelé la règle (LIVRABLE, 15 à 20 lettres, des signatures à fort rendement).
+- **Une suggestion n'est pas une consigne, et une forme vaut pour toute sa famille.** Relayée telle quelle aux
+  modèles, une idée offerte « si tu veux » est devenue un ordre, posé sur les deux lettres citées : la courbe du 5
+  s'est cassée. Il fallait la montrer sur tous les angles intérieurs, avec et sans, et laisser choisir. Plus
+  largement, il manquait une charte : décider avant de dessiner la fin des courbes, les fûts, les angles, les becs, le
+  point — une fois pour toutes les lettres (règle 42, `coherence.py`).
 - **Un défaut commun révèle la base.** Deux polices sur trois lisaient « Nofes » : le t droit de la base serif posé sur
   l'empattement du f — corrigé dans la base (règle 41).

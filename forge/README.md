@@ -778,7 +778,7 @@ ont fini LIVRABLE, mais LIVRABLE ne dit pas si la police répond au brief :
 ## Maison Vérel : ce que les propositions ont appris
 
 Le processus complet (trois tours de questions, puis le dessin) mené avec trois modèles pour une parfumerie de luxe
-(`polices/v0.2-alpha/maison-verel/`, tout est journalisé). Les retours de la personne sur ce qu'on lui a MONTRÉ :
+(`polices/v0.3-alpha/maison-verel/`, tout est journalisé). Les retours de la personne sur ce qu'on lui a MONTRÉ :
 
 - **Des questions à cases brident** et ne changent que des détails : on écoute d'abord (questions ouvertes), on
   précise ensuite (une question par décision qui différencie la police), et chaque tour se pose dans une page

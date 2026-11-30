@@ -6,12 +6,16 @@ polices/
 │   ├── Arpent[slnt,wght].ttf
 │   ├── Arpent[slnt,wght].woff2
 │   └── …
-└── <version>/                     la version de la forge qui les a construites (le tag Git, ex. v0.1-alpha)
-    ├── comparaison.png            (si un même brief a été confié à plusieurs modèles)
-    └── <modèle>/                  l'identifiant du modèle qui a construit ces polices
-        ├── <Famille>[axes].ttf / .woff2
-        ├── RAPPORT.md             le compte rendu du modèle, police par police
-        └── sources/               <nom>.json et <nom>_recettes.py, pour les reconstruire
+├── <version>/                     la version de la forge qui les a construites (le tag Git, ex. v0.1-alpha)
+│   ├── comparaison.png            (si un même brief a été confié à plusieurs modèles)
+│   └── <modèle>/                  l'identifiant du modèle qui a construit ces polices
+│       ├── <Famille>[axes].ttf / .woff2
+│       ├── RAPPORT.md             le compte rendu du modèle, police par police
+│       └── sources/               <nom>.json et <nom>_recettes.py, pour les reconstruire
+└── <version>/<projet>/            un projet mené avec la personne et confié à plusieurs modèles
+    ├── JOURNAL.md, processus/     tout le déroulé : questions, réponses, esquisses, retours, journaux de dessin
+    └── <modèle>/                  la dernière version des polices, ses sources, son rapport
+        └── version-1/             les versions précédentes, telles qu'elles ont été rendues
 ```
 
 ## alpha-test
@@ -61,6 +65,23 @@ Haiku a refait trois polices sur la base `course` (Ornière, Cadrant, Terreau), 
 magasin bio, en a gardé le dessin technique. Les signatures de Sonnet passent par des fonctions communes plutôt que
 par un dessin lettre à lettre ; Larsen et Crampon (Sonnet) sont proches l'une de l'autre, et Sumi proche d'Encre.
 
+## v0.3-alpha
+
+`maison-verel/` : une parfumerie de luxe parisienne, le processus complet mené avec la personne et confié à trois
+modèles. `JOURNAL.md` raconte tout, étape par étape, et renvoie au matériel de `processus/` (le premier cadrage à
+cases refusé, les trois tours de questions et les réponses citées, les esquisses, les retours annotés, les journaux
+de dessin, les planches avant / après et de cohérence).
+
+| Modèle | Police | Base | Version 2 (premier niveau) | Version 1 (`version-1/`) |
+|---|---|---|---|---|
+| `claude-haiku-5-5` | Burin | serif | 18 lettres redessinées, après une relance | 15 lettres |
+| `claude-sonnet-5-5` | Arcade Texte, Arcade Titre | serif | 53 et 54 lettres redessinées | 15 lettres |
+| `claude-opus-5-5` | Intaille Texte, Intaille Titre | serif | 55 lettres redessinées | 51 lettres |
+
+Toutes LIVRABLE. Les tours de questions ont été menés avec les skills de la v0.2-alpha ; le dessin, des deux versions,
+avec la forge de la v0.3-alpha (règles 37 à 41, le 1 à bec et le t droit de la base serif). Défaut connu, laissé tel
+quel : les congés intérieurs posés sur le 5 et le 2 seulement, qui cassent leur courbe (règle 42, née de ce retour).
+
 ## Les versions suivantes
 
 - **Par version, puis par modèle** : `polices/<version>/<modèle>/`. La version est celle de la forge qui a construit
@@ -69,6 +90,8 @@ par un dessin lettre à lettre ; Larsen et Crampon (Sonnet) sont proches l'une d
 - **Un projet confié à plusieurs modèles** se range par version, puis par projet, puis par modèle :
   `polices/<version>/<projet>/<modèle>/`, avec au niveau du projet un `JOURNAL.md` et un dossier `processus/` qui
   garde tout (questions, réponses, esquisses, journaux de dessin), pour pouvoir raconter le processus.
+- **Une police refaite dans un même projet** (après un retour) : la dernière version au premier niveau du dossier du
+  modèle, les précédentes dans `version-1/`, `version-2/`…, telles qu'elles ont été rendues.
 - **Une police rangée ne se réécrit pas** : reconstruite avec une forge plus récente, elle va dans le dossier de cette
   version-là. `alpha-test/` ne reçoit plus rien.
 - **Les fichiers gardent leur nom** : `<Famille>[axes].ttf` et `.woff2`, tels que `build.py` les produit.
