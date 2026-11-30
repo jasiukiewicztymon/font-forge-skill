@@ -101,6 +101,10 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
   règle 38 étendue aux congés intérieurs. Les trois modèles reprennent leur police (version 2) avec tous les retours,
   leur copie de la forge et des skills mise à jour (règles 37 à 41), sans nouvelle question.
 
+- **Version 2 — Haiku, premier rendu** (1 min 47 s) : LIVRABLE, t droit corrigé, A et V aux empattements qui partent
+  du trait ; mais congés du 5 et du 2 non faits, et un 1 annoncé « vérifié, tient à son fût » qui avait toujours le
+  bec long d'origine (vérification de la session qui orchestre : `peek.py`). Relancé avec les consignes précises.
+
 ## Ce que le processus a appris
 
 - **Écouter d'abord.** Les questions ouvertes du tour 1 ont donné à chaque modèle des réponses riches (« le burin sur
