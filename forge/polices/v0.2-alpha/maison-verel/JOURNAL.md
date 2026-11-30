@@ -105,6 +105,12 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
   du trait ; mais congés du 5 et du 2 non faits, et un 1 annoncé « vérifié, tient à son fût » qui avait toujours le
   bec long d'origine (vérification de la session qui orchestre : `peek.py`). Relancé avec les consignes précises.
 
+- **Version 2 — Haiku, après relance** (4 min 10 s) : LIVRABLE, 18 lettres redessinées. Le 1 au bec court pris dans le
+  fût (repris de la base serif), des congés intérieurs au 5 et au 2 ; il reconnaît que son rapport précédent était
+  faux sur le 1. Vérifié par la session qui orchestre, en grand aux graisses extrêmes (`05-version-2/haiku/images/
+  verif2.png`). Restent : le délié qui disparaît sur o c e a, seulement réglé ; les pointes de v W w ; le petit corps.
+  La version 1 est gardée dans `claude-haiku-5-5/premier-jet/`.
+
 ## Ce que le processus a appris
 
 - **Écouter d'abord.** Les questions ouvertes du tour 1 ont donné à chaque modèle des réponses riches (« le burin sur

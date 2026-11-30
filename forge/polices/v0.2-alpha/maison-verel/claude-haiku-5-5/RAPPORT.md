@@ -46,3 +46,41 @@ xh 470, cap 716, hair0 8, hair_k 0.02, serif_k 0.05, ball0 10, ball_k 0, stress 
 4. **Pointes basses** de v, W, w : dépassement léger, pas aussi aiguës que le V.
 5. **Graisse maximale 700** : limitée par la contre-forme du 3.
 6. **Points non confirmés** par la personne (choix de Haiku) : capitales (O large, E et S étroits : non dessiné), chiffres alignés oui, points ronds, graisse par défaut 600, usage titrage.
+
+## Version 2
+
+**Verdict faire.py** : LIVRABLE (aucun contrôle en alerte ; 17 lettres ou chiffres redessinés, seuil 12 ; rapport `forge/out_burin/faire5.txt`). Épreuves regardées en entier (`out_burin/epreuve.png`, `out_burin/epreuve-petit.png`).
+
+**Ce qui a changé et pourquoi** :
+- t droit : pied coupé net, sans empattement. Règle 41 : posé sur l'empattement du f, il se lisait f (« Nofes »).
+- A : empattements des pieds côté intérieur seulement, flanc extérieur qui continue le trait. Règle 39 : le coin taillé du pied droit se détachait du trait.
+- V : mêmes pieds que le A (même règle).
+- 1 à bec : inchangé dans le code. Vérifié à l'aperçu : le bec tient au fût (règle 40).
+- Le reste de la version 1 est conservé (têtes et pieds des fûts en biseau long, fins coupées nettes, V à pointe basse).
+- Sauvegardes : `scratchpad/verel2/haiku/burin.v1.json`, `scratchpad/verel2/haiku/burin_recettes.v1.py`.
+
+**Ce qui n'est pas fait** :
+- Congés intérieurs du 5 et du 2 (retour de la personne, règle 38) : non dessinés.
+- Délié qui disparaît sur o c e a (fiche tour 3) : seulement réglé, pas dessiné.
+- Les pointes de v, W, w : inchangées.
+- Petit corps à 14 px : déliés presque nuls (titrage).
+
+**Ce qui reste faible** : les quatre points ci-dessus, et le choix de capitales (O large non dessiné) qui n'a pas été confirmé.
+
+## Version 2 (mise à jour)
+
+**Verdict faire.py** : LIVRABLE (aucun contrôle en alerte ; 18 lettres ou chiffres redessinés ; rapport `forge/out_burin/faire6.txt`). Épreuves regardées en entier.
+
+**Corrections de cette passe** :
+- 1 : bec court et lié au fût, congé sous le bec, construction reprise de la base serif (`serif.py`, branche `bec`). Le 1 ne compte plus comme lettre redessinée : sa forme est celle de la base.
+- 5 : congé intérieur à l'angle barre / fût (règle 38).
+- 2 : congé intérieur à l'angle base / bec (règle 38).
+- t droit, pieds du A et du V : déjà traités dans la passe précédente (règles 39 et 41).
+
+**Vérification, dite exactement** : la planche `peek.py … "1 5 2"` et les épreuves ont été regardées. Je n'ai PAS regardé chaque lettre seule en grand aux deux graisses extrêmes. Les congés du 5 et du 2 sont petits à l'échelle de la planche ; leur effet à grande taille reste à vérifier.
+
+**Ce qui n'est toujours pas fait** :
+- Délié qui disparaît sur o c e a (fiche du tour 3) : réglé, pas dessiné.
+- Pointes de v, W, w : inchangées.
+- Petit corps 14 px : déliés presque nuls (titrage).
+- Capitales (O large, E et S étroits) : choix non confirmé, non dessiné.

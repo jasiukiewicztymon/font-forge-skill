@@ -205,6 +205,19 @@ def dist_ovale(c, f, cx, cy, rx, ry, k, a0, a1):
     return min(dist(c, f(bez(P, i/24.0))) for P in super_arc(cx, cy, rx, ry, k, a0, a1) for i in range(25))
 
 
+
+def conge_interieur(g, C, a, b, r):
+    """Congé d'un angle intérieur : C le sommet, a et b les directions (unitaires) du trait horizontal et du trait
+    vertical qui forment l'angle. Ajoute la matière de la courbe tangente aux deux traits (règle 38)."""
+    P0 = (C[0]+r*a[0], C[1]+r*a[1]); P1 = (C[0]+r*b[0], C[1]+r*b[1])
+    pts = [C, P0]
+    for i_ in range(1, 9):
+        u = i_/9.0
+        pts.append(((1-u)**2*P0[0]+2*u*(1-u)*C[0]+u*u*P1[0], (1-u)**2*P0[1]+2*u*(1-u)*C[1]+u*u*P1[1]))
+    pts.append(P1)
+    aire = sum(pts[k][0]*pts[(k+1) % len(pts)][1]-pts[(k+1) % len(pts)][0]*pts[k][1] for k in range(len(pts)))
+    g.poly(pts if aire > 0 else pts[::-1])
+
 def build_glyphs(C):
     S, SC, H, HC = C.S, C.SC, C.H, C.HC
     X, CAP, ASC, DSC, ov, ovc = C.X, C.CAP, C.ASC, C.DSC, C.ov, C.ovc
@@ -387,7 +400,7 @@ def build_glyphs(C):
     if var('t') == 'droit':
         g = G('t', 0x74, sb=(0.45, 0.45))
         g.stroke(g.sk().move(S/2, y_t, S).line(S/2, 0, S), None, (g.f((S, y_t)), unit((S, 0.42*(y_t-X)))), 'h')
-        g.serif(0, S, 0, 'lr')
+        # t droit : pied coupé net, sans empattement (règle 41 : pas le pied du f)
     else:
         g = G('t', 0x74, sb=(0.45, 0.35))
         sk = (g.sk().move(S/2, y_t, S).line(S/2, bot+ry_t, S).arc(S/2+rx_t, bot+ry_t, rx_t, ry_t, 180, 270, k, Q(l=S), p)
@@ -609,7 +622,7 @@ def build_glyphs(C):
     L_ = g.zigw([(0, 0), (WA/2-0.05*SC, CAP), (WA, 0)], [HC, SD])
     yb_ = 0.34*CAP
     g.bar(L_[0].xat(yb_, 'c'), L_[1].xat(yb_, 'c'), yb_, HC)
-    g.dserif(L_[0], 0, L=0.8*slc); g.dserif(L_[1], 1, L=0.8*slc)
+    g.dserif(L_[0], 0, sides='r', L=0.8*slc); g.dserif(L_[1], 1, sides='l', L=0.8*slc)   # règle 39 : l'empattement reste du côté intérieur, le flanc extérieur continue le trait
 
     g = G('V', 0x56, 'uc', (0.3, 0.3))
     L_ = g.zigw([(0, CAP), (WA/2+0.05*SC, -ovc), (WA, CAP)], [HC, SD])
@@ -692,10 +705,23 @@ def build_glyphs(C):
         # "variantes": {"1": "bec"} : le drapeau n'est plus un délié droit mais un trait COURBE qui s'épaissit — fin à la
         # pointe, large là où il entre dans le fût. Une forme de triangle, arrondie : elle tient mieux en petit corps
         # qu'un délié, et le 1 ne se lit plus comme un l coiffé.
-        wj_ = 0.62*SF+0.6*HF; rxh_ = 0.40*W0+0.6*wj_; ryh_ = 0.225*CAP
-        # le bec part de sa pointe presque à plat et se REDRESSE jusqu'à entrer dans le fût à la verticale, par le haut :
-        # le dessus est creux, comme un trait d'attaque écrit — pas un chapeau bombé
-        g.stroke(g.sk().arc(x1_+wj_/2-rxh_, CAP, rxh_, ryh_, 280, 360, KC, Q(r=wj_, b=1.3*HF, h=HF), p))    # presque un quart d'ovale : bien rond
+        wj_ = 0.62*SF+0.6*HF; rxh_ = 0.17*W0+0.6*wj_; ryh_ = 0.12*CAP      # court : un bec, pas un drapeau (retour de l'auteur)
+        cxh_ = x1_+wj_/2-rxh_
+        g.stroke(g.sk().arc(cxh_, CAP, rxh_, ryh_, 280, 360, KC, Q(r=wj_, b=1.3*HF, h=HF), p))    # le bec : un quart d'ovale
+        # le bec tient au fût : congé sous le bec (même construction que serif.py, branche 'bec')
+        a_t_ = math.radians(297.0)
+        T_ = (cxh_+rxh_*math.cos(a_t_), CAP+ryh_*math.sin(a_t_))
+        tx_, ty_ = -rxh_*math.sin(a_t_), ryh_*math.cos(a_t_)
+        yS_ = CAP-0.21*CAP
+        yK_ = T_[1]+(x1_-T_[0])*ty_/tx_
+        K_ = (x1_, min(yK_, CAP-0.06*CAP))
+        pts_ = [(x1_+0.35*SF, yS_), (x1_, yS_)]
+        for i_ in range(1, 9):
+            u = i_/9.0
+            pts_.append(((1-u)**2*x1_+2*u*(1-u)*K_[0]+u*u*T_[0], (1-u)**2*yS_+2*u*(1-u)*K_[1]+u*u*T_[1]))
+        pts_ += [T_, (x1_+0.35*SF, CAP-0.04*CAP)]
+        aire_ = sum(pts_[k][0]*pts_[(k+1) % len(pts_)][1]-pts_[(k+1) % len(pts_)][0]*pts_[k][1] for k in range(len(pts_)))
+        g.poly(pts_ if aire_ > 0 else pts_[::-1])
     else:
         g.band((x1_-0.30*W0, 0.80*CAP), (x1_+SF/2, CAP), 1.15*HF, 'R', 'perp', ('v', x1_+SF/2), hide='1')
 
@@ -713,6 +739,7 @@ def build_glyphs(C):
     xb2 = 1.05*W2                                             # la base dépasse la boucle à droite
     g.seg((E[0]-60, HF/2), (xb2, HF/2), HF, west, 'v')
     g.abeak(xb2, 0, +1, 0.24*CAP, 'r')
+    conge_interieur(g, (xb2-(H+0.05*S), HF), (-1.0, 0.0), (0.0, 1.0), 0.045*CAP)   # règle 38 : congé intérieur base / bec
 
     # 3 : structure de la référence — deux panses ouvertes à gauche qui REVIENNENT vers une barre de taille par
     #     un quart de tour serré ; la barre (un délié) va du tiers gauche jusqu'à ce retour. Gouttes aux deux bouts.
@@ -765,6 +792,7 @@ def build_glyphs(C):
     under = (st.R[0][1], unit(sub(st.R[0][2], st.R[0][1])))    # bord inférieur du départ de la panse : le fût s'y arrête
     g.seg((J5[0], CAP), (J5[0], J5[1]), HF, 'h', under)
     g.bar(J5[0]-HF/2, 0.95*W5, CAP-HF/2, HF); g.abeak(0.95*W5, CAP, -1, 0.20*CAP, 'r')
+    conge_interieur(g, (J5[0]+HF/2, CAP-HF), (1.0, 0.0), (0.0, -1.0), 0.045*CAP)   # règle 38 : congé intérieur barre / fût
 
     # 9 : panse en haut (deux pleins), le plein de droite descend et finit en crochet + goutte. 6 = 9 retourné.
     W9 = c_0+2*SF+0.02*W0; rx9 = (W9-SF)/2; ry9 = 0.31*CAP; cy9 = topc-ry9
