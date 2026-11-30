@@ -306,10 +306,11 @@ def _bande_du_pont(pieces, p, gap, ww, pente=0.0):
     g = gap*p.get('f', 1.0); m = _marge(ww)
     if p['mode'] == 'meplat':
         segs = pieces[p['k']][1][p['ci']]
-        _, _, E = _extremum(segs, [p['j']], p['cote'], pente, courbes=True)
+        _, _, E = _point_meplat(segs, [p['j']], p['cote'], pente, p.get('decal', 0.0))
         d0 = DEDANS[p['cote']]; dd = unit((d0[0]+d0[1]*pente, d0[1]))
         ep = _epaisseur(pieces, p['k'], E, dd)
-        B = _bande(sub(E, mul(dd, m)), add(E, mul(dd, ep+m)), g, dd, 0.0, 0.0)
+        mm = m+g*abs(p.get('decal', 0.0))                      # sur le plat en pente, les bords croisent le trait plus loin
+        B = _bande(sub(E, mul(dd, mm)), add(E, mul(dd, ep+mm)), g, dd, 0.0, 0.0)
         tv = B['tv']
         B['jour'] = [add(add(E, mul(dd, l)), mul(tv, u)) for l, u in ((0.5, -g/2+0.5), (ep-0.5, -g/2+0.5), (ep-0.5, g/2-0.5), (0.5, g/2-0.5))]
         B['centre'] = E
@@ -320,6 +321,43 @@ def _bande_du_pont(pieces, p, gap, ww, pente=0.0):
     B['jour'] = [add(add(A, mul(dB, l)), mul(tv, t)) for l, t in ((p['v0'], h1-g+0.5), (p['v1'], h1-g+0.5), (p['v1'], h1-0.5), (p['v0'], h1-0.5))]
     B['centre'] = A
     return B
+
+
+PENTES_MEPLAT = (0.0, 0.18, -0.18, 0.36, -0.36)   # la coupe d'un méplat glisse sur le plat de la courbe, là où sa tangente
+                        # penche de 0, 10 puis 20° : assez pour éviter une miette au bout d'un trait (le haut du 3), la
+                        # coupe, verticale, y traverse encore la courbe presque d'équerre
+
+
+def _point_meplat(segs, js, cote, pente=0.0, decal=0.0):
+    """Le point d'un méplat : l'extremum (haut, bas, gauche, droite) près des segments js, ou, si decal, le point voisin
+    du plat où la tangente penche de `decal` (dy/dx dans le dessin droit). (j, t, point), ou None."""
+    j0, t0, E0 = _extremum(segs, js, cote, pente, courbes=True)
+    if not decal: return j0, t0, E0
+    n = len(segs)
+
+    def pe(q):
+        j = int(math.floor(q)) % n; t = q-math.floor(q); d = _der(segs[j], t); du = (d[0]-d[1]*pente, d[1])
+        a, b = (du[1], du[0]) if cote in ('haut', 'bas') else (du[0], du[1])
+        return (a/b if abs(b) > 1e-9 else math.copysign(1e9, a))-decal
+    best = None
+    for sens in (-1, 1):
+        q0 = j0+t0; prev = pe(q0)
+        for i in range(1, 81):
+            q = q0+sens*i/40.0
+            if segs[int(math.floor(q)) % n][0] == 'L': break
+            cur = pe(q)
+            if prev*cur <= 0:
+                a, b = q-sens/40.0, q
+                for _ in range(30):
+                    m = (a+b)/2
+                    if pe(a)*pe(m) <= 0: b = m
+                    else: a = m
+                if best is None or i < best[0]: best = (i, (a+b)/2)
+                break
+            prev = cur
+    if best is None: return None
+    q = best[1]; j = int(math.floor(q)) % n; t = q-math.floor(q)
+    return j, t, _pt(segs[j], t)
 
 
 def _extremum(segs, js, cote, pente=0.0, courbes=False):
@@ -746,6 +784,10 @@ def _coupable(axes, s, p, genre, _run, run_s, run_p, contraste):
         u_p = min((dist(ax_p['f'](ax_p['n']*j/N)[0], Ps), ax_p['n']*j/N) for j in range(N+1))[1]
         u_p = min(u_p, ax_p['n']-1e-9)
     if not _droit_en(ax_p, u_p): return False
+    # une COURBE ne s'arrête que devant un trait droit à part entière (un fût, la base du 2) — jamais devant le passage
+    # droit d'une autre courbe (le milieu du 3, où ses deux lobes se rejoignent)
+    if (not _droit_en(ax_s, u_s) or not ax_s['droit']) and not (ax_p['droit'] or _rangs(ax_p, u_p, contraste)['fut']):
+        return False
     # LA STRUCTURE D'ABORD : deux traits en biais qui se rejoignent (la pointe du M, du V, du W, le sommet du A, le
     # croisement du X, le bras et la jambe du K) restent ensemble — on ne coupe qu'où l'un des deux est vertical ou
     # horizontal (un fût, une barre)
@@ -895,7 +937,7 @@ def _viser_jonction(pieces, axes, s, p, genre, run, f, masters, n, P, avale=Fals
     return v
 
 
-def _viser_meplat(pieces, k, ci, cote, orn):
+def _viser_meplat(pieces, k, ci, cote, orn, decal=0.0):
     """Le pont d'un MÉPLAT : la courbe k coupée là où son contour ci est le plus haut (bas, à droite, à gauche) — sa
     tangente y est horizontale (verticale), la coupe, verticale (horizontale), la traverse d'équerre. None si ce point
     est dans l'encre d'un autre trait (une jonction) ou au bout plat d'un trait."""
@@ -904,12 +946,16 @@ def _viser_meplat(pieces, k, ci, cote, orn):
     nn = len(segs)                                # un bout de trait, un segment droit : pas un méplat de courbe (son
     if segs[j][0] == 'L' or (t < 0.04 and segs[(j-1) % nn][0] == 'L') or (t > 0.96 and segs[(j+1) % nn][0] == 'L'):
         return None                               # extremum glisserait le long du segment d'une graisse à l'autre)
+    if decal:
+        pm = _point_meplat(segs, [j], cote, 0.0, decal)
+        if pm is None: return None
+        j, t, E = pm
     dd = DEDANS[cote]; ep = _epaisseur(pieces, k, E, dd)
     if ep <= 0: return None
     milieu = add(E, mul(dd, ep/2))
     autres = [q for i, pc in enumerate(pieces) if i != k for q in _aplat(pc[1])]
     if any(_enroulement(q, autres) for q in (E, milieu, add(E, mul(dd, ep)))): return None
-    return dict(mode='meplat', k=k, ci=ci, j=j, cote=cote, f=1.0)
+    return dict(mode='meplat', k=k, ci=ci, j=j, cote=cote, f=1.0, decal=decal)
 
 
 def _proche(pieces, p, sauf=()):
@@ -1013,7 +1059,8 @@ def _commune(a, b, zone, seul=False):
 
 
 MIETTE = 1.5            # une pièce d'encre ramassée fait au moins un point et demi
-RAMASSE = 0.35          # « ramassé » : aire > 0,35 × étendue² (un carré : 1 ; un disque : 0,79 ; un bras long et fin : 0,2)
+RAMASSE = 0.60          # « ramassé » (un point) : aire > 0,6 × étendue² (un carré : 1 ; un disque : 0,79) ; plus long que
+                        # 1,7 fois sa largeur, c'est un bout de trait (le crochet du 3, un bras), pas un point
 
 
 def _taille(poly):
@@ -1166,15 +1213,16 @@ def _une_lettre(P, r, masters, n):
                 yield v
 
     def variante_m(k, ci, cote):
-        v = _viser_meplat(pieces, k, ci, cote, orn)
-        if v is None: return
-        E = _bande_du_pont(pieces, v, gap, ww)['centre']; ep = _epaisseur(pieces, k, E, DEDANS[cote])
-        v['f'] = _palier(r, ep, ww)
-        tr = _designer_trait(pieces, v, k, gap, ww)
-        if not tr: return
-        v['traits'] = {k: tr}
-        if _fenetres(P, masters, n, v, pieces): return
-        yield v
+        for decal in PENTES_MEPLAT:                     # au méplat même, puis un peu à côté, sur le plat
+            v = _viser_meplat(pieces, k, ci, cote, orn, decal)
+            if v is None: continue
+            E = _bande_du_pont(pieces, v, gap, ww)['centre']; ep = _epaisseur(pieces, k, E, DEDANS[cote])
+            v['f'] = _palier(r, ep, ww)
+            tr = _designer_trait(pieces, v, k, gap, ww)
+            if not tr: continue
+            v['traits'] = {k: tr}
+            if _fenetres(P, masters, n, v, pieces): continue
+            yield v
 
     def prendre(centre, gen, quoi):
         if signe and ponts: return False                    # un signe : une coupure au plus
@@ -1204,12 +1252,14 @@ def _une_lettre(P, r, masters, n):
     # 2. les méplats des courbes : en haut et en bas, puis (une lettre encore sans coupe) à gauche et à droite
     courbes = [(k, max(range(len(pc[1])), key=lambda c: abs(_aire(_aplat([pc[1][c]])[0]))))
                for k, pc in enumerate(pieces) if pc[0] == 'curve' and k not in orn and axes[k] is not None]
-    for cotes in (('haut', 'bas'), ('gauche', 'droite')):
-        if cotes[0] == 'gauche' and ponts: break
+    haut_bas = False                    # une courbe qui a un méplat en haut ou en bas n'est jamais coupée à gauche ou à
+    for cotes in (('haut', 'bas'), ('gauche', 'droite')):              # droite (le 3 : en haut et en bas, pas au milieu)
+        if cotes[0] == 'gauche' and (ponts or haut_bas): break
         for k, ci in courbes:
             for cote in cotes:
                 v = _viser_meplat(pieces, k, ci, cote, orn)
                 if v is None: continue
+                if cote in ('haut', 'bas'): haut_bas = True
                 prendre(_bande_du_pont(pieces, v, gap, ww)['centre'], variante_m(k, ci, cote), f'méplat {cote} du trait {k}')
     pc = _pieces(g)
     if ponts:

@@ -1001,9 +1001,9 @@ def test_pochoir_avant_chaque_intersection_droite():
                 Bd = O._bande_du_pont(pieces, p, gap, ww); centres.append(Bd['centre'])
                 assert min(abs(Bd['nv'][0]), abs(Bd['nv'][1])) < 1e-6, f"{style} : un pont de {n} n'est ni vertical ni horizontal"
                 if p['mode'] == 'meplat':
-                    j, t, E = O._extremum(pieces[p['k']][1][p['ci']], [p['j']], p['cote'], courbes=True)
+                    j, t, E = O._point_meplat(pieces[p['k']][1][p['ci']], [p['j']], p['cote'], 0.0, p.get('decal', 0.0))
                     tg = unit(O._der(pieces[p['k']][1][p['ci']][j], t))
-                    assert abs(tg[1] if p['cote'] in ('haut', 'bas') else tg[0]) < 0.15, f"{style} : la coupe {p['cote']} de {n} n'est pas à un méplat"
+                    assert abs(tg[1] if p['cote'] in ('haut', 'bas') else tg[0]) < 0.40, f"{style} : la coupe {p['cote']} de {n} n'est pas à un méplat"
                     continue
                 inters = {i[:2] for i in O._intersections(pieces, axes, r['contraste'], O._ornements(g, pieces))}
                 assert (p['arrete'], p['continu']) in inters, f"{style} : le pont {p['arrete']}→{p['continu']} de {n} n'est pas à une intersection droite"
