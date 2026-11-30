@@ -10,7 +10,7 @@ forge et les skills de la v0.3-alpha, la personne dans la boucle. Tout le matér
 | 00. La demande (un cahier des charges complet), le dispositif | `processus/00-demande.md`, `processus/GABARIT-TOURS.md` | fait |
 | 01. Tour 1 — vérifier et préciser : fiche, charte, esquisses, questions | `processus/01-tour-1/<modèle>/` | fait |
 | 02. Les réponses, transmises telles quelles | `processus/01-tour-1/REPONSES.md` | fait |
-| 03. Dessin, contrôles, critères de réussite | `processus/02-dessin/<modèle>/`, `claude-<modèle>/` | Opus fait ; Haiku et Sonnet en cours |
+| 03. Dessin, contrôles, critères de réussite | `processus/02-dessin/<modèle>/`, `claude-<modèle>/` | Opus et Sonnet faits ; Haiku en cours |
 
 ## Au fil du processus
 
@@ -76,3 +76,15 @@ forge et les skills de la v0.3-alpha, la personne dans la boucle. Tout le matér
   accents des capitales, dents, elzéviriens réduits mécaniquement hors de leurs repères, ß absent). Relancé avec une
   piste par alerte, il n'a corrigé que les rondes (39 alertes) et s'est arrêté, le contexte chargé : un Haiku neuf
   reprend la même copie avec son journal et les neuf pistes.
+- **Sonnet — Entaille, LIVRABLE** (12 h 50 – 13 h 35, puis une relance) : 0 alerte, 60 lettres et chiffres
+  redessinés, 165 glyphes, `onum`, ß, ° et point carrés, flèches à chevron ouvert (décidées par lui, la personne
+  n'ayant pas choisi). Les pans droits pour tous les bouts évasés. La correction des jointures de V, A, M : chaque
+  pointe devient un seul plat. Vérifié en grand par la session qui orchestre : A, V, W propres, mais le haut du M (la
+  diagonale accrochée sous le sommet du fût, un cran) et le pied du N (un éperon) gardaient exactement le défaut que
+  la personne avait nommé. Relancé : la diagonale entre maintenant dans le flanc du fût, un seul sommet, un seul pied ;
+  au passage le Z (diagonale qui dépassait), le Y (bras côte à côte avec une fente) et le drapeau du 1 (au-dessus de
+  la capitale). Revu en grand : propre. Il reste, de son propre aveu, une petite pointe de 2 px en haut du Y et du Z
+  en Medium, un W lourd au milieu en Medium, un gris en 10 pt un cran en dessous d'une humaniste classique, le r et
+  le ß les moins sûrs. Écarts écrits dans sa charte : le 1, le l, les coins carrés des fûts qui portent une barre, une
+  panse ou une diagonale.
+- **Opus — Bisse, revue avec la même loupe** : M, N, K, z, Z, 7, k propres en grand.
