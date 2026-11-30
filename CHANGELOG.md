@@ -1,5 +1,18 @@
 # Journal des versions
 
+## Non publié
+
+- **`forge/questionnaire.py`** : un tour de questions dans une page autonome — chaque question avec son image, des
+  réponses cliquables, un champ « dis-le avec tes mots », un bouton qui copie les réponses. generate-font pose
+  désormais chaque tour dans cette page (publiée comme artefact quand l'environnement le permet).
+- **Règles de dessin 37 à 40**, tirées des retours sur les propositions pour Maison Vérel : les deux bords d'un trait
+  ne se croisent pas ; un raccord se propose aussi en courbe ; un empattement part du trait qu'il termine ; un bec
+  tient à son fût. generate-font : des options propres, et la version courbe de chaque raccord.
+- **Base serif** : la variante « bec » du 1 est plus courte et tient au fût par un congé (formes par défaut
+  inchangées).
+- **Polices** : `forge/polices/v0.2-alpha/maison-verel/` — le processus complet avec trois modèles, journalisé
+  (questions, réponses, esquisses, journaux de bord, polices).
+
 ## v0.2-alpha — 2026-11-29
 
 Le cadrage de la direction artistique avant de dessiner, et les premières polices faites par trois modèles sur un même

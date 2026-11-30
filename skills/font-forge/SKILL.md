@@ -81,7 +81,7 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 
 | Besoin | Lire |
 |---|---|
-| cadrer la direction artistique : questions à poser, fiche DA, plusieurs DA possibles, plusieurs polices d'un coup | skill **generate-font** ; `python3 nuancier.py` esquisse des directions pour le projet, avec ses mots, et `nuancier.py variantes` les formes au choix de chaque lettre |
+| cadrer la direction artistique : questions à poser, fiche DA, plusieurs DA possibles, plusieurs polices d'un coup | skill **generate-font** ; `python3 nuancier.py` esquisse des directions pour le projet, avec ses mots, et `nuancier.py variantes` les formes au choix de chaque lettre ; `questionnaire.py` pose un tour de questions dans une page |
 | la démarche en détail, travailler sans personne pour répondre | `guides/01-demarche.md` |
 | brief, nom, police de référence (« comme X, mais… »), écriture ou culture citée | `guides/02-brief-et-reference.md` |
 | une police libre du même genre à étudier (structure, proportions, espacement) | `python3 inspiration.py`, `guides/11-polices-d-inspiration.md` |

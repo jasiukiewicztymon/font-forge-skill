@@ -51,8 +51,13 @@ tête de la personne : il faut la laisser le dire, puis le préciser avec elle.
   qu'elle ne décrit. Garde ses mots exacts : ils vont dans la fiche.
 - **Peu de questions, mais les bonnes** : 4 à 6 questions ouvertes courtes au premier tour, 3 à 5 précises au second,
   un tour de validation. Ne demande jamais ce qui est déjà dit, ni ce qui ne change pas le dessin (couleur, prix).
-- **L'outil de questions** de l'environnement (choix cliquables) sert aux faits et à la validation ; les questions
-  ouvertes se posent en texte, pour laisser la place de répondre.
+- **Pose chaque tour dans une page**, pas en texte à recopier : répondre « Q3 : b, f, mais arrondi » en lisant trois
+  images est pénible. `python3 forge/questionnaire.py questions.json out_<projet>/tour-2.html` fabrique une page
+  autonome : chaque question avec son image, des réponses cliquables (avec leur propre image quand c'est possible :
+  découpe la planche, une image par option), un champ « dis-le avec tes mots », et un bouton qui copie toutes les
+  réponses en un texte à renvoyer. Une question sans choix est ouverte (le tour 1). Publie la page si l'environnement
+  sait publier une page (un artefact), sinon envoie le fichier HTML ; donne toujours aussi les questions en texte,
+  pour qui préfère répondre dans la conversation. Exemple : `forge/questionnaire-exemple.json`.
 
 ## 3. Entrée A — une description détaillée
 

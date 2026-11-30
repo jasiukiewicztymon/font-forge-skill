@@ -775,6 +775,20 @@ ont fini LIVRABLE, mais LIVRABLE ne dit pas si la police répond au brief :
   qu'une ouverture par contre-forme, deux fois plus large, désaxée vers 1 h, et un pont au plus par lettre ; les jambes
   d'Estampe se posent à plat, la vague devient une variante.
 
+## Maison Vérel : ce que les propositions ont appris
+
+Le processus complet (trois tours de questions, puis le dessin) mené avec trois modèles pour une parfumerie de luxe
+(`polices/v0.2-alpha/maison-verel/`, tout est journalisé). Les retours de la personne sur ce qu'on lui a MONTRÉ :
+
+- **Des questions à cases brident** et ne changent que des détails : on écoute d'abord (questions ouvertes), on
+  précise ensuite (une question par décision qui différencie la police), et chaque tour se pose dans une page
+  (`questionnaire.py`), pas en texte à recopier.
+- **Une option mal dessinée fausse la réponse.** Trois fins de courbe sur quatre avaient leurs deux bords qui se
+  croisent, d'où un pincement avant la fin (règle 37). Le coin taillé n'était proposé qu'à pans droits : la version
+  aux flancs courbes, c'était à nous de la montrer (règle 38). Les coins d'une esquisse ne partaient pas de leur trait
+  (règle 39).
+- **Le 1 à bec** de la base serif était un crochet détaché du fût : il tient maintenant au fût par un congé (règle 40).
+
 ## Sources lues
 
 - Glyphs, *Creating a variable font* — https://glyphsapp.com/learn/creating-a-variable-font

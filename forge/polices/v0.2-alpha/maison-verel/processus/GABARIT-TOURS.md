@@ -29,6 +29,9 @@ ses réponses citées telles quelles.
 
 La fiche DA complète, son résumé en 8 lignes, l'esquisse retenue, et « je pars là-dessus ? ».
 
+Chaque tour se pose aussi dans une page (`forge/questionnaire.py`, une image par question ou par réponse), pour que
+la personne réponde en cliquant et avec ses mots plutôt qu'en recopiant des codes.
+
 ## Le journal de bord : `LOG.md`, du premier fichier lu à la police livrée
 
 Une entrée par étape, dans l'ordre, avec l'heure (`date +%H:%M`) : ce qui a été lu, décidé et pourquoi ; la commande
