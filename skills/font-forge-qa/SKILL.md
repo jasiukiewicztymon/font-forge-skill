@@ -135,6 +135,7 @@ Retours déjà reçus, et où était la cause (règles du skill font-forge-drawi
 - « le coin ne rejoint pas le trait », « ni gros ni fin » → l'empattement part du trait qu'il termine (règle 39) ;
 - « le chapeau du 1 n'est pas obligatoirement détaché » → un bec tient à son fût, par un congé (règle 40 ; variante
   « bec » de la base serif) ;
+- « notes » qui se lit « nofes » → un t droit posé sur l'empattement du f (règle 41 ; corrigé dans la base serif) ;
 - une loi coudée (`min`, `max`) pour borner un réglage lève FIDÉLITÉ : écrire une droite qui passe par les deux
   valeurs voulues, et gagner le blanc ailleurs.
 

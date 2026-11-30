@@ -42,7 +42,7 @@ VARIANTES = {
     '0': {'plein': "un ovale à deux pleins", 'barre': "l'ovale traversé par un délié oblique, caché dans l'anneau à ses deux bouts",
           'pointe': "l'ovale avec le point de la police au centre"},
     '7': {'simple': "une barre en délié et une diagonale", 'barre': "la diagonale porte une courte barre en délié à mi-hauteur"},
-    't': {'crochet': "le fût tourne sur la ligne et repart vers la droite", 'droit': "un fût droit posé sur un empattement : une croix"},
+    't': {'crochet': "le fût tourne sur la ligne et repart vers la droite", 'droit': "un fût droit coupé net sur la ligne, sans empattement : une croix (avec un empattement, il se lirait f)"},
     'R': {'jambe-droite': "une diagonale droite, de la panse au pied, sur un empattement", 'queue': "la même jambe, sans empattement : elle finit par une queue en délié qui file à droite et se relève"},
     '4': {'ferme': "la diagonale rejoint le haut du fût", 'ouvert': "la diagonale monte seule ; le fût, plus court, ne la touche pas"},
     '1': {'drapeau': "un fût et un drapeau droit, en délié", 'bec': "le drapeau est un bec : un trait courbe, large au fût, fin à la pointe, qui tient au fût par un congé (un élargissement, pas un crochet posé à côté)"},
@@ -387,8 +387,9 @@ def build_glyphs(C):
     # --- t : deux formes — "variantes": {"t": "droit"}. Le biseau du haut et la barre ne changent pas.
     if var('t') == 'droit':
         g = G('t', 0x74, sb=(0.45, 0.45))
+        # PAS D'EMPATTEMENT AU PIED : posé sur l'empattement du f, le t droit ne se distinguait plus du f que par sa tête
+        # (« Nofes », « fonsfiv » dans deux polices qui avaient choisi cette forme). Coupé net sur la ligne, c'est une croix.
         g.stroke(g.sk().move(S/2, y_t, S).line(S/2, 0, S), None, (g.f((S, y_t)), unit((S, 0.42*(y_t-X)))), 'h')
-        g.serif(0, S, 0, 'lr')
     else:
         g = G('t', 0x74, sb=(0.45, 0.35))
         sk = (g.sk().move(S/2, y_t, S).line(S/2, bot+ry_t, S).arc(S/2+rx_t, bot+ry_t, rx_t, ry_t, 180, 270, k, Q(l=S), p)

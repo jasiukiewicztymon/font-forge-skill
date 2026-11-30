@@ -184,6 +184,10 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
     d'épaisseur au pied (un pied qui s'évase) sans gonfler le coin ; un coin ni franc ni fin se lit comme une indécision.
 40. **Un drapeau ou un bec tient à son fût.** Le bec d'un 1 (ou une tête de fût) n'a pas à être un crochet détaché ni à
     aller loin : un élargissement du fût qui file en pointe, raccordé par un congé, suffit souvent et se lit mieux.
+41. **Deux lettres qui partagent un trait se distinguent ailleurs.** Un t droit posé sur l'empattement du f ne se
+    distingue plus du f que par sa tête, et se lit f en petit (« Nofes ») : son pied doit être autre (coupé net, ou le
+    crochet). Avant de donner à une lettre la forme d'une voisine (un pied, une tête, une barre), vérifie ce qui les
+    sépare encore, dans un mot, en petit.
 
 ## Ce que chaque outil impose
 

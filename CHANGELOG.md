@@ -8,8 +8,8 @@
 - **Règles de dessin 37 à 40**, tirées des retours sur les propositions pour Maison Vérel : les deux bords d'un trait
   ne se croisent pas ; un raccord se propose aussi en courbe ; un empattement part du trait qu'il termine ; un bec
   tient à son fût. generate-font : des options propres, et la version courbe de chaque raccord.
-- **Base serif** : la variante « bec » du 1 est plus courte et tient au fût par un congé (formes par défaut
-  inchangées).
+- **Base serif** : la variante « bec » du 1 est plus courte et tient au fût par un congé ; la variante « droit » du
+  t n'a plus d'empattement au pied (elle se lisait f : règle 41). Formes par défaut inchangées.
 - **Polices** : `forge/polices/v0.2-alpha/maison-verel/` — le processus complet avec trois modèles, journalisé
   (questions, réponses, esquisses, journaux de bord, polices).
 
