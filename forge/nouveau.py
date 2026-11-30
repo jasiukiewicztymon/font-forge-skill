@@ -26,6 +26,13 @@ BASES = {
                   pour="sérif à fort contraste : titres, couvertures, luxe, édition ; graisse 300-800",
                   ecarts="le contraste (hair0, hair_k : bas = didone, haut = garalde) ; la forme des empattements (fins et plats, "
                          "à congé, en biseau) ; l'axe des rondes (stress) ; gouttes ou terminaisons coupées ; l'œil du e, la queue du Q, du R"),
+    'serif-texte': dict(style='lutrin.json', outil='plume biaise : pleins et déliés, axe des rondes oblique, empattements en congé',
+                        pour="sérif de texte, une garalde : livres, sites, texte long, à lire de 9 à 14 pt ; graisse 300-700, "
+                             "chiffres elzéviriens à la demande (onum)",
+                        ecarts="l'axe des rondes (biais : 0 = droit, 14 = très penché) et la pente des têtes (tete) ; le contraste "
+                               "(hair0, hair_k) ; la taille des congés (conge) et des empattements (serif0, serif_k) ; la forme des "
+                               "gouttes ou des coupes au bout des courbes ; le g (deux étages, sa boucle, son lien) ; la jambe du R, la "
+                               "queue du Q ; des capitales plus ou moins romaines"),
     'course': dict(style='sillage-texte.json', outil='plume ronde, ronds carrés, bras à plat, coupes en biais',
                    pour="linéale technique pour le texte courant : sport, industrie, tech, signalétique ; graisse 300-700",
                    ecarts="l'angle et le sens des coupes (cut_angle) ; les ronds plus ou moins carrés (roundness) ; l'entaille des "

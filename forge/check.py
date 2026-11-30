@@ -556,13 +556,14 @@ def run(P, verbose=True):
     ov, ovc = P['ov']*X, P['ov']*CAP
     guides = [0, -ov, -ovc, X, X+ov, CAP, CAP+ovc, ASC, ASC+ov, ASC+ov/2, DSC, DSC-ov, X+(ASC-X)*0.6, DSC/2]
     for m in ms:
+        gm = guides+list(getattr(raw[m['name']][0], 'reperes', ()))   # repères que les recettes déclarent (chiffres elzéviriens)
         for n, g in raw[m['name']][1].items():
             if g.case not in ('lc', 'uc', 'fig') or n in ('.notdef',): continue
             cs = rawcs[m['name']][n]
             ys = [p[1] for c in cs for p in flat(c, 12)]
             for v, lab in ((max(ys), 'haut'), (min(ys), 'bas')):
                 if lab == 'haut' and getattr(g, 'free', '') == 'top': continue
-                d = min(abs(v-gd) for gd in guides)
+                d = min(abs(v-gd) for gd in gm)
                 if d > 1.2: alerts.append(('REPÈRE', n, m['name'], f'{lab} à {v:.1f} : à {d:.1f} u du repère le plus proche'))
 
     # ---------------- ÉPAISSEUR, ÉQUILIBRE
