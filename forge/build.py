@@ -23,6 +23,7 @@ from fontTools.ttLib.tables._g_l_y_f import flagOverlapSimple
 from pen import flat, poly_contour, weld_learn, weld_apply, weld_ok, area
 import importlib
 import glyphs as _R
+import opt_terminaisons as _T
 
 
 def recipes(P):
@@ -57,8 +58,8 @@ def stroke_at(P, wght):
 
 
 def raw_master(P, w, slant):
-    R = recipes(P); C = R.Ctx(P, w, slant)
-    return C, R.build_glyphs(C)
+    R = recipes(P); C = R.Ctx(P, w, slant); _T.preparer(C)       # options "bouts" et "empattements" (opt_terminaisons.py)
+    return C, _T.finir(C, R.build_glyphs(C))
 
 
 def learn_welds(P):

@@ -306,7 +306,7 @@ def run(P, verbose=True):
             if s == 0 and n in OUV:                           # ouvertures sur les côtés (s, e, a, 3, 5...) : pas de fente non plus
                 import analyse as A
                 polys = [flat(c_, 10) for c_ in at(w, s, n)]
-                xs_ = [p[0] for q in polys for p in q]; x0_, x1_ = min(xs_), max(xs_)
+                xs_ = [p[0] for q in polys for p in q]; x0_, x1_ = getattr(gl[n], 'corps_x', (min(xs_), max(xs_)))   # sans empattements
                 for side in OUV[n]:                           # 'g' / 'd' : près du bord ; 'm' : au milieu (fente entre deux
                     col = A.runs(polys, x0_+{'g': 0.12, 'd': 0.88, 'm': 0.5}[side]*(x1_-x0_), 0)   # horizontales : 6, 9, a, e, g)
                     gaps = [b_[0]-a_[1] for a_, b_ in zip(col, col[1:])]
@@ -343,7 +343,7 @@ def run(P, verbose=True):
                 if min(g0, g1) < 0.80*max(g0, g1):
                     alerts.append(('BLANCS', n, f'{w}/0', f'les deux contre-formes n\'ont plus la même largeur : {g0:.0f} u à gauche, {g1:.0f} u à droite'))
             if n == 'M':
-                f0, f1 = (0.30, 0.70) if P.get('nib_angle') else (0.12, 0.88)   # plume plate : hors des tailles en biais
+                f0, f1 = (0.30, 0.70) if P.get('nib_angle') or P.get('empattements', 'aucun') != 'aucun' else (0.12, 0.88)   # hors des tailles en biais et des dalles
                 lo, hi = A_.runs(polys, f0*Hh, 1), A_.runs(polys, f1*Hh, 1)
                 if lo and hi:
                     lean[w] = (math.degrees(math.atan2(hi[0][0]-lo[0][0], (f1-f0)*Hh)), math.degrees(math.atan2(lo[-1][1]-hi[-1][1], (f1-f0)*Hh)))
@@ -580,6 +580,7 @@ def run(P, verbose=True):
         if s == 0:
             for n in ('zero', 'six', 'eight', 'nine', 'O', 'o'):
                 pts = [p for c in at(w, 0, n) for p in flat(c, 12)]
+                pts = [p for p in pts if all(dist(p, c_) > r_+1.0 for c_, r_ in getattr(direct[(w, 0)][1][n], 'bouts_libres', []))]   # sans le bout rond d'un bras
                 ys = [p[1] for p in pts]; xs = [p[0] for p in pts]
                 xt = sum(p[0] for p in pts if p[1] > max(ys)-3)/sum(1 for p in pts if p[1] > max(ys)-3)
                 xb = sum(p[0] for p in pts if p[1] < min(ys)+3)/sum(1 for p in pts if p[1] < min(ys)+3)
@@ -658,7 +659,7 @@ def cede(P, w):
                 hx = [p[0] for p in h]; hy = [p[1] for p in h]; th = abs(area(h))/max(max(hx)-min(hx), max(hy)-min(hy))
                 if th < hole_min*ww: return f'CONTRE-FORME {n} : trou épais de {th:.0f} u seulement pour un trait de {ww:.0f} u'
         if n in OUV:
-            polys = [flat(c_, 10) for c_ in cs]; xs_ = [p[0] for q in polys for p in q]; x0_, x1_ = min(xs_), max(xs_)
+            polys = [flat(c_, 10) for c_ in cs]; xs_ = [p[0] for q in polys for p in q]; x0_, x1_ = getattr(g, 'corps_x', (min(xs_), max(xs_)))
             for side in OUV[n]:
                 col = A.runs(polys, x0_+{'g': 0.12, 'd': 0.88, 'm': 0.5}[side]*(x1_-x0_), 0)
                 gaps = [b_[0]-a_[1] for a_, b_ in zip(col, col[1:])]

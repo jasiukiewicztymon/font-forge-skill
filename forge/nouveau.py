@@ -44,6 +44,17 @@ BASES = {
                    ecarts="l'angle du bec (nib_angle : 30° = humanistique, 45° = italique, 58° = calame) et son épaisseur (nib_flat) ; "
                           "les attaques et les sorties des fûts ; la longueur des liaisons sur la ligne ; la profondeur des cuvettes ; "
                           "la forme du point ; des capitales qui portent le même geste que les minuscules"),
+    # les deux options du moteur (opt_terminaisons.py), posées sur la base sans : un autre outil, les mêmes recettes
+    'sans-ronde': dict(style='galet.json', outil='pointe ronde de stylo technique : bouts en demi-cercle (option "bouts": "ronds")',
+                       pour="linéale arrondie : signalétique, interface douce, enfance, technique amicale ; graisse 100-700 et pente 0-12°",
+                       ecarts="les mêmes que « sans » : rondeur des panses, lettres repensées (a, g, t, y, l, R, chiffres), proportions ; "
+                              "une linéale arrondie se distingue d'une autre par ses squelettes, pas par ses bouts. La même option "
+                              "vaut sur course : \"bouts\": \"ronds\" dans un style de course"),
+    'mecane': dict(style='madrier.json', outil='plume ronde et empattements égyptiens (option "empattements": "egyptiens")',
+                   pour="égyptienne (mécane) : titres solides, presse, affiche, western, édition technique ; graisse 100-700 et pente 0-12°",
+                   ecarts="l'épaisseur et le débord des empattements (empattements_epaisseur, empattements_debord), un congé léger "
+                          "(empattements_conge) ; des becs dessinés aux bras de E F L T Z ; la forme du point ; des lettres repensées "
+                          "(a, g, R, 1). La même option vaut sur course : une égyptienne technique"),
 }
 A_RETIRER = ('reference', 'reference_ttf', 'reference_ecarts', 'brief')
 
