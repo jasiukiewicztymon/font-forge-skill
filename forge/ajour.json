@@ -1,6 +1,6 @@
 {
  "family": "Ajour",
- "brief": "Démonstration de l'option POCHOIR du moteur (opt_pochoir.py) sur la base « sans », sans toucher à ses recettes. Une règle unique place les ponts : un pont AVANT CHAQUE INTERSECTION DROITE — le trait continu (le fût, sinon le trait qui ne fait qu'arriver s'arrête, sinon le plus vertical, puis la diagonale descendante) reste entier, l'autre s'arrête à un jour de lui, coupé parallèlement à son bord, jour de 0,45 × trait + 22 u. On ne coupe jamais une courbe (o, 0, 8 restent fermés ; une panse se sépare du fût), aucun morceau plus petit qu'un point et demi, un signe garde sa forme (une coupure au plus). Usage : titrage, signalétique, caisses et marquage. Pas une police à livrer : la base avec l'option.",
+ "brief": "Démonstration de l'option POCHOIR du moteur (opt_pochoir.py) sur la base « sans », sans toucher à ses recettes : un pochoir GÉOMÉTRIQUE, largeur constante (toutes les coupes ont le même jour, 0,45 × trait + 22 u). Coupes verticales ou horizontales, avant chaque intersection droite (le trait continu reste entier) et aux méplats des courbes (le haut et le bas d'un O, d'un S) ; la structure d'abord (pointes et croisements entiers, lecture vérifiée à 24 px) ; deux coupes à 0,75 hauteur d'x au moins ; aucun morceau plus petit qu'un point et demi ; un signe, une coupure au plus. Usage : titrage, signalétique, caisses et marquage. Pas une police à livrer : la base avec l'option.",
  "xh": 500,
  "cap": 700,
  "asc": 740,
@@ -41,11 +41,6 @@
   "MARQUAGE & CAISSES — Quai 8",
   "Atelier B · Lot n° 4096 · 69 kg"
  ],
- "pochoir": {
-  "largeur": [
-   0.45,
-   22
-  ]
- },
+ "pochoir": {"largeur": "constante", "jour": [0.45, 22]},
  "slant_mid": true
 }
