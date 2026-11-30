@@ -9,7 +9,7 @@ dans `processus/`, étape par étape ; les polices seront dans `<modèle>/`.
 | Essai 1 : premier cadrage à cases, le retour de la personne, la méthode changée | `processus/essai-1/` | abandonné |
 | 00. La demande, le dispositif | `processus/00-demande.md` | fait |
 | 01. Tour 1 — écouter : chaque modèle | `processus/01-tour-1/<modèle>/` | fait (questions, réponses, journaux) |
-| 02. Tour 2 — traduire et préciser : chaque modèle | `processus/02-tour-2/<modèle>/` | en cours |
+| 02. Tour 2 — traduire et préciser : chaque modèle | `processus/02-tour-2/<modèle>/` | questions posées, réponses attendues |
 | 03. Tour 3 — valider : chaque modèle | `processus/03-tour-3/<modèle>/` | à venir |
 | 04. Dessin, contrôles, épreuves : chaque modèle | `processus/04-dessin/<modèle>/LOG.md` | à venir |
 | 05. Les polices, la comparaison | `<modèle>/`, `comparaison.png` | à venir |
@@ -37,3 +37,15 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
   l'histoire (Hélène Vérel, Grasse, petites séries), la gravure à 3–4 mm, ce qu'elle garde et refuse de chaque
   référence, et une lettre décrite pour chacune de MAISON VÉREL. Constantes : précis, lumineux, retenu ; jamais
   clinquant, froid ni rétro ; le burin sur cristal comme geste.
+- **Tour 2.** Chacun reformule, esquisse et pose 4 questions précises (`02-tour-2/<modèle>/`).
+  - *Haiku* (1 min 31 s) : trois esquisses sur la base serif (« burin », « verre », « gravure »), qui ne diffèrent que
+    par des réglages et gardent les gouttes rondes ; quatre questions précises : jusqu'où le délié disparaît, la pointe
+    du V (sur la ligne ou dessous), la fin des traits, les formes à variantes.
+  - *Sonnet* (2 min 17 s) : déduit deux styles (texte et titre) ; esquisses « burin-texte », « burin-titre » et une
+    linéale pour comparer ; questions : les trois niveaux de l'« entaille qui s'amincit », l'accent de l'É (sens,
+    longueur, hauteur, extension aux autres accents), les empattements, les capitales et les formes pour les cartes.
+  - *Opus* (13 min 41 s) : une seule direction (« didone adoucie gravée au burin ») et deux styles — Texte au délié
+    gravable (≈ 0,12 mm à 3,5 mm de capitale), Titre au délié « cheveu » —, démontrés par une troisième esquisse à un
+    seul style ; images dessinées sur les contours de l'esquisse : les facettes du cristal à quatre intensités,
+    quatre sens du coup de burin de l'É et trois formes du point, la fin des traits, le R ; il demande la largeur du
+    plus fin trait que le graveur tient.
