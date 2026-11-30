@@ -82,6 +82,10 @@ entier, puis quelques lettres en grand aux graisses extrêmes :
 - **Le gris.** À distance, la ligne est-elle d'un gris égal, ou une lettre fait-elle tache ?
 - **Le rythme.** Les blancs entre lettres sont-ils réguliers ? Le gras est-il plus serré que le maigre ?
 - **Les familles.** n h m u ; o c e ; b d p q ; v w y ; les chiffres. Ont-elles l'air de familles ?
+- **La charte.** `python3 coherence.py <nom>.json out_<nom>/coherence.png` : chaque point de la charte (fins des
+  courbes, têtes et pieds des fûts, angles intérieurs, diagonales, rondes, becs, point et accents) sur une ligne avec
+  toutes ses lettres. Une lettre traitée autrement que sa ligne est un défaut, sauf écart écrit dans la fiche DA
+  (règle 42).
 - **Les signatures.** Visibles ? Appliquées partout où elles devraient, en haut comme en bas ? Les capitales et les
   chiffres portent-ils aussi la main de la police, ou sont-ils restés ceux de la base ?
 - **Les fins de traits.** Aucune pointe, aucun cheveu, aucune ondulation, la même fin partout.
@@ -136,6 +140,9 @@ Retours déjà reçus, et où était la cause (règles du skill font-forge-drawi
 - « le chapeau du 1 n'est pas obligatoirement détaché » → un bec tient à son fût, par un congé (règle 40 ; variante
   « bec » de la base serif) ;
 - « notes » qui se lit « nofes » → un t droit posé sur l'empattement du f (règle 41 ; corrigé dans la base serif) ;
+- « sur le 5, il ne fallait pas le faire, ça casse la courbe : soit tu l'utilises partout, soit nulle part » → une
+  idée donnée « si tu veux » (un congé intérieur au 5 et au 2) posée sur les seules lettres citées (règle 42) :
+  montre-la sur toute la famille (tous les angles intérieurs), avec et sans, sur `coherence.py`, et laisse choisir ;
 - une loi coudée (`min`, `max`) pour borner un réglage lève FIDÉLITÉ : écrire une droite qui passe par les deux
   valeurs voulues, et gagner le blanc ailleurs.
 

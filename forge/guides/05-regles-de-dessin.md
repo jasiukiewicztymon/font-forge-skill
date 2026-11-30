@@ -141,7 +141,8 @@ Six règles venues des retours sur les signes et les variantes ; elles prolongen
     version à pans droits, montre la version raccordée par un congé (une courbe tangente au fût et à l'empattement).
     C'est souvent elle qui fait « gravé » ou « écrit ». Ce n'est pas à la personne de la réclamer.
     De même à l'intérieur d'une lettre : l'angle où la barre du 5 rencontre son fût, celui où la base du 2 remonte
-    en bec, peuvent s'adoucir d'un petit congé intérieur, qui fait la lettre plus tendre sans la ramollir.
+    en bec, peuvent s'adoucir d'un petit congé intérieur — mais alors TOUS les angles intérieurs de la police
+    (E F L T Z z 2 4 5 7), ou aucun : un congé dans le seul 5 casse sa courbe et la famille (règle 42).
 39. **Un empattement part du trait qu'il termine.** Son flanc continue le bord du trait, diagonale comprise : pas de
     décrochement, pas de morceau posé à côté. Sur un délié, on peut chercher la verticalité et donner un peu
     d'épaisseur au pied (un pied qui s'évase) sans gonfler le coin ; un coin ni franc ni fin se lit comme une indécision.
@@ -151,3 +152,11 @@ Six règles venues des retours sur les signes et les variantes ; elles prolongen
     distingue plus du f que par sa tête, et se lit f en petit (« Nofes ») : son pied doit être autre (coupé net, ou le
     crochet). Avant de donner à une lettre la forme d'une voisine (un pied, une tête, une barre), vérifie ce qui les
     sépare encore, dans un mot, en petit.
+42. **Une charte, tenue partout.** Avant de dessiner, écris les quelques décisions qui valent pour TOUS les
+    caractères : la fin des courbes ouvertes, la tête et le pied des fûts, les angles intérieurs (vifs ou adoucis),
+    les diagonales et leurs pointes, l'axe et l'ovale des rondes, les becs et crochets, le point et les accents.
+    Chaque décision touche toute sa famille ou aucune lettre ; un écart s'écrit dans la charte avec sa raison (le 1
+    a un bec parce qu'il se confondrait avec l et I). Une idée de la personne donnée « si tu veux » est une
+    possibilité à MONTRER (en planche, sur toute la famille), pas un ordre à poser sur la lettre qu'elle a citée.
+    `python3 coherence.py <style.json> out_<nom>/coherence.png` aligne chaque point de la charte avec ses lettres :
+    une lettre qui diffère de sa ligne est un défaut.

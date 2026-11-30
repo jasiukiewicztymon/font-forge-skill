@@ -41,10 +41,10 @@ python3 aide.py                        # les guides et les commandes
 |---|---|---|---|
 | 1 | Lire le brief | usage (texte ou titrage), ton, contraintes ; brief vague ou plusieurs DA possibles : skill **generate-font** (questions, directions montrées) | la fiche DA |
 | 2 | Choisir l'outil | `python3 nouveau.py` puis `python3 nouveau.py <base> "Nom"` ; lire ce que la commande dit de la base | `<nom>.json` + `<nom>_recettes.py` |
-| 3 | Décider les signatures | 3 à 5 règles de dessin qui font que la police n'est PAS la base ; les écrire dans `"brief"`, choisir `"usage"` (`"texte"` ou `"titrage"`) et remplir `"mots"` (le nom du projet tel qu'il s'écrira, un titre type) | le style rempli |
+| 3 | Décider les signatures | 3 à 5 règles de dessin qui font que la police n'est PAS la base, et la CHARTE (une décision par point — fins des courbes, fûts, angles intérieurs, diagonales, rondes, becs, point et accents — tenue sur toutes les lettres : règle 42) ; les écrire dans `"brief"`, choisir `"usage"` (`"texte"` ou `"titrage"`) et remplir `"mots"` (le nom du projet tel qu'il s'écrira, un titre type) | le style rempli |
 | 4 | Régler le style | `python3 aide.py reglages <nom>.json` puis modifier le `.json` | proportions, graisses, caractère |
 | 5 | Dessiner les signatures | `python3 aide.py recette <nom>.json <glyphe>` puis modifier `<nom>_recettes.py` | au moins 12 lettres ou chiffres redessinés |
-| 6 | Contrôler et regarder | `python3 faire.py <nom>.json` jusqu'à LIVRABLE, puis ouvrir `out_<nom>/epreuve.png` et `epreuve-petit.png` | police + épreuves + page |
+| 6 | Contrôler et regarder | `python3 faire.py <nom>.json` jusqu'à LIVRABLE, puis ouvrir `out_<nom>/epreuve.png` et `epreuve-petit.png`, et `python3 coherence.py <nom>.json out_<nom>/coherence.png` (la charte tenue sur toutes les lettres, règle 42) | police + épreuves + page |
 | 7 | Livrer | fichiers + compte rendu honnête | voir § 5 |
 
 Les bases (étape 2) se choisissent par l'OUTIL que le brief appelle :
@@ -99,6 +99,7 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 | une petite dent au bout d'un trait, en gras (alerte DENT) | `python3 dents.py <nom>.json` : où elle est, et quels angles de fin sont propres |
 | après avoir modifié la forge elle-même (moteur, contrôles, recettes de base) | `python3 tests.py` : les tests automatisés des règles |
 | montrer une même ligne dans plusieurs polices CONSTRUITES (ligatures et substitutions appliquées) | `python3 planche_construites.py out.png "texte" polices/alpha-test/*.ttf` |
+| vérifier que la charte tient : chaque décision (fins, fûts, angles intérieurs, point…) sur toutes ses lettres | `python3 coherence.py <nom>.json out_<nom>/coherence.png` |
 | prouver qu'un changement n'a déplacé aucun point des autres lettres | `python3 empreinte.py --ecrire avant.json <styles…>` avant, `--comparer avant.json <styles…>` après |
 | quoi livrer, le compte rendu | `guides/08-livrer.md` |
 | transformer un retour en règle et en contrôle | `guides/09-retour-regle-controle.md` |

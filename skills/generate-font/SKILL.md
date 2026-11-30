@@ -67,7 +67,7 @@ tête de la personne : il faut la laisser le dire, puis le préciser avec elle.
 3. Pose un tour de questions sur les ambiguïtés et sur ce qui manque ET change le dessin : ouvertes pour ce que la
    personne n'a pas encore dit (sa sensation, ses références, le geste), précises pour le reste (§ 2, § 5 tour 2).
    Le reste, tu le déduis et tu le dis.
-4. Montre la fiche résumée (8 lignes) et demande : « je pars là-dessus ? ». Ne dessine qu'après le oui.
+4. Montre la fiche résumée (9 lignes) et demande : « je pars là-dessus ? ». Ne dessine qu'après le oui.
 
 ## 4. Entrée B — la fiche à compléter
 
@@ -129,8 +129,9 @@ Si la personne ne sait pas répondre à une question, propose deux ou trois imag
 5. **Le nom** : propose 3 noms à toi (jamais celui du client, d'une marque, d'une police existante ni d'une police
    déjà faite par la forge, dossier `forge/polices/`).
 
-**Tour 3 — Valider.** La fiche complète (`fiche-da.md`) résumée en 8 lignes, avec l'esquisse retenue :
-« je pars là-dessus ? ».
+**Tour 3 — Valider.** La fiche complète (`fiche-da.md`) résumée en 9 lignes, avec l'esquisse retenue et sa CHARTE
+(rubrique 8 bis : la fin des courbes, les fûts, les angles intérieurs, le point… une décision chacun, tenue sur toutes
+les lettres) : « je pars là-dessus ? ».
 
 ## 6. Montrer des directions : des esquisses pour CE projet
 
@@ -155,6 +156,10 @@ python3 nuancier.py variantes out_<projet>/lettres.png bio:marche               
   dessinée fausse sa réponse. Chaque image d'option respecte les règles de dessin (les deux bords d'un trait ne se
   croisent pas, un empattement part du trait qu'il termine, un bec tient à son fût : règles 37, 39, 40 du skill
   font-forge-drawing-rules), et chaque raccord se montre AUSSI en courbe, à côté de la version à pans droits (règle 38).
+- **Une idée donnée « si tu veux » se montre, elle ne s'impose pas.** Quand la personne ajoute une possibilité (« le 5
+  et le 2, tu peux les arrondir à l'intérieur si tu veux »), dessine-la sur TOUTE sa famille (tous les angles
+  intérieurs, pas les deux lettres citées) et montre la planche de cohérence avec et sans : elle choisit. Posée sur la
+  seule lettre citée, elle casse la famille (règle 42).
 - **Chaque esquisse dit ce qui se dessinera ensuite** (« à dessiner ensuite : pochoir à pont désaxé… ») : l'esquisse
   montre la texture et l'allure, les signatures feront la police. Dis-le à la personne.
 - Montre l'image, nomme chaque piste par sa lettre et une phrase, recommande-en une. Demande ce qu'il faudrait de
@@ -223,6 +228,7 @@ brief dit et ce que tu en déduis (cite ses mots), puis aux questions précises 
 - La fiche n'est **précise** que si elle nomme : la base, 3 à 5 signatures avec les lettres qu'elles touchent, deux ou
   trois réglages chiffrés (largeur, hauteur d'x, contraste, graisses), une chose à éviter. Une signature sans liste de
   lettres n'est pas encore une décision.
+- La charte (rubrique 8 bis) est écrite : une décision par point, sans exception non justifiée.
 - Aller loin (§ 8) et plusieurs polices (§ 9) s'appliquent : la comparaison des fiches est écrite.
 - Les fiches vont en tête du compte rendu (« Lecture du brief »).
 
@@ -240,6 +246,7 @@ Fiche validée : suis le skill **font-forge** (ou `skills/font-forge/SKILL.md`),
 | réglages de l'esquisse retenue (contraste, largeur, hauteur d'x…) | les mêmes clés dans le style : c'est le point de départ |
 | chiffres alignés (prix, horaires, tableaux) | `"tabular_figures": true` |
 | graisses, pente | `"weights"`, `"default_wght"` ; la pente existe sur les bases sans et course-titre |
+| charte (8 bis) | se vérifie sur `python3 coherence.py <nom>.json out_<nom>/coherence.png` à chaque épreuve |
 
 À la première épreuve, montre-la et reviens à la fiche si la personne réagit : « trop sage » → quelle signature
 pousser ; « pas assez lisible » → usage, hauteur d'x, ouvertures ; « ce n'est pas l'époque » → § 7.

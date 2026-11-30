@@ -21,6 +21,10 @@ FICHE DA — <projet> — <nom de la police>
 8. Signatures      : 1) <règle de dessin> — <lettres touchées>
                      2) <…> — <…>
                      3) <…> — <…>   (3 à 5 ; une signature sans liste de lettres n'est pas décidée)
+8 bis. Charte       : une décision par point, tenue sur TOUS les caractères qu'il touche (règle 42) :
+                     fins des courbes ouvertes <…> ; têtes et pieds des fûts <…> ; angles intérieurs <vifs | adoucis> ;
+                     diagonales et pointes <…> ; rondes <axe, ovale> ; becs et crochets <…> ; point et accents <…>
+                     écarts : <la lettre, et pourquoi> (aucun par défaut ; une idée « si tu veux » se montre, ne s'impose pas)
 9. Réglages        : largeur <…> ; hauteur d'x <…> ; contraste <…> ; graisses <…> ; pente <oui / non>
 10. Formes choisies : sur la planche des variantes : a <…> ; g <…> ; y <…> ; l, I, 1, 0 <…> ; t, R, 4, 7 <…> ;
                      points <ronds / carrés / losanges> ; hors planche, à dessiner : <ex. 1 sans drapeau>
@@ -48,6 +52,9 @@ FICHE DA — festival de rock années 80 — Fulgure
 8. Signatures      : 1) toute courbe fermée se brise en pointe (ogive) — o b d p q g O Q D 0 6 8 9
                      2) les bouts des rondes ouvertes sont des pans droits — c e r f g j y s C G S 2 3 5
                      3) points et ponctuation en losange — i j . : ; ! ? et le tréma
+8 bis. Charte       : fins des courbes en pan droit ; têtes et pieds des fûts coupés à plat ; angles intérieurs vifs,
+                     tous ; diagonales à pointe taillée, même angle ; rondes en ogive, axe droit ; crochets en pan
+                     droit (f j t y J) ; points et accents en losange. Écart : aucun.
 9. Réglages        : largeur un peu étroite ; hauteur d'x haute (lisibilité en petit) ; contraste du bec gardé ;
                      la plus grasse plafonnée à ce que le dessin supporte (`check.py --limite`) ; pas de pente.
 10. Formes choisies : a deux étages ; g simple ; points en losange.
@@ -56,13 +63,14 @@ FICHE DA — festival de rock années 80 — Fulgure
 13. Nom            : Fulgure (la foudre) — pas le nom du festival.
 ```
 
-## Résumé à montrer avant de dessiner (8 lignes)
+## Résumé à montrer avant de dessiner (9 lignes)
 
 ```
 <Nom> — pour <projet>, en <texte | titrage>.
 DA : <direction> (plutôt que <l'autre DA>).
 Outil : <outil>, base <base>.
 Signatures : <1> ; <2> ; <3>.
+Charte : <fins> ; <fûts> ; <angles intérieurs> ; <point> — partout, sans exception.
 Proportions : <largeur, hauteur d'x, contraste> ; graisses <min>-<max>.
 Mots de test : <…>.
 À éviter : <…>.

@@ -338,6 +338,8 @@ Commandes :
                                            (--comparer : la page d'essai montre aussi les polices de la forge)
   python3 check.py <style.json>            les contrôles seuls
   python3 check.py <style.json> --limite   la graisse maximale que le dessin supporte (quelques secondes)
+  python3 coherence.py <style.json> out_<nom>/coherence.png [graisses]   la charte : chaque décision (fins des courbes,
+                                           fûts, angles intérieurs, diagonales, becs, point…) sur toutes ses lettres (règle 42)
   python3 peek.py <style.json> out_<nom>/a.png "n a e" [traits] [échelle] [--raw] [--mesure]
                                            aperçu direct de lettres, sans construire (noms de glyphes ou caractères : "Il1 0O")
   python3 rythme.py <style.json> <wght>    les côtés de lettres et les paires les plus lâches / serrées
