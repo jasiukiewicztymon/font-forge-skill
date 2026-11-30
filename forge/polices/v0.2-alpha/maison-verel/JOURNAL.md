@@ -10,7 +10,7 @@ dans `processus/`, étape par étape ; les polices seront dans `<modèle>/`.
 | 00. La demande, le dispositif | `processus/00-demande.md` | fait |
 | 01. Tour 1 — écouter : chaque modèle | `processus/01-tour-1/<modèle>/` | fait (questions, réponses, journaux) |
 | 02. Tour 2 — traduire et préciser : chaque modèle | `processus/02-tour-2/<modèle>/` | fait (réponses citées) |
-| 03. Tour 3 — valider : chaque modèle | `processus/03-tour-3/<modèle>/` | en cours |
+| 03. Tour 3 — valider : chaque modèle | `processus/03-tour-3/<modèle>/` | fiches rendues, validation attendue |
 | 04. Dessin, contrôles, épreuves : chaque modèle | `processus/04-dessin/<modèle>/LOG.md` | à venir |
 | 05. Les polices, la comparaison | `<modèle>/`, `comparaison.png` | à venir |
 
@@ -54,3 +54,12 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
   0 plein, 7 barré, t droit, R à queue, 4 ouvert, 1 à bec). À Haiku et à Sonnet : « A » (l'esquisse A de chacun),
   sans répondre au reste ; à Opus : le style Titre seul, pas de facettes, l'accent couché au plein en haut, le point
   rond, la goutte gardée en petit, un empattement en coin aux côtés arrondis.
+- **Tour 3** (`03-tour-3/<modèle>/`). Les trois vérifient la lecture des codes de lettres sur leur propre planche.
+  - *Haiku* (59 s) : « Burin », une police, base serif au contraste maximal ; tranche seul le V (pointe sous la ligne,
+    délié qui disparaît) et la fin des traits (pleins coupés net, déliés qui s'effacent) ; garde le risque à 3 mm ouvert.
+  - *Sonnet* (1 min 44 s) : « Arcade », deux styles (Texte, Titre) ; relève que son g n'était pas sur la planche montrée,
+    et que « R à queue » contredit le tour 1 (« jambe droite qui se termine en délié ») ; choisit l'entaille de niveau
+    b, l'accent en triangle pointe en bas à gauche, des empattements courts à angle vif, des capitales à l'ancienne.
+  - *Opus* (8 min 41 s) : « Intaille » ; calcule ce que « B seul » coûte (délié de 0,03 mm gravé à 3,5 mm, un M qui se lit
+    V en petit) et propose le même dessin en deux fichiers, Titre (B) et Texte (délié gravable, 0,12 mm) ; esquisse ses
+    choix sur la base : coin aux flancs creusés, accent couché au plein en haut, point rond, gouttes en petit.
