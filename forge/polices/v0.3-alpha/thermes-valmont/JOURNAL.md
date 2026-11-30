@@ -8,7 +8,9 @@ forge et les skills de la v0.3-alpha, la personne dans la boucle. Tout le matér
 | Étape | Où | État |
 |---|---|---|
 | 00. La demande (un cahier des charges complet), le dispositif | `processus/00-demande.md`, `processus/GABARIT-TOURS.md` | fait |
-| 01. Tour 1 — vérifier et préciser : fiche, charte, esquisses, questions | `processus/01-tour-1/<modèle>/` | fait ; réponses attendues |
+| 01. Tour 1 — vérifier et préciser : fiche, charte, esquisses, questions | `processus/01-tour-1/<modèle>/` | fait |
+| 02. Les réponses, transmises telles quelles | `processus/01-tour-1/REPONSES.md` | fait |
+| 03. Dessin, contrôles, critères de réussite | `processus/02-dessin/<modèle>/` | en cours |
 
 ## Au fil du processus
 
@@ -51,3 +53,11 @@ forge et les skills de la v0.3-alpha, la personne dans la boucle. Tout le matér
   un « je pars là-dessus ? » par modèle avec son résumé et sa charte), publiée comme artefact. Dans la forge :
   `questionnaire.py` apprend les intertitres et un mode `--artefact` ; generate-font demande de regarder chaque image
   en grand avant de transmettre.
+- **Les réponses.** Les trois « je pars là-dessus ? » reçoivent un oui ; deux avec une remarque, lue comme une
+  famille (règle 42) : les jointures de V, A, M trop « détachées » (Sonnet), les coins du z sans lien entre barres et
+  diagonale (Opus). Les choix diffèrent d'un modèle à l'autre — évasement prudent (Haiku, Opus) ou net (Sonnet),
+  capitales régulières (Haiku, Sonnet) ou romaines adoucies (Opus), point rond, ° carré, point en losange — : trois
+  polices différentes sur un même cahier des charges. Détail dans `processus/01-tour-1/REPONSES.md`.
+- **Les chiffres elzéviriens.** Sans réponse à la question posée, et puisque le cahier des charges veut une police
+  unique : la forge apprend les fonctions OpenType à la demande (`FONCTIONS`, `onum`) ; les trois copies sont mises à
+  jour avant le dessin.
