@@ -1,0 +1,41 @@
+{
+ "family": "Psautier",
+ "recipes": "gothique",
+ "brief": "Lettre brisée (textura modernisée) écrite à la plume plate tenue à 40°, qui ne tourne jamais. Fûts verticaux à losange de tête et de pied, courbes brisées en ogive (un délié qui monte, un plein qui descend), points en losange. Capitales sobres, bâties des mêmes traits, à épine. Axe : graisse (la largeur du bec).",
+ "usage": "titrage",
+ "mots": [
+  "Brasserie du Vieux Moulin",
+  "Bière de garde 7,5 % — Taverne & Fils"
+ ],
+ "xh": 520,
+ "cap": 700,
+ "asc": 730,
+ "dsc": -200,
+ "ov": 0.016,
+ "cap_ratio": 1.0,
+ "w_ref": 62,
+ "weights": {
+  "300": 50,
+  "400": 62,
+  "500": 74,
+  "600": 86,
+  "700": 98
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "nib_angle": 40.0,
+ "nib_flat": 0.3,
+ "nib_coins": 6.0,
+ "brisure": 34.0,
+ "losange": 0.55,
+ "spacing": 1.0,
+ "spacing_mode": "optique",
+ "sb_depth": 0.2,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.35,
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "sb_flanc": 0.25
+}

@@ -73,6 +73,12 @@ BASES = {
                    ecarts="l'épaisseur et le débord des empattements (empattements_epaisseur, empattements_debord), un congé léger "
                           "(empattements_conge) ; des becs dessinés aux bras de E F L T Z ; la forme du point ; des lettres repensées "
                           "(a, g, R, 1). La même option vaut sur course : une égyptienne technique"),
+    'gothique': dict(style='psautier.json', outil='bec plat aux coins vifs tenu à 40° : fûts à losanges, courbes brisées en ogive',
+                     pour="lettre brisée (textura modernisée) : bière, métal, tatouage, menus, affiches, titres ; graisse 300-700",
+                     ecarts="l'angle du bec (nib_angle : 35-45°) et la pente des pleins d'ogive (brisure) ; la longueur du losange de "
+                            "tête et de pied (losange) et la taille du point (point) ; l'ouverture des contre-formes (cn, ck dans les "
+                            "recettes) ; la parure des capitales (l'épine, un délié doublant le fût, des capitales rondes) ; des lettres "
+                            "repensées (a, g, k, s, v w y, r rond, z à barre) ; une rotunda (ogives arrondies) ou une fraktur (capitales courbes)"),
 }
 A_RETIRER = ('reference', 'reference_ttf', 'reference_ecarts', 'brief')
 import squelettes; BASES.update(squelettes.BASES)        # sans-humaniste, sans-grotesque : la base sans sur une autre charpente
