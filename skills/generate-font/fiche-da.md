@@ -23,7 +23,8 @@ FICHE DA — <projet> — <nom de la police>
                      3) <…> — <…>   (3 à 5 ; une signature sans liste de lettres n'est pas décidée)
 8 bis. Charte       : une décision par point, tenue sur TOUS les caractères qu'il touche (règle 42) :
                      fins des courbes ouvertes <…> ; têtes et pieds des fûts <…> ; angles intérieurs <vifs | adoucis> ;
-                     diagonales et pointes <…> ; rondes <axe, ovale> ; becs et crochets <…> ; point et accents <…>
+                     diagonales et pointes <…> ; rondes <axe, ovale> ; becs et crochets <…> ; point et accents <…> ;
+                     signes et ponctuation <la même coupe : + − = « » , ’ et le point (règle 42 bis)>
                      écarts : <la lettre, et pourquoi> (aucun par défaut ; une idée « si tu veux » se montre, ne s'impose pas)
 9. Réglages        : largeur <…> ; hauteur d'x <…> ; contraste <…> ; graisses <…> ; pente <oui / non>
 10. Formes choisies : sur la planche des variantes : a <…> ; g <…> ; y <…> ; l, I, 1, 0 <…> ; t, R, 4, 7 <…> ;

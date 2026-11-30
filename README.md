@@ -38,6 +38,11 @@ calligraphie) avec ce qu'un bon résultat doit montrer. Ils ont été confiés �
 ce qui les a gênés a été corrigé dans la forge et dans les guides (voir « Essais par d'autres modèles » dans
 `forge/README.md`).
 
+## Les cahiers des charges
+
+`cahiers-des-charges/` : des demandes complètes, prêtes à confier à un ou plusieurs modèles (skill generate-font,
+entrée A). `la-forge.md` : la police du projet lui-même.
+
 ## Les polices
 
 Les polices construites sont rangées par version de la forge, puis par modèle qui les a construites :

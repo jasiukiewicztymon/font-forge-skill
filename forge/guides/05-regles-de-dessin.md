@@ -160,3 +160,9 @@ Six règles venues des retours sur les signes et les variantes ; elles prolongen
     possibilité à MONTRER (en planche, sur toute la famille), pas un ordre à poser sur la lettre qu'elle a citée.
     `python3 coherence.py <style.json> out_<nom>/coherence.png` aligne chaque point de la charte avec ses lettres :
     une lettre qui diffère de sa ligne est un défaut.
+42 bis. **La charte vaut aussi pour les signes et la ponctuation.** Un point est un bout de trait sans longueur ; une
+    virgule, un guillemet, un tiret, un + sont des traits comme les autres. Si les bouts des lettres s'évasent et se
+    creusent, ceux du + aussi — et le point, la virgule, les guillemets aussi. Le point en losange à côtés droits à côté
+    d'un + aux bouts creusés (Bisse, Thermes de Valmont) : « appliqué dans le plus mais pas dans le point, mais pourquoi ?
+    c'est ça la consistance aussi ». Seule exception : une forme fermée sans bout (le °, le o) n'a pas de coupe. Les
+    signes ont leur ligne dans `coherence.py` : regarde-la comme celles des lettres.

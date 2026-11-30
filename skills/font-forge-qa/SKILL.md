@@ -143,6 +143,9 @@ Retours déjà reçus, et où était la cause (règles du skill font-forge-drawi
 - « sur le 5, il ne fallait pas le faire, ça casse la courbe : soit tu l'utilises partout, soit nulle part » → une
   idée donnée « si tu veux » (un congé intérieur au 5 et au 2) posée sur les seules lettres citées (règle 42) :
   montre-la sur toute la famille (tous les angles intérieurs), avec et sans, sur `coherence.py`, et laisse choisir ;
+- « des arrondis vers l'intérieur dans le plus, mais pas dans le point : pourquoi ? c'est ça la consistance aussi »
+  (Bisse) → la coupe de la charte n'avait pas été portée sur les points, la virgule et les guillemets (règle 42 bis) :
+  regarde la ligne « signes » de `coherence.py`, un bout de signe sans la coupe est un défaut ;
 - une loi coudée (`min`, `max`) pour borner un réglage lève FIDÉLITÉ : écrire une droite qui passe par les deux
   valeurs voulues, et gagner le blanc ailleurs.
 

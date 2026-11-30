@@ -18,6 +18,9 @@ cohérence, des fonctions OpenType à la demande (chiffres elzéviriens).
 - **Polices** : `forge/polices/v0.3-alpha/thermes-valmont/` — un cahier des charges complet confié à trois modèles :
   un tour de questions (fiche, charte, esquisses), puis Lapide (Haiku), Entaille (Sonnet) et Bisse (Opus), LIVRABLE,
   avec ß et chiffres elzéviriens à la demande ; tout est journalisé.
+- **Règle 42 bis** : la charte vaut aussi pour les signes et la ponctuation — le retour sur Bisse (« appliqué dans le
+  plus mais pas dans le point, mais pourquoi ? c'est ça la consistance aussi ») ; `coherence.py` a une ligne « signes ».
+- **`cahiers-des-charges/la-forge.md`** : le cahier des charges de la police du projet lui-même.
 - **Le verdict sur Valmont** : « on voit que opus uniquement fourni un resultat satisfaisant pour un usage sérieux ».
   La leçon est dans font-forge § 4 : LIVRABLE dit qu'une police est propre, pas qu'elle est bonne ; pour un usage
   réel, le dessin se confie au modèle le plus capable.

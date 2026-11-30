@@ -3,8 +3,8 @@
     python3 coherence.py <style.json> out_<nom>/coherence.png [graisses]
 
 Une police tient par quelques décisions prises une fois pour toutes (la fin des courbes, les pieds des fûts, les
-angles intérieurs, les diagonales, les points et les accents, les becs) et appliquées à TOUTES les lettres qu'elles
-touchent. Une forme posée sur une seule lettre (un congé dans le seul 5) casse la famille. La planche aligne, pour
+angles intérieurs, les diagonales, les points et les accents, les becs) et appliquées à TOUS les caractères qu'elles
+touchent, signes et ponctuation compris (règle 42 bis : si le + a des bouts creusés, le point aussi). Une forme posée sur une seule lettre (un congé dans le seul 5) casse la famille. La planche aligne, pour
 chaque point, les lettres qui le partagent : un traitement qui diffère d'une lettre à l'autre saute aux yeux.
 Règle 42 du skill font-forge-drawing-rules ; la charte s'écrit dans la fiche DA (skill generate-font).
 
@@ -24,7 +24,8 @@ CHARTE = [
     ("diagonales et pointes", "même pied, même pointe, même contraste", "A K M N V W X Y k v w x y z"),
     ("rondes fermées", "même axe, même ovale, même contraste", "o b d p q O Q D C G 0 6 8 9"),
     ("becs, drapeaux, crochets", "même départ, même longueur, attachés au fût", "1 f j r t y J"),
-    ("points, accents, ponctuation", "même forme de point, même accent", "i j ! ? . , ; : é è ê ë à ç ô"),
+    ("points, accents, ponctuation", "même forme de point, même coupe que les lettres", "i j ! ? . , ; : · ’ « » é è ê ë à ç ô"),
+    ("signes", "un bout de signe est un bout de trait : même coupe (règle 42 bis)", "+ − × ÷ = ± < > – — - _ / | & @ % # * ( ) [ ] ← → ↑ ↓ °"),
 ]
 
 
