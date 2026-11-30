@@ -13,6 +13,11 @@ prompt. Le moteur et les bases n'ont pas changé depuis la v0.1-alpha.
   l'époque », « rock années 80 », « japonais »), l'outil et l'effet, les lettres-clés montrées (le 1, a, g, 0, R…),
   « aller loin » pour que les polices se ressemblent le moins possible, une fiche DA par police — écrite par le
   modèle lui-même quand personne ne répond. Gabarit de fiche, lexique des univers et des formes, trois cas d'essai.
+- **generate-font, les questions** : d'abord écouter (questions ouvertes, ancrées dans le projet : l'objet, la
+  sensation, les références aimées et détestées, le geste, la lettre qui compte), puis préciser ce qui change
+  vraiment le dessin (l'idée forte, la lettre du nom, la fin des traits, les capitales), chaque fois avec une image et
+  « ou dis-le avec tes mots ». La catégorie de style ne se coche plus dans une liste : elle se déduit et se montre.
+  Une banque de questions précises dans le lexique.
 - **font-forge** renvoie vers generate-font ; sans personne pour répondre, une fiche DA par police, et des polices
   d'une même demande qui diffèrent par la base ou par deux signatures.
 - **font-forge-drawing-rules**, **font-forge-qa** : règles 35 (un pochoir : un pont par contre-forme, large) et 36
@@ -34,7 +39,8 @@ prompt. Le moteur et les bases n'ont pas changé depuis la v0.1-alpha.
   21 polices LIVRABLE, leurs sources, un compte rendu par modèle, `JOURNAL.md` (comment elles ont été faites) et
   `comparaison.png`. Crampon et Estampe (Opus) retouchées après le retour de l'auteur : pochoir à une ouverture par
   contre-forme, large et désaxée ; jambes posées à plat, la vague en variante.
-- La release joint désormais l'archive de toutes les polices (`forge/polices/`) et celle des skills.
+- La release joint désormais l'archive de toutes les polices (`forge/polices/`) et celle des skills ; le tag peut
+  s'écrire avec ou sans « v » (`v0.2-alpha` ou `0.2-alpha`).
 
 ## v0.1-alpha — 2026-11-29
 

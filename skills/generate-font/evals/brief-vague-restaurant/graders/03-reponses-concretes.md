@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-Chaque question propose des réponses concrètes décrites par ce qu'on verra (par exemple « des bouts arrondis, doux »), avec une recommandation, et laisse la porte ouverte à « autre » ou « je ne sais pas »
+Les exemples éventuels aident à répondre sans fermer la réponse : chaque question laisse dire « avec ses mots », et aucune ne demande de choisir seulement parmi 2 à 4 cases une direction artistique (didone, garalde, linéale…)

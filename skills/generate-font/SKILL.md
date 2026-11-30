@@ -1,6 +1,6 @@
 ---
 name: generate-font
-description: Point de départ pour créer une police d'écriture (font, typo, typeface, alphabet) - trouver avec la personne la direction artistique (DA) précise qu'elle veut AVANT de dessiner, puis lancer la forge (skill font-forge). Trois entrées - la personne donne une description détaillée (on la vérifie et on lève les ambiguïtés), elle remplit une fiche à trous, ou elle se laisse guider pas à pas dans un brainstorming parce qu'elle ne sait pas encore ce qu'elle veut. Quand un projet admet plusieurs DA, pose des questions précises et montre les directions possibles avant de dessiner. Utilise ce skill dès qu'on demande une police pour un projet, une marque, un logo, un site ou une affiche, même en une phrase vague (« une police pour mon resto », « une font années 80 »), et pour plusieurs polices dans une même demande. Sans personne pour répondre, il sert à écrire soi-même une fiche DA précise avant de dessiner.
+description: Point de départ pour créer une police d'écriture (font, typo, typeface, alphabet) - trouver avec la personne la direction artistique (DA) précise qu'elle veut AVANT de dessiner, puis lancer la forge (skill font-forge). D'abord écouter (questions ouvertes, ancrées dans le projet), puis préciser ce qui change vraiment le dessin (l'idée forte, la lettre du nom, la fin des traits), en montrant des esquisses ; à partir d'une description détaillée, d'une fiche à compléter ou d'un brainstorming guidé quand la personne ne sait pas encore. Utilise ce skill dès qu'on demande une police pour un projet, une marque, un logo, un site ou une affiche, même en une phrase vague (« une police pour mon resto »), et pour plusieurs polices d'un coup. Sans personne pour répondre, il sert à écrire soi-même une fiche DA précise avant de dessiner.
 ---
 
 # Generate font — de l'idée à une direction artistique précise, puis à la police
@@ -27,25 +27,41 @@ une décision de dessin.
 Si tu hésites, demande-le en une question, avec ces trois réponses, et recommande celle qui colle à la demande.
 Personne pour répondre (agent, essai, tâche de fond) : § 10.
 
-## 2. Comment poser les questions
+## 2. Comment poser les questions : écouter, puis préciser
 
-- **L'outil de questions** de l'environnement s'il existe (choix cliquables), sinon une liste numérotée en texte.
-- **3 ou 4 questions par tour**, pas plus, et deux ou trois tours en tout. On ne fait pas remplir un formulaire.
-- **Chaque question propose 2 à 4 réponses concrètes**, décrites par ce qu'on VERRA (« des bouts arrondis, doux »),
-  pas par du jargon seul ; ta recommandation en premier, avec sa raison en quelques mots. « Autre » reste toujours
-  possible, et « je ne sais pas » aussi : alors tu proposes, et tu montres (§ 6).
-- **Ne demande jamais ce qui est déjà dit**, ni ce qui ne changera pas le dessin (la couleur du logo, le prix).
-- **Une question qui change la DA passe avant une question de détail.** L'ordre : usage → personnalité → références
-  et ambiguïtés → formes → contraintes → nom.
-- Après chaque tour, **redis en deux lignes** ce que tu as compris : la personne corrige plus vite qu'elle ne décrit.
+Un questionnaire à cases bride la personne et ne change presque rien : « didone, garalde ou linéale ? » mène à la
+même base avec trois réglages, et les polices ne diffèrent que par des détails. Ce qui fait une police singulière
+(l'idée qui touche toutes les lettres, la forme de LA lettre du nom, la façon dont les traits finissent) est dans la
+tête de la personne : il faut la laisser le dire, puis le préciser avec elle.
+
+- **Deux temps.** D'abord ÉCOUTER : des questions ouvertes, où la personne répond avec ses mots (§ 5, tour 1). Puis
+  PRÉCISER : des questions sur des décisions de dessin, nées de ce qu'elle a dit, chacune avec une image (§ 5, tour 2).
+- **Une question précise nomme une chose qu'on verra** : une lettre, un trait, un endroit de la lettre, une matière,
+  un moment d'usage. « Quelle allure de luxe ? » est générique. « Le V au centre d'AVELINE : sa pointe est-elle aiguë
+  comme une plume, coupée à plat comme une lettre gravée, ou descend-elle sous la ligne ? » est précise.
+- **Le test, avant de poser une question** : écris pour toi deux réponses probables et ce que chacune change dans le
+  dessin (la base, une signature, des lettres). Si les deux donnent presque la même police, ne la pose pas, ou rends-la
+  plus précise.
+- **Des exemples, pas des cases.** Une question ouverte peut proposer des pistes (« par exemple : gravé, imprimé,
+  peint, découpé… ») pour aider à répondre ; elle se termine toujours par « ou dis-le avec tes mots ». Les choix
+  fermés sont réservés aux FAITS (usage, caractères, casse du logo, graisses) ; la catégorie de style ne se choisit
+  pas dans une liste : elle se DÉDUIT de ce que la personne a exprimé, et elle se montre (§ 6) pour qu'elle valide.
+- **Reformule en dessin** après chaque tour, en deux ou trois lignes : « tu as dit "bouchon de cristal taillé" → je
+  comprends : des rondes à facettes, des pans coupés sur o c e s, un point en losange ». La personne corrige plus vite
+  qu'elle ne décrit. Garde ses mots exacts : ils vont dans la fiche.
+- **Peu de questions, mais les bonnes** : 4 à 6 questions ouvertes courtes au premier tour, 3 à 5 précises au second,
+  un tour de validation. Ne demande jamais ce qui est déjà dit, ni ce qui ne change pas le dessin (couleur, prix).
+- **L'outil de questions** de l'environnement (choix cliquables) sert aux faits et à la validation ; les questions
+  ouvertes se posent en texte, pour laisser la place de répondre.
 
 ## 3. Entrée A — une description détaillée
 
 1. Remplis la fiche avec ce qui est dit. Marque chaque rubrique : **donné**, **déduit** (dis de quoi), **manque**.
 2. Cherche les **ambiguïtés** (§ 7) et les **tensions** : deux exigences qui tirent en sens contraire (« lisible en
    petit » et « remarquable sur l'affiche » ; « moderne mais pas trop simple » ; logo ET texte courant).
-3. Pose un tour de questions sur les ambiguïtés et sur ce qui manque ET change le dessin. Le reste, tu le déduis et
-   tu le dis.
+3. Pose un tour de questions sur les ambiguïtés et sur ce qui manque ET change le dessin : ouvertes pour ce que la
+   personne n'a pas encore dit (sa sensation, ses références, le geste), précises pour le reste (§ 2, § 5 tour 2).
+   Le reste, tu le déduis et tu le dis.
 4. Montre la fiche résumée (8 lignes) et demande : « je pars là-dessus ? ». Ne dessine qu'après le oui.
 
 ## 4. Entrée B — la fiche à compléter
@@ -69,39 +85,47 @@ Donne la fiche courte ci-dessous, à recopier et compléter ; un « ? » veut di
 Au retour : traite-la comme l'entrée A. Chaque « ? » devient un mini-brainstorming sur cette rubrique seulement
 (§ 5, l'étape correspondante).
 
-## 5. Entrée C — le brainstorming guidé
+## 5. Entrée C — le brainstorming guidé, en trois tours
 
-Un tour par étape ; saute une étape dont la réponse est déjà là.
+**Tour 1 — Écouter.** Des questions ouvertes, courtes, réécrites pour CE projet (avec son nom, son objet, ses mots).
+Saute celles dont la réponse est déjà là.
 
-1. **L'usage.** Où et à quelle taille ? Réponses types : « logo et grands titres » (→ titrage), « titres et texte du
-   site » (→ texte, ou deux styles), « prix et étiquettes » (→ texte, chiffres alignés), « affiche seulement ».
-2. **La personnalité**, par curseurs : pour chacun, un côté ou le milieu.
-   sobre ↔ expressif · chaleureux ↔ technique · classique ↔ contemporain · géométrique ↔ fait à la main ·
-   calme ↔ énergique · léger ↔ massif · étroit ↔ large.
-3. **Les références.** Une époque, un lieu, un univers ? Une police ou un lettrage aimé ? Un qu'on déteste (souvent la
-   réponse la plus utile) ? Si l'univers admet plusieurs DA, c'est le moment du § 7.
-4. **L'outil, l'effet** : avec quoi ces lettres auraient-elles été tracées ? Géométrique, à la règle et au compas
-   (→ base sans) · plume ronde, trait constant, technique (→ sans, course) · plume à contraste, pleins et déliés
-   (→ serif) · pinceau (→ pinceau) · plume plate, calligraphie (→ calame) · marquage, pochoir, plaque (→ course,
-   course-titre) · autre (gravure, néon, tampon, découpe) : la base la plus proche, et ce qui se dessinera en plus.
-5. **Les directions, esquissées** (§ 6) : 3 ou 4 directions qui répondent toutes au projet, par des chemins
-   différents, avec ses mots. « Laquelle est la plus proche ? Qu'est-ce qu'il faudrait de plus, de moins ? »
-6. **Les formes**, 2 ou 3 questions sur ce qui distinguera la police, avec des réponses à voir :
-   bouts (coupés droit · en biais · arrondis · en pointe · en boule), rondes (rondes · carrées · brisées en pointe),
-   contraste (aucun · doux · fort), largeur, points (ronds · carrés · losanges).
-7. **Les lettres-clés**, montrées dans la direction choisie : `python3 nuancier.py variantes out.png <direction>`
-   dessine chaque lettre qui a plusieurs formes (a, g, y, l, I, 0, 7, t, R, 4, 1), ses formes côte à côte. Pose-les
-   en trois questions au plus : le caractère (a, g, y) ; la lisibilité (l, I, 1, 0 — obligatoire pour du texte) ;
-   les détails (t, R, 4, 7). Une forme voulue qui n'est pas sur la planche (un 1 sans drapeau, un drapeau courbe
-   dans une linéale, un Q à queue détachée) n'est pas refusée : elle devient une SIGNATURE à dessiner, notée dans la
-   fiche avec les lettres qu'elle touche.
-8. **Les contraintes** : caractères, chiffres alignés, graisses, pente, langues, et les mots exacts du projet.
-9. **Le nom** : propose 3 noms à toi (jamais celui du client, d'une marque ou d'une police existante).
+1. **Le projet raconté** : qui, quelle histoire, quel objet (le produit, le lieu, le flacon, la vitrine, la matière),
+   et ce qui le distingue de ses voisins.
+2. **L'usage concret** : où on verra la police, à quelle taille, à côté de quoi (une photo, un pictogramme, une
+   dorure, un écran), en capitales ou non.
+3. **La sensation** : trois mots que la police doit faire sentir — et trois qu'elle ne doit surtout pas évoquer.
+4. **Les références, même hors typographie** : une marque, une affiche, une enseigne, un objet, une architecture,
+   un bijou, une époque ; et une chose détestée, avec pourquoi (souvent la réponse la plus utile).
+5. **Le geste** : si ces lettres avaient été faites à la main, avec quoi et comment — plume, burin, pinceau, compas,
+   ciseaux, néon, tampon… ? Il n'y a pas de bonne réponse : décris.
+6. **La lettre qui compte** : dans le nom, quelle lettre porterait l'identité, et comment tu la vois ?
 
-Puis la fiche complète (`fiche-da.md`), résumée en 8 lignes, et « je pars là-dessus ? ».
+Si la personne ne sait pas répondre à une question, propose deux ou trois images de réponses (§ 6) et fais réagir :
+« plutôt ça, ou rien à voir ? ». « Je ne sais pas » deux fois de suite : propose une DA complète tirée de ce qui a
+été dit, montre-la, et demande ce qui ne va pas.
 
-Quand la personne ne sait pas : ne la laisse jamais devant une question vide. Recommande, montre, et fais réagir.
-« Je ne sais pas » à deux questions de suite : propose une DA complète, montre-la, et demande ce qui ne va pas.
+**Tour 2 — Traduire et préciser.**
+
+1. **Reformule en dessin** ce qui a été dit (§ 2), et écris la fiche en brouillon : DA, outil, idée forte.
+2. **Esquisse 2 à 4 directions qui viennent de SES mots** (§ 6, directions sur mesure), pas les presets d'un univers.
+   Si sa réponse n'admet qu'une direction, montre-la avec deux intensités de l'idée forte (prudente, poussée).
+3. **Pose 3 à 5 questions précises**, chacune sur une décision qui différencie la police, avec une image et
+   « ou décris ce que tu vois » :
+   - l'idée forte : où elle touche les lettres et jusqu'où on la pousse ;
+   - la lettre du nom (la pointe du V, l'accent de l'É, la jambe du R…), dessinée de deux ou trois façons ;
+   - la fin des traits (goutte, coupe nette, pointe, virgule, boule) et la façon dont les traits fins sont faits ;
+   - la largeur et le rythme des capitales (toutes égales, ou à l'ancienne : O large, E étroit), l'espacement ;
+   - les formes à variantes, sur la planche des lettres (`nuancier.py variantes`) : a, g, y ; l, I, 1, 0 (obligatoire
+     pour du texte) ; t, R, 4, 7. Une forme voulue hors planche (un 1 sans drapeau, un V qui descend sous la ligne)
+     devient une SIGNATURE à dessiner.
+   Le `lexique.md` donne des questions précises pour chaque décision.
+4. **Les faits**, en choix fermés : caractères, chiffres alignés, graisses, pente, langues, mots exacts du projet.
+5. **Le nom** : propose 3 noms à toi (jamais celui du client, d'une marque, d'une police existante ni d'une police
+   déjà faite par la forge, dossier `forge/polices/`).
+
+**Tour 3 — Valider.** La fiche complète (`fiche-da.md`) résumée en 8 lignes, avec l'esquisse retenue :
+« je pars là-dessus ? ».
 
 ## 6. Montrer des directions : des esquisses pour CE projet
 
@@ -144,16 +168,15 @@ Un projet admet plusieurs DA quand :
 - **un mot large** porte la demande : « moderne », « original », « identitaire », « élégant ».
 - **deux usages** se cachent dans une seule police : logo + texte courant, affiche + petit corps.
 
-Alors pose **une question par ambiguïté**, avec les 2 à 4 DA possibles, chacune décrite par ce qu'on verra et une base,
-ta recommandation en premier. Exemple :
+Alors **demande d'abord ce que la personne y met**, en question ouverte, avec les directions possibles comme
+exemples pour l'aider à répondre ; puis montre celle(s) qui sortent de sa réponse. Exemple :
 
-> **Rock années 80 : quelle scène ?**
-> 1. *Hard rock / metal* (recommandé pour une affiche de festival) : lettres anguleuses, courbes brisées en pointe,
->    fins taillées. Base calame ou course-titre.
-> 2. *New wave* : géométrique, large, net, ronds parfaits. Base sans.
-> 3. *Punk* : découpé, pochoir, brut. Base course-titre, pochoir.
+> **« Rock années 80 » : quand tu dis ça, tu penses à quels groupes, quelles pochettes, quelles affiches ?** Par
+> exemple les logos anguleux du hard rock et du metal, le net géométrique de la new wave, le découpé du punk… ou
+> autre chose : dis-le avec tes mots.
 
-Le `lexique.md` donne ces choix pour les univers fréquents.
+Le `lexique.md` donne les directions possibles pour les univers fréquents : elles servent à reconnaître ce que la
+personne décrit, et d'exemples, pas de cases à cocher.
 
 ## 8. Aller loin : une police qui ne ressemble à aucune autre
 
@@ -183,7 +206,8 @@ sont faites d'un coup. Le cadrage pousse dans l'autre sens :
 
 ## 10. Sans personne pour répondre (agent, essai, petit modèle)
 
-Ne saute pas ce skill : réponds toi-même aux questions, par écrit, avant de dessiner.
+Ne saute pas ce skill : réponds toi-même aux questions, par écrit, avant de dessiner — au tour 1 avec ce que le
+brief dit et ce que tu en déduis (cite ses mots), puis aux questions précises du tour 2.
 
 - Pour chaque rubrique de la fiche : le choix, sa raison tirée du brief, et l'autre option écartée.
 - Pour chaque ambiguïté (§ 7) : les DA possibles, celle que tu prends, et pourquoi.

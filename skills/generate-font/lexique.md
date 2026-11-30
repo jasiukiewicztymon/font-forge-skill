@@ -39,7 +39,25 @@ mesure (`nom=base:clé=valeur,…`).
 | lisible (en petit) | hauteur d'x haute ; ouvertures larges ; l, I, 1 et 0, O distincts ; approche généreuse ; pas de détail sous 20 px |
 | rétro | l'époque d'abord (laquelle ?), puis ses formes : le mot seul ne décide rien |
 
-## Formes — les mots pour poser les questions
+## Questions précises — une par décision de dessin
+
+Au tour 2 (skill generate-font, § 5), après avoir écouté. Réécris-les avec les lettres et les mots du projet ; montre
+chaque fois une image ; termine par « ou décris ce que tu vois ». Les réponses entre parenthèses sont des exemples.
+
+| Décision | Question précise | Ce qui change |
+|---|---|---|
+| l'idée forte | « Si on ne gardait qu'un détail visible à trois mètres, ce serait où : la fin des courbes, les accents et les points, la pointe des A, V, M, l'intérieur des O, les empattements ? » | les signatures et les lettres qu'elles touchent |
+| jusqu'où pousser | « Sur cette planche, la version prudente et la version poussée de l'idée : laquelle, ou entre les deux ? » | l'intensité de chaque signature |
+| la lettre du nom | « Le V d'AVELINE : pointe aiguë comme une plume, coupée à plat comme gravée, arrondie, ou qui descend sous la ligne ? » | une lettre redessinée, souvent une signature |
+| l'accent, le point | « L'accent de l'É : un trait fin, une goutte, un losange, une virgule couchée ? Et le point du i pareil ? » | accents, points, ponctuation |
+| la fin des traits | « Le bout du c, du e, du r : il finit en goutte, coupé net, en pointe, en virgule, en boule ? » | a c e f g j r s t y, C G J S, 2 3 5 6 9 |
+| les traits fins | « Les traits fins : à peine visibles comme un fil, ou présents comme un trait de plume ? Et en très grand ? » | le contraste, l'axe, les graisses |
+| la matière | « Ces lettres, on les voit gravées, imprimées, dorées à chaud, découpées, peintes ? » | les coupes, les gouttes, les angles |
+| les capitales | « Dans le logo, les capitales sont-elles toutes de la même largeur, ou à l'ancienne (O large et rond, E et S étroits) ? Serrées ou très espacées ? » | largeurs, espacement, rythme |
+| le bas de casse | « Les minuscules : petites et élégantes sous de grandes capitales, ou grandes et lisibles ? » | hauteur d'x, ascendantes |
+| les formes à variantes | sur la planche `nuancier.py variantes` : « a, g, y : lesquelles ? Une forme qui n'y est pas ? » | variantes, ou une signature à dessiner |
+
+## Formes — des mots pour aider à répondre (des exemples, pas des cases)
 
 | Ce qu'on demande | Réponses à proposer (ce qu'on verra) |
 |---|---|

@@ -7,6 +7,7 @@ remplit pas avec une généralité.
 ```
 FICHE DA — <projet> — <nom de la police>
 
+0. Ses mots        : <ce que la personne a dit, cité tel quel : sa sensation, ses références, le geste, la lettre>
 1. Projet          : <qui, quoi, en une phrase>
 2. Usage           : <où on la lira, à quelle taille> → texte | titrage | les deux (= deux styles ?)
 3. Mots            : <le nom tel qu'il s'écrit> ; <un titre type> ; <une ligne de prix, de date, d'horaire>
