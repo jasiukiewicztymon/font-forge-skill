@@ -46,6 +46,7 @@ BASES = {
                           "la forme du point ; des capitales qui portent le même geste que les minuscules"),
 }
 A_RETIRER = ('reference', 'reference_ttf', 'reference_ecarts', 'brief')
+import squelettes; BASES.update(squelettes.BASES)        # sans-humaniste, sans-grotesque : la base sans sur une autre charpente
 
 
 def slug(nom):

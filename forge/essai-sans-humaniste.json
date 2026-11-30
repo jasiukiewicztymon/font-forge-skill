@@ -1,0 +1,40 @@
+{
+ "family": "Sans Squelette Humaniste",
+ "squelette": "humaniste",
+ "brief": "Style d'essai : la base sans (sans.json) telle quelle, plus la seule clé \"squelette\": \"humaniste\". Il prouve que la clé suffit à changer de charpente sur le même outil, avec les réglages de la base (graisses 100-700, pente 0-12°). Ce n'est pas une police à livrer.",
+ "xh": 500,
+ "cap": 700,
+ "asc": 740,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.08,
+ "squareness": 0.58,
+ "squareness_uc": 0.555,
+ "w_ref": 58,
+ "weights": {
+  "100": 24,
+  "250": 48,
+  "400": 72,
+  "550": 96,
+  "700": 120
+ },
+ "default_wght": 400,
+ "slant_max": 12,
+ "spacing": 1.0,
+ "dot": 1.15,
+ "taper": 0.0,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.5,
+ "sb_stem": [
+  76,
+  58
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25
+}
