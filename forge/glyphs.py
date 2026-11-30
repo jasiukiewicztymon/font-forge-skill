@@ -19,6 +19,7 @@ from pen import (F, Sk, Stroke, Line, KC, add, sub, mul, cross, dot, unit, left,
                  super_arc, oval_contour)
 import variantes
 import signes
+import squelettes
 
 OVH = 10.0      # recouvrement d'un bout caché quand il affleure un repère (unités)
 
@@ -245,6 +246,8 @@ def angle_tangente(rx, ry, k, d, lo=-89.0, hi=-1.0):
 
 
 def build_glyphs(C):
+    autre = squelettes.charpente(C.P, __name__)          # "squelette": "humaniste" | "grotesque" : une autre charpente, le même outil
+    if autre: return autre.build_glyphs(C)
     w, W = C.w, C.W
     X, CAP, ASC, DSC, ov, ovc = C.X, C.CAP, C.ASC, C.DSC, C.ov, C.ovc
     sq, sqc, fw = C.sq, C.sqc, C.fw

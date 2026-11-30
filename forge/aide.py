@@ -104,11 +104,16 @@ REGLAGES = {
 
 def module(P):
     sys.path.insert(0, ICI)
-    return importlib.import_module(P.get('recipes', 'glyphs'))
+    return importlib.import_module(_mod(P))
+
+
+def _mod(P):
+    import squelettes                                   # "squelette" : glyphs.py passe la main à une autre charpente
+    return squelettes.module_du_style(P)
 
 
 def reglages(path):
-    P = json.load(open(path, encoding='utf-8')); mod = P.get('recipes', 'glyphs')
+    P = json.load(open(path, encoding='utf-8')); mod = _mod(P)
     src = open(os.path.join(ICI, mod+'.py'), encoding='utf-8').read()
     lus = set(re.findall(r"P\.get\('([a-zA-Z_0-9]+)'", src)) | set(re.findall(r"P\['([a-zA-Z_0-9]+)'\]", src))
     if re.search(r"^VARIANTES\s*=", src, re.M): lus.add('variantes')      # lu par variantes.acces, pas par P.get
@@ -141,7 +146,7 @@ def _bloc(lines, i):
 
 
 def recette(path, noms):
-    P = json.load(open(path, encoding='utf-8')); mod = P.get('recipes', 'glyphs')
+    P = json.load(open(path, encoding='utf-8')); mod = _mod(P)
     fichier = os.path.join(ICI, mod+'.py'); lines = open(fichier, encoding='utf-8').read().split('\n')
     par_code = {}
     if any(len(n) == 1 and not n.isalpha() for n in noms):          # « 2 », « ? » : on accepte le caractère pour le nom
@@ -209,7 +214,7 @@ def recette(path, noms):
 
 
 def outils(path):
-    P = json.load(open(path, encoding='utf-8')); mod = P.get('recipes', 'glyphs')
+    P = json.load(open(path, encoding='utf-8')); mod = _mod(P)
     src = open(os.path.join(ICI, mod+'.py'), encoding='utf-8').read().split('\n')
     print(f"Fonctions de dessin locales à {mod}.py (définies dans build_glyphs) :\n")
     for i, l in enumerate(src):
@@ -280,7 +285,7 @@ def glyphes(path):
 def variantes_(path):
     """Les variantes de lettres des recettes de ce style : lettre, noms, description, laquelle est choisie."""
     import variantes as V
-    P = json.load(open(path, encoding='utf-8')); mod = P.get('recipes', 'glyphs'); nom = os.path.basename(path)
+    P = json.load(open(path, encoding='utf-8')); mod = _mod(P); nom = os.path.basename(path)
     VAR = getattr(module(P), 'VARIANTES', {})
     print(f"Style {nom} — recettes : {mod}.py")
     if not VAR:

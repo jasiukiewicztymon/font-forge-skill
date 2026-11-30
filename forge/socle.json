@@ -1,0 +1,49 @@
+{
+ "family": "Socle",
+ "recipes": "sans_grotesque",
+ "squelette": "grotesque",
+ "brief": "Néo-grotesque à trait constant : la police de démonstration du squelette « grotesque » de la base sans (sans_grotesque.py). Le même outil que la base (plume ronde, bouts coupés droit), une autre charpente : ouvertures fermées (c à 34° de l'horizontale, bas du e à 30°), bouts des courbes coupés à l'horizontale (c e s a g C G J S 2 3 5 6 9 € ? ( )), crochets coupés à la verticale (f j t r), largeurs régulières (E F L P S T presque aussi larges que H, O à peine plus large), arches et panses qui quittent le fût haut, R à jambe droite, G à éperon, a à deux étages à queue. Usage texte : I à empattements (variante), 0 étroit.",
+ "usage": "texte",
+ "mots": [
+  "Ouvertures fermées, coupes horizontales",
+  "ROUGE GARÇON — Quartz 2356 & 0,7 %"
+ ],
+ "xh": 520,
+ "cap": 700,
+ "asc": 740,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.08,
+ "squareness": 0.6,
+ "squareness_uc": 0.575,
+ "w_ref": 58,
+ "weights": {
+  "100": 24,
+  "250": 48,
+  "400": 72,
+  "550": 96,
+  "700": 120
+ },
+ "default_wght": 400,
+ "slant_max": 12,
+ "spacing": 1.0,
+ "dot": 1.15,
+ "taper": 0.0,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.5,
+ "sb_stem": [
+  76,
+  58
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25,
+ "variantes": {
+  "I": "empattements"
+ }
+}

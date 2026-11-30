@@ -51,6 +51,7 @@ BASES = {
                              "courbes ouvertes (à plat ou avec un retour) ; le pas des diagonales ; la forme du point, de la virgule et des accents"),
 }
 A_RETIRER = ('reference', 'reference_ttf', 'reference_ecarts', 'brief')
+import squelettes; BASES.update(squelettes.BASES)        # sans-humaniste, sans-grotesque : la base sans sur une autre charpente
 
 
 def slug(nom):
