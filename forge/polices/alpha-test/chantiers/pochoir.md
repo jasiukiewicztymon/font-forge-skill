@@ -2,7 +2,7 @@
 
 > Journal du chantier, tel qu'il a été rendu à la fusion (le fichier s'appelait `NOTES-pochoir.md`, à la racine du
 > dépôt). Son texte prêt à intégrer est maintenant dans les guides, les skills, `aide.py`, le README de la forge et le
-> CHANGELOG (v0.3-alpha). Les principales images de preuve sont gardées dans `images/pochoir/` : `ajour-famille.png`, `persienne-famille.png`, `signes-avant-apres.png`. La règle proposée pour remplacer la 35 est devenue la règle 46, avec les mots de la personne ; la 35 garde
+> CHANGELOG (v0.3-alpha). Les principales images de preuve sont gardées dans `images/pochoir/` : `ajour-famille.png`, `lecture-MNWVAXK-ajour.png`, `lecture-MNWVAXK-persienne.png`, `lettres-S0O237-ajour.png`, `lettres-S0O237-persienne.png`, `persienne-famille.png`, `saloon-2048-ajour.png`, `saloon-2048-persienne.png`, `signes-avant-apres.png`.
 > le pochoir minimal de Crampon, et la 46 dit quand prendre l'un ou l'autre.
 
 Chantier : faire du POCHOIR (des ponts coupés dans les traits) une OPTION du moteur, valable sur plusieurs bases, sans

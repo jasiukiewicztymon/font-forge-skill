@@ -118,10 +118,12 @@ sont des conseils de lisibilité, pas des limites techniques : tu peux en sortir
      diagonale qui finit libre sur un repère), sur les bases `sans`, `course`, `course-titre`. Les bases `sans-ronde`
      (Galet) et `mecane` (Madrier) de `nouveau.py` les ont déjà. Guide 04, « Les options de terminaison ».
    - `"pochoir": true` coupe des ponts dans les traits, sans toucher aux recettes, sur toutes les bases à traits (sans,
-     course, course-titre, serif). Une règle unique : un pont AVANT CHAQUE INTERSECTION DROITE — le trait continu (le
-     plein, puis le fût) reste entier, l'autre s'arrête à un jour de lui, coupé parallèlement à son bord. On ne coupe
-     jamais une courbe (o, 0, 8 restent fermés ; une panse se sépare du fût), aucun morceau ne doit être plus petit
-     qu'un point et demi, et un signe garde sa forme (une coupure au plus). `python3 opt_pochoir.py <nom>.json` liste
+     course, course-titre, serif). La structure d'abord : la lettre coupée se lit comme l'entière (pointes et
+     croisements entiers). Les coupes sont verticales ou horizontales, avant chaque intersection droite (le trait
+     continu reste entier, une panse se sépare de son fût) et aux méplats des courbes (le haut et le bas d'un O, d'un
+     S, d'un 3) ; jamais deux à moins de 0,75 hauteur d'x ; aucun morceau plus petit qu'un point et demi ; un signe
+     garde sa forme (une coupure au plus). `"largeur": "constante"` pour un pochoir géométrique (Ajour), `"variable"`
+     pour une base à contraste (Persienne). `python3 opt_pochoir.py <nom>.json` liste
      les ponts et les intersections laissées entières ; `--planche out_<nom>/pochoir.png` montre la famille. Le pochoir
      minimal (une ouverture par contre-forme) n'est pas une option : il se dessine (guide 05, règles 35 et 46).
    - `"chasse_fixe": true` et `"cellule": 600` (largeur de la cellule en unités) : une police de code, de terminal, de

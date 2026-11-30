@@ -156,8 +156,13 @@ Retours déjà reçus, et où était la cause (règles du skill font-forge-drawi
   points qui ne sont connectés à rien » et « un hashtag doit ressembler à un hashtag […] un plus, on ne le croit non
   plus » → pas de pont dans une courbe, aucun morceau plus petit qu'un point et demi (MIETTE dans `opt_pochoir.py`),
   un signe : une coupure au plus, ou aucune (règle 46) ; `python3 opt_pochoir.py <nom>.json` liste ce qui reste entier
-  et pourquoi. À dire en livrant : les anneaux tout en courbe (o O 0 Q ° 8 % @ & e) restent fermés, la police se lit
-  comme un pochoir mais ne se découpe pas telle quelle ;
+  et pourquoi ;
+- « qu'elles peuvent pas être trop proches […] coupe plutôt soit en vertical, soit en horizontal […] à la jointure de
+  des deux courbes où c'est un peu plat » → coupes droites seulement, deux ponts à 0,75 x au moins, une courbe coupée
+  seulement à un méplat (le haut et le bas d'un O, d'un S, d'un 3), largeur constante ou variable (règle 46) ;
+- « il faut qu'on garde quand même la structure des lettres » (un M coupé au milieu qui se lit 1) → jamais de pont
+  entre deux traits en biais ; contrôle LECTURE à 24 px dans `opt_pochoir.py` (règle 46). À dire en livrant : quelques
+  contre-formes restent fermées là où rien ne tient (e, a), la police ne se découpe pas toujours telle quelle ;
 - « une vaguelette moche en bas à droite » (A k R) → un geste de sortie appuyé appliqué à toutes les jambes par défaut
   (règle 36) : finis ces jambes comme les autres traits, garde le geste pour une variante ;
 - « ça se croise, c'est très très fin à un moment » au bout d'une courbe → les deux bords du trait se croisent (règle

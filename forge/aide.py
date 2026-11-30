@@ -157,11 +157,13 @@ REGLAGES = {
                            "seulement dans les angles droits ou obtus", "0 (angle vif, défaut) ; 0.4-0.6 = congé léger", 'glyphs course'),
     'chasse_fixe': ("police à chasse fixe (code, terminal, tableaux) : toutes les chasses égales, aucun crénage, formes "
                     "de code pour les lettres étroites, signes | [ ] { } < > \\ _ ~ ^ * $", "true ou absent ; bases sans, course, course-titre", '*'),
-    'pochoir': ("des ponts coupés dans les traits (opt_pochoir.py) : true, ou "
-                "{\"largeur\": [a, b], \"garder\": {glyphe: raison}}",
-                "un pont avant chaque intersection droite, le long du trait continu (plein, fût…) ; jamais dans une courbe ; "
-                "aucun morceau plus petit qu'un point et demi ; un signe : une coupure au plus. Largeur 0.45 × trait + 22 par "
-                "défaut ; python3 opt_pochoir.py <style>.json liste les ponts, --planche les montre", '*'),
+    'pochoir': ("des ponts coupés dans les traits (opt_pochoir.py) : true, ou {\"largeur\": \"constante\" | \"variable\", "
+                "\"jour\": [a, b], \"paliers\": [...], \"garder\": {glyphe: raison}}",
+                "la structure d'abord (pointes et croisements entiers, lecture vérifiée à 24 px) ; coupes droites, verticales "
+                "ou horizontales ; avant chaque intersection droite et aux méplats des courbes (le haut et le bas d'un O, d'un "
+                "S) ; deux ponts à 0,75 x au moins ; aucun morceau plus petit qu'un point et demi ; un signe : une coupure au "
+                "plus. Largeur constante (géométrique) ou variable (pleins et déliés) ; jour 0.45 × trait + 22 par défaut ; "
+                "python3 opt_pochoir.py <style>.json dit ce qui reste entier et pourquoi, --planche montre la famille", '*'),
 }
 
 

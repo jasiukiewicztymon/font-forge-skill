@@ -64,8 +64,10 @@ après ont été comparées glyphe par glyphe avec fontTools. `nouveau.py` propo
 - **Le pochoir devient une option du moteur** (`opt_pochoir.py`) : `"pochoir": true` coupe des ponts dans les traits,
   sur les bases sans, course, course-titre et serif, sans toucher aux recettes. Une règle unique, celle de la photo de
   référence : un pont AVANT CHAQUE INTERSECTION DROITE — le trait continu (plein, fût) reste entier, l'autre s'arrête à
-  un jour de lui, coupé parallèlement à son bord. Par-dessus, les deux règles de la personne : on ne coupe jamais une
-  courbe, et un signe garde sa forme (une coupure au plus) ; aucun morceau plus petit qu'un point et demi.
+  un jour de lui, coupé parallèlement à son bord. Par-dessus, les règles de la personne, dans cet ordre : la structure
+  d'abord (pointes et croisements entiers, lecture vérifiée à 24 px), des coupes verticales ou horizontales, une courbe
+  coupée seulement à un méplat, deux ponts jamais trop proches, aucun morceau plus petit qu'un point et demi, un signe
+  garde sa forme. Largeur `"constante"` (géométrique) ou `"variable"` (pleins et déliés).
   `python3 opt_pochoir.py <style>.json` liste les ponts, `--planche` montre la famille. Ajour (base sans, 100–700 et
   pente) et Persienne (base serif, 300–800), LIVRABLE.
 - **`check.py`** apprend ce que ces bases et ces options ajoutent, sans rien changer pour les autres : les contrôles

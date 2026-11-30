@@ -249,30 +249,42 @@ Nées des chantiers qui ont ajouté des bases et des options à la forge (leurs 
     la forme. C'est-à-dire un hashtag doit ressembler à un hashtag. On peut juste éventuellement rajouter une coupure
     quelque part, mais dans l'ensemble, ça doit rester un hashtag. Parce que là, typiquement, un hashtag ne ressemble
     plus du tout à un hashtag, un plus, on ne le croit non plus. Du coup, il faut fixer ça. »
+    Puis : « OK, maintenant on fait que les coupures dans pochoir, qu'elles peuvent pas être trop proches, parce que
+    s'il y a trop de coupures à un endroit, ça nous crée un vide indésiré. […] Typiquement le 3, tu coupes quand même sur
+    une courbe. Alors coupe plutôt soit en vertical, soit en horizontal. […] Peut-être à la jointure de des deux courbes
+    où c'est un peu plat. Par exemple, en haut d'un S et en bas d'un S, ou bien en haut d'un 0 et en bas d'un 0 […] »
+    et : « il faut qu'on garde quand même la structure des lettres ». (Les citations entières sont dans le journal du
+    chantier, `forge/polices/alpha-test/chantiers/pochoir.md`.)
     Le pochoir classique, celui de l'option `"pochoir"`, applique donc, dans cet ordre :
-    1. **On ne coupe jamais une courbe.** Aucun pont au milieu d'une courbe, ni au bout d'une courbe ouverte : les bouts
-       de C G S J 2 3 5 6 9 & restent attachés à leur courbe. Un anneau tout en courbe (o O 0 Q °, les boucles du 8,
-       les zéros du %) n'est pas coupé. Seule exception : une PANSE qui arrive sur un fût ou le longe (b d p q B D P R,
-       l'épaule du n h m) s'en sépare — le jour suit le fût, la courbe reste entière.
-    2. **Un signe garde sa forme** (# + × ÷ = ± * % @ & < > € « ») : une coupure au plus, d'un seul côté d'un
-       croisement, là où elle ne casse pas la lecture — ou aucune. Le # a une seule barre entaillée près d'un fût ; le
-       + et le × restent entiers.
-    3. **Un pont, seulement là où un trait s'arrête devant un trait DROIT** (un fût, une diagonale, une barre). L'un
-       reste entier — le trait CONTINU : le plein sur une base à contraste, puis le fût ; sinon celui sur lequel l'autre
-       arrive ; sinon le plus vertical, puis la diagonale descendante (le `/` s'arrête devant le `\`). Le jour longe le bord
-       du trait continu, parallèle, d'une largeur fixe (une part du trait) ; seul le trait continu traverse un jour.
-    4. **Aucun morceau qui ne tient à rien** : pas de pièce plus petite qu'un point et demi ; sinon le trait reste
-       attaché (la barre du T et du t, l'x, le z restent entiers en linéale).
-    Les empattements, les becs, les points, les virgules, les guillemets et les accents restent entiers.
+    1. **La structure d'abord.** La lettre coupée se lit comme l'entière : on ne sépare jamais deux traits en biais
+       (la pointe du M, du V, du W, le sommet du A, le croisement du X, le bras et la jambe du K) — « si tu coupes tout
+       le bas du M … on peut s'imaginer que c'est un 1 retourné ». Une coupe qui rapproche la lettre d'une autre à 24 px
+       (contrôle LECTURE de `opt_pochoir.py`) n'est pas faite. La lecture passe avant le nombre de ponts.
+    2. **Des coupes droites** : verticales ou horizontales, jamais en biais. Contre un fût ou une barre, la coupe le
+       longe ; contre une diagonale, elle prend l'axe le plus proche de la perpendiculaire au trait coupé.
+    3. **Une courbe ne se coupe qu'à un MÉPLAT** : en haut ou en bas (coupe verticale), à gauche ou à droite (coupe
+       horizontale) — le haut et le bas d'un O, d'un 0, d'un S, d'un 3, le haut du 2 ; jamais dans sa pente.
+    4. **Un pont avant chaque intersection DROITE** : un trait s'arrête devant un trait droit, l'autre reste entier
+       (le plein sur une base à contraste, puis le fût ; sinon celui sur lequel l'autre arrive) ; la panse se détache
+       de son fût (b d p q B D P R), le 2 de sa base, la tête du 7 de sa base.
+    5. **Jamais deux coupes trop proches** : 0,75 hauteur d'x au moins entre deux ponts d'une lettre ; sinon on garde
+       la plus structurante.
+    6. **Aucun morceau qui ne tient à rien** (pas de pièce plus petite qu'un point et demi), et **un signe garde sa
+       forme** (# + × ÷ = ± * % @ & < > €) : une coupure au plus, ou aucune.
+    **La largeur des coupes** est un réglage : `"constante"` pour un pochoir géométrique (une linéale : Ajour), `"variable"`
+    pour une base à contraste (pleine dans un plein, réduite dans un délié, deux ou trois paliers : Persienne).
+    Toutes les lettres ne sont pas coupées : on cherche une jonction droite ou un méplat ; celles où rien ne tient
+    restent entières (`python3 opt_pochoir.py <style>.json` les liste, avec la raison). Les empattements, les becs, les
+    points, les virgules, les guillemets et les accents restent entiers.
     **Deux pochoirs, et quand prendre l'un ou l'autre.** Le pochoir *minimal* (règle 35, celui de Crampon) : une
     ouverture par contre-forme, désaxée, un pont au plus par lettre ; les lettres sans contre-forme restent entières et
     la lettre garde presque son dessin. À prendre quand la police doit rester une linéale lisible en texte court, avec
     un clin d'œil « pochoir » discret (signalétique douce, marque) ; il se dessine dans les recettes. Le pochoir
     *classique*, « avant chaque intersection » (le pochoir des plaques de caisse) : la coupe devient un motif, toutes
     les jonctions droites sont ouvertes, au même endroit d'une lettre à l'autre. À prendre pour le titrage, le marquage,
-    l'affiche, quand le pochoir est le sujet ; c'est l'option `"pochoir"`. Avec la règle de la personne, o O 0 Q ° 8 % @
-    & e gardent leurs contre-formes fermées : la police se lit comme un pochoir, mais ne se découpe pas telle quelle —
-    à dire à la personne.
+    l'affiche, quand le pochoir est le sujet ; c'est l'option `"pochoir"`. Quelques contre-formes restent fermées là où
+    ni jonction droite ni méplat ne tiennent (e, a en linéale) : la police se lit comme un pochoir, mais ne se découpe
+    pas toujours telle quelle — à dire à la personne.
 
 ## Ce que chaque outil impose
 

@@ -94,7 +94,7 @@ chaque fois une image ; termine par « ou décris ce que tu vois ». Les répons
 | les points | ronds · carrés · losanges |
 | a et g | à deux étages (classique, lisible) · à un étage (géométrique, enfantin) |
 | les empattements | aucun · plats et épais (égyptienne : base mecane ou option `"empattements"`) · fins (didone : base serif) · raccordés par une courbe (garalde : base serif-texte) · en coin, à pans droits ou aux flancs courbes (gravure) |
-| le pochoir | pas de pochoir · minimal : une ouverture par contre-forme, le reste entier (texte court, clin d'œil ; à dessiner, règle 35) · classique : un pont avant chaque intersection droite, le long du trait continu, courbes et signes entiers (titrage, marquage, affiche ; l'option `"pochoir"`, règle 46) · ponts partout, ou posés au hasard (à éviter) |
+| le pochoir | pas de pochoir · minimal : une ouverture par contre-forme, le reste entier (texte court, clin d'œil ; à dessiner, règle 35) · classique : coupes droites avant chaque intersection droite et aux méplats des courbes, la structure entière, largeur constante (géométrique) ou variable (pleins et déliés) (titrage, marquage, affiche ; l'option `"pochoir"`, règle 46) · ponts partout, ou posés au hasard (à éviter) |
 | l'outil, l'effet | géométrique (règle et compas) · plume ronde, trait constant · pointe ronde de stylo (bouts ronds) · plume à contraste · plume biaise (garalde) · pinceau · plume plate (calligraphie) · bec plat aux coins vifs (lettre brisée) · trait incisé (gravure) · module sur une grille (cases) · pochoir, marquage · code (chasse fixe) · néon, tampon, découpe (la base la plus proche + des signatures) |
 
 ## Les lettres-clés — les formes à proposer
