@@ -49,6 +49,12 @@ BASES = {
                       ecarts="la forme du module (\"module\" : carre, rond, arrondi ; \"arrondi\", \"arrondi_bouts\") ; la cellule et sa proportion "
                              "(étroite) ; les lettres redessinées case par case dans les recettes (a, g, k, M, W, &, @, chiffres) ; la fin des "
                              "courbes ouvertes (à plat ou avec un retour) ; le pas des diagonales ; la forme du point, de la virgule et des accents"),
+    'incise': dict(style='linteau.json', outil='trait incisé (profil.py) : fûts creusés au milieu, bouts libres évasés et coupés en creux',
+                   pour="lettres gravées, glyphiques, lapidaires : signalétique, enseigne, inscription, titres, identité ; "
+                        "graisse 300-700 ; l'évasement se voit en grand et disparaît en petit",
+                   ecarts="la force de l'évasement (evase : 0 = trait constant, 1 = fort) et de la taille (evase_taille, evase_bout) ; "
+                          "le creux des coupes (creux) ; la longueur de l'évasement des courbes (evase_angle, evase_dedans) ; des "
+                          "squelettes repensés (capitales romaines, a et g à un étage, R, Q à longue queue) ; la forme du point"),
 }
 A_RETIRER = ('reference', 'reference_ttf', 'reference_ecarts', 'brief')
 import squelettes; BASES.update(squelettes.BASES)        # sans-humaniste, sans-grotesque : la base sans sur une autre charpente

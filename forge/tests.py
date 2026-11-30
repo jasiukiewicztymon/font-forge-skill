@@ -423,6 +423,135 @@ def test_squelettes_regles_des_bases():
         assert not res, f"{st} : dent(s) sur {' '.join(sorted({n for n, _, _ in res}))}"
 
 
+# ------------------------------------------------------------------ PROFIL (profil.py) : le trait incisé, base « incise » (Linteau)
+def _traces(style, quoi, **reglages):
+    """(contexte, [(glyphe, trait)]) : les traits tracés au profil d'un style, à sa graisse la plus maigre ou la plus
+    grasse, avec d'autres réglages au besoin (evase=1.0…)."""
+    P = dict(charger(os.path.join(ICI, style)), **reglages); ws = sorted(P['weights'].values())
+    C, gl = B.raw_master(P, {'maigre': ws[0], 'gras': ws[-1]}[quoi], 0.0)
+    return C, [(n, tr) for n, g in gl.items() for tr in g.__dict__.get('traces', [])]
+
+
+def _fut(prof, w, libre='01', L=600.0):
+    from profil import trait
+    return trait([('L', (0.0, 0.0), (0.0, L))], w, prof, libre, ((0.0, 0.0), (1.0, 0.0)), ((0.0, L), (1.0, 0.0)), droit=True)
+
+
+def test_profil_evasement_nul():
+    """La clé "evase" à 0 : chaque trait a la même largeur tout du long — fûts, barres, diagonales, courbes, points —,
+    dans toute la base incise ; et le fût tracé a ses deux bords droits, à une demi-largeur de l'axe."""
+    from profil import Profil
+    tr = _fut(Profil(evase=0.0, creux=0.0), 80.0)
+    xs = [p[0] for s_ in tr.R+tr.L for p in s_[1:]]
+    assert all(abs(abs(x)-40.0) < 1e-6 for x in xs), f"évasement nul : les bords du fût ne sont pas à ±40 u ({sorted(set(round(x, 2) for x in xs))})"
+    for quoi in ('maigre', 'gras'):
+        C, trs = _traces('linteau.json', quoi, evase=0.0)
+        assert trs, "linteau.json : aucun trait tracé au profil"
+        for n, tr in trs:
+            if tr.effile: continue                                  # la virgule s'affine exprès : sa loi n'est pas le profil
+            ws_ = [tr.largeur(j, t) for j in range(len(tr.axes)) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
+            assert max(ws_)-min(ws_) < 1e-6, f"évasement nul : un trait de {n} va de {min(ws_):.2f} à {max(ws_):.2f} u ({quoi})"
+
+
+def test_profil_loi_du_trait():
+    """La loi : un fût libre à ses deux bouts a sa taille au milieu (w·(1 − e·m)) et ses bouts évasés (w·(1 + e·b)), en
+    moyenne il vaut w ; la largeur décroît du bout à la taille sans jamais s'inverser ; un bout tenu garde la taille ; un
+    trait tenu à ses deux bouts est une liaison, à la taille tout du long. Mesuré aussi sur le dessin (les bords)."""
+    from profil import Profil
+    pr = Profil(evase=0.5); w = 80.0
+    tr = _fut(pr, w)
+    assert abs(tr.largeur(0, 1.0)-pr.taille(w)) < 1e-6 and abs(tr.largeur(0, 0.0)-pr.bout(w)) < 1e-6, "fût libre : taille ou bout faux"
+    bas = [tr.largeur(0, k/40) for k in range(41)]
+    assert all(b <= a+1e-9 for a, b in zip(bas, bas[1:])), "fût libre : la largeur s'inverse entre le bout et la taille (règle 37)"
+    moy = sum(tr.largeur(j, (k+0.5)/200) for j in (0, 1) for k in range(200))/400
+    assert abs(moy-w) < 0.01*w, f"fût libre : largeur moyenne {moy:.1f} u pour un trait de {w:.0f} (la graisse ne doit pas bouger)"
+    milieu = abs(tr.R[0][-1][0]-tr.L[0][-1][0])
+    assert abs(milieu-pr.taille(w)) < 1e-6, f"fût libre : le dessin mesure {milieu:.2f} u à la taille, la loi {pr.taille(w):.2f}"
+    tr = _fut(pr, w, libre='1')                                     # tenu en bas (sous une barre), libre en haut
+    assert abs(tr.largeur(0, 0.0)-pr.taille(w)) < 1e-6 and abs(tr.largeur(0, 1.0)-pr.bout(w)) < 1e-6, "bout tenu : il garde la taille"
+    tr = _fut(pr, w, libre='')
+    ws_ = [tr.largeur(0, k/10) for k in range(11)]
+    assert max(ws_)-min(ws_) < 1e-9 and abs(ws_[0]-pr.taille(w)) < 1e-9, "trait tenu à ses deux bouts : une liaison, à la taille"
+
+
+def test_profil_bords_ne_se_croisent_pas():
+    """Règle 37 : les deux bords d'un trait ne se croisent jamais — tous les traits de la base incise, au plus maigre
+    et au plus gras, et avec l'évasement le plus fort (evase = 1) ; et aucun ne descend sous 30 % du trait (règle 4).
+    La mesure voit un vrai croisement (un trait dont les bords sont échangés)."""
+    from profil import bords_croises, Profil
+    tr = _fut(Profil(evase=0.5), 80.0)
+    faux = type(tr)(); faux.R = tr.R; faux.L = [('L', (-60.0, 0.0), (60.0, 300.0)), ('L', (60.0, 300.0), (60.0, 600.0))]
+    assert bords_croises(faux) is not None, "bords_croises ne voit plus deux bords qui se croisent"
+    for quoi, reg in (('maigre', {}), ('gras', {}), ('gras', {'evase': 1.0})):
+        C, trs = _traces('linteau.json', quoi, **reg)
+        for n, tr in trs:
+            x = bords_croises(tr, 8)
+            assert x is None, f"{n} ({quoi} {reg}) : les deux bords d'un trait se croisent en ({x[0]:.0f}, {x[1]:.0f})"
+            mini = min(tr.largeur(j, t) for j in range(len(tr.axes)) for t in (0.0, 0.5, 1.0))
+            assert mini > 0.3*min(C.w, tr.w0, tr.w1), f"{n} ({quoi} {reg}) : un trait descend à {mini:.0f} u (règle 4 : jamais un cheveu)"
+
+
+def test_profil_point_meme_coupe():
+    """Règle 42 bis : le point, la virgule, les guillemets ont la coupe des lettres — chaque bout libre est coupé en
+    creux, de la même profondeur relative ("creux") que le pied d'un fût ; le point a l'évasement d'un fût (bout /
+    taille = celui du l)."""
+    from pen import dist
+    C, trs = _traces('linteau.json', 'gras')
+    pr = C.profil
+    par = {}
+    for n, tr in trs: par.setdefault(n, []).append(tr)
+    l_ = par['l'][0]; pt = par['period'][0]
+    r_l = l_.largeur(0, 0.0)/l_.largeur(0, 1.0); r_pt = pt.largeur(0, 0.0)/pt.largeur(0, 1.0)
+    assert abs(r_l-r_pt) < 1e-6, f"le point s'évase de {r_pt:.3f}, le fût du l de {r_l:.3f} : pas la même coupe"
+    for n in ('l', 'period', 'comma', 'colon', 'quoteright', 'exclam', 'i', 'plus', 'hyphen', 'guillemotleft'):
+        for tr in par[n]:
+            for k, cap in enumerate(tr.caps):
+                if cap[0] != 'C': continue
+                fl = abs((cap[2][0]-cap[1][0])*(cap[4][1]-cap[1][1])-(cap[2][1]-cap[1][1])*(cap[4][0]-cap[1][0]))/dist(cap[1], cap[4])
+                assert abs(0.75*fl/dist(cap[1], cap[4])-pr.creux) < 1e-6, f"{n} : une coupe creusée de {0.75*fl/dist(cap[1], cap[4]):.3f}, pas de {pr.creux}"
+        assert any(cap[0] == 'C' for tr in par[n] for cap in tr.caps), f"{n} : aucun bout coupé en creux — la charte ne vaut pas pour lui"
+
+
+def test_incise_tient_les_tests_des_bases():
+    """La base incise passe les tests de toutes les bases : aucune dent, un seul axe pour les signes, le trait d'union
+    après une minuscule, l'amplitude du e, toutes ses variantes de lettres se dessinent."""
+    global BASES
+    avant = BASES
+    try:
+        BASES = ('linteau.json',)
+        for t in (test_dent_aucune_dans_les_bases, test_axe_des_signes, test_trait_d_union_apres_une_minuscule,
+                  test_amplitude_du_e, test_variantes_declarees):
+            t()
+    finally:
+        BASES = avant
+
+
+def test_profil_outil_pour_une_autre_base():
+    """L'outil n'est pas lié à ses recettes : outiller(glyphs.Glyph) trace les recettes de la base sans telles quelles.
+    À évasement nul et sans creux, il redonne la plume ronde (chaque lettre a la même surface d'encre, à 0,5 % près) ;
+    évasé, aucun trait n'a ses bords croisés."""
+    import glyphs as G0, check as K
+    from pen import area
+    from profil import Profil, outiller, bords_croises
+    GP = outiller(G0.Glyph)
+
+    class Ctx(G0.Ctx):
+        def glyph(self, name, uni=None, case='lc', sb=('S', 'S'), ax=None, lref=None):
+            g = GP(self, name, uni, case, sb, ax, lref); self.glyphs[name] = g; return g
+    P = charger(os.path.join(ICI, 'sans.json'))
+    encre = lambda g: sum(abs(area(o)) for o in K.union(B.contours_of(g, {}))[0])-sum(abs(area(h)) for h in K.union(B.contours_of(g, {}))[1])
+    for w in (48.0, 120.0):
+        ref = G0.build_glyphs(G0.Ctx(P, w))
+        C = Ctx(P, w); C.profil = Profil(evase=0.0, creux=0.0); gl = G0.build_glyphs(C)
+        for n in ('n', 'o', 'e', 'H', 'A', 'k', 'g', 'two', 'ampersand', 'percent'):
+            a, b = encre(ref[n]), encre(gl[n])
+            assert abs(a-b) < 0.005*a, f"outil à évasement nul sur la base sans : {n} a {b:.0f} u² d'encre, la plume ronde {a:.0f} ({w:.0f} u)"
+        C = Ctx(P, w); C.profil = Profil(evase=0.5); gl = G0.build_glyphs(C)
+        for n, g in gl.items():
+            for tr in g.__dict__.get('traces', []):
+                assert bords_croises(tr, 8) is None, f"outil sur la base sans : les bords d'un trait de {n} se croisent ({w:.0f} u)"
+
+
 if __name__ == '__main__':
     mots = sys.argv[1:]; tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith('test_') and callable(f)]
     tests = [(n, f) for n, f in tests if not mots or any(m in n for m in mots)]
