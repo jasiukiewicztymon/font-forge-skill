@@ -8,7 +8,7 @@ dans `processus/`, étape par étape ; les polices seront dans `<modèle>/`.
 |---|---|---|
 | Essai 1 : premier cadrage à cases, le retour de la personne, la méthode changée | `processus/essai-1/` | abandonné |
 | 00. La demande, le dispositif | `processus/00-demande.md` | fait |
-| 01. Tour 1 — écouter : chaque modèle | `processus/01-tour-1/<modèle>/` | en cours |
+| 01. Tour 1 — écouter : chaque modèle | `processus/01-tour-1/<modèle>/` | questions posées, réponses attendues |
 | 02. Tour 2 — traduire et préciser : chaque modèle | `processus/02-tour-2/<modèle>/` | à venir |
 | 03. Tour 3 — valider : chaque modèle | `processus/03-tour-3/<modèle>/` | à venir |
 | 04. Dessin, contrôles, épreuves : chaque modèle | `processus/04-dessin/<modèle>/LOG.md` | à venir |
@@ -25,3 +25,9 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
   generate-font change (v0.2-alpha) : écouter d'abord, puis des questions précises sur ce qui différencie la police.
 - **On recommence**, avec la seule phrase « Maison Vérel — parfumerie de luxe parisienne », trois agents neufs, le
   même déroulé pour les trois.
+- **Tour 1.** Les trois modèles choisissent l'entrée C (brainstorming guidé : la demande tient en une phrase) et
+  posent six questions ouvertes sur les mêmes thèmes — la maison racontée, l'usage et la taille, la sensation, les
+  références aimées et détestées, le geste, la lettre qui compte — sans case à cocher. Durées : Haiku 30 s, Sonnet
+  33 s, Opus 2 min 29 s. Opus est le seul à nommer l'ambiguïté qui décide de la base (« quel luxe ? » : contraste de
+  mode, gravure, linéale fine, plume, Art déco) et à prévenir que la dorure ou le relief viendront après la forme ;
+  son journal note, pour chaque question, deux réponses probables et ce que chacune changerait au dessin.
