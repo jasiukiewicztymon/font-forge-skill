@@ -65,7 +65,10 @@ def raw_master(P, w, slant):
                              '(opt_chasse_fixe.py trace ses lettres lui-même) ; choisis l\'une ou l\'autre.')
         import opt_chasse_fixe; return opt_chasse_fixe.master(P, R, w, slant)
     C = R.Ctx(P, w, slant); _T.preparer(C)       # options "bouts" et "empattements" (opt_terminaisons.py)
-    return C, _T.finir(C, R.build_glyphs(C))
+    gl = _T.finir(C, R.build_glyphs(C))
+    if P.get('pochoir'):                              # option : ponts de pochoir coupés dans les traits (opt_pochoir.py)
+        import opt_pochoir; opt_pochoir.appliquer(P, C, gl)
+    return C, gl
 
 
 def learn_welds(P):
