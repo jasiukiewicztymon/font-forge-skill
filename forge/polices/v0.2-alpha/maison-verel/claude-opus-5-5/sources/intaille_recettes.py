@@ -42,10 +42,10 @@ VARIANTES = {
     '0': {'plein': "un ovale à deux pleins", 'barre': "l'ovale traversé par un délié oblique, caché dans l'anneau à ses deux bouts",
           'pointe': "l'ovale avec le point de la police au centre"},
     '7': {'simple': "une barre en délié et une diagonale", 'barre': "la diagonale porte une courte barre en délié à mi-hauteur"},
-    't': {'crochet': "le fût tourne sur la ligne et repart vers la droite", 'droit': "un fût droit posé sur un empattement : une croix"},
+    't': {'crochet': "le fût tourne sur la ligne et repart vers la droite", 'droit': "un fût droit coupé net sur la ligne, sans empattement : une croix (avec un empattement, il se lirait f)"},
     'R': {'jambe-droite': "une diagonale droite, de la panse au pied, sur un empattement", 'queue': "la même jambe, sans empattement : elle finit par une queue en délié qui file à droite et se relève"},
     '4': {'ferme': "la diagonale rejoint le haut du fût", 'ouvert': "la diagonale monte seule ; le fût, plus court, ne la touche pas"},
-    '1': {'drapeau': "un fût et un drapeau droit, en délié", 'bec': "le drapeau est un bec : un trait courbe, large au fût, fin à la pointe"},
+    '1': {'drapeau': "un fût et un drapeau droit, en délié", 'bec': "le drapeau est un bec : un trait courbe, large au fût, fin à la pointe, qui tient au fût par un congé (un élargissement, pas un crochet posé à côté)"},
 }
 
 
@@ -90,17 +90,19 @@ class SGlyph(Glyph):
         return part
 
     # ---------------------------------------------------------------- empattements
-    # INTAILLE — signature 1 : l'empattement est un COIN DE BURIN. Plein contre le fût (haut de t + COIN_H × fût), il
-    # s'amincit jusqu'au délié au bout (le bout est une coupe verticale de la hauteur du délié : presque une pointe dans
-    # le Titre, une petite coupe nette dans le Texte). Son flanc n'est pas une pente droite : une courbe CREUSE (concave),
-    # qui se creuse vers l'angle entre le fût et le repère — un coup de burin qui s'échappe. Le coin dépasse le débord de
-    # la base d'une longueur CONSTANTE (COIN_L × serif0) : un facteur ferait grandir le blanc entre deux fûts avec la
-    # graisse (alerte APPROCHE, premier essai à × 1,45). Le flanc est une Bézier cubique : il part du bout vers l'angle
-    # (creux), puis finit TANGENT au bord du fût ou de la diagonale — sans coude, même quand une diagonale surplombe le
-    # coin (premier essai en quadratique : une bosse au pied droit du A, à la jambe du k). Toutes les cotes sont
-    # linéaires du trait (t, w, L le sont), même nombre de points à toutes les graisses. Sur une diagonale, le coin suit
-    # le BORD réel du trait (edges), pas une verticale.
-    COIN_L, COIN_H, COIN_CREUX, COIN_N = 0.45, 0.70, 0.55, 14
+    # INTAILLE — signature 1 : l'empattement est un COIN DE BURIN, raccordé par un CONGÉ (version 2).
+    # Plein contre son trait, il s'amincit jusqu'au délié au bout (une coupe verticale de la hauteur du délié). Son flanc
+    # est une courbe creuse tangente aux deux : elle quitte le bout à l'horizontale (le dessus de l'empattement) et arrive
+    # TANGENTE AU BORD DE SON TRAIT — fût droit ou diagonale, du côté ouvert comme du côté où la diagonale surplombe
+    # (règles 38-39 : l'empattement part du trait qu'il termine, et le raccord est une courbe). Version 1 : un flanc qui
+    # partait du bout en biais (un « coin » plat) et, sous une diagonale en surplomb, un petit bloc à arrivée verticale,
+    # posé à côté du trait (« il ne rejoint pas le trait original, il est détaché » — pied droit du A).
+    # Hauteur contre le trait : t + COIN_H × trait + COIN_HD × fût de la police. Sur un plein, la même qu'en version 1
+    # (t + 0,7 fût) ; sur un DÉLIÉ, le pied s'évase quand même, avec de la verticalité et un peu d'épaisseur, sans gonfler
+    # le coin (règle 39 ; version 1 : un fil plat sur les déliés du A, du M, du N, du U).
+    # Le coin dépasse le débord de la base d'une longueur CONSTANTE (COIN_L × serif0) : un facteur faisait grandir le blanc
+    # entre deux fûts avec la graisse (alerte APPROCHE). Cotes linéaires du trait, même nombre de points partout.
+    COIN_L, COIN_H, COIN_HD, COIN_T1, COIN_T2, COIN_N = 0.45, 0.35, 0.35, 0.45, 0.60, 14
 
     def serif(self, x0, x1, y, sides='lr', up=True, L=None, t=None, Ll=None, Lr=None, edges=None, wfut=None):
         """Empattement en coin d'un fût dont les bords sont x0..x1 (ou edges = (bord gauche, bord droit) : y -> x),
@@ -109,25 +111,20 @@ class SGlyph(Glyph):
         L = (C.slc if self.cap else C.sl) if L is None else L
         t = (C.stc if self.cap else C.st) if t is None else t
         w = (x1-x0) if wfut is None else wfut
+        Sf = C.SC if self.cap else C.S                                     # le fût de la police (pas celui de ce trait)
         fl, fr = edges if edges else ((lambda yy: x0), (lambda yy: x1))
-        sg = 1 if up else -1; h = t+self.COIN_H*w; ext = 0.25*w
+        sg = 1 if up else -1; h = t+self.COIN_H*w+self.COIN_HD*Sf; ext = 0.25*w
         for side in 'lr':
             if side not in sides: continue
             edge, dx = (fl, -1) if side == 'l' else (fr, 1)
             xs = edge(y)
             Ls = L if (Ll if side == 'l' else Lr) is None else (Ll if side == 'l' else Lr)
             xt = xs+dx*(Ls+self.COIN_L*C.P.get('serif0', 30.0))
-            # côté en SURPLOMB (une diagonale penchée au-dessus du coin : pied droit du A, jambe du k, tête droite du V) :
-            # le coin est moins haut et son flanc arrive à la VERTICALE contre la diagonale — l'angle aigu d'un pied de
-            # didone. Tangent à un bord en surplomb, le flanc devait faire demi-tour : une poche ronde (deuxième essai).
-            # À pente nulle (fût droit), les deux règles donnent le même coin.
-            hs = h if dx*(edge(y+sg*h)-xs) <= 0 else t+0.5*self.COIN_H*w
-            P2 = (xt, y+sg*t); P3 = (edge(y+sg*hs), y+sg*hs); K = (edge(y+sg*t), y+sg*t)
-            m = ((P2[0]+P3[0])/2, (P2[1]+P3[1])/2); c = add(m, mul(sub(K, m), self.COIN_CREUX))
-            c1 = add(P2, mul(sub(c, P2), 0.6))
-            c2 = add(P3, mul(sub(K, P3), 0.45)) if hs == h else (P3[0], P3[1]-sg*0.45*(hs-t))   # arrivée tangente / verticale
+            P2 = (xt, y+sg*t); P3 = (edge(y+sg*h), y+sg*h); K = (edge(y+sg*t), y+sg*t)   # K : l'angle trait / dessus
+            c1 = add(P2, mul(sub(K, P2), self.COIN_T1))                   # départ à l'horizontale (vers l'angle)
+            c2 = add(P3, mul(sub(K, P3), self.COIN_T2))                   # arrivée le long du bord du trait : tangente
             flanc = [bez((P2, c1, c2, P3), i/self.COIN_N) for i in range(self.COIN_N+1)]
-            pts = [(xs-dx*ext, y), (xt, y)]+flanc+[(P3[0]-dx*ext, P3[1])]      # l'intérieur est caché dans le fût
+            pts = [(xs-dx*ext, y), (xt, y)]+flanc+[(P3[0]-dx*ext, P3[1])]      # l'intérieur est caché dans le trait
             a = sum(pts[i][0]*pts[(i+1) % len(pts)][1]-pts[(i+1) % len(pts)][0]*pts[i][1] for i in range(len(pts)))
             if a < 0: pts = pts[::-1]                                            # Glyph.poly : sens anti-horaire
             self._orn(self.poly(pts))
@@ -152,8 +149,8 @@ class SGlyph(Glyph):
         """Bec au bout d'un délié horizontal : son bord extérieur est en x ; il part du bord extérieur du délié (y) et va
         vers l'intérieur de la lettre (dirn = -1 descend, +1 monte). mid : bec centré sur la barre (bras du milieu du E).
         INTAILLE — le bec est aussi un COIN DE BURIN (prolongement de la signature 1 aux barres, et par elles au 2, 5, 7) :
-        bord extérieur droit, plein contre la barre (délié du bec + 0,30 fût), flanc intérieur CREUX qui arrive tangent
-        au bord de la barre, bout arrêté au délié du bec. Bec du milieu : deux coins, plein au centre."""
+        bord extérieur droit, plein contre la barre (délié du bec + 0,30 fût), flanc intérieur en CONGÉ (tangent au bout
+        du bec et à la barre), bout arrêté au délié du bec. Bec du milieu : deux coins, plein au centre."""
         C = self.C
         t = (C.HC+0.06*C.SC if self.cap else C.H+0.05*C.S) if t is None else t
         tb = C.HC if self.cap else C.H                                     # épaisseur de la barre (un délié)
@@ -162,8 +159,9 @@ class SGlyph(Glyph):
         def coin(y_ext, d, lg):
             y_tip, y_b = y_ext+d*lg, y_ext+d*tb
             Pt, Pb, K = (x+s*t, y_tip), (x+s*wb, y_b), (x+s*t, y_b)
-            m = ((Pt[0]+Pb[0])/2, (Pt[1]+Pb[1])/2); c = add(m, mul(sub(K, m), 0.55))
-            c1, c2 = add(Pt, mul(sub(c, Pt), 0.6)), add(Pb, mul(sub(K, Pb), 0.45))
+            # version 2 : un CONGÉ, comme le coin — il part du bout parallèle au bord extérieur et arrive tangent à la
+            # barre (règles 38, 40 : le bec tient à sa barre par une courbe tangente aux deux)
+            c1, c2 = add(Pt, mul(sub(K, Pt), 0.45)), add(Pb, mul(sub(K, Pb), 0.60))
             pts = [(x, y_ext), (x, y_tip)]+[bez((Pt, c1, c2, Pb), i/10) for i in range(11)]+[(x+s*wb, y_ext)]
             a = sum(pts[i][0]*pts[(i+1) % len(pts)][1]-pts[(i+1) % len(pts)][0]*pts[i][1] for i in range(len(pts)))
             if a < 0: pts = pts[::-1]
@@ -173,6 +171,21 @@ class SGlyph(Glyph):
             for d in (1, -1): coin(yc-d*tb/2, d, length/2+tb/2)
         else:
             coin(y, dirn, length)
+
+    def conge(self, Cn, d1, d2, r=None, n=10):
+        """INTAILLE v2 — règle 38 : un CONGÉ dans l'angle intérieur Cn où se rencontrent deux bords (d1, d2 : leurs
+        directions en partant de l'angle). Une courbe tangente aux deux (Bézier quadratique, sommet de contrôle dans
+        l'angle) comble le coin : la lettre plus tendre sans la ramollir (le 5, le 2 — retour de la personne —, et par
+        la même fonction le 7, Z, z). Rayon linéaire du trait."""
+        C = self.C
+        if r is None:
+            r = 0.03*(C.CAP if self.cap else C.X)+0.25*(C.SC if self.cap else C.S)
+        A, B = add(Cn, mul(unit(d1), r)), add(Cn, mul(unit(d2), r))
+        Ci = sub(Cn, mul(unit(add(unit(d1), unit(d2))), 2.0))          # un peu dans l'encre : pas de liseré
+        pts = [Ci, A]+[((1-u)**2*A[0]+2*(1-u)*u*Cn[0]+u*u*B[0], (1-u)**2*A[1]+2*(1-u)*u*Cn[1]+u*u*B[1])
+                       for u in (i/n for i in range(1, n))]+[B]
+        a = sum(pts[i][0]*pts[(i+1) % len(pts)][1]-pts[(i+1) % len(pts)][0]*pts[i][1] for i in range(len(pts)))
+        self.poly(pts if a > 0 else pts[::-1])
 
     def ball(self, st, end, outer, r=None):
         """Goutte : cercle TANGENT au bord extérieur du trait, là où il finit (outer = 'R' / 'L' dans le sens du tracé).
@@ -287,7 +300,10 @@ def build_glyphs(C):
     tb = H+0.05*S                                             # épaisseur d'un bec
 
     # --- o : la panse de référence. Pleins à gauche et à droite, déliés en haut et en bas.
-    c_o = cnt(296); Wo = c_o+2*S; rx_o = (Wo-S)/2
+    # INTAILLE v2 — signature 3 étendue au bas de casse : « compas : non, les courbes ne sont pas des cercles purs ».
+    # Le o de la base était presque rond (largeur/hauteur 0,99) : un ovale vertical léger (≈ 0,90), moins serré que les
+    # capitales. c e œ suivent par c_o ; b d p q (et a, g) par c_b ; s par sa largeur.
+    c_o = cnt(252); Wo = c_o+2*S; rx_o = (Wo-S)/2
     g = G('o', 0x6F, sb=('R', 'R'), ax=Wo/2)
     g.stroke(g.sk().arc(Wo/2, cy, rx_o, ry, 0, 360, k, Q(r=S, l=S), p).close())
 
@@ -353,7 +369,7 @@ def build_glyphs(C):
     g.vstem(Wn-S, 0, X, S, 'r', 'l')
 
     # --- b d p q g : le fût et la PANSE (l'anneau du o, dont le côté caché dans le fût reste un délié).
-    c_b = cnt(274); Wb = 2*S+c_b; rx_b = (Wb-S)/2; cx_b = S/2+rx_b
+    c_b = cnt(238); Wb = 2*S+c_b; rx_b = (Wb-S)/2; cx_b = S/2+rx_b
 
     def bowl_r(g): g.stroke(g.sk().arc(cx_b, cy, rx_b, ry, 0, 360, k, Q(r=S), p).close())     # plein à droite
     def bowl_l(g): g.stroke(g.sk().arc(cx_b, cy, rx_b, ry, 0, 360, k, Q(l=S), p).close())     # plein à gauche
@@ -438,7 +454,7 @@ def build_glyphs(C):
         st = g.stroke(sk, hide='01' if ball else '')
         if ball: g.ball(st, 0, 'R', ball); g.ball(st, 1, 'L', ball)
         return cxs
-    g = G('s', 0x73, sb=(0.55, 0.55)); g.ax = s_shape(g, top, bot, 352+0.72*S, 0.98*S, H, k, 34.0, 17.0, ball=0.27*S+14)
+    g = G('s', 0x73, sb=(0.55, 0.55)); g.ax = s_shape(g, top, bot, 330+0.72*S, 0.98*S, H, k, 34.0, 17.0, ball=0.27*S+14)
 
     # --- f t j : fût + crochet d'un seul geste (plein dans le fût, délié dans le crochet, goutte au bout).
     rx_f = 78+0.30*S; ry_f = 0.21*X; cy_f = ASC+ov/2-H/2-ry_f
@@ -454,8 +470,9 @@ def build_glyphs(C):
     # --- t : deux formes — "variantes": {"t": "droit"}. Le biseau du haut et la barre ne changent pas.
     if var('t') == 'droit':
         g = G('t', 0x74, sb=(0.45, 0.45))
+        # PAS D'EMPATTEMENT AU PIED (règle 41, reprise de la base serif corrigée) : posé sur le coin du f, le t droit ne se
+        # distinguait plus du f que par sa tête (« Nofes »). Coupé net sur la ligne, c'est une croix.
         g.stroke(g.sk().move(S/2, y_t, S).line(S/2, 0, S), None, (g.f((S, y_t)), unit((S, 0.42*(y_t-X)))), 'h')
-        g.serif(0, S, 0, 'lr')
     else:
         g = G('t', 0x74, sb=(0.45, 0.35))
         sk = (g.sk().move(S/2, y_t, S).line(S/2, bot+ry_t, S).arc(S/2+rx_t, bot+ry_t, rx_t, ry_t, 180, 270, k, Q(l=S), p)
@@ -535,7 +552,12 @@ def build_glyphs(C):
         st = g.stroke(sk, None, 'h', None, hide='1')
         g.ball(st, 1, 'L', 0.92*br)
         thick = g.diag((xl0, yv), 'l', (0, X), 'l', Sd, cb=(g.f((xr0, yv)), dthin))
-        g.dserif(thick, 1, L=0.8*sl); g.serif(Wy-H/dthin[1], Wy, X, 'lr', up=False, L=0.8*sl)
+        # INTAILLE v2 — règle 39 : le coin du délié suit les BORDS du délié (une diagonale), pas des verticales : avec des
+        # bords verticaux, il se détachait du trait (un liseré blanc entre le coin et le bras, vu en 700).
+        sh = lambda yy: (yy-X)*dthin[0]/dthin[1]
+        g.dserif(thick, 1, L=0.8*sl)
+        g.serif(Wy-H/dthin[1], Wy, X, 'lr', up=False, L=0.8*sl, wfut=H,
+                edges=(lambda yy: Wy-H/dthin[1]+sh(yy), lambda yy: Wy+sh(yy)))
     else:
         # queue droite (défaut) : le délié file tout droit jusqu'à la ligne des descendantes ; goutte posée dessus.
         r_y = 0.88*br
@@ -555,7 +577,9 @@ def build_glyphs(C):
     Wz = 326+0.95*S
     g = G('z', 0x7A, sb=(0.6, 0.6))
     g.bar(0, Wz, X-H/2, H); g.bar(0, 1.03*Wz, H/2, H)
-    g.diag((0, 0), 'l', (Wz, X), 'r', 0.94*S)
+    dz = g.diag((0, 0), 'l', (Wz, X), 'r', 0.94*S)
+    Cz = (dz.xat(X-H, 'w'), X-H); g.conge(Cz, (-1, 0), sub((dz.xat(0, 'w'), 0), Cz))      # angle du haut
+    Cz = (dz.xat(H, 'e'), H); g.conge(Cz, (1, 0), sub((dz.xat(X, 'e'), X), Cz))           # angle du bas
     g.abeak(0, X, -1, 0.21*X, 'l'); g.abeak(1.03*Wz, 0, +1, 0.24*X, 'r')
 
     # ======================================================================== CAPITALES
@@ -627,7 +651,9 @@ def build_glyphs(C):
     WZ = 445+0.75*SC
     g = G('Z', 0x5A, 'uc', (0.6, 0.6))
     g.bar(0.03*WZ, WZ, CAP-HC/2, HC); g.bar(0, 1.03*WZ, HC/2, HC)
-    g.diag((0, 0), 'l', (WZ, CAP), 'r', 0.96*SC)
+    dZ = g.diag((0, 0), 'l', (WZ, CAP), 'r', 0.96*SC)
+    CZ = (dZ.xat(CAP-HC, 'w'), CAP-HC); g.conge(CZ, (-1, 0), sub((dZ.xat(0, 'w'), 0), CZ))
+    CZ = (dZ.xat(HC, 'e'), HC); g.conge(CZ, (1, 0), sub((dZ.xat(CAP, 'e'), CAP), CZ))
     g.abeak(0.03*WZ, CAP, -1, 0.23*CAP, 'l'); g.abeak(1.03*WZ, 0, +1, 0.26*CAP, 'r')
 
     # D P R B : fût + panse. Le délié part de l'axe du fût à l'horizontale, tourne en plein, revient en délié.
@@ -762,15 +788,40 @@ def build_glyphs(C):
 
     x1_ = 0.36*W0
     g = fig('one', 0x31)
-    g.vstem(x1_, 0, CAP, SF, 'lr', '')
+    # INTAILLE v2 — règle 41 : avec le bec COURT voulu par la personne, la tête du 1 a la forme de celle du l (un coin à
+    # gauche) : contrôle CONFUSION « le 1 a la silhouette du l ». Ils se distinguent au PIED : le 1 à bec est coupé net
+    # sur la ligne (comme le t droit), le l garde ses coins. Le 1 à drapeau garde son pied.
+    g.vstem(x1_, 0, CAP, SF, '' if var('1') == 'bec' else 'lr', '')
     if var('1') == 'bec':
+        # INTAILLE v2 : recette de la base serif corrigée (règle 40, retour de la personne : « le chapeau du 1 à gauche,
+        # beaucoup plus court et complètement lié à la base verticale, sans trou entre les deux »).
         # "variantes": {"1": "bec"} : le drapeau n'est plus un délié droit mais un trait COURBE qui s'épaissit — fin à la
         # pointe, large là où il entre dans le fût. Une forme de triangle, arrondie : elle tient mieux en petit corps
         # qu'un délié, et le 1 ne se lit plus comme un l coiffé.
-        wj_ = 0.62*SF+0.6*HF; rxh_ = 0.40*W0+0.6*wj_; ryh_ = 0.225*CAP
+        wj_ = 0.62*SF+0.6*HF; rxh_ = 0.17*W0+0.6*wj_; ryh_ = 0.12*CAP      # court : un bec, pas un drapeau (retour de l'auteur)
         # le bec part de sa pointe presque à plat et se REDRESSE jusqu'à entrer dans le fût à la verticale, par le haut :
         # le dessus est creux, comme un trait d'attaque écrit — pas un chapeau bombé
-        g.stroke(g.sk().arc(x1_+wj_/2-rxh_, CAP, rxh_, ryh_, 280, 360, KC, Q(r=wj_, b=1.3*HF, h=HF), p))    # presque un quart d'ovale : bien rond
+        cxh_ = x1_+wj_/2-rxh_
+        g.stroke(g.sk().arc(cxh_, CAP, rxh_, ryh_, 280, 360, KC, Q(r=wj_, b=1.3*HF, h=HF), p))    # presque un quart d'ovale : bien rond
+        # LE BEC TIENT AU FÛT. Sous le bec, un congé comble le creux qu'il laissait contre le fût : une courbe tangente
+        # au flanc du fût (en bas) et au bec (en haut), comme le raccord d'un empattement. Le bec n'est plus un crochet
+        # posé à côté du fût mais un élargissement du fût qui file en pointe (retour de l'auteur : « pas obligatoirement
+        # détaché de la base… juste un petit élargissement »).
+        xL_ = x1_; yS_ = CAP-0.21*CAP                            # flanc gauche du fût (vstem part de x1_) ; où le congé le quitte
+        a_t_ = math.radians(297.0)                                # où il rejoint le bec (sur son squelette : dans l'encre)
+        T_ = (cxh_+rxh_*math.cos(a_t_), CAP+ryh_*math.sin(a_t_))
+        tx_, ty_ = -rxh_*math.sin(a_t_), ryh_*math.cos(a_t_)      # tangente du bec en T (vers le fût)
+        # la tangente du bec, prolongée, coupe la verticale du flanc : c'est le sommet du congé (une courbe de Bézier
+        # quadratique tangente aux deux)
+        yK_ = T_[1]+(xL_-T_[0])*ty_/tx_
+        K_ = (xL_, min(yK_, CAP-0.06*CAP))
+        pts_ = [(xL_+0.35*SF, yS_), (xL_, yS_)]
+        for i in range(1, 9):
+            u = i/9.0
+            pts_.append(((1-u)**2*xL_+2*u*(1-u)*K_[0]+u*u*T_[0], (1-u)**2*yS_+2*u*(1-u)*K_[1]+u*u*T_[1]))
+        pts_ += [T_, (x1_+0.35*SF, CAP-0.04*CAP)]
+        aire_ = sum(pts_[i][0]*pts_[(i+1) % len(pts_)][1]-pts_[(i+1) % len(pts_)][0]*pts_[i][1] for i in range(len(pts_)))
+        g.poly(pts_ if aire_ > 0 else pts_[::-1])                  # sens anti-horaire
     else:
         g.band((x1_-0.30*W0, 0.80*CAP), (x1_+SF/2, CAP), 1.15*HF, 'R', 'perp', ('v', x1_+SF/2), hide='1')
 
@@ -788,6 +839,10 @@ def build_glyphs(C):
     xb2 = 1.05*W2                                             # la base dépasse la boucle à droite
     g.seg((E[0]-60, HF/2), (xb2, HF/2), HF, west, 'v')
     g.abeak(xb2, 0, +1, 0.24*CAP, 'r')
+    # INTAILLE v2 : congé dans l'angle où la descente rejoint la base (bord intérieur de la descente / dessus de la base)
+    assert st.L[-1][0] == 'L'
+    pL, dL = st.L[-1][2], unit(sub(st.L[-1][2], st.L[-1][1]))
+    C2 = add(pL, mul(dL, (HF-pL[1])/dL[1])); g.conge(C2, mul(dL, -1.0), (1, 0))
 
     # 3 : structure de la référence — deux panses ouvertes à gauche qui REVIENNENT vers une barre de taille par
     #     un quart de tour serré ; la barre (un délié) va du tiers gauche jusqu'à ce retour. Gouttes aux deux bouts.
@@ -840,6 +895,7 @@ def build_glyphs(C):
     under = (st.R[0][1], unit(sub(st.R[0][2], st.R[0][1])))    # bord inférieur du départ de la panse : le fût s'y arrête
     g.seg((J5[0], CAP), (J5[0], J5[1]), HF, 'h', under)
     g.bar(J5[0]-HF/2, 0.95*W5, CAP-HF/2, HF); g.abeak(0.95*W5, CAP, -1, 0.20*CAP, 'r')
+    g.conge((J5[0]+HF/2, CAP-HF), (0, -1), (1, 0))                # INTAILLE v2 : congé où la barre rencontre le fût
 
     # 9 : panse en haut (deux pleins), le plein de droite descend et finit en crochet + goutte. 6 = 9 retourné.
     W9 = c_0+2*SF+0.02*W0; rx9 = (W9-SF)/2; ry9 = 0.31*CAP; cy9 = topc-ry9
@@ -860,6 +916,7 @@ def build_glyphs(C):
     dg = g.taper((0.36*W7, 0), (W7-0.9*HF, CAP), 0.95*SF, 1.3*HF, 'h', 'h')
     g.seg((0, CAP-HF/2), (W7+40, CAP-HF/2), HF, 'v', dg.side('e'))
     g.abeak(0, CAP, -1, 0.22*CAP, 'l')
+    C7 = (dg.xat(CAP-HF, 'w'), CAP-HF); g.conge(C7, (-1, 0), sub((dg.xat(0, 'w'), 0), C7))   # INTAILLE v2 : congé barre / diagonale
     if var('7') == 'barre':                                   # "variantes": {"7": "barre"} : une courte barre en délié, centrée sur la diagonale
         x7 = 0.36*W7+0.47*(0.64*W7-0.9*HF); l7 = 0.17*CAP+0.3*SF
         g.bar(x7-l7, x7+l7, 0.47*CAP, 1.7*HF)

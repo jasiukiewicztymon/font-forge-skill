@@ -6,6 +6,80 @@ Police : **Intaille**, en deux fichiers d'un même dessin (mêmes recettes, `int
 
 Chacun a 150 glyphes (latin de base, français, signes `& @ % # ×`, `·`, `€`) et un axe `wght`.
 
+La section « Version 2 » ci-dessous dit ce qui a changé et pourquoi. Les sections suivantes décrivent la version 1 ; ce
+que la version 2 remplace y est signalé.
+
+## Version 2 — « juste refais proprement à partir de ces bases-là la fonte »
+
+Partie de la fiche du tour 3 et des recettes v1, sans nouvelle question à la personne. Ses retours (`RETOURS.md`,
+images annotées dans `retours/`) et les règles 37 à 41 du skill de dessin ont guidé chaque correction.
+
+### Ce qui a changé, et pourquoi
+
+| Retour ou faiblesse v1 | Version 2 | Règle |
+|---|---|---|
+| « Le coin taillé du trait droit, en bas à droite, ne rejoint pas le trait original, il est détaché » (pied droit du A) ; « tu ne m'as proposé que des versions plates, aucun arrondi » | Le coin est un **congé**. Son flanc quitte le bout à l'horizontale et arrive **tangent au bord de son trait**, diagonale comprise, avec la même règle partout. La v1 avait, sous une diagonale en surplomb, un petit bloc à face verticale posé à côté du trait. | 38, 39 |
+| « Même si c'est un trait fin, tu peux chercher de la verticalité et avoir un peu d'épaisseur dans la base » | La hauteur du coin contre son trait dépend aussi du fût de la police (t + 0,35 × trait + 0,35 × fût). Les déliés (A, M, N, U, V, W, v, w, y, k) ont un pied qui s'évase et monte ; sur un plein, la hauteur est la même qu'en v1. | 39 |
+| « Le chapeau du 1, beaucoup plus court et complètement lié à la base verticale, sans trou » | Le **1 à bec** de la base corrigée, repris tel quel : bec court, pris dans le fût par un congé. | 40 |
+| « Le 5 et le 2, tu peux faire des arrondis à l'intérieur » | Un **congé intérieur** (`conge()`, courbe tangente aux deux bords) dans l'angle barre / fût du 5 et descente / base du 2. Par la même fonction, aussi dans le 7 (barre / diagonale), le Z et le z (deux angles chacun), qui ont la même jonction. | 38 |
+| « La courbe qui vient de gauche, de droite, se croise » (mes schémas b, c, d du tour 2) | Vérifié sur la police : aucun bout ne s'amincit par croisement de ses bords. Les bouts de courbe ont une goutte ou un plein interrompu dont le bord extérieur reste l'ovale ; coins, becs et accents finissent sur une coupe de la hauteur du délié. Le croisement était dans mes schémas, pas dans la police. | 37 |
+| « Nofes » (t droit posé sur l'empattement du f) ; faible en v1 : le t droit en petit | **t droit sans empattement au pied**, coupé net (base corrigée). Il se distingue du f au pied, et du l par sa hauteur, sa tête en biais et sa barre. | 41 |
+| Nouvelle alerte CONFUSION (Texte) : avec le bec court, « le 1 a la silhouette du l » | Le **1 à bec perd son pied** (coupé net, comme le t) ; le l garde ses coins. Choix fait seul : la personne voulait le bec court, et le contrôle comme la règle 41 demandent que les deux se distinguent ailleurs. | 41 |
+| Faible en v1 : **le Titre en petit** (déliés sous le pixel, « Rêvcric ») | Délié du Titre de 6 à **10 u** (≈ 10,6 u en capitale). Il atteint 1 px dès une capitale d'≈ 67 px (corps ≈ 94 px ; v1 : ≈ 150 px), et ≈ 0,08 mm imprimé dès ≈ 21 pt (v1 : 36 pt). Il reste plus de 8 fois plus fin que le plein, contre 3,5 fois dans le Texte : le contraste reste le plus fort de la famille, et c'est ≈ 3 cm sur l'enseigne de 2 m. | — |
+| Faible en v1 : **les rondes restées celles de la base** (le o était à 0,99, presque un cercle) | Son « compas : non, les courbes ne sont pas des cercles purs » est étendu au bas de casse. o c e œ, b d p q (et a, g) et s deviennent des ovales légers (o ≈ 0,90), moins serrés que les capitales (O 0,78). | signature 3 |
+| Défaut trouvé en regardant (pas signalé) : le coin du délié du y | En tête du bras fin du y, l'empattement était posé avec des bords verticaux sur une diagonale : il se détachait (liseré blanc). Il suit maintenant les vrais bords du délié. | 39 |
+
+Le v1 est conservé dans `forge/out_v2/` (`intaille_recettes_v1.py` et les deux styles).
+
+### Contrôles v2
+
+- `python3 faire.py intaille-titre.json` → **LIVRABLE : aucun contrôle en alerte** ; écart à la base 99 %.
+- `python3 faire.py intaille-texte.json` → **LIVRABLE : aucun contrôle en alerte** (CONFUSION comprise) ; écart 98 %.
+- **55 lettres et chiffres redessinés** (51 en v1) : a b c d e f g h i j k l m n o p q r s u v w x y z, A B C D E F G H
+  I J K L M N O P Q R T U V W X Y Z, 1 2 4 5 7. Restés le dessin de la base : t (celui de la base corrigée, repris tel
+  quel), S, 0 3 6 8 9.
+- **Graisse maximale** : Titre 150 u (v1 : 134 u ; marge 20 u au-dessus de la 700 à 130 u), Texte 168 u.
+- **Bases intactes** (`check.py faste.json` → OK) ; métriques verticales inchangées (yMax 894 / 904 < 950).
+
+### Regardé à l'œil (v2)
+
+- **Épreuves des deux styles regardées en entier.**
+- **Titre** : se lit à la taille de l'épreuve. Les barres du e, du t et du f sont présentes, et le M garde ses jambages
+  en 700. En petit corps, il se lit à 18 et 24 px.
+- **Texte** : bien à 18 et 24 px, correct à 14 px.
+- **Gros plans depuis les polices construites** (`forge/out_v2/retours-v2.png`, `titre.png` des deux styles) :
+  - pieds du A en congé, partant de leurs traits ;
+  - 1 court lié au fût, sans trou ;
+  - arrondis intérieurs du 2, du 5 et du 7 ;
+  - « Rêverie gravée » lisible en grand.
+- **Images de travail** : `forge/out_v2/` (`coin2*.png`, `un-t.png`, `conges.png`, `rondes.png`, `un-l.png`,
+  `diagonales.png`, `vy*.png`).
+
+### Usage (remplace celui de la v1)
+
+- **Intaille Titre** : la marque et l'enseigne en capitales, les titres à partir d'un corps d'≈ 94 px à l'écran ou
+  d'≈ 21 pt imprimé.
+- **Intaille Texte** : en dessous de ces tailles, la gravure des flacons, les étiquettes, les cartes.
+
+### Ce qui reste faible
+
+- **Le Titre sous ≈ 94 px à l'écran ou ≈ 21 pt imprimé.** À 14 px, ses déliés restent fragiles : c'est le rôle du Texte.
+- **Le 1 n'a plus de pied.** C'est une décision prise sans la personne, imposée par le bec court qu'elle demande et par
+  le contrôle CONFUSION. Si elle tient au pied, il faudra distinguer le 1 du l autrement (par exemple une tête de l
+  différente).
+- **Le coin est plus « congé » qu'en v1.** Il quitte le bout à l'horizontale, comme un empattement raccordé classique.
+  C'est la forme de ses tracés, mais l'effet « coup de burin » vient surtout de la hauteur du coin et de son bout au
+  délié, moins de la pente. Dans les angles aigus sous une diagonale (intérieur des pieds du A, du K, du k), le congé
+  forme une petite anse arrondie : cohérent, à juger par elle en grand.
+- **S et les chiffres 0 3 6 8 9 restent le dessin de la base** : gouttes choisies, 0 déjà ovale (0,65). Les congés ne
+  touchent que les chiffres à angle intérieur (2 5 7).
+- **Le Texte à 14 px à l'écran** : la barre en délié du t et du e reste mince (pas changée).
+- **La largeur de gravure (0,12 mm) est toujours une hypothèse**, en attendant le chiffre du graveur.
+
+---
+
+# Version 1
+
 ## Lecture du brief
 
 La fiche DA validée est dans `TOUR-3.md` (§ 5). En une phrase : une **didone gravée au burin**, contraste au maximum

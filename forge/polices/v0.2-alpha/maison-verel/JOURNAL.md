@@ -13,7 +13,7 @@ dans `processus/`, étape par étape ; les polices seront dans `<modèle>/`.
 | 03. Tour 3 — valider : chaque modèle | `processus/03-tour-3/<modèle>/` | fait ; retour de la personne dans `retour/` |
 | 04. Dessin, contrôles, épreuves : chaque modèle | `processus/04-dessin/<modèle>/LOG.md` | fait |
 | 05. Les polices, la comparaison | `<modèle>/`, `comparaison.png` | fait |
-| 06. Version 2 : refaire proprement d'après les retours, sans nouvelles questions | `processus/05-version-2/` | en cours |
+| 06. Version 2 : refaire proprement d'après les retours, sans nouvelles questions | `processus/05-version-2/`, `comparaison-v1-v2.png` | fait |
 
 Les trois modèles suivent le même déroulé et rendent leurs tours dans la même forme (`processus/GABARIT-TOURS.md`).
 
@@ -118,6 +118,20 @@ Les trois modèles suivent le même déroulé et rendent leurs tours dans la mê
   en Texte. Vérifié en grand par la session qui orchestre (`05-version-2/sonnet/images/verif2.png`). Restent : les
   pointes perdues à 14 px, le t qui se lit encore un peu f à 700 en petit, les diagonales des capitales sans pointe.
   Version 1 gardée dans `claude-sonnet-5-5/premier-jet/`.
+
+- **Version 2 — Opus** (14 min 30 s) : LIVRABLE pour les deux styles, 55 lettres redessinées. Le coin vient de son
+  trait (un congé qui finit tangent au bord du trait, diagonale comprise : le pied droit du A n'est plus « détaché ») ;
+  les déliés ont un vrai pied ; les becs de E F L T Z z 2 5 7 et les angles du 2, du 5, du 7, du Z deviennent des
+  congés ; le 1 au bec court lié au fût — et sans pied, décidé seul, parce qu'avec un bec court le contrôle de
+  confusion le lisait l ; le t sans empattement ; le délié du Titre passe de 6 à 10 u (lisible dès ~94 px ou 21 pt
+  au lieu de 150 px et 36 pt : « Rêvcric » redevient « Rêverie ») ; les rondes du bas de casse deviennent des ovales
+  légers (« les courbes ne sont pas des cercles purs ») ; un coin détaché trouvé en regardant, en tête du bras du y.
+  Il note que le croisement de bords vu par la personne était dans ses schémas du tour 2, pas dans la police. Ce
+  qu'il trouve faible : l'effet « coup de burin » s'est adouci ; le 1 sans pied n'est pas validé ; S et 0 3 6 8 9
+  restent ceux de la base. Vérifié en grand par la session qui orchestre (`05-version-2/opus/images/verif2.png`).
+- **Avant / après** (`comparaison-v1-v2.png`) : le changement le plus visible est Intaille Titre, de nouveau lisible
+  en corps moyen ; Arcade s'est raffermie (congés, capitales à l'ancienne) ; Burin a peu bougé, et son r se lit encore
+  mal en petit (« iose »).
 
 ## Ce que le processus a appris
 
