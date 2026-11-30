@@ -62,7 +62,8 @@ un second passage de stylo, sans congé ajouté. Les ouvertures sont larges, la 
 ## Les lettres signatures
 
 - `l`, `I` et `1` ne se confondent jamais : un `l` à queue, un `I` à barres, un `1` à drapeau.
-- `0` et `O` se distinguent : le zéro plus étroit, avec un point en son centre.
+- `0` et `O` se distinguent : le zéro plus étroit, avec un point en son centre. *Amendé le 30 novembre, après la
+  première livraison de Calque : « enlève le point du zéro ». Le zéro reste plus étroit que le `O`, sans point.*
 - `rn` ne se lit jamais `m` ; `_` et `-` ne se confondent pas.
 - Le `a` à deux étages et le `g` à un étage, ouverts.
 - Les coches `✓ ✗` et les flèches, tracées avec le même outil que les lettres.

@@ -62,7 +62,10 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
    final (« t. », « c. »). Les boules vont en haut des lettres ou sous la ligne ; en bas à droite, une courbe finit par
    une sortie ou une coupe.
 9 bis. **Le point suit la direction artistique.** Rond pour une plume ronde. Pour un pinceau ou un outil plat : un carré
-   un peu penché ou un losange, large comme un fût. La virgule part du point. Jamais plus fin que le fût.
+   un peu penché ou un losange, large comme un fût. La virgule part du point. Jamais plus fin que le fût. La virgule
+   tourne d'un bout à l'autre en une seule courbe régulière : un trait droit qui ne tourne qu'au bout se lit comme un
+   petit j (Calque : « retravaille la virgule pour une courbe plus arrondu »). Les guillemets et le point-virgule
+   reprennent cette virgule.
 10. **Des diagonales tenues aux deux bouts restent droites** (N, M, Z, 4) : ce sont des liaisons. Celles qui ont un
     bout libre (A, K, R, k, v, w, x, y, 7) portent le geste.
 
@@ -205,6 +208,9 @@ chemin : cherche ce que la signature devient sur eux (une coupe, une proportion,
     d'un + aux bouts creusés (Bisse, Thermes de Valmont) : « appliqué dans le plus mais pas dans le point, mais pourquoi ?
     c'est ça la consistance aussi ». Seule exception : une forme fermée sans bout (le °, le o) n'a pas de coupe. Les
     signes ont leur ligne dans `coherence.py` : regarde-la comme celles des lettres.
+42 ter. **Un signe composé reprend ses signes tels quels.** Le + de ± est le même + que le signe plus : carré, bras
+    égaux ; ≤ ≥ reprennent < > ; ÷ reprend le − et deux points. Pour faire tenir le signe, on réduit l'ensemble ou on le
+    laisse monter, jamais une branche seule (Calque : « le + dans le symbol plus ou moins devrait rester carré »).
 
 ## Ce que chaque outil impose
 

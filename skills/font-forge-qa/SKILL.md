@@ -146,6 +146,11 @@ Retours déjà reçus, et où était la cause (règles du skill font-forge-drawi
 - « des arrondis vers l'intérieur dans le plus, mais pas dans le point : pourquoi ? c'est ça la consistance aussi »
   (Bisse) → la coupe de la charte n'avait pas été portée sur les points, la virgule et les guillemets (règle 42 bis) :
   regarde la ligne « signes » de `coherence.py`, un bout de signe sans la coupe est un défaut ;
+- « le + dans le symbol plus ou moins devrait rester carré » (Calque) → la branche verticale du + de ± avait été
+  écrasée pour faire tenir le signe : un signe composé reprend ses signes tels quels (règle 42 ter), on réduit
+  l'ensemble ; compare ± à + et ≤ ≥ à < > avec `peek.py … --mesure` ;
+- « retravaille la virgule pour une courbe plus arrondu » (Calque) → une virgule droite qui ne tournait qu'au bout,
+  un petit j : une seule courbe régulière de l'empreinte au bout (règle 9 bis), reprise par ; ’ ‘ “ ” ;
 - une loi coudée (`min`, `max`) pour borner un réglage lève FIDÉLITÉ : écrire une droite qui passe par les deux
   valeurs voulues, et gagner le blanc ailleurs.
 

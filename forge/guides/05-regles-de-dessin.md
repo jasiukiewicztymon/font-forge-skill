@@ -36,6 +36,9 @@ sauf demande contraire explicite du brief.
    dérivent de la même panse. u = n retourné quand le style le permet.
 9. **Le point suit la direction artistique.** Rond pour une plume ronde ; pour un outil plat ou un pinceau, un carré
    un peu penché ou un losange, large comme un fût — jamais plus fin que le fût.
+   La virgule part du point et tourne d'un bout à l'autre en une seule courbe régulière : un trait droit qui ne tourne
+   qu'au bout se lit comme un petit j (Calque : « retravaille la virgule pour une courbe plus arrondu »). Les
+   guillemets et le point-virgule reprennent cette virgule.
 
 ## La lisibilité
 
@@ -166,3 +169,6 @@ Six règles venues des retours sur les signes et les variantes ; elles prolongen
     d'un + aux bouts creusés (Bisse, Thermes de Valmont) : « appliqué dans le plus mais pas dans le point, mais pourquoi ?
     c'est ça la consistance aussi ». Seule exception : une forme fermée sans bout (le °, le o) n'a pas de coupe. Les
     signes ont leur ligne dans `coherence.py` : regarde-la comme celles des lettres.
+42 ter. **Un signe composé reprend ses signes tels quels.** Le + de ± est le même + que le signe plus : carré, bras
+    égaux ; ≤ ≥ reprennent < > ; ÷ reprend le − et deux points. Pour faire tenir le signe, on réduit l'ensemble ou on le
+    laisse monter, jamais une branche seule (Calque : « le + dans le symbol plus ou moins devrait rester carré »).
