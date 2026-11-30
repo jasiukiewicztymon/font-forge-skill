@@ -38,9 +38,13 @@ cohérence, des fonctions OpenType à la demande (chiffres elzéviriens).
   la question à poser. generate-font la pose à chaque police (tour de questions, ligne « hauteurs des signes » de la
   charte) ; règle 42 quater.
 - **Le site du projet** (`docs/`, GitHub Pages) : une page qui présente et documente font-forge-skill, composée en
-  Calque, avec les vraies polices de la forge (les 36), la démarche, les skills, les outils, des règles avec les mots
-  qui les ont fait naître, et ce qui a raté. `docs/mettre_a_jour.py` recopie polices et images ; `docs/README.md` dit
-  comment le publier.
+  Calque : le mot « forge » dont chaque lettre change seule de graisse et de pente (et grossit sous la souris), le mot
+  « trait » dessiné dans la page à partir des squelettes de Calque (la pointe trace chaque trait ; l'encre, les traits
+  en transparence ou le squelette ; la largeur de l'outil ; le trait survolé montre le bout qu'il cache), la démarche
+  dont les étapes arrivent au fil du défilement, les skills, les outils, des règles avec les mots qui les ont fait
+  naître. Pas encore de polices d'exemple : elles viendront quand une police sera assez aboutie pour être montrée.
+  `docs/mettre_a_jour.py` recopie les polices et écrit les squelettes (`docs/lettre.js`) ; `docs/README.md` dit comment
+  le publier.
 - **`hauteurs.py`** : où sont les signes par rapport aux repères (base, x/2, x, axe des chiffres, capitale), les
   formes `case` et `calt`, la planche des contextes qui décident ; `--viser` montre une option sur une copie de la
   police, avant de toucher la recette. Marche aussi sur les polices de référence (Inter, DejaVu…). Test (8/8).
