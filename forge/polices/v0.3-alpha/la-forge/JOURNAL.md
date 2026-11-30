@@ -8,10 +8,71 @@ demande de la personne, sans partir des polices déjà faites ; la personne l'a 
 satisfaisant pour un usage sérieux »), le dessin est confié à un seul modèle, `claude-opus-5-5`, neuf, dans sa propre
 copie du dépôt à jour (règles jusqu'à 42 bis, `coherence.py` avec la ligne des signes, `FONCTIONS`), sans les polices
 des versions précédentes. Pas de tour de questions : le cahier des charges est accepté ; le modèle écrit d'abord sa
-fiche et sa charte, puis dessine. Journal de bord : `processus/LOG.md`.
+fiche et sa charte, puis dessine.
 
 | Étape | Où | État |
 |---|---|---|
 | 00. Le cahier des charges | `processus/00-demande.md` | fait |
-| 01. Fiche DA et charte, esquisses | `processus/FICHE.md` | en cours |
-| 02. Dessin, contrôles, critères | `claude-opus-5-5/`, `processus/` | à venir |
+| 01. Fiche DA, charte, deux esquisses | `processus/01-fiche/` (`FICHE.md`, images) | fait |
+| 02. Dessin, contrôles, cinq critères | `processus/02-dessin/` (`LOG.md`, images), `claude-opus-5-5/` | fait : LIVRABLE |
+| 03. Relecture en grand et retouches de la personne | `processus/03-relecture/`, ci-dessous | fait : LIVRABLE |
+| 04. Hauteur des signes : les choix de la personne | à venir | ouvert |
+
+## La police : Calque
+
+`claude-opus-5-5/Calque[slnt,wght].ttf` et `.woff2` : police variable `wght` 300–700 et `slnt` 0 à −10°, 174
+caractères, chiffres tabulaires par défaut (`pnum` à la demande, `case` pour un trait d'union relevé). Le nom vient du
+papier calque des plans, où la pointe suit le gabarit posé dessous. Rapport : `claude-opus-5-5/RAPPORT.md` ; sources
+pour la reconstruire : `claude-opus-5-5/sources/` (copier `calque.json` et `calque_recettes.py` dans `forge/`, puis
+`python3 faire.py calque.json`). Les chemins `out_calque/…` cités dans `LOG.md` sont ceux de la copie de travail du
+modèle, pas du dépôt.
+
+**La direction.** Un « normographe humaniste » : la pointe ronde d'un stylo technique posée sur des squelettes de
+linéale humaniste. Deux esquisses (`processus/01-fiche/images/esquisses-A-B.png`) : A, le normographe strict, faisait
+dessin technique, presque police de code, et rapprochait « rn » de « m » ; B a été retenue.
+
+**L'outil, écrit dans les recettes.** La base `sans` coupe ses bouts à plat ; le moteur n'a pas été touché. La pointe
+ronde vit dans `calque_recettes.py` : le squelette est le chemin du centre de la pointe, tout bout libre finit en
+demi-cercle, un bout posé sur un repère le touche, deux traits qui finissent au même centre font l'angle du stylo
+(rond dehors, vif dedans), et une arche part de l'axe du fût en biais comme un second passage de stylo.
+
+**La charte** (rubrique 8 bis de la fiche) tient sur la planche de cohérence, signes compris : la même fin de trait
+partout, le point est l'empreinte de la pointe (un disque de diamètre w), la virgule part de l'empreinte. Un seul écart,
+prévu par la règle 42 bis : le °, un anneau sans bout.
+
+## Vérifiée par la session
+
+Reconstruite deux fois depuis les sources, dans une forge propre tirée du dépôt : LIVRABLE, le même fichier. Jeu de
+caractères contrôlé dans la table cmap : rien ne manque. Regardée en grand (logo à 400 px, jonctions de n m h r u b d
+p q a g k en 300 et 700, signes, ponctuation, a c æ à 520 px). Les cinq critères tiennent, chacun avec son image dans
+`processus/02-dessin/images/`.
+
+## La relecture et les retouches
+
+Trois défauts vus par la session en grand, et cinq retouches demandées par la personne en regardant la première
+livraison, faits dans une seule passe. Avant et après, avec les repères : `processus/03-relecture/images/`.
+
+| # | De qui | Ce qui a été dit | Ce qui a changé |
+|---|---|---|---|
+| 1 | session | le pied rond du fût du a dépasse entre les deux panses de æ | le fût part de la panse du a : plus de téton |
+| 2 | session | en gras, la contre-forme du a devient une fente (99 u, 58 % du Regular) | la jonction haute monte avec la graisse : 119 u, 70 % |
+| 3 | session | il manque une espace après » dans l'image du critère 5 | corrigé dans `planches.py` |
+| 4 | personne | « le + dans le symbol plus ou moins devrait rester carré » | le + de ± est carré (373 × 373 u au Regular), le − de la même largeur ; ≤ ≥ reprennent le chevron de < |
+| 5 | personne | « retravaille la virgule pour une courbe plus arrondu » | un seul arc régulier, repris par ; ’ ‘ “ ” |
+| 6 | personne | « enlève le point du zéro » | le zéro reste étroit (444 u contre 672 pour O), sans point ; le cahier des charges note l'amendement |
+| 7 | personne | « le - devrait être aligné sur le répère du milieu » | le trait d'union est centré à 265 u (la moitié de la hauteur d'x) partout ; un trait d'union relevé existe à la demande (`case`) |
+| 8 | personne | « et le point du ; devrait être centré avec le - », « et la meme chose pour le : comme pour le ; convernant le point du haut », « les point du haut de ; et : devrait être placé juste au dessus de ce repère » | le bas du point haut est à 277 u à toutes les graisses |
+
+Le message sur le point-virgule (8) se lisait de deux façons : la session a posé la question ; la personne a répondu
+par la précision sur le repère du milieu. Les mots exacts sont aussi cités dans `processus/02-dessin/LOG.md` et dans le
+rapport.
+
+## Ce que le processus a appris
+
+- **La virgule est une seule courbe** (ajout à la règle 9 bis) : un trait droit qui ne tourne qu'au bout se lit comme un
+  petit j.
+- **Un signe composé reprend ses signes tels quels** (règle 42 ter) : on réduit l'ensemble, jamais une branche seule.
+- **La hauteur des signes est un choix, pas un détail.** Après les retouches 7 et 8, la personne a demandé : « le + - < :
+  ; etc devrait être placé comment sur l'axe y? faudrait faire de recherche, créer un skill sur les différentes
+  possibilitées et les places selons les règles existant, et si plusieur possibilitées existent demander à l'utilisateur
+  ses préférences à chaque fois ». C'est l'étape 04.

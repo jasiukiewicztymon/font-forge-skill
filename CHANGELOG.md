@@ -20,7 +20,14 @@ cohérence, des fonctions OpenType à la demande (chiffres elzéviriens).
   avec ß et chiffres elzéviriens à la demande ; tout est journalisé.
 - **Règle 42 bis** : la charte vaut aussi pour les signes et la ponctuation — le retour sur Bisse (« appliqué dans le
   plus mais pas dans le point, mais pourquoi ? c'est ça la consistance aussi ») ; `coherence.py` a une ligne « signes ».
-- **`cahiers-des-charges/la-forge.md`** : le cahier des charges de la police du projet lui-même.
+- **`cahiers-des-charges/la-forge.md`** : le cahier des charges de la police du projet lui-même. Amendé après la
+  première livraison (« enlève le point du zéro »).
+- **Calque, la police du projet** : `forge/polices/v0.3-alpha/la-forge/` — dessinée par Opus seul, la pointe ronde
+  d'un stylo technique écrite dans les recettes (bouts en demi-cercle, angle du stylo, second passage), `wght` 300–700
+  et `slnt`, LIVRABLE ; relue en grand, puis retouchée à la demande de la personne (±, virgule, zéro, trait d'union et
+  points hauts de « : ; » sur le repère du milieu).
+- **Règle 9 bis** (la virgule tourne d'une seule courbe régulière) et **règle 42 ter** (un signe composé reprend ses
+  signes tels quels : « le + dans le symbol plus ou moins devrait rester carré »).
 - **Le verdict sur Valmont** : « on voit que opus uniquement fourni un resultat satisfaisant pour un usage sérieux ».
   La leçon est dans font-forge § 4 : LIVRABLE dit qu'une police est propre, pas qu'elle est bonne ; pour un usage
   réel, le dessin se confie au modèle le plus capable.

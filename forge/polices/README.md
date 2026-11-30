@@ -88,6 +88,12 @@ demande (`onum`) : *Lapide* (Haiku), *Entaille* (Sonnet), *Bisse* (Opus). Le ver
 (Opus) donne un résultat satisfaisant pour un usage sérieux ; les deux autres sont propres au sens des contrôles, pas
 au sens du projet. `JOURNAL.md` raconte tout.
 
+`la-forge/` : la police du projet lui-même (logo, site, documentation, planches), d'après
+`cahiers-des-charges/la-forge.md`, confiée à Opus seul après le verdict sur Valmont. *Calque* : la pointe ronde d'un
+stylo technique sur des squelettes de linéale humaniste, police variable `wght` 300–700 et `slnt` 0 à −10°, 174
+caractères, LIVRABLE. Relue en grand et retouchée une fois (huit points, dont cinq demandés par la personne) ; la
+hauteur des signes reste à choisir avec la personne. `JOURNAL.md` raconte tout.
+
 ## Les versions suivantes
 
 - **Par version, puis par modèle** : `polices/<version>/<modèle>/`. La version est celle de la forge qui a construit
