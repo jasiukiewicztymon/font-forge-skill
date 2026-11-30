@@ -90,6 +90,17 @@ FICHE DA — font-forge-skill — Calque
                      - ponctuation et signes : virgule, apostrophe, guillemets anglais = un trait court qui part de
                        l'empreinte ; « » = deux chevrons à pointe ronde ; + − × ÷ = ± ≈ ≠ ≤ ≥ < > – — - _ / \ | # * ~ ^
                        ← → ↑ ↓ ✓ ✗ : bouts ronds, trait des lettres ; ÷ porte deux empreintes.
+                     - hauteurs des signes (réponses de la personne, skill font-forge-signs) : « Q1 — L'axe de
+                       + − = < > × ÷ ± : c (près des minuscules) » → un seul axe à 0,55 x (292 u) pour + − = × ÷ ± < >
+                       ≤ ≥ ≈ ≠ ~ ; « Q2 — Les tirets – et — : a (les trois au milieu des minuscules) » → - – — sur x/2
+                       (265 u), une seule hauteur, sans forme relevée ; « Q3 — Le point médian · : a (au milieu des
+                       minuscules (aujourd'hui)) » → · sur x/2 ; « Q4 — Les flèches ← → ↑ ↓ : a (au centre des
+                       capitales, avec + et − (aujourd'hui)) » → flèches sur cap/2 (350 u) : elles ne partagent plus
+                       l'axe de + et − ; « Q5 — Les parenthèses et les crochets : a (comme aujourd'hui) » ; « Q6 — Les
+                       guillemets anglais et l'astérisque : guillemets-H (“ ” en haut de la capitale (aujourd'hui)),
+                       etoile-haut (* en haut, appel de note (aujourd'hui)) ». Le point haut de : ; garde son bas à
+                       277 u (demande antérieure). Un signe composé garde les proportions du signe qu'il contient :
+                       ± et ≤ ≥ réduits en entier à 0,70 pour ne pas passer sous la ligne de base en gras.
                      Écarts : aucun prévu. Seule exception admise par la règle 42 bis : le ° (forme fermée, sans bout).
                      Tout autre écart trouvé en dessinant sera écrit ici avec sa raison.
 9. Réglages        : (décidée) hauteur d'x 530 (« hauteur d'x généreuse » : la base est à 500) ; capitales 700 ;
@@ -193,8 +204,8 @@ Ce qui change dans la charte :
   signe plus, réduit à 0,86), le chevron de ≤ ≥ est celui de < réduit à 0,86 ; l'ensemble est centré sur l'axe des
   chiffres. ÷ garde le − entier.
 - **trait d'union** : sur le repère du milieu (X/2 = 265 u), partout et par défaut ; plus de trait d'union contextuel.
-  Un trait d'union relevé sur l'axe des chiffres existe à la demande (`case`). Tirets – —, moins et signes restent sur
-  l'axe des chiffres (ils servent entre chiffres : « 300–700 »).
+  (Le trait d'union relevé à la demande, `case`, et les tirets sur l'axe des chiffres ont été retirés ensuite : voir la
+  ligne « hauteurs des signes » de la charte.)
 - **: et ;** : le point du haut pose son bas juste au-dessus du repère du milieu (265 + 12 u), à toutes les graisses ;
   le point bas du : et la virgule du ; restent sur la ligne de base.
 - Hors demande de la personne, signalés par la relecture : le a gras (sa jonction haute monte avec la graisse, la

@@ -25,7 +25,8 @@ cohérence, des fonctions OpenType à la demande (chiffres elzéviriens).
 - **Calque, la police du projet** : `forge/polices/v0.3-alpha/la-forge/` — dessinée par Opus seul, la pointe ronde
   d'un stylo technique écrite dans les recettes (bouts en demi-cercle, angle du stylo, second passage), `wght` 300–700
   et `slnt`, LIVRABLE ; relue en grand, puis retouchée à la demande de la personne (±, virgule, zéro, trait d'union et
-  points hauts de « : ; » sur le repère du milieu).
+  points hauts de « : ; » sur le repère du milieu). Puis la hauteur des signes, choisie par la personne sur six
+  questions : signes mathématiques près des minuscules, les trois tirets au milieu des minuscules.
 - **Règle 9 bis** (la virgule tourne d'une seule courbe régulière) et **règle 42 ter** (un signe composé reprend ses
   signes tels quels : « le + dans le symbol plus ou moins devrait rester carré »).
 - **Un cinquième skill, font-forge-signs : la hauteur des signes et de la ponctuation.** Né de la demande de la

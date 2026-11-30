@@ -1,8 +1,8 @@
 # Calque — la police de font-forge-skill
 
 **Police** : Calque — base `sans` (plume ronde), redessinée — police variable `wght` 300–700 et `slnt` −10–0 —
-189 glyphes, 174 caractères — `Calque[slnt,wght].ttf` (259 ko) et `.woff2` (96 ko), construits à 15:22 après la
-relecture (§ 0).
+188 glyphes, 174 caractères — `Calque[slnt,wght].ttf` (258 ko) et `.woff2` (95 ko), construits à 18:34 après la
+relecture et les hauteurs des signes (§ 0).
 **État** : `faire.py` → **LIVRABLE**, aucun contrôle en alerte. Épreuves, planche de cohérence et cinq critères
 regardés en grand (images dans `../processus/02-dessin/images/`). Modèle : claude-opus-5-5. Journal complet : `../processus/02-dessin/LOG.md` ; fiche DA et
 charte : `../processus/01-fiche/FICHE.md`.
@@ -21,14 +21,50 @@ haut de ; et : devrait être placé juste au dessus de ce repère ».
 | 1 | æ | le pied rond du fût du a dépasse entre les deux panses (téton, deux encoches) | le fût part de la jonction basse de la panse du a ; plus de pied ; le haut, revu, gardé |
 | 2 | a gras | contre-forme 214 / 169 / 99 u (300 / 400 / 700) : 58 % du Regular en gras | 202 / 170 / 119 u : 70 % ; jonction haute qui monte avec la graisse, panse plus large, épaule plus haute ; gorge 110 / 94 / 50 u |
 | 3 | critère 5 | « nulle part ».La règle » | espace rétabli dans `planches.py`, image refaite |
-| 4 | ± | barre 434 u, branche 312 u (Regular), centré à 310 u | + carré 373 × 373 u (404 × 404 en gras), − de même largeur, centré sur l'axe des chiffres (40–660 u en gras) ; ≤ ≥ : chevron de < réduit à 0,86 sans changer ses proportions ; ÷ inchangé |
+| 4 | ± | barre 434 u, branche 312 u (Regular), centré à 310 u | + carré 373 × 373 u (404 × 404 en gras), − de même largeur, centré sur l'axe des chiffres (40–660 u en gras) ; ≤ ≥ : chevron de < réduit à 0,86 sans changer ses proportions ; ÷ inchangé. Ensuite, avec les hauteurs des signes : ± et ≤ ≥ réduits en entier à 0,70 et centrés sur 292 u (ci-dessous) |
 | 5 | virgule | quart d'ovale : droit sous l'empreinte, tour ramassé en bas | un arc de cercle régulier (de 12° à −62°) ; même forme pour , ; ’ ‘ “ ” ; la cédille, qui n'en dérive pas, inchangée |
 | 6 | zéro | empreinte au centre | sans point, 0 et 0.pnum ; 444 u contre 672 pour O |
-| 7 | trait d'union | 350 u par défaut, 265 u après une minuscule (calt) | 265 u partout ; hyphen.bdc et sa règle retirés ; hyphen.case à 350 u à la demande (`case`) ; – — − restent sur l'axe des chiffres |
+| 7 | trait d'union | 350 u par défaut, 265 u après une minuscule (calt) | 265 u partout ; hyphen.bdc et sa règle retirés (hyphen.case, ajouté un temps à la demande, a été retiré avec les hauteurs des signes) |
 | 8 | : et ; | point haut 450–530 u (Regular), 406–530 (gras) | bas du point à 277 u à toutes les graisses : 277–357 (Regular), 277–401 (gras) |
 
 Images : `../processus/03-relecture/images/relecture-avant-apres-reperes.png` (les deux polices construites, 400 et 700, repères hauteur d'x /
 milieu / base), `../processus/03-relecture/images/relecture-glyphes-avant-apres.png`, `../processus/03-relecture/images/relecture-a-ae.png`.
+
+### Les hauteurs des signes (réponses de la personne, skill font-forge-signs)
+
+Six questions lui ont été posées avec des images faites sur Calque. Ses réponses, telles quelles :
+« Q1 — L'axe de + − = < > × ÷ ± : c (près des minuscules)
+Q2 — Les tirets – et — : a (les trois au milieu des minuscules)
+Q3 — Le point médian · : a (au milieu des minuscules (aujourd'hui))
+Q4 — Les flèches ← → ↑ ↓ : a (au centre des capitales, avec + et − (aujourd'hui))
+Q5 — Les parenthèses et les crochets : a (comme aujourd'hui)
+Q6 — Les guillemets anglais et l'astérisque : guillemets-H (“ ” en haut de la capitale (aujourd'hui)), etoile-haut (* en haut, appel de note (aujourd'hui)) »
+
+Mesures de `hauteurs.py` sur les polices construites (centre de chaque signe, en unités ; 400 et 700 identiques) :
+
+| Signes | Avant | Après |
+|---|---|---|
+| – — | 350 (axe des chiffres) | **265** (x/2, comme -) |
+| + − = × ÷ ± < > ≈ ≠ ~ | 350 | **292** (0,55 x) |
+| ≤ ≥ | 350 | **291** |
+| - | 265 | 265 |
+| · | 265 | 265 |
+| ← → ↑ ↓ | 350 | 350 (cap/2) |
+| bas du ± en 700 | 40 | **19** |
+| bas de ≤ ≥ en 700 | 35 | **3** |
+
+- Centrés sur 292 à leur taille d'avant, ± et ≤ ≥ passaient sous la ligne de base en gras (≈ −18 et −24 u). Ils sont
+  réduits **en entier** à 0,70 (le + du ± reste carré, son − de même largeur ; le chevron de ≤ ≥ garde les proportions
+  du <) ; aucune branche n'est raccourcie seule. En gras, ≤ ≥ touchent presque la ligne (3 u).
+- Les trois tirets ont une seule hauteur ; la forme relevée à la demande (`hyphen.case`, fonction `case`) est retirée —
+  c'était l'option écartée par la personne. `pnum` reste.
+- **Les flèches restent au centre des capitales (350 u)** : la réponse dit « avec + et − », mais l'image et la mesure de
+  l'option a les montraient à 350 et elle dit « aujourd'hui ». Elles **ne partagent plus l'axe de + et −**, descendu à
+  292.
+- Inchangés : point médian, parenthèses et crochets, guillemets anglais, astérisque, point haut de : et ; (bas à 277).
+- Images : `../processus/04-hauteurs/hauteurs-avant-apres.png` (avant / après, 400 et 700, repères base, x/2, 0,55 x, cap/2, x, cap, sur
+  « 2+2=4 x+y=z A+B a<b 1≤2 ±5 2×3 a≈b » et « a-b a–b a—b 300–700 A-B »), `../processus/04-hauteurs/hauteurs-planche-avant.png` et
+  `../processus/04-hauteurs/hauteurs-planche-apres.png` (les planches de contextes de `hauteurs.py`).
 
 ## 1. La fiche, résumée
 
@@ -110,7 +146,8 @@ les dix chiffres `.pnum`.
 | rondes | ovales 0,57, axe vertical, trait constant ; jamais un cercle sauf l'empreinte | o b d p q O Q D C G 0 6 8 9 ° |
 | becs et crochets | quart d'ovale fini par le demi-cercle ; drapeau du 1 droit, coin rond au sommet | 1 f j r t y J l g |
 | point et accents | empreinte de diamètre w ; virgule, ; ’ ‘ “ ” = un arc de cercle régulier ; point haut de : et ; posé juste au-dessus du repère du milieu ; accents = traits courts de la pleine pointe ; tréma = deux empreintes ; cédille = un trait | i j ! ? . , ; : · ’ « » é è ê ë à ç ô |
-| signes | bouts ronds, trait des lettres, largeur qui grandit avec le trait (on élargit, on n'allège pas) ; un signe composé garde les proportions du signe qu'il contient (± ≤ ≥) ; – — − + = × sur l'axe des chiffres, `-` sur le repère du milieu | + − × ÷ = ± < > – — - _ / \ \| & @ % # * ( ) [ ] { } ← → ↑ ↓ ✓ ✗ ~ ≈ ^ $ |
+| signes | bouts ronds, trait des lettres, largeur qui grandit avec le trait (on élargit, on n'allège pas) ; un signe composé garde les proportions du signe qu'il contient (± ≤ ≥) | + − × ÷ = ± < > – — - _ / \ \| & @ % # * ( ) [ ] { } ← → ↑ ↓ ✓ ✗ ~ ≈ ^ $ |
+| hauteurs des signes | réponses de la personne (§ 0) : + − = × ÷ ± < > ≤ ≥ ≈ ≠ ~ sur un seul axe à 0,55 x (292 u) ; - – — et · sur x/2 (265 u) ; flèches sur cap/2 (350 u) ; “ ” et * en haut ; point haut de : ; posé sur 277 u | mesuré par `hauteurs.py`, 400 et 700 |
 
 **Écarts** : un seul, prévu par la règle 42 bis — le ° est un anneau fermé, sans bout (dessiné en ovale 0,57 et au trait
 des lettres, son œil grandit avec la graisse). Écart assumé à une règle par défaut de la forge (règle 12, « aigu 0,78
@@ -149,8 +186,9 @@ fût ») : les accents ont la pleine pointe, parce que le brief veut « la même
    égal, aucune lettre ne fait tache. Nuance : la texture est plus douce qu'une humaniste à bouts coupés (Frutiger,
    Source Sans) ; c'est voulu par l'outil.
 4. **`wght 300–700 · 7/7 tests · 0 alerte` compose proprement, chiffres en colonne** — `../processus/02-dessin/images/critere-4-chiffres.png`.
-   **Tenu** : tirets et signes sur l'axe des chiffres, colonnes alignées à droite au même pas, trois rangées de dix
-   chiffres de même longueur. Dans le texte courant, les chiffres tabulaires laissent du blanc autour du 1 ; `pnum`
+   **Tenu** : colonnes alignées à droite au même pas, trois rangées de dix chiffres de même longueur. Depuis les réponses
+   de la personne, le tiret de « 300–700 » est au milieu des minuscules (265 u), plus bas que le milieu des chiffres :
+   c'est son choix (une seule hauteur pour les trois tirets) ; la ligne compose toujours proprement. Dans le texte courant, les chiffres tabulaires laissent du blanc autour du 1 ; `pnum`
    existe pour ça.
 5. **L'oblique distingue une citation sans paraître une autre police** — `../processus/02-dessin/images/critere-5-oblique.png`. **Tenu** : la
    pente de 10° s'applique au squelette, la pointe reste ronde (les bouts ne deviennent pas des ellipses), les formes
@@ -177,9 +215,8 @@ q, .citation { font-style: oblique 10deg; }           /* ou font-variation-setti
 p          { font-variant-numeric: proportional-nums; } /* chiffres proportionnels dans le texte courant (pnum) */
 ```
 
-Les chiffres sont tabulaires par défaut (tableaux, versions, colonnes de tests). Le trait d'union est sur le repère du
-milieu des minuscules ; entre capitales ou chiffres, un trait d'union relevé sur l'axe des chiffres existe à la demande :
-`.etiquette { font-feature-settings: "case"; }` (fonction `case`, jamais par défaut).
+Les chiffres sont tabulaires par défaut (tableaux, versions, colonnes de tests). Les trois tirets sont au milieu des
+minuscules, sans forme relevée ; les signes mathématiques sur un axe bas (0,55 x). Il n'y a pas de fonction `case`.
 
 ## 8. Ce qui reste faible
 
@@ -190,8 +227,13 @@ milieu des minuscules ; entre capitales ou chiffres, un trait d'union relevé su
   Regular, contre 99 u et 58 % avant) ; la gorge, elle, descend à 50 u en gras : la lettre reste la plus serrée en
   hauteur de l'alphabet.
 - **Le 0 sans point** se sépare du O par sa largeur seule ; à 13–16 px, isolé, c'est moins immédiat qu'avec le point.
-- **Le trait d'union sur le repère du milieu** et les tirets – — sur l'axe des chiffres n'ont plus la même hauteur :
-  voulu (les tirets servent entre chiffres), mais visible dans une ligne qui mêle « - » et « — ».
+- **Les tirets et les signes entre chiffres et capitales.** Les trois tirets au milieu des minuscules et l'axe bas des
+  signes (0,55 x) vont bien avec le texte en minuscules ; entre chiffres et capitales (« 300–700 », « A-B », « 2+2=4 »)
+  ils paraissent bas. C'est le choix de la personne (Q1 c, Q2 a), sans forme relevée à la demande.
+- **± et ≤ ≥ plus petits que + et <** (0,70) : sur l'axe bas, à leur taille d'avant ils passaient sous la ligne de base
+  en gras ; en 700, ≤ ≥ touchent presque la ligne (3 u).
+- **Les flèches ne partagent plus l'axe de + et −** : elles sont restées au centre des capitales (350 u) quand l'axe des
+  signes est descendu à 292 u.
 - **Le point haut de : et ;** est plus bas que dans la plupart des polices (son bas à 277 u, juste au-dessus du milieu) :
   demandé par la personne ; à vérifier dans de longs textes.
 - **Les pointes en gras** (v w V W M) : pas de piège à encre, refusé par le brief (« sans congé ajouté ») ; les fourches
@@ -218,7 +260,8 @@ pas d'italique cursive (une oblique, comme demandé) ; graisses 300–700 seulem
 - `sources/calque.json` (le style), `sources/calque_recettes.py` (les recettes : la pointe ronde et tous les dessins) —
   à copier dans `forge/` puis `python3 faire.py calque.json` ; `sources/planches.py` : le script qui a fait les images
   des critères (`python3 planches.py <police.ttf> <dossier>`).
-- `sources/relecture.py` (avant / après sur les polices construites, repères tracés) et `sources/mesure.py` (les
-  mesures de la relecture, à lancer depuis `forge/`).
+- `sources/relecture.py` (avant / après sur les polices construites, repères tracés ; un 4e argument « ligne|ligne »
+  trace aussi 0,55 x et cap/2) et `sources/mesure.py` (les mesures de la relecture, à lancer depuis `forge/`).
 - `../processus/02-dessin/images/` : épreuve, épreuve en petit, cohérence, critères 1 à 5, mots-tests, signes, esquisses A/B, et les avant /
-  après de la relecture : `relecture-avant-apres-reperes.png`, `relecture-glyphes-avant-apres.png`, `relecture-a-ae.png`.
+  après de la relecture : `relecture-avant-apres-reperes.png`, `relecture-glyphes-avant-apres.png`, `relecture-a-ae.png`,
+  et des hauteurs des signes : `hauteurs-avant-apres.png`, `hauteurs-planche-avant.png`, `hauteurs-planche-apres.png`.

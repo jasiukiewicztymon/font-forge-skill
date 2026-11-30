@@ -30,16 +30,14 @@ TL = lambda st: F(st.corners[2])
 BL = lambda st: F(st.corners[3])
 
 
-# LE TRAIT D'UNION EST SUR LE REPÈRE DU MILIEU (la moitié de la hauteur d'x), partout et par défaut — demande de la
-# personne : « le - devrait être aligné sur le répère du milieu ». Il n'y a donc plus de trait d'union contextuel (ni
-# hyphen.bdc ni règle APRES). Entre capitales ou chiffres, un trait d'union relevé sur l'axe des chiffres existe À LA
-# DEMANDE seulement (fonction `case`, CSS : font-feature-settings: "case"). Tirets – —, moins et signes restent sur
-# l'axe des chiffres : ils servent entre chiffres (« 300–700 »).
+# HAUTEURS DES SIGNES (réponses de la personne, charte de la fiche DA, ligne « hauteurs des signes ») :
+# - les trois tirets - – — sur le repère du milieu des minuscules (X/2), une seule hauteur partout, sans forme relevée ;
+# - les signes mathématiques + − = × ÷ ± < > ≤ ≥ ≈ ≠ ~ sur un seul axe BAS, 0,55 X (près des minuscules) ;
+# - les flèches au centre des capitales ; le point médian sur X/2 ; parenthèses, guillemets anglais, astérisque en place.
 
 # CHIFFRES PROPORTIONNELS À LA DEMANDE : les chiffres par défaut sont alignés et tabulaires (colonnes de tests, versions,
 # mesures) ; le texte courant peut demander les mêmes dessins à chasse proportionnelle (« 42 règles », « 1908 »).
-FONCTIONS = {"pnum": [(c, c+".pnum") for c in ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")],
-             "case": [("hyphen", "hyphen.case")]}
+FONCTIONS = {"pnum": [(c, c+".pnum") for c in ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")]}
 
 
 
@@ -844,13 +842,12 @@ def build_glyphs(C):
     g.stroke(g.sk().arc(cq[0], cq[1], rq, ryq, 150, -90, sq).arc(cq[0], cq[1]-ryq-r2, r2, r2, 90, 180).line(xsq, y_ex), w, c1='h')
     empreinte(g, xsq, r_)
     Wh = 215+0.35*w
-    # AXE DES CHIFFRES : le milieu de leur hauteur. Tirets – —, moins, + = × s'y centrent. Le trait d'union, lui, est sur
-    # le repère du milieu des minuscules (X/2) ; hyphen.case, sur l'axe des chiffres, ne vient qu'à la demande (case).
+    # LES TROIS TIRETS sur le repère du milieu des minuscules (X/2) : « Q2 — Les tirets – et — : a (les trois au milieu des
+    # minuscules) ». L'axe des capitales (0,5 CAP) ne sert plus qu'aux flèches.
     axe = 0.5*CAP
     g = pun('hyphen', 0x2D, (0.85, 0.85)); g.bar(0, Wh, X*0.5)
-    g = pun('hyphen.case', None, (0.85, 0.85)); g.bar(0, Wh, axe)
-    g = pun('endash', 0x2013, (0.45, 0.45)); g.bar(0, 500, axe)
-    g = pun('emdash', 0x2014, (0.3, 0.3)); g.bar(0, 940, axe)
+    g = pun('endash', 0x2013, (0.45, 0.45)); g.bar(0, 500, X*0.5)
+    g = pun('emdash', 0x2014, (0.3, 0.3)); g.bar(0, 940, X*0.5)
     # _ : sous la ligne de base et plus long que le trait d'union : ils ne se confondent pas.
     Wu = 470+0.4*w
     g = pun('underscore', 0x5F, (0.1, 0.1)); g.bar(0, Wu, -95-r_)
@@ -877,7 +874,9 @@ def build_glyphs(C):
     g = pun('slash', 0x2F, (0.15, 0.15)); g.seg((r_, -120+r_), (300+0.3*w-r_, CAP+40-r_), w)
     g = pun('backslash', 0x5C, (0.15, 0.15)); g.seg((r_, CAP+40-r_), (300+0.3*w-r_, -120+r_), w)
     g = pun('bar', 0x7C, (1.0, 1.0)); g.seg((r_, pbot+r_), (r_, ptop-r_), w)
-    pwid = 370+0.8*w; pc = axe                             # les signes s'élargissent avec le trait (règle 1 bis)
+    # L'AXE DES SIGNES MATHÉMATIQUES : 0,55 X (292 u), près des minuscules — « Q1 — L'axe de + − = < > × ÷ ± : c (près des
+    # minuscules) ». Un seul axe pour + − = × ÷ ± < > ≤ ≥ ≈ ≠ ~, à toutes les graisses.
+    pwid = 370+0.8*w; pc = 0.55*X                          # les signes s'élargissent avec le trait (règle 1 bis)
     g = pun('minus', 0x2212, (0.8, 0.8)); g.bar(0, pwid, pc)
     g = pun('plus', 0x2B, (0.8, 0.8)); g.bar(0, pwid, pc); g.stem(pwid/2, pc-pwid/2, pc+pwid/2, w)
     ecq = 48+0.45*w                                        # demi-écart des deux barres du =
@@ -888,10 +887,12 @@ def build_glyphs(C):
     # ÷ : le moins et deux empreintes
     dvd = 0.5*w+60+0.5*w
     g = pun('divide', 0xF7, (0.8, 0.8)); g.bar(0, pwid, pc); empreinte(g, pwid/2, pc+dvd); empreinte(g, pwid/2, pc-dvd)
-    # ± : le + du signe plus, réduit (0,86) mais CARRÉ (deux branches de même longueur), et le − de même largeur
-    # dessous ; l'ensemble est centré sur l'axe des chiffres. Un signe composé garde les proportions du signe qu'il
+    # ± : le + du signe plus, réduit mais CARRÉ (deux branches de même longueur), et le − de même largeur dessous ;
+    # l'ensemble est centré sur l'axe des signes. Un signe composé garde les proportions du signe qu'il
     # contient.
-    kpm = 0.86; spm = kpm*pwid; gpm = 0.45*w+36                # côté du +, blanc entre le + et le −
+    # Sur l'axe bas (292 u), le ± et ≤ ≥ sont réduits à 0,70 dans leur ensemble (le + reste carré, le − de sa largeur,
+    # le chevron garde les proportions du <) : à 0,86 ils passaient sous la ligne de base en gras (−18 et −24 u).
+    kpm = 0.70; spm = kpm*pwid; gpm = 0.45*w+36                # côté du +, blanc entre le + et le −
     Hpm = spm+gpm+w; xpm = (pwid-spm)/2
     g = pun('plusminus', 0xB1, (0.8, 0.8))
     ypm = pc+Hpm/2-spm/2                                       # centre du +
@@ -899,16 +900,16 @@ def build_glyphs(C):
     sx = 0.36*pwid                                         # × : le + tourné d'un huitième de tour, bras plus courts
     g = pun('multiply', 0xD7, (0.8, 0.8))
     g.seg((r_, pc-sx+r_), (2*sx-r_, pc+sx-r_), w); g.seg((r_, pc+sx-r_), (2*sx-r_, pc-sx+r_), w)
-    # < > ≤ ≥ : des chevrons à pointe ronde (la pointe qui tourne), sur l'axe des chiffres.
+    # < > ≤ ≥ : des chevrons à pointe ronde (la pointe qui tourne), sur l'axe des signes.
     hch = 0.36*pwid
 
     def chevron(g, x_pt, x_bt, yc_, h_):
         pt = (x_pt, yc_); g.seg((x_bt, yc_+h_), pt, w); g.seg(pt, (x_bt, yc_-h_), w)
     g = pun('less', 0x3C, (0.8, 0.8)); chevron(g, r_, pwid-r_, pc, hch)
     g = pun('greater', 0x3E, (0.8, 0.8)); chevron(g, pwid-r_, r_, pc, hch)
-    # ≤ ≥ : le chevron de < réduit (0,86) en gardant ses proportions, une barre de même largeur dessous, l'ensemble
-    # centré sur l'axe des chiffres.
-    kle = 0.86; sple = kle*(pwid-w); hle = kle*hch            # largeur et demi-hauteur du chevron, de centre à centre
+    # ≤ ≥ : le chevron de < réduit en gardant ses proportions, une barre de même largeur dessous, l'ensemble centré sur
+    # l'axe des signes.
+    kle = 0.70; sple = kle*(pwid-w); hle = kle*hch            # largeur et demi-hauteur du chevron, de centre à centre
     Hle = 2*hle+w+gpm+w; xle = (pwid-sple-w)/2
     yle = pc+Hle/2-hle-r_                                     # axe (pointe) du chevron
     g = pun('lessequal', 0x2264, (0.8, 0.8)); chevron(g, xle+r_, xle+r_+sple, yle, hle); g.bar(xle, xle+sple+w, pc-Hle/2+r_)

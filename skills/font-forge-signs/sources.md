@@ -47,7 +47,7 @@ Seconde série (`hauteurs.py`, centres en part de x) :
 | FreeSans | 0,53 | 0,53 | 0,44 | 0,44 | 0,44 | 0,49 | 0,52 | 0,77 | 0,80–1,00 |
 | FreeSerif | 0,50 | 0,50 | 0,56 | 0,56 | 0,56 | 0,55 | 0,50 | 0,73 | 0,77–1,02 |
 | Titillium Web | 0,55 | 0,54 | 0,50 | 0,50 | 0,50 | 0,62 | 0,49 | 0,57 | 0,64–0,87 |
-| Calque (après retouches) | 0,50 | 0,66 | 0,66 | 0,66 | 0,66 | 0,60 | 0,50 | 0,50 | 0,52–0,67 |
+| Calque (après les choix de la personne) | 0,50 | 0,50 | 0,55 | 0,55 | 0,55 | 0,60 | 0,50 | 0,50 | 0,52–0,67 |
 
 ## Ce que disent les sources, en bref
 

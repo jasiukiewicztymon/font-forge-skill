@@ -188,3 +188,33 @@ haut de ; et : devrait être placé juste au dessus de ce repère ».
   (voulu). Images régénérées et regardées : épreuve, épreuve en petit, cohérence, critères 1 à 5, mots-tests, signes,
   et trois avant / après : `relecture-avant-apres-reperes.png` (polices construites, repères x / milieu / base),
   `relecture-glyphes-avant-apres.png`, `relecture-a-ae.png`. Police, sources et images recopiées dans `livraison/`.
+
+## 18:32 — Hauteurs des signes : les réponses de la personne
+Contexte : un nouveau skill, `skills/font-forge-signs/SKILL.md` (lu), et l'outil `forge/hauteurs.py`. Six questions
+posées à la personne avec des images faites sur Calque. Ses réponses, telles quelles :
+« Q1 — L'axe de + − = < > × ÷ ± : c (près des minuscules)
+Q2 — Les tirets – et — : a (les trois au milieu des minuscules)
+Q3 — Le point médian · : a (au milieu des minuscules (aujourd'hui))
+Q4 — Les flèches ← → ↑ ↓ : a (au centre des capitales, avec + et − (aujourd'hui))
+Q5 — Les parenthèses et les crochets : a (comme aujourd'hui)
+Q6 — Les guillemets anglais et l'astérisque : guillemets-H (“ ” en haut de la capitale (aujourd'hui)), etoile-haut (* en haut, appel de note (aujourd'hui)) »
+
+- Mesure avant : `python3 hauteurs.py out_calque/Calque-avant-hauteurs.ttf --wght=400|700` →
+  `out_calque/hauteurs-avant-400.txt`, `-700.txt`, planche `out_calque/hauteurs-avant.png`. Recettes d'avant :
+  `out_calque/recettes-avant-hauteurs.py`.
+- Recettes : `pc = 0.55*X` (292 u) pour + − = × ÷ ± < > ≤ ≥ ≈ ≠ ~ ; – et — sur X/2 comme le trait d'union ;
+  hyphen.case et la fonction `case` retirés (`pnum` gardé). Flèches gardées sur 0,5 CAP (350), point médian sur X/2,
+  parenthèses, guillemets anglais, astérisque et point haut de : ; inchangés.
+- Le ± et ≤ ≥, centrés sur 292 à leur taille d'avant (0,86), passaient sous la ligne de base en gras (≈ −18 et −24 u).
+  Réduits ensemble, en entier, à 0,70 : le + du ± reste carré, son − de même largeur ; le chevron de ≤ ≥ garde les
+  proportions du <. Bas en gras : ± 19 u, ≤ ≥ 3 u (sur la ligne, pas dessous). Aucune branche raccourcie seule.
+- `python3 faire.py calque.json` (18:34) → **LIVRABLE** ; `check.py --limite` 128 u inchangé ; `coherence.py` refait.
+- Mesure après (`hauteurs-apres-400.txt`, `-700.txt`, planche `hauteurs-apres.png`), centres en u, 400 / 700 :
+  – — 350 → 265 ; + − = × ÷ ± < > ≤ ≈ ≠ ~ 350 → 292 (≤ ≥ 291) ; → 350 = 350 ; · 265 = 265 ; - 265 = 265.
+  Bas en 700 : ± 40 → 19 ; ≤ ≥ 35 → 3.
+- Image avant / après avec repères (base, x/2, 0,55 x, cap/2, x, cap) : `out_calque/hauteurs-avant-apres.png`, sur
+  « 2+2=4 x+y=z A+B a<b 1≤2 ±5 2×3 a≈b » et « a-b a–b a—b 300–700 A-B ». Regardée en grand (moitié « après » recadrée :
+  les signes mathématiques sur la ligne bleue, les trois tirets sur la rouge). Premier rendu coupé à droite et repères
+  illisibles → image élargie, repères nommés.
+- Images régénérées et regardées : coherence, epreuve (faire.py), critère 1 à 5 (critère 2 et 4 contiennent - – =),
+  mots-tests, signes ; recopiées dans `livraison/images/` avec les deux planches de `hauteurs.py`.

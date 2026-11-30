@@ -16,7 +16,7 @@ fiche et sa charte, puis dessine.
 | 01. Fiche DA, charte, deux esquisses | `processus/01-fiche/` (`FICHE.md`, images) | fait |
 | 02. Dessin, contrôles, cinq critères | `processus/02-dessin/` (`LOG.md`, images), `claude-opus-5-5/` | fait : LIVRABLE |
 | 03. Relecture en grand et retouches de la personne | `processus/03-relecture/`, ci-dessous | fait : LIVRABLE |
-| 04. Hauteur des signes : les choix de la personne | `processus/04-hauteurs/` (`questions.json`, images) | questions posées |
+| 04. Hauteur des signes : les choix de la personne | `processus/04-hauteurs/` (`questions.json`, `REPONSES.md`, images) | fait : LIVRABLE |
 
 ## La police : Calque
 
@@ -94,3 +94,23 @@ l'outil `forge/hauteurs.py`. Appliqué à Calque :
   dit rien d'autre.
 - **Comparaison** : `processus/04-hauteurs/planche-calque-et-inter.png` montre la même planche des contextes pour
   Calque et pour Inter, qui relève tout seul ses signes entre capitales et chiffres.
+
+**Les réponses** (citées dans `processus/04-hauteurs/REPONSES.md`) : l'axe des signes mathématiques près des
+minuscules (Q1 c), les trois tirets au milieu des minuscules (Q2 a), le reste comme avant. Appliquées par Opus dans
+les recettes ; reconstruite depuis les sources du dépôt : LIVRABLE, le même fichier.
+
+| Signes | Avant | Après |
+|---|---|---|
+| + − = × ÷ ± < > ≈ ≠ ~ | 350 | 292 (0,55 x) |
+| ≤ ≥ | 350 | 291 |
+| – — | 350 | 265 |
+| - · | 265 | 265 |
+| ← → ↑ ↓ | 350 | 350 |
+
+- `hyphen.case` et la fonction `case` sont retirées (option « relevés seulement à la demande » non prise).
+- Les flèches restent à 350 et ne partagent plus l'axe de + et − (lecture de Q4 signalée dans `REPONSES.md`).
+- **Une conséquence à dire** : centrés plus bas, ± et ≤ ≥ passaient sous la ligne de base en gras. Opus les a réduits
+  en entier (à 0,70 ; le + du ± reste carré), et ils paraissent nettement plus petits que + et <. L'autre solution
+  admise (règle 42 ter) : les garder à leur taille, posés sur la ligne de base, un peu au-dessus de l'axe. La question
+  est posée à la personne.
+- Images : `processus/04-hauteurs/hauteurs-avant-apres.png` (avec les repères), planches avant et après.

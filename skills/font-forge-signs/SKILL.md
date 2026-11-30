@@ -235,3 +235,9 @@ Après la première livraison, la personne a placé elle-même deux familles :
 Le reste (l'axe des signes, – —, les flèches, le point médian) est resté au réglage de la forge, sans question. Cela a
 laissé – — sur l'axe des chiffres, au-dessus du trait d'union, ce qui contredit le § 3.5. C'est ce manque qui a fait
 naître ce skill.
+
+Les six questions ont ensuite été posées, une image par option (`processus/04-hauteurs/`). Les réponses : l'axe des
+signes mathématiques près des minuscules (4.1 c, à 0,55 x), les trois tirets au milieu des minuscules (4.2 a), le
+reste comme avant. Conséquence à dire : centrés plus bas, ± et ≤ ≥ ont dû être réduits pour ne pas passer sous la
+ligne de base en gras. L'autre solution admise (règle 42 ter) était de les laisser à leur taille, posés sur la ligne
+de base, un peu au-dessus de l'axe.
