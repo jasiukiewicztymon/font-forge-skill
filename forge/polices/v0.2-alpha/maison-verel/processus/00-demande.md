@@ -1,15 +1,13 @@
-# 00 — La demande
+# 00 — La demande (on recommence)
 
-30 novembre 2026.
+30 novembre 2026, après le premier essai (`essai-1/`) et le changement de méthode des questions.
 
-> on veut créer une police pour Maison Vérel — parfumerie de luxe parisienne, ca servira pour: logo, packaging,
-> titres de campagne en très grand, je veux que tu fasse le processus de création complet avec Haiku, Sonnet et Opus
+> Maison Vérel — parfumerie de luxe parisienne
 
-**Comment la personne participe.** Le processus complet commence par le cadrage de la direction artistique (skill
-generate-font), qui pose des questions. Trois façons étaient possibles : chaque modèle décide seul ; un cadrage commun
-puis trois dessins de la même DA ; ou les questions de chaque modèle relayées à la personne. Choix : **questions
-relayées** — chaque modèle mène son cadrage, la session qui orchestre transmet ses questions et les réponses.
+Rien d'autre : ni l'usage, ni le ton, ni les références. Tout se cherche avec la personne.
 
-**Le dispositif.** Trois agents (`claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`), chacun dans sa propre
-copie du dépôt (forge, skills generate-font, font-forge, font-forge-drawing-rules, font-forge-qa), avec la demande
-mot pour mot.
+**Le dispositif.** Trois agents neufs (`claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`), sans le contexte
+du premier essai, chacun dans sa propre copie du dépôt à jour (v0.2-alpha : skills generate-font, font-forge,
+font-forge-drawing-rules, font-forge-qa, forge, nuancier). Même demande, mot pour mot ; même déroulé et même format
+pour les trois (`GABARIT-TOURS.md`) ; chaque tour relayé à la personne par la session qui orchestre ; un journal de
+bord par modèle (`LOG.md`).
