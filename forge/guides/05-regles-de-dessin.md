@@ -140,6 +140,8 @@ Six règles venues des retours sur les signes et les variantes ; elles prolongen
 38. **Un raccord se propose aussi en courbe.** Un empattement en coin, un bec, un pied qui s'évase : à côté de la
     version à pans droits, montre la version raccordée par un congé (une courbe tangente au fût et à l'empattement).
     C'est souvent elle qui fait « gravé » ou « écrit ». Ce n'est pas à la personne de la réclamer.
+    De même à l'intérieur d'une lettre : l'angle où la barre du 5 rencontre son fût, celui où la base du 2 remonte
+    en bec, peuvent s'adoucir d'un petit congé intérieur, qui fait la lettre plus tendre sans la ramollir.
 39. **Un empattement part du trait qu'il termine.** Son flanc continue le bord du trait, diagonale comprise : pas de
     décrochement, pas de morceau posé à côté. Sur un délié, on peut chercher la verticalité et donner un peu
     d'épaisseur au pied (un pied qui s'évase) sans gonfler le coin ; un coin ni franc ni fin se lit comme une indécision.

@@ -695,7 +695,7 @@ def build_glyphs(C):
         # "variantes": {"1": "bec"} : le drapeau n'est plus un délié droit mais un trait COURBE qui s'épaissit — fin à la
         # pointe, large là où il entre dans le fût. Une forme de triangle, arrondie : elle tient mieux en petit corps
         # qu'un délié, et le 1 ne se lit plus comme un l coiffé.
-        wj_ = 0.62*SF+0.6*HF; rxh_ = 0.30*W0+0.6*wj_; ryh_ = 0.19*CAP
+        wj_ = 0.62*SF+0.6*HF; rxh_ = 0.17*W0+0.6*wj_; ryh_ = 0.12*CAP      # court : un bec, pas un drapeau (retour de l'auteur)
         # le bec part de sa pointe presque à plat et se REDRESSE jusqu'à entrer dans le fût à la verticale, par le haut :
         # le dessus est creux, comme un trait d'attaque écrit — pas un chapeau bombé
         cxh_ = x1_+wj_/2-rxh_
@@ -704,7 +704,7 @@ def build_glyphs(C):
         # au flanc du fût (en bas) et au bec (en haut), comme le raccord d'un empattement. Le bec n'est plus un crochet
         # posé à côté du fût mais un élargissement du fût qui file en pointe (retour de l'auteur : « pas obligatoirement
         # détaché de la base… juste un petit élargissement »).
-        xL_ = x1_; yS_ = CAP-0.30*CAP                            # flanc gauche du fût (vstem part de x1_) ; où le congé le quitte
+        xL_ = x1_; yS_ = CAP-0.21*CAP                            # flanc gauche du fût (vstem part de x1_) ; où le congé le quitte
         a_t_ = math.radians(297.0)                                # où il rejoint le bec (sur son squelette : dans l'encre)
         T_ = (cxh_+rxh_*math.cos(a_t_), CAP+ryh_*math.sin(a_t_))
         tx_, ty_ = -rxh_*math.sin(a_t_), ryh_*math.cos(a_t_)      # tangente du bec en T (vers le fût)
