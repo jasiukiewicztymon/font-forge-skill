@@ -619,6 +619,11 @@ def run(P, verbose=True):
     elif ref_path and verbose:
         print(f"référence : {ref_path} introuvable — structure non comparée")
 
+    # Une base qui ne trace pas de traits (modulaire.py : des modules sur une grille) refait sur sa grille les contrôles
+    # qui supposent un trait ; sa table REMPLACES dit lesquels et pourquoi. Les autres bases n'ont pas cette fonction.
+    adapte = getattr(B.recipes(P), 'controles', None)
+    if adapte: alerts = adapte(P, alerts, dict(ms=ms, raw=raw, at=at, samples=samples), verbose)
+
     if verbose:
         print(f"masters : {len(ms)} | glyphes : {len(names)} | points testés dans l'espace : {len(samples)}")
         print("fidélité — plus grands écarts police / dessin direct (unités) : "

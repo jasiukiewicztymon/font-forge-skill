@@ -132,6 +132,103 @@ def test_fonctions_a_la_demande():
         del R.FONCTIONS
 
 
+# ------------------------------------------------------------------ BASE MODULAIRE (modulaire.py, trame.py) : des modules sur une grille
+MODULAIRES = ('trame.json', 'essai-trame-rond.json', 'essai-trame-arrondi.json')     # carré, rond, carré aux coins arrondis
+
+
+def _check_muet(P):
+    import io, contextlib, check as K
+    with contextlib.redirect_stdout(io.StringIO()):
+        return K.run(P)[0]
+
+
+def test_modulaire_tests_communs():
+    """Les tests que passent toutes les bases (axe des signes, trait d'union, variantes, dents, amplitude du e), sur la
+    base modulaire — sans toucher à BASES, que d'autres chantiers modifient aussi."""
+    global BASES
+    avant = BASES
+    try:
+        BASES = ('trame.json',)
+        for t in (test_axe_des_signes, test_trait_d_union_apres_une_minuscule, test_variantes_declarees,
+                  test_dent_aucune_dans_les_bases, test_amplitude_du_e):
+            t()
+    finally:
+        BASES = avant
+
+
+def test_modulaire_topologie_de_la_grille():
+    import modulaire as M
+    lire = lambda d: {(len(d)-1-i, j) for i, l in enumerate(d) for j, c in enumerate(l) if c == '#'}
+    assert M.topologie(lire(['.###.', '#...#', '#...#', '.###.'])) == (1, 1), "un anneau à biseaux : un morceau (les coins se touchent), un trou"
+    assert M.topologie(lire(['.#.', '#.#', '.#.'])) == (1, 1), "un losange de quatre modules ferme son œil (blanc compté par les côtés)"
+    assert M.topologie(lire(['#..', '.#.', '..#'])) == (1, 0), "un escalier à 45° est UN trait"
+    assert M.topologie(lire(['#', '.', '#'])) == (2, 0), "le i : deux morceaux"
+
+
+def test_modulaire_la_graisse_est_la_taille_du_module():
+    """Même structure de contours à toutes les graisses (un contour par case pleine) ; en maigre des modules séparés,
+    au plus gras la forme de la grille (les modules se touchent : des traits pleins)."""
+    import check as K, modulaire as M
+    for style in MODULAIRES:
+        P, Cm, m = master(style, 'maigre'); _, Cg, g = master(style, 'gras')
+        assert Cm.w < Cm.c < Cg.w, f"{style} : le module doit être plus petit que la cellule en maigre, plus grand au plus gras"
+        for n in m:
+            sm = [[x[0] for x in sg] for _, sg in B.contours_of(m[n], {})]
+            assert sm == [[x[0] for x in sg] for _, sg in B.contours_of(g[n], {})], f"{style} : {n} n'a pas les mêmes points en maigre et en gras"
+            assert len(sm) == len(m[n].cases), f"{style} : {n} n'a pas un contour par case pleine"
+            if not m[n].cases: continue
+            om, hm = K.union(B.contours_of(m[n], {})); og, hg = K.union(B.contours_of(g[n], {}))
+            assert (len(om), len(hm)) == (len(m[n].cases), 0), f"{style} : en maigre, les modules de {n} se touchent"
+            assert (len(og), len(hg)) == M.topologie(g[n].cases), f"{style} : au plus gras, {n} n'a pas la forme de sa grille"
+
+
+def test_modulaire_controles_de_la_grille():
+    """La base passe ; un défaut fabriqué est vu par le contrôle de la grille qui le concerne."""
+    import trame as T
+    P = charger(os.path.join(ICI, 'trame.json'))
+    assert not _check_muet(P), "trame.json : des alertes (python3 check.py trame.json)"
+    orig = T.build_glyphs
+
+    def casse(C):
+        gl = orig(C); G = C.glyph
+        G('e', 0x65, ".###. #...# ##### #...# .###.".replace(' ', '\n'))          # e fermé : deux trous
+        G('n', 0x6E, "####. #...# #...# #...# #...#".replace(' ', '\n'), bas=1)   # n décollé de la ligne
+        gl['o'].curves.append(C.module(1.5*C.cw, 0.5*C.c, ['j']*4))               # deux modules dans la même case
+        return gl
+    T.build_glyphs = casse
+    try: vus = {(a[0], a[1]) for a in _check_muet(P)}
+    finally: T.build_glyphs = orig
+    for k in (('FORME', 'e'), ('REPÈRE', 'n'), ('GRILLE', 'o')):
+        assert k in vus, f"le contrôle {k[0]} ne voit plus le défaut fabriqué sur {k[1]} : {sorted(vus)}"
+    Q = dict(P, weights={"300": 50, "400": 60, "500": 70, "600": 78, "700": 86})          # au plus gras, plus petit que la cellule
+    assert any(a[0] == 'MORCEAUX' for a in _check_muet(Q)), "MORCEAUX ne voit plus des modules qui ne se touchent pas au plus gras"
+
+
+def test_modulaire_chasses_et_crenage_sur_la_grille():
+    """Toute chasse et tout crénage sont des cases entières ; entre deux lettres, une case vide au moins (î après l, j après g)."""
+    import modulaire as M
+    P = charger(os.path.join(ICI, 'trame.json'))
+    ms, fins, kerns, topo, bad, raw = B.family(P)
+    C = raw[ms[-1]['name']][0]; fin = fins[ms[-1]['name']]; k = kerns[ms[-1]['wght']]
+    assert all(d['width'] % C.cw == 0 for d in fin.values()), "une chasse ne tombe pas sur la grille"
+    assert all(v % C.cw == 0 for v in k.values()), "un crénage ne tombe pas sur la grille"
+    assert k.get(('l', 'icircumflex'), 0) > 0 and k.get(('g', 'j'), 0) > 0, "le crénage n'écarte plus î après l ni j après g"
+    assert k.get(('T', 'o'), 0) < 0, "le crénage ne resserre plus T o"
+    for L, R in (('l', 'icircumflex'), ('g', 'j'), ('T', 'o'), ('L', 'T'), ('f', 'i')):
+        a = M.cases_de(fin[L]['cs'], C, 0.5*C.cw)
+        b = {(i, j+round((fin[L]['width']+k.get((L, R), 0))/C.cw)) for i, j in M.cases_de(fin[R]['cs'], C, 0.5*C.cw)}
+        assert not any(abs(i-i2) <= 1 and abs(j-j2) <= 1 for i, j in a for i2, j2 in b), f"{L} {R} : deux modules se touchent"
+
+
+def test_modulaire_crochets_inertes_pour_les_autres_bases():
+    """Les crochets de build.py et check.py ne s'ouvrent que pour une base qui fournit approche, crenage, controles."""
+    import nouveau
+    for style in BASES:
+        R = B.recipes(charger(os.path.join(ICI, style)))
+        assert not any(hasattr(R, f) for f in ('approche', 'crenage', 'controles')), f"{style} : un crochet de la base modulaire s'est ouvert"
+    assert nouveau.BASES['modulaire']['style'] == 'trame.json', "nouveau.py ne propose plus la base modulaire"
+
+
 if __name__ == '__main__':
     mots = sys.argv[1:]; tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith('test_') and callable(f)]
     tests = [(n, f) for n, f in tests if not mots or any(m in n for m in mots)]

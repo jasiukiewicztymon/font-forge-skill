@@ -1,0 +1,38 @@
+{
+ "family": "Essai Trame Variantes",
+ "recipes": "trame",
+ "brief": "Trame avec l'autre forme de chaque lettre à variantes (a g y l I 0 7 t R 4 1), et l'usage texte : l, I, 1 et 0, O doivent se distinguer.",
+ "usage": "texte",
+ "cellule": 90,
+ "proportion": 1.0,
+ "module": "carre",
+ "xh": 450,
+ "cap": 630,
+ "asc": 720,
+ "dsc": -180,
+ "ov": 0.0,
+ "cap_ratio": 1.0,
+ "weights": {
+  "300": 50,
+  "400": 64,
+  "500": 74,
+  "600": 84,
+  "700": 94
+ },
+ "default_wght": 700,
+ "slant_max": 0,
+ "kern_strength": 0.85,
+ "variantes": {
+  "a": "un-etage",
+  "g": "deux-etages",
+  "y": "queue-courbe",
+  "l": "pied",
+  "I": "empattements",
+  "0": "barre",
+  "7": "barre",
+  "t": "droit",
+  "R": "jambe-courbe",
+  "4": "ouvert",
+  "1": "pied"
+ }
+}

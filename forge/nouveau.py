@@ -44,6 +44,11 @@ BASES = {
                    ecarts="l'angle du bec (nib_angle : 30° = humanistique, 45° = italique, 58° = calame) et son épaisseur (nib_flat) ; "
                           "les attaques et les sorties des fûts ; la longueur des liaisons sur la ligne ; la profondeur des cuvettes ; "
                           "la forme du point ; des capitales qui portent le même geste que les minuscules"),
+    'modulaire': dict(style='trame.json', outil='un module (carré, rond ou arrondi) par case pleine d\'une grille ; sa taille fait la graisse',
+                      pour="lettres en cases, sobres : signalétique, affiches, écrans, jeux, tech ; graisse 300 (modules séparés) à 700 (traits pleins)",
+                      ecarts="la forme du module (\"module\" : carre, rond, arrondi ; \"arrondi\", \"arrondi_bouts\") ; la cellule et sa proportion "
+                             "(étroite) ; les lettres redessinées case par case dans les recettes (a, g, k, M, W, &, @, chiffres) ; la fin des "
+                             "courbes ouvertes (à plat ou avec un retour) ; le pas des diagonales ; la forme du point, de la virgule et des accents"),
 }
 A_RETIRER = ('reference', 'reference_ttf', 'reference_ecarts', 'brief')
 

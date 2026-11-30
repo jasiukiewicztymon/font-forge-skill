@@ -1,0 +1,25 @@
+{
+ "family": "Trame",
+ "recipes": "trame",
+ "brief": "Lettres dessinées en cases sur une grille, un module carré par case pleine : la base « modulaire » de la forge. Grille de 5 rangs pour la hauteur d'x, 7 pour les capitales, 8 pour les ascendantes, 2 pour les descendantes. La graisse est la taille du module dans sa cellule : des pixels séparés en 300, des traits pleins en 700 (les modules s'y touchent). Charte : un seul module partout, signes compris ; ronds à biseau d'une case ; diagonales à 45°, droites au-delà ; courbes ouvertes finies à plat. Usages : signalétique, affiches, écrans, jeux.",
+ "usage": "titrage",
+ "cellule": 90,
+ "proportion": 1.0,
+ "module": "carre",
+ "xh": 450,
+ "cap": 630,
+ "asc": 720,
+ "dsc": -180,
+ "ov": 0.0,
+ "cap_ratio": 1.0,
+ "weights": {
+  "300": 50,
+  "400": 64,
+  "500": 74,
+  "600": 84,
+  "700": 94
+ },
+ "default_wght": 700,
+ "slant_max": 0,
+ "kern_strength": 0.85
+}
