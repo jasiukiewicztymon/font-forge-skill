@@ -227,6 +227,56 @@ def test_modulaire_crochets_inertes_pour_les_autres_bases():
         R = B.recipes(charger(os.path.join(ICI, style)))
         assert not any(hasattr(R, f) for f in ('approche', 'crenage', 'controles')), f"{style} : un crochet de la base modulaire s'est ouvert"
     assert nouveau.BASES['modulaire']['style'] == 'trame.json', "nouveau.py ne propose plus la base modulaire"
+# ------------------------------------------------------------------ CHASSE FIXE (opt_chasse_fixe.py) : une police de code
+def test_chasse_fixe():
+    """L'option "chasse_fixe" sur sans et course : toutes les chasses valent la cellule, aucune paire n'est crénée,
+    aucune encre ne sort de sa cellule, et le contrôle CHASSE voit une chasse, une encre ou un crénage fabriqués de
+    travers ; l I 1 | ont quatre silhouettes ; le m garde deux contre-formes ouvertes au plus gras ; le trait d'union
+    reste au niveau du moins ; la police se déclare à chasse fixe. Sans la clé, une base ne passe pas par le module."""
+    import types, opt_chasse_fixe as CF, analyse as A
+    from pen import flat
+    for style in ('sans.json', 'sillage-texte.json'):
+        P = charger(os.path.join(ICI, style))
+        assert not CF.actif(P), f"{style} : une base ne déclare pas la chasse fixe"
+        assert 'bar' not in master(style, 'defaut')[2], f"{style} : sans la clé, les signes du code n'entrent pas dans la base"
+        cles = sorted(P['weights'], key=int); ext = (cles[0], cles[-1])          # deux masters : le plus maigre, le plus gras
+        Q = dict(P, chasse_fixe=True, cellule=600, slant_max=0, weights={k: P['weights'][k] for k in ext}, default_wght=int(ext[0]))
+        ms, fins, kerns, topo, bad, raw = B.family(Q)
+        chasses = {d['width'] for fin in fins.values() for d in fin.values()}
+        assert chasses == {600}, f"{style} en chasse fixe : chasses {sorted(chasses)[:6]}, la cellule vaut 600"
+        assert not any(kerns.values()), f"{style} en chasse fixe : des paires sont crénées"
+        assert not B.apres(Q), f"{style} en chasse fixe : le trait d'union d'une police de code reste au niveau du moins"
+        al = CF.controle(Q, fins, kerns)
+        assert not al, f"{style} en chasse fixe : {al[:2]}"
+        # le contrôle voit les défauts qu'on lui fabrique
+        n0 = ms[0]['name']; faux = dict(fins); faux[n0] = dict(fins[n0])
+        faux[n0]['n'] = dict(faux[n0]['n'], width=610)
+        faux[n0]['m'] = dict(faux[n0]['m'], cs=B.mv(faux[n0]['m']['cs'], 120))
+        vu = {(t, n) for t, n, _, _ in CF.controle(Q, faux, {ms[0]['wght']: {('f', 'i'): 10}})}
+        for n in ('n', 'm', 'f i'):
+            assert ('CHASSE', n) in vu, f"le contrôle CHASSE ne voit plus le défaut fabriqué sur « {n} » ({sorted(vu)})"
+        # l I 1 | : ce qui dépasse du fût en tête et au pied, à gauche et à droite (en fûts), au plus gras
+        gras = fins[ms[-1]['name']]
+
+        def debords(n):
+            polys = [flat(c, 10) for c in gras[n]['cs']]; ys = [p[1] for q in polys for p in q]; y0, H = min(ys), max(ys)-min(ys)
+            mil = max(A.runs(polys, y0+0.5*H, 1), key=lambda r: r[1]-r[0]); ft = mil[1]-mil[0]; out = []
+            for za, zb in ((0.66, 0.99), (0.01, 0.14)):
+                rs = [r for k in range(9) for r in A.runs(polys, y0+(za+(zb-za)*k/8.0)*H, 1)]
+                out += [(mil[0]-min(r[0] for r in rs))/ft, (max(r[1] for r in rs)-mil[1])/ft]
+            return out
+        sil = {n: debords(n) for n in ('l', 'I', 'one', 'bar')}
+        for i, a in enumerate(sil):
+            for b in list(sil)[i+1:]:
+                assert max(abs(x-y) for x, y in zip(sil[a], sil[b])) >= 0.25, f"{style} en chasse fixe : {a} et {b} ont la même silhouette"
+        # le m au plus gras : deux contre-formes ouvertes, d'au moins un demi-fût
+        rr = A.runs([flat(c, 10) for c in gras['m']['cs']], 0.30*Q['xh'], 1)
+        blancs = [b[0]-a[1] for a, b in zip(rr, rr[1:])]
+        assert len(blancs) == 2 and min(blancs) >= 0.5*ms[-1]['w'], f"{style} en chasse fixe : contre-formes du m {blancs} au plus gras"
+    f = {'post': types.SimpleNamespace(isFixedPitch=0), 'hhea': types.SimpleNamespace(advanceWidthMax=0),
+         'OS/2': types.SimpleNamespace(xAvgCharWidth=0, panose=types.SimpleNamespace(bFamilyType=0, bProportion=0))}
+    CF.drapeaux(dict(chasse_fixe=True, cellule=600), f)
+    assert f['post'].isFixedPitch == 1 and f['OS/2'].panose.bProportion == 9, "la police ne se déclare plus à chasse fixe (post, panose)"
 
 
 if __name__ == '__main__':

@@ -1,0 +1,51 @@
+{
+ "family": "Réglette",
+ "recipes": "course",
+ "brief": "Police de code et de terminal tirée de la base course, avec l'option chasse fixe : toutes les cellules font 600 unités. Les lettres étroites prennent les formes du code (i à empattement et barre de pied, l à queue, j à empattement, f et t à barre longue, r à bras long, I à deux bras, 1 à pied), les larges se resserrent (m, w, M, W, œ au trait allégé), zéro pointé, 4 ouvert, signes du code | [ ] { } < > \\ _ ~ ^ * $. Bras à plat coupés en biais, comme la base ; hauteur d'x un peu plus haute pour les petits corps d'un éditeur.",
+ "usage": "texte",
+ "mots": [
+  "if (x != 0) { return l1 + I0; }  // rn m",
+  "fn main() -> i32 { let a = b[0] * 2; }",
+  "ls -la | grep \"@forge\" && echo $HOME ~ ^C"
+ ],
+ "chasse_fixe": true,
+ "cellule": 600,
+ "base": "base_titillium.json",
+ "xh": 520,
+ "cap": 690,
+ "asc": 720,
+ "dsc": -210,
+ "ov": 0.02,
+ "cap_ratio": 1.03,
+ "w_ref": 77,
+ "weights": {
+  "300": 54,
+  "400": 76,
+  "500": 92,
+  "600": 107,
+  "700": 122
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "width": 1.03,
+ "roundness": 0.74,
+ "roundness_uc": 0.7,
+ "cut_angle": 10.0,
+ "joint": 0.4,
+ "joint_p": 1.0,
+ "spacing": 1.0,
+ "hole_min": 0.45,
+ "aperture_min": 0.4,
+ "sb_stem": [
+  79,
+  60
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "kern_ouvert_droit": "t z c e E C Z",
+ "sb_flanc": 0.25
+}
