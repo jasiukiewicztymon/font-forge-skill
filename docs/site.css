@@ -54,37 +54,36 @@ q { font-style: oblique 10deg; quotes: none; }
 .legende { font-size: var(--t-legende); color: var(--gris); }
 button { font: inherit; color: inherit; }
 
-/* — le menu — */
+/* — le menu : une pilule qui flotte au-dessus de la page, sans ombre — */
 .barre {
-  position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top, 0px);
-  transition: background-color 0.3s, box-shadow 0.3s, backdrop-filter 0.3s;
-}
-.barre.decolle, .barre.ouvert {
-  background: color-mix(in srgb, var(--papier) 86%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 10px 30px -22px color-mix(in srgb, var(--encre) 45%, transparent);
+  position: sticky; top: 0; z-index: 20; pointer-events: none;
+  padding: max(0.75rem, env(safe-area-inset-top, 0px)) var(--bord-d) 0 var(--bord);
 }
 .barre-dedans {
-  max-width: var(--large); margin: 0 auto; display: flex; align-items: center; gap: 1rem; min-height: 4rem;
-  padding-left: var(--bord); padding-right: var(--bord-d);
+  pointer-events: auto; position: relative; width: fit-content; max-width: 100%; margin: 0 auto;
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.3rem 0.3rem 1.15rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid color-mix(in srgb, var(--encre) 9%, transparent);
 }
 .logo {
-  font-weight: 700; font-size: 1.6rem; line-height: 1; text-decoration: none; padding-block: 0.3rem;
+  font-weight: 700; font-size: 1.4rem; line-height: 1; text-decoration: none; padding-block: 0.3rem; margin-right: 0.5rem;
   font-variation-settings: "wght" 700, "slnt" 0; transition: font-variation-settings 0.5s var(--souple);
 }
 .logo:hover { color: inherit; font-variation-settings: "wght" 420, "slnt" -10; }
-.menu { position: relative; display: flex; align-items: center; gap: 0.15rem; margin-inline: auto; }
+.menu { position: relative; display: flex; align-items: stretch; gap: 0.1rem; }
 .menu a {
-  position: relative; text-decoration: none; color: var(--gris); font-size: 0.9375rem; padding: 0.5rem 0.75rem;
+  position: relative; z-index: 1; text-decoration: none; color: var(--gris); font-size: 0.9375rem; padding: 0.45rem 0.8rem;
   border-radius: 999px; transition: color 0.2s;
 }
 .menu a:hover, .menu a.actif { color: var(--encre); }
 .menu-trait {
-  position: absolute; left: 0; bottom: 0.2rem; height: 2px; width: 1px; background: var(--construction); border-radius: 2px;
-  transform-origin: left; opacity: 0; pointer-events: none;
+  position: absolute; left: 0; top: 0; bottom: 0; width: 1px; border-radius: 999px;
+  background: color-mix(in srgb, var(--encre) 8%, transparent); opacity: 0; pointer-events: none;
   transition: transform 0.45s var(--souple), width 0.45s var(--souple), opacity 0.3s;
 }
 .depot {
-  display: inline-flex; align-items: center; gap: 0.45rem; text-decoration: none; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 0.45rem; text-decoration: none; white-space: nowrap; margin-left: 0.4rem;
   font-size: 0.9375rem; font-weight: 500; color: var(--papier); background: var(--encre);
   padding: 0.45rem 0.95rem; border-radius: 999px; transition: background-color 0.2s;
 }
@@ -92,22 +91,24 @@ button { font: inherit; color: inherit; }
 .depot:hover { color: var(--papier); background: var(--construction); }
 .depot:hover span { transform: translateX(3px); }
 .menu-bouton {
-  display: none; font-size: 0.9375rem; font-weight: 500; background: transparent; border: 1px solid var(--repere);
-  border-radius: 999px; padding: 0.4rem 0.95rem; cursor: pointer;
+  display: none; font-size: 0.9375rem; font-weight: 500; background: transparent; border: 0;
+  border-radius: 999px; padding: 0.45rem 0.95rem; cursor: pointer;
+  background: color-mix(in srgb, var(--encre) 7%, transparent);
 }
 @media (max-width: 56rem) {
+  .barre-dedans { width: 100%; }
   .menu-bouton { display: inline-flex; }
   .depot { margin-left: auto; }
   .menu {
-    position: absolute; top: 100%; left: 0; right: 0; margin: 0; display: grid; gap: 0;
-    padding: 0.5rem var(--bord-d) 1.5rem var(--bord);
-    background: color-mix(in srgb, var(--papier) 96%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 24px 30px -26px color-mix(in srgb, var(--encre) 45%, transparent);
+    position: absolute; top: calc(100% + 0.5rem); left: 0; right: 0; display: grid; gap: 0;
+    padding: 0.75rem 1.25rem 1rem; border-radius: 24px;
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--encre) 9%, transparent);
     visibility: hidden; opacity: 0; transform: translateY(-0.5rem);
     transition: opacity 0.25s, transform 0.35s var(--souple), visibility 0s 0.35s;
   }
   .barre.ouvert .menu { visibility: visible; opacity: 1; transform: none; transition: opacity 0.25s, transform 0.35s var(--souple); }
-  .menu a { font-size: 1.75rem; font-weight: 300; padding: 0.35rem 0; border-radius: 0; color: var(--encre); }
+  .menu a { font-size: 1.6rem; font-weight: 300; padding: 0.3rem 0; border-radius: 0; color: var(--encre); }
   .menu a.actif { color: var(--construction); }
   .menu-trait { display: none; }
 }
@@ -117,7 +118,7 @@ main {
   max-width: var(--large); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr);
   gap: clamp(7rem, 15vw, 11rem);
   padding-left: var(--bord); padding-right: var(--bord-d);
-  padding-block: 1.5rem 9rem;
+  padding-block: 2.5rem 9rem;
 }
 section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
 .entete { display: grid; gap: 0.5rem; margin-bottom: 0.5rem; }

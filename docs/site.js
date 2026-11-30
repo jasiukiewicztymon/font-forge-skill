@@ -28,7 +28,7 @@
   addEventListener('scroll', defile, { passive: true });
   addEventListener('resize', defile);
 
-  /* ——— le menu : la barre se pose sur la page, la section courante est soulignée ——— */
+  /* ——— le menu : une pilule flottante ; la section courante y a son fond ——— */
   const barre = $('barre'), menu = $('menu'), bouton = $('menu-bouton');
   if (barre && menu) {
     const liens = [...menu.querySelectorAll('a')];
@@ -39,11 +39,10 @@
       if (!trait) return;
       if (!actif) { trait.style.opacity = '0'; return; }
       trait.style.opacity = '1';
-      trait.style.width = (actif.offsetWidth - 24) + 'px';
-      trait.style.transform = `translateX(${actif.offsetLeft + 12}px)`;
+      trait.style.width = actif.offsetWidth + 'px';
+      trait.style.transform = `translateX(${actif.offsetLeft}px)`;
     };
     const maj = () => {
-      barre.classList.toggle('decolle', scrollY > 8);
       let n = null;
       cibles.forEach((c, i) => { if (c && c.getBoundingClientRect().top < innerHeight * 0.4) n = liens[i]; });
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) n = liens[liens.length - 1];
