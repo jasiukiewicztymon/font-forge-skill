@@ -1028,12 +1028,15 @@ def minuscules(C, sfx=''):
     # (après un r, la barre loin de la liaison qui passe dessous — sinon elle s'y refermait en gras — : la place de
     # l'entrée la compte, d'un seul terme ; un max de plus faisait un coude entre deux graisses, FIDÉLITÉ)
     ct_ = ((xt, tc-0.10*X), None) if C.pression else ((xt-0.12*X, tc), None)   # pression : après c e, dans le fût, sous la barre
+    # la barre, une horizontale : à pression, son délié pose son bord sur x (ligne()) ; l'entrée d'en haut la rejoint à
+    # CETTE hauteur (posée à tc, elle arrivait un demi-délié trop bas et s'arrêtait au bord : décollée, puis soudée en gras)
+    ybt = X-_wd(C, (0.0, tc), (1.0, tc))/2 if C.pression and abs(tc-(X-w/2)) < 0.5 else tc
     g = G('t', 0x74, xt, xt-w/2, lambda g: {'b': cote(C, g, xt, tc-0.18*X), 'c': ct_,
-                                             'H': ((xt-0.14*X, tc), 0.0), 'r': apres_r(g, xt, tc-0.32*X)},
+                                             'H': ((xt-0.14*X, ybt), 0.0), 'r': apres_r(g, xt, tc-0.32*X)},
           barre=xt-0.14*X-w/2, haut=xt-0.14*X-w/2, recul=lambda k: 0.26*X+w/2 if k == 'r' else None)
     ch = crochet(g, g.chemin(xt, t_s-w/2, -90), xt)
     jx = sortie_basse(ch) if sor else None
-    g.trait(ch); ligne(g, (xt-0.14*X, tc), (xt+0.24*X, tc)); fin(g, jx)
+    g.trait(ch); ligne(g, (xt-0.14*X, ybt), (xt+0.24*X, ybt)); fin(g, jx)
 
     # --- f : l'italique à jambage — le haut tourne à droite, le bas à gauche (courbes tendues) ; la barre, qui sort en
     #     haut : entière, puis le creux.

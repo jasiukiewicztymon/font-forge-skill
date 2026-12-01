@@ -525,7 +525,8 @@ def run(P, verbose=True):
             if not pp: continue
             dp_ = max(pp[2]-pp[0], pp[3]-pp[1]); plein = pp[4]/max((pp[2]-pp[0])*(pp[3]-pp[1]), 1.0)
             for n in names:
-                if n in ('i', 'j', 'ellipsis', 'exclamdown', 'questiondown') or len(n) > 1 and n not in FORME: continue   # des points voulus
+                if n in ('i', 'j') or n in _SP.SIGNES or len(n) > 1 and n not in FORME: continue   # (… ¡ ¿ : des points voulus ;
+                #   un bout rond de crochet n'est pas une boule de lettre)
                 if n not in FORME or 2 in FORME[n][0] and n not in ('zero',): continue        # lettres et chiffres d'un seul morceau
                 cs_ = [flat(c_, 10) for c_ in at(w, s, n)]
                 if len(cs_) < 2: continue

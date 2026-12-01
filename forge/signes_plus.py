@@ -41,6 +41,13 @@ def _boite(g):
     return bbox(contours_of(g, {}))
 
 
+def _boite_droite(g, droit):
+    """La boîte de l'encre redressée (espace droit) : elle, au moins, ne dépend pas de la pente."""
+    pts = [droit(p) for c in _contours(g) for p in flat(c, 8)]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
 def _contours(g):
     from build import contours_of
     return contours_of(g, {})
@@ -109,7 +116,10 @@ class Outil:
                 xt = self.droit(max(ext, key=lambda p: p[1]))[0]+0.37   # pas exactement sur un sommet du polygone
                 ys = _traversees(polys, xt, self.droit)
                 if len(ys) >= 4: wh = ys[-1]-ys[-2]
-        self.wh = self.wv if wh > 0.8*self.wv else max(wh, 0.22*self.wv)
+        # pas de seuil (un seuil franchi entre deux masters casse l'interpolation : FIDÉLITÉ) : la mesure telle quelle
+        self.wh = min(wh, self.wv)
+        if C.P.get('recipes') in ('serif', 'garalde') and 0 < getattr(C, 'H', 0) < self.wv:
+            self.wh = float(C.H)                      # le délié de la base (linéaire en graisse ; mesuré, il bougeait)
         self.mono = self.wh == self.wv
         # le trait des SIGNES de la police (règle 52 ; une base les allège parfois : "signes_trait") : la parenthèse
         # (au milieu de sa hauteur) pour les traits verticaux, le trait d'union pour les horizontaux
@@ -120,7 +130,6 @@ class Outil:
             if len(xs) >= 2: self.sv = min(self.wv, xs[1]-xs[0])
         if 'hyphen' in gl:
             _, y0, _, y1 = _boite(gl['hyphen']); self.sh = min(self.sv, y1-y0)
-        if self.sh > 0.8*self.sv: self.sh = self.sv
 
     def vue(self, wv, wh):
         """Le même outil, à un autre trait (celui des signes)."""
@@ -141,7 +150,7 @@ class Outil:
         if self.plume: return g.nib(g.sk().move(*p0).line(*p1))
         return g.seg(p0, p1, self.largeur((p1[0]-p0[0], p1[1]-p0[1])) if w is None else w, c0, c1, hide)
 
-    def chemin(self, g, ops):
+    def chemin(self, g, ops, hide=''):
         """Un trait courbe : ops = [('M', x, y), ('L', x, y), ('A', cx, cy, rx, ry, a0, a1)], dans l'espace droit."""
         sk = g.sk(); cur = None; d = (1.0, 0.0)
         for op in ops:
@@ -161,8 +170,8 @@ class Outil:
                 else: sk.arc(cx, cy, rx, ry, a0, a1, KC, wf=self.loi)   # toujours la loi (même constante) : les masters
                 #                                                     gardent les mêmes nœuds (interpolation)
                 cur = super_arc(cx, cy, rx, ry, KC, a0, a1)[-1][3]
-        if self.plume: return g.nib(sk)
-        return g.stroke(sk, self.wv)
+        if self.plume: return g.nib(sk, hide)
+        return g.stroke(sk, self.wv, None, None, hide)
 
 
 # ----------------------------------------------------------------------------- les signes
@@ -195,8 +204,8 @@ def completer(C, gl):
         if not manque(nom): continue
         g = nouveau(nom, sb=(0.35, 0.9) if m else (0.9, 0.35))
         X_ = (lambda x: a-x) if m else (lambda x: x)
-        Os.droite(g, (X_(0.0), py0), (X_(0.0), py1), 'h', 'h', sv)
-        for y in (py1-sh/2, py0+sh/2): Os.droite(g, (X_(0.0), y), (X_(a), y), 'v', 'v', sh)
+        Os.droite(g, (X_(0.0), py0), (X_(0.0), py1), 'h', 'h', sv, hide='01')     # les bouts du fût, sous les bras
+        for y in (py1-sh/2, py0+sh/2): Os.droite(g, (X_(0.0), y), (X_(a), y), 'v', 'v', sh, hide='0')
     # { } : deux traits par accolade, du bout au nez ; quarts d'ovale tangents (le squelette reste lisse). Les rayons
     # suivent le trait : en gras, un rayon fixe devenait plus petit que le demi-trait (un bord qui se replie)
     ym = 0.5*(py0+py1); rn = 0.035*H+0.5*sv; rr = 0.05*H+0.5*sv
@@ -210,7 +219,7 @@ def completer(C, gl):
                      ('L', X_(xv), ym+rn), ('A', X_(xv-rn), ym+rn, rn, rn, A_(0), A_(-90)), ('L', X_(xn), ym)],
                     [('M', X_(xn), ym), ('L', X_(xv-rn), ym), ('A', X_(xv-rn), ym-rn, rn, rn, A_(90), A_(0)),
                      ('L', X_(xv), py0+sh/2+rr), ('A', X_(xv+rr), py0+sh/2+rr, rr, rr, A_(180), A_(270)), ('L', X_(xr), py0+sh/2)]):
-            Os.chemin(g, ops)
+            Os.chemin(g, ops, '1' if ops[0][0] == 'M' and ops[-1][1] == X_(xn) else '0')   # le nez : caché
     # < > : deux bras qui partagent leur pointe, sur l'axe des signes
     L = 0.78*pw; hh = 0.50*L; wd = Os.largeur((L, hh))
     for nom, m in (('less', False), ('greater', True)):
@@ -230,8 +239,11 @@ def completer(C, gl):
         else: g.zig(pts, wd)
     # ~ : deux demi-ovales enchaînés, sur l'axe des signes ; le rayon suit le trait (sinon, en gras, il se replie)
     if manque('asciitilde'):
-        g = nouveau('asciitilde', sb=(0.8, 0.8)); q = max(0.25*(0.9*pw-sv), 0.80*sv); ht = max(0.07*H+0.12*sv, 0.62*sv)
-        Os.chemin(g, [('A', q, axe, q, ht, 160.0, 0.0), ('A', 3*q, axe, q, ht, 180.0, 340.0)])
+        # deux arcs d'ovale qui se raccordent EN BIAIS (à 30° du grand axe) : raccordés à la verticale, ils tournaient plus
+        # serré que le demi-trait en gras (le bord se repliait, et l'interpolation des masters s'en écartait)
+        g = nouveau('asciitilde', sb=(0.8, 0.8)); q = 0.24*pw+0.25*sv; ht = 0.07*H+0.30*sv   # linéaires en graisse
+        c1 = 0.866*q; c2 = c1+1.732*q
+        Os.chemin(g, [('A', c1, axe-ht/2, q, ht, 150.0, 30.0), ('A', c2, axe+ht/2, q, ht, 210.0, 330.0)])
     # * : cinq branches (six se fondent en une tache au centre dès le gras), haut, à la capitale
     if manque('asterisk'):
         g = nouveau('asterisk'); R = 0.19*H+0.20*sv; xc, yc = R, H-R
@@ -253,18 +265,24 @@ def completer(C, gl):
     # ¶ : une panse pleine, deux fûts, la barre du haut
     if manque('paragraph'):
         g = nouveau('paragraph'); yb_ = 0.40*H; bw = 0.24*H; yc = 0.5*(H+yb_); ryb = 0.5*(H-yb_)
-        g.poly([(bw+0.5, H)]+[(bw+bw*math.cos(math.radians(an)), yc+ryb*math.sin(math.radians(an)))
-                               for an in range(90, 271, 6)]+[(bw+0.5, yb_)])
         x1 = bw+wv/2-1.0; x2 = x1+0.11*H+wv; yp = -0.14*H
-        O.droite(g, (x1, yp), (x1, H), 'h', 'h', wv); O.droite(g, (x2, yp), (x2, H), 'h', 'h', wv)
-        O.droite(g, (bw-1.0, H-wh/2), (x2, H-wh/2), 'v', 'v', wh)
+        g.poly([(x1, H)]+[(bw+bw*math.cos(math.radians(an)), yc+ryb*math.sin(math.radians(an)))   # la panse entre jusqu'à
+                          for an in range(90, 271, 6)]+[(x1, yb_)])                             # l'axe du fût (trait creusé)
+        O.droite(g, (x1, yp), (x1, H), 'h', 'h', wv, hide='1'); O.droite(g, (x2, yp), (x2, H), 'h', 'h', wv, hide='1')
+        O.droite(g, (bw-1.0, H-wh/2), (x2, H-wh/2), 'v', 'v', wh, hide='01')
     # £ : un crochet, une hampe qui tourne dans la barre du pied, une traverse
     if manque('sterling'):
-        g = nouveau('sterling', 'fig', (0.5, 0.45)); r2 = 0.15*H; xs = 0.06*H+r2+wv/2
-        top = H+C.ovc-wh/2; rh = 0.16*H+0.2*wv; ryh = 0.19*H; yb = wh/2
-        O.chemin(g, [('A', xs+rh, top-ryh, rh, ryh, 30.0, 180.0), ('L', xs, yb+r2), ('A', xs-r2, yb+r2, r2, r2, 0.0, -90.0)])
-        O.droite(g, (xs-r2-0.02*H, yb), (xs+0.36*H, yb), 'v', 'v', wh)
-        yt = 0.46*H; O.droite(g, (xs-0.13*H, yt), (xs+0.19*H, yt), 'v', 'v', wh)
+        def livre(top, yb):
+            g = nouveau('sterling', 'fig', (0.5, 0.45)); r2 = 0.15*H; xs = 0.06*H+r2+wv/2
+            rh = 0.16*H+0.2*wv; ryh = 0.19*H
+            O.chemin(g, [('A', xs+rh, top-ryh, rh, ryh, 30.0, 180.0), ('L', xs, yb+r2), ('A', xs-r2, yb+r2, r2, r2, 0.0, -90.0)], '1')
+            O.droite(g, (xs-r2-0.02*H, yb), (xs+0.36*H, yb), 'v', 'v', wh)
+            yt = 0.46*H; O.droite(g, (xs-0.13*H, yt), (xs+0.19*H, yt), 'v', 'v', wh)
+            return g
+        top, yb = H+C.ovc-wh/2, wh/2                 # le haut du crochet est une ronde : son ENCRE sur la capitale, avec
+        for _ in range(2):                           # le débord ; la barre du pied, son encre sur la ligne (une plume
+            b_ = _boite(livre(top, yb)); top -= b_[3]-(H+C.ovc); yb -= b_[1]   # plate n'y a pas le délié du o)
+        livre(top, yb)
 
     # ------------------------------------------------------------- les composés
     def copie(nom, src, f, miroir=False, case='punct', sb=None):
@@ -277,7 +295,7 @@ def completer(C, gl):
         x0, _, x1, _ = _boite(gl['period']); p_ = 2.2*(x1-x0)
         if C.P.get('chasse_fixe'):                    # police de code : les trois points tiennent dans la cellule
             import opt_chasse_fixe as CF
-            p_ = min(p_, 0.5*(0.86*CF.cellule(C.P)-(x1-x0)))
+            p_ = 0.5*(0.86*CF.cellule(C.P)-(x1-x0))   # (sans min : linéaire en graisse)
         g = None
         for i in range(3):
             if g is None: g = copie('ellipsis', 'period', lambda p, i=i: (p[0]+i*p_, p[1]))
@@ -286,7 +304,8 @@ def completer(C, gl):
                 g.curves += cs; g.parts.append(('curve', cs, []))
     for nom, src in (('exclamdown', 'exclam'), ('questiondown', 'question')):
         if manque(nom) and src in gl:
-            x0, y0, x1, y1 = _boite(gl[src]); cx, cy = 0.5*(x0+x1), 0.5*(y0+y1)
+            x0, y0, x1, y1 = _boite_droite(gl[src], O.droit); cx, cy = O.penche((0.5*(x0+x1), 0.5*(y0+y1)))   # (la boîte
+            #                                              penchée ne varie pas linéairement avec la pente : interpolation)
             dy = X+C.ov*0.5-y1                       # retourné, son haut (l'ancien bas) sur la hauteur d'x
             sb = gl[src].sb if isinstance(gl[src].sb, tuple) else (0.6, 0.6)
             copie(nom, src, lambda p: (2*cx-p[0]+dy*O.t, 2*cy-p[1]+dy), sb=(sb[1], sb[0]))
@@ -297,14 +316,14 @@ def completer(C, gl):
         dessin = C.P.get('inclinaison', 12.0) if C.P.get('recipes') == 'attachee' else 0.0
         ta = math.tan(math.radians(getattr(C, 'slant', 0.0)-dessin)); pv = getattr(C, 'pivot', 0.0)
         dr, pe = (lambda p: (p[0]-(p[1]-pv)*ta, p[1])), (lambda p: (p[0]+(p[1]-pv)*ta, p[1]))
-        x0, y0, x1, y1 = _boite(gl['slash']); xm = dr((0.5*(x0+x1), 0.5*(y0+y1)))[0]
+        x0, y0, x1, y1 = _boite_droite(gl['slash'], dr); xm = 0.5*(x0+x1)
         copie('backslash', 'slash', lambda p: pe((2*xm-dr(p)[0], p[1])), miroir=True)
     if manque('dollar') and 'S' in gl:
         S = gl['S']; polys = _union(_contours(S))
-        bx0, _, bx1, _ = _boite(S); xm = O.droit((0.5*(bx0+bx1), 0.5*H))[0]
+        bx0, _, bx1, _ = _boite_droite(S, O.droit); xm = 0.5*(bx0+bx1)
         ys = _traversees(polys, xm, O.droit)
         g = copie('dollar', 'S', lambda p: p, sb=('R', 'R'))
         if len(ys) >= 2:
-            ws = max(wh, 0.62*wv); e = 0.12*H
-            g.seg((xm, ys[-1]-0.4*ws), (xm, H+e), ws, 'h', 'h'); g.seg((xm, -e), (xm, ys[0]+0.4*ws), ws, 'h', 'h')
+            ws = 0.4*(wh+wv); e = 0.12*H
+            g.seg((xm, ys[-1]-0.4*ws), (xm, H+e), ws, 'h', 'h', '0'); g.seg((xm, -e), (xm, ys[0]+0.4*ws), ws, 'h', 'h', '1')
     return gl

@@ -106,7 +106,10 @@ def verifier(chemin, avant=None):
         if derriere is None:
             dit(True, f"{a} devient {d} (contexte arrière fait de variantes) : pas de caractère pour le poser seul, non testé"); continue
         av = derriere[:1]; i_ = len(av)
-        rate = [c for c in devant if N.forme(av+a+c, g0)[0][i_] != d]
+        # une écriture attachée peut poser une forme PLUS PRÉCISE de la même variante (r.sk : r qui sort vers l'entrée
+        # du s, à la place de r.s) : elle compte
+        pose = lambda g_: g_ == d or (att is not None and g_.startswith(d))
+        rate = [c for c in devant if not pose(N.forme(av+a+c, g0)[0][i_])]
         dit(not rate, f"{a} devient {d} devant {' '.join(devant)}", "pas devant : " + ' '.join(rate) if rate else '')
         ailleurs = [c for c in 'nisuvlt .,' + 'AOH' + a if c not in devant and (c == ' ' or ord(c) in N.tt.getBestCmap())]
         trop = [c for c in ailleurs if N.forme(av+a+c, g0)[0][i_] == d] + (['(seul)'] if N.forme(av+a, g0)[0][i_] == d else [])
