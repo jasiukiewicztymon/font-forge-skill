@@ -143,7 +143,8 @@ class Ctx(G0.Ctx):
         self.Lj = 16.0+0.5*w
         self.al = P.get('sortie', 50.0)                # la direction où finit le crochet : le raccord la garde
         self.u = vd(self.al)
-        self.yE = self.yb+0.62*self.rc                 # le bout du crochet
+        # le bout du crochet : à 50°, 0,62 rayon au-dessus de la ligne ; plus couché, plus bas d'autant
+        self.yE = self.yb+0.62*self.rc*math.tan(math.radians(self.al))/math.tan(math.radians(50.0))
         self.yJ = self.yE+self.Lj*self.u[1]            # la jonction basse, sur la frontière
         self.S0 = (self.Lj*self.u[0], self.yJ+self.Lj*self.u[1])      # fin de la partie droite d'une entrée basse
         # LA SORTIE D'UNE RONDE PAR LE BAS (c e œ æ s, famille 'c') : l'arrondi du bas SE PROLONGE, large et bas (rayon
@@ -238,7 +239,7 @@ def crochet(g, ch, x):
     """LA SORTIE : un fût qui descend en x tourne vers la droite sur la ligne et remonte un peu, à 50°. Court : c'est
     la fin naturelle du geste, pas un trait de liaison. Le même pour toutes les lettres (g.crochets le garde)."""
     C = g.C; r = C.rc
-    ch.droite(x, C.yb+r).vers(x+r, C.yb, 0).vers(x+1.8*r, C.yb+0.62*r, 50)
+    ch.droite(x, C.yb+r).vers(x+r, C.yb, 0).vers(x+1.8*r, C.yE, C.al)
     g.crochets.append(ch.sk.segs[-2:])
     return ch
 
@@ -739,22 +740,21 @@ def minuscules(C, sfx=''):
     #     monte en courbe jusqu'à une pointe ; de la pointe, le trait descend vers la droite, se gonfle en ventre (le plus
     #     large vers 0,4 x), tourne en bas sous la pointe et remonte à gauche en crochet ouvert, vers 0,2 x. Il sort par le
     #     bas, en prolongeant l'arrondi de son ventre. D'en haut, la liaison arrive à la pointe ; seul, il a sa montée.
-    import os as _os
-    _V = [float(v) for v in _os.environ.get('SV', '-50,-1,0,0,0.37,0.40,0.06,0.20,0.22,100,0.24').split(',')]
-    xp, yp = x0+_V[10]*X, top                          # la pointe, sur le repère des rondes
-    corps = [(xp, yp, _V[0])]+([(xp+_V[1]*X, _V[2]*X, _V[3])] if _V[1] > 0 else [])+[(xp+_V[4]*X, _V[5]*X, -90),
-             (xp+_V[6]*X, yb, 180), (xp-_V[7]*X, yb+_V[8]*X, _V[9])]
-    gs = xp-_V[7]*X-w/2                                # son flanc gauche : le crochet
+    xp, yp = x0+0.34*X, top                            # la pointe, sur le repère des rondes
+    # de la pointe, le trait descend vers la droite, se gonfle (le plus large à 0,40 x), tourne en bas sous la pointe
+    # et remonte à gauche en crochet COURT, loin de la montée (proche, il la touchait et fermait le s)
+    corps = [(xp, yp, -45), (xp+0.50*X, 0.40*X, -90), (xp+0.14*X, yb, 180), (xp-0.10*X, yb+0.24*X, 98)]
+    gs = xp-0.10*X-w/2                                 # son flanc gauche : le crochet
     cib = {'b': ((xp, yp), None), 'c': ((xp, yp), None), 'H': ((xp, yp), None), 'F': ((xp, yp), None)}
     g = G('s', 0x73, xp, gs, lambda g: cib,
           recul=lambda k: max(0.7*(yp-C.haut[ent]), 0.6*w) if k in ('H', 'F') else None)
-    if not ent:                                        # seul ou en début de mot : sa montée, une courbe depuis la ligne
-        S = (xp-0.42*X, yb+0.02*X)
-        g.trait(g.chemin(S[0], S[1], 30.0).vers(xp, yp, 72.0))
+    if not ent or grp in ('H', 'F'):                   # seul, en début de mot, ou d'en haut : SA montée, une courbe
+        S = (xp-0.80*X, yb)                            # couchée au départ, raide à la pointe (comme une liaison basse)
+        g.trait(g.chemin(S[0], S[1], 4.0).vers(xp, yp, 72.0))
     g.trait(trace(g, corps))
     if sor:
-        ch = g.chemin(xp+_V[6]*X, yb, 0)
-        jx = sortie_ronde(ch, xp+_V[4]*X+w/2-C.flanc['c']-C.Lj*C.uc[0]); g.trait(ch); fin(g, jx)
+        ch = g.chemin(xp+0.14*X, yb, 0)
+        jx = sortie_ronde(ch, xp+0.50*X+w/2-C.flanc['c']-C.Lj*C.uc[0]); g.trait(ch); fin(g, jx)
 
     # --- t : un fût (sans attaque) qui monte au repère du t, et sa sortie ; la barre à la hauteur d'x, plus longue à droite.
     #     Venue d'en haut, l'entrée file dans la barre ; de loin (après c e s), elle monte en pointe au bout de la barre ;
