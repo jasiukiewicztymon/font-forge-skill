@@ -195,7 +195,6 @@ html.js .base .echantillon { cursor: text; border-radius: 2px; caret-color: var(
 html.js .base .echantillon:hover { outline: 1px dashed var(--repere); outline-offset: 4px; }
 .base .echantillon:focus { outline: 1px dashed var(--construction); outline-offset: 4px; }
 .phrase-aide { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-html:not(.js) #phrase-origine { display: none; }
 #lettre > h3 { margin-top: 2.5rem; }
 
 /* — la démarche : les étapes arrivent au fil du défilement — */

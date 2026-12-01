@@ -412,7 +412,5 @@
       });
       c.addEventListener('blur', () => { if (!c.textContent.trim()) { poser(ORIGINE); garder(ORIGINE); } });
     });
-    const origine = $('phrase-origine');
-    if (origine) origine.addEventListener('click', () => { poser(ORIGINE); garder(ORIGINE); });
   }
 })();
