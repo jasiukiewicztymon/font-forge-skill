@@ -145,7 +145,7 @@ casse pas la structure ») ; après une sortie basse, elle monte.
 | montante (b h k l) | de côté | de côté, près de la hauteur d'x | de côté, près de la hauteur d'x |
 | RONDE (a c d g o q œ æ) | la petite boucle : elle monte et s'enroule dans la ronde par son EXTRÊME GAUCHE, à la tangente verticale | elle épouse le haut de la ronde, à gauche du sommet | elle épouse le haut de la ronde (« remonte vers le haut du A ») |
 | e | la petite boucle, dans le départ de sa barre (son extrême gauche) | le haut de l'œil | le haut de l'œil |
-| s (cursif, lié) | en pointe, à son sommet | en pointe | elle descend dans un petit val, à mi-hauteur d'x, et remonte raide à la pointe |
+| s | le s CURSIF : en pointe, à son sommet | le s cursif, en pointe | le s VALIDÉ (l'italique) : elle épouse son haut, comme celui d'une ronde |
 | t f | de côté, sous la barre | dans la barre | dans la barre |
 | v w | de côté, dans le premier bras | en pointe, au sommet du bras | en pointe |
 | x | en pointe, au sommet gauche | en pointe | en pointe |
@@ -172,13 +172,15 @@ casse pas la structure ») ; après une sortie basse, elle monte.
   sortie la prolonge ; le dernier bras de v w tourne à plat en haut sans être raccourci ; le bas du c et du e tourne en
   crochet au lieu de finir en pointe (il est prolongé, pas coupé) ; la jambe du k et du x tourne sur la ligne ; la
   barre du bas du z se prolonge ; g j y ferment leur crochet en boucle, sous la ligne ; le q remonte sa queue.
-- **Le s cursif.** Lié, le s est celui de l'écriture (« utilise des S liés ») : la liaison monte en pointe, le trait
-  redescend en ventre à droite, tourne en bas et finit en crochet vers la gauche ; il sort par le bas, comme le c.
-  Après o b p f r v w, la liaison arrive à plat : elle descend d'abord dans un petit val (jusqu'à mi-hauteur d'x) puis
-  remonte raide à la pointe — venue à plat, elle effaçait la pointe et le s se lisait « ɔ » (« nos », « vers »,
-  « bosse »). Seul (sans calt, ou s isolé), le s reste le s validé du temps 1 : c'est le glyphe par défaut `s`, et le
-  texte détaché garde l'italique validée tout entière. **C'est la seule lettre prise sous sa forme cursive** ; les
-  autres se lient en gardant leur forme.
+- **Le s cursif.** Lié après une sortie basse (un fût, c e s) ou en début de mot, le s est celui de l'écriture
+  (« utilise des S liés ») : la liaison monte en pointe — c'est son côté gauche —, le trait redescend en ventre à droite,
+  tourne en bas et finit en crochet vers la gauche ; il sort par le bas, comme le c. **Après o b p f r v w, le s reste le
+  s validé** (l'italique du temps 1), dont la liaison épouse le haut comme celui d'une ronde, et qui sort par le bas de
+  même. Venu d'en haut, le s cursif n'a plus de côté gauche, et aucune liaison ne le rend lisible : montée à la pointe,
+  « nos » se lit « noɔ » ; un val avant la pointe, « noy » ; une descente jusqu'en bas, « nous » ; refermé en bas,
+  « noo » (les quatre ont été essayés à la reprise, images `s-*.png`). Seul (sans calt, ou s isolé), le s est le s
+  validé : c'est le glyphe par défaut `s`, et le texte détaché garde l'italique validée tout entière. **C'est la seule
+  lettre prise sous une autre forme** ; les autres se lient en gardant leur forme.
 - **Des lignes lissées.** Les jambages (f g j y) tournent en courbe tendue : le fût commence à tourner plus tôt (sur
   1,6 rayon de haut) et le crochet s'ouvre en douceur, sans brusque changement de courbure — dans la lettre seule aussi
   (« le J, il a une ligne très courbue »). La boucle de sortie de g j y croise le fût SOUS la ligne. Les liaisons sont
@@ -197,18 +199,52 @@ casse pas la structure ») ; après une sortie basse, elle monte.
 Deux exceptions, écrites : (1) après un bras ou une barre (f r v w), la lettre suivante vient aussi près que la liaison
 le permet (le bras couvre déjà le blanc qui suit : r et f, dont le flanc à mi-hauteur est le fût, restent un peu plus
 lâches à la mesure, pas à l'œil) ; (2) jamais plus près que la place qu'il faut à l'entrée pour monter ou redescendre
-sans revenir en arrière — en gras, où le crochet s'allonge, le blanc grandit un peu ; le s après une sortie haute
-prend la place de son val.
+sans revenir en arrière — en gras, où le crochet s'allonge, le blanc grandit un peu ; après un bras, le s validé laisse libre la partie
+droite de la liaison.
 
 Mesure (`python3 liaisons.py police.ttf --rythme "mots"`, nouvelle fonction `liaisons.rythme`) : à mi-hauteur d'x,
 les blancs successifs entre les traits qui portent les lettres (fûts, flancs des rondes), dans la lettre et entre deux
 lettres ; un raccord ne compte pas (il n'est pas dans la pente des fûts).
 
-[RÉSULTATS]
+Résultats sur la police livrée (`liaisons.py --rythme`, le blanc VU entre deux lettres, en unités) :
+
+| mot ou paire | 400 | 700 | lecture |
+|---|---|---|---|
+| nn | 164 | 161 | la référence |
+| minimum | 160 – 164 | 154 – 166 | régulier |
+| bonjour | 161 – 178 | 155 – 204 | régulier ; en gras, j→o s'ouvre (la boucle du j s'allonge) |
+| er · ie · ri | 183 · 163 · 204 | 162 · 171 · 188 | « er » n'est plus collé, « ie » n'est plus lâche ; « ri » reste un peu plus ouvert (le bras du r, voulu) |
+| bo · pa · ou | 176 · 176 · 176 | 163 · 163 · 162 | les liaisons hautes au même blanc que les autres |
+| nos · vers | 169 191 · 189 183 236 | 181 155 · 194 161 211 | r→s le plus ouvert : le bras du r, puis la panse du s validé |
+| assis | 141 85 169 140 | 125 66 169 125 | **s→s serré** (85 et 66) : la montée du s cursif est son flanc, elle part de la jonction |
+
+Le test `test_attachee_rythme_regulier` tient « minimum », « bonjour », « nanon » à 1,25 près, et er, ie, ri, bo, pa, ou
+entre 0,8 et 1,3 fois « nn » (à 400). **Reste ouvert** : le « ss » cursif, serré (lisible, mais c'est la paire la plus
+proche) — première piste pour un prochain tour.
+
+**Un max adouci (FIDÉLITÉ).** La place d'une lettre liée est le plus grand de deux termes qui dépendent de la graisse :
+le blanc voulu (il diminue quand la graisse monte) et le plancher où l'entrée a la place de monter (il augmente). Un `max`
+franc fait un coude ; tombé entre deux masters (« e.eb », vers 450), l'interpolation ne le suit pas : 3,2 u d'écart,
+FIDÉLITÉ en alerte. `max_doux` (attachee.py) arrondit le coude (au plus 4 u au-dessus des deux termes quand ils sont
+égaux) : le pire écart de linéarité tombe à 1,5 u. Une leçon générale pour le contrôle FIDÉLITÉ : une valeur qui dépend de
+la graisse ne doit pas changer de régime entre deux masters ; si elle doit choisir entre deux règles, sans coude.
+
+**La place du s validé après un bras.** Après r f v, la lettre suivante vient aussi près que la liaison le permet.
+Le s validé y est placé depuis son flanc à mi-hauteur (le rythme), mais le bord de sa panse du haut, plus à gauche,
+avalait alors la partie droite de la liaison (`liaisons.py` : « les deux traits ne se recouvrent pas à la jonction »,
+r.s s.ek, f.s s.ek, v.s s.ek). Un plancher le tient à 0,04 x de la fin de cette partie droite.
 
 ### 3.7 Les paires reprises
 
-[PAIRES]
+| retour de la personne | ce qui a changé |
+|---|---|
+| entrer dans les rondes (p, o, a…) par une petite boucle ou un lien qui descend | après un fût, la petite boucle ouverte entre par l'extrême gauche ; d'en haut, le lien descend un peu et remonte épouser le haut |
+| b→o, p→a, o→u : « une ligne qui descend un tout petit peu, puis qui remonte vers le haut » | la liaison haute : le creux (0,06 x sous la hauteur d'x), puis l'entrée remonte au haut de la lettre |
+| r→z, r→i : « le R pourrait faire son arrondi complet », « le I à la place de limiter la courbe du R » | le r garde tout son bras ; le z part en diagonale, le i remonte en pointe au haut de son fût |
+| jointures trop proches, imperfections à la taille | jonctions droites et recouvrantes sur la frontière ; 2500 paires sur 2500 sans trou ni marche, à 300, 400 et 700 |
+| « lisser un peu plus les lignes », le j trop courbé | jambages en courbe tendue (f g j y), aussi dans la lettre seule |
+| « utilise des S liés » | le s cursif après un fût, c e s et en début de mot ; après o b p f r v w, le s validé, lié par le haut (le s cursif venu d'en haut se lisait « ɔ », « y » ou « u » : § 3.5) |
+| l'espacement : « e r collés », « i e » et « r i » trop espacés | l'espacement de l'écriture liée (§ 3.6) : le même blanc de flanc à flanc, tenu par la place de chaque jonction |
 
 ## 4. Ce que j'ai ajouté ou changé
 
@@ -243,18 +279,27 @@ lettres ; un raccord ne compte pas (il n'est pas dans la pente des fûts).
 | `build.py` | (temps 1) `redresse()` et l'espacement le long de la pente ; (temps 0) `LIEES`, `DEBUT_DE_MOT`, composés sans Unicode, chasses dessinées | aucun |
 | `check.py` | **retiré** : les ménagements du temps 0 pour une base `LIEES` sur m et w (BLANCS) et sur o (ÉPAISSEUR, ÉQUILIBRE) — inutiles, puisque le glyphe par défaut est la lettre validée : elle est de nouveau mesurée comme dans toute base | aucun ; Liseron est contrôlé plus strictement qu'au temps 0 |
 | `check.py` | (gardé) CONTACT et SERRÉ ne comptent pas comme contact deux minuscules `LIEES` (elles se touchent par construction) ; (temps 1) `dans_la_pente()` | aucun |
-| `liaisons.py`, `joints.py` | `liaisons.verifier` mesure chaque paire liée, calt compris, sans trou ni marche ; `joints.py` l'appelle | aucun |
+| `liaisons.py`, `joints.py` | `liaisons.verifier` mesure chaque paire liée, calt compris, sans trou ni marche ; `joints.py` l'appelle. À la reprise : la mesure essaie TOUS les points de jonction de la police où les deux lettres ont de l'encre (un bras gardé entier peut passer au-dessus de la lettre suivante à l'un d'eux) et retient le premier où la paire se lie | aucun |
 | `nouveau.py` | `BASES['attachee']` : la description de l'écriture liée et ses écarts possibles (`blanc_lie`, `creux`) | aucun |
 
 ## 5. Preuves
 
-[PREUVES]
+| commande | résultat |
+|---|---|
+| `python3 faire.py liseron.json` | **LIVRABLE** : aucun contrôle en alerte (FIDÉLITÉ : 2,3 u au plus, après `max_doux`) ; 602 glyphes, 450 règles de liaison |
+| `python3 liaisons.py "polices/alpha-test/Liseron[wght].ttf"` | 2500 paires liées sans trou ni marche sur 2500, à 300, 400 et 700 (trait à la jonction : 35,8–36,5 u ; 48,0–48,7 u ; 84,0–84,2 u) |
+| `python3 tests.py attachee` | 10/10 |
+| `python3 joints.py "polices/alpha-test/Liseron[wght].ttf"` | les liaisons comme ci-dessus ; ses lignes LONGUEUR (« normal pour une variante laissée à l'approche optique ») sont attendues : la place d'une lettre liée est celle de sa liaison |
 
 ## 6. Images de preuve
 
-Dans `/tmp/claude-0/-home-user-font-forge-skill/59eb9dfa-46fe-57b9-95a5-d7e77e6614f7/scratchpad/bases/attachee/` :
+Dans `images/attachee/` :
 
-[IMAGES]
+- `epreuve-finale.png` : les liaisons demandées, des mots, le s, les jambages, les rondes, les liaisons hautes et un
+  texte, à 300, 400 et 700 (rendu par Chromium, calt actif) ;
+- `s-0-avant-val-noy.png` … `s-5-retenu.png` : le s après o b p f r v w, les cinq essais de la reprise (val : « noy » ;
+  pointe : « noɔ » ; descente : « nous » ; s fermé : « noo » ; retenu : le s validé, lié par le haut) ;
+- `temps1-*.png` : le temps 1 validé (l'alphabet, les lettres seules, les mots, les hauteurs, la cohérence, les épreuves).
 
 ## 7. Texte prêt pour les guides, aide.py, les skills
 
@@ -376,7 +421,7 @@ pâtisserie, enseigne peinte, signature, cosmétique. À ne pas confondre avec `
   jambage, arches nées haut dans le fût, une seule sortie (un crochet court). Puis les liaisons : chaque minuscule
   (accents, œ, æ compris) a dix formes, posées par calt selon ses deux voisines ; quatre familles de sortie, une
   jonction invisible sur la frontière ; on entre dans une ronde par une petite boucle ou par le haut, jamais par le
-  flanc ; le s lié est le s cursif ; seule ou sans calt, la lettre est l'italique validée. LIVRABLE de 300 à 700.
+  flanc ; lié, le s est le s cursif (après o b p f r v w, le s validé, lié par le haut) ; seule ou sans calt, la lettre est l'italique validée. LIVRABLE de 300 à 700.
 - **L'espacement d'une écriture liée** : le même blanc de flanc à flanc entre deux lettres (`blanc_lie`), tenu par la
   place de chaque jonction ; mesuré par `liaisons.py --rythme`.
 - **`LIAISONS`** (déclaration de recettes, `build.py`) : des formes posées selon les deux voisines, en tête de calt ;

@@ -127,7 +127,11 @@ def mesurer(N, txt, wght, jonctions=None):
     if pr is None: return None
     noms, b, A, Bc, U = pr
     def dans(polys, x, y): return any(r_[0] <= y <= r_[1] for r_ in _colonne(polys, x))
-    pt = next(((b+dx, y) for dx, y in (jonctions or []) if dans(A, b+dx, y) and dans(Bc, b+dx, y)), None)
+    # tous les points de jonction de la police où les deux lettres ont de l'encre : un bras gardé entier (r, f, v) peut
+    # passer au-dessus du haut de la lettre suivante à l'un d'eux sans que la liaison y soit ; elle est jugée au premier
+    # point où elle se lie, sinon au premier essayé
+    cands = [(b+dx, y) for dx, y in (jonctions or []) if dans(A, b+dx, y) and dans(Bc, b+dx, y)]
+    pt = cands[0] if cands else None
     if pt is None:
         if jonctions:
             return 'trou', f"{' '.join(noms)} : à aucun des points de jonction de la police les deux lettres ne se rejoignent", None
@@ -139,41 +143,45 @@ def mesurer(N, txt, wght, jonctions=None):
         if not zone:
             return 'trou', f"{' '.join(noms)} : près de la frontière, les deux lettres ne se rejoignent pas", None
         x_, com = zone[len(zone)//2]; pt = (x_, 0.5*(com[0]+com[1]))
-    xj, yc = pt
-    r1, r2 = _proche(_colonne(Bc, xj+4.0), yc), _proche(_colonne(Bc, xj+10.0), yc)
-    if r1 is None or r2 is None:
-        return 'trou', f"{' '.join(noms)} : la seconde lettre n'a pas d'entrée à la jonction", None
-    c1, c2 = (xj+4.0, 0.5*(r1[0]+r1[1])), (xj+10.0, 0.5*(r2[0]+r2[1]))
-    d = (c2[0]-c1[0], c2[1]-c1[1]); n_ = math.hypot(*d); d = (d[0]/n_, d[1]/n_)
-    C0 = (xj, c1[1]+(xj-c1[0])*d[1]/d[0])
-    for _ in range(4):                                 # affiner : le milieu d'une coupe d'un trait droit est sur son axe
-        m = []
-        for s in (2.0, 10.0):
-            P = (C0[0]+s*d[0], C0[1]+s*d[1]); r = _proche(_coupe(Bc, P, (-d[1], d[0])), 0.0)
-            # une coupe qui ne passe pas par P n'est pas celle de l'entrée (un autre trait de la lettre, juste dessous,
-            # ou un sommet de contour compté de travers) : on garde l'axe déjà lu
-            if r is None or not r[0] <= 0.0 <= r[1]: break
-            m.append((P[0]-d[1]*0.5*(r[0]+r[1]), P[1]+d[0]*0.5*(r[0]+r[1])))
-        if len(m) < 2: break
-        d = (m[1][0]-m[0][0], m[1][1]-m[0][1]); n_ = math.hypot(*d); d = (d[0]/n_, d[1]/n_)
-        C0 = (m[0][0]-2.0*d[0], m[0][1]-2.0*d[1])
-    nrm = (-d[1], d[0])
-    ep = []
-    for k in range(-2, 3):
-        P0 = (C0[0]+2.0*k*d[0], C0[1]+2.0*k*d[1])
-        a, c = _proche(_coupe(A, P0, nrm), 0.0), _proche(_coupe(Bc, P0, nrm), 0.0)
-        if a is None or c is None or not (a[0] <= 0.0 <= a[1] and c[0] <= 0.0 <= c[1]):
-            return 'trou', f"{' '.join(noms)} : les deux traits ne se recouvrent pas à la jonction", None
-        e_ = c[1]-c[0]; ep.append(e_)
-        accord = abs(a[0]-c[0]) <= TOL or abs(a[1]-c[1]) <= TOL
-        if not accord or min(a[0], c[0]) > -0.5*e_+TOL or max(a[1], c[1]) < 0.5*e_-TOL:
-            return 'marche', (f"{' '.join(noms)} : à la jonction, les bords des deux traits ne coïncident pas "
-                              f"({a[0]:+.1f} / {a[1]:+.1f} contre {c[0]:+.1f} / {c[1]:+.1f} u)"), None
-    for k in range(-int(F/2), int(F/2)+1):
-        r = _proche(_coupe(U, (C0[0]+2.0*k*d[0], C0[1]+2.0*k*d[1]), nrm), 0.0)
-        if r is None or not r[0] <= 0.0 <= r[1]:
-            return 'trou', f"{' '.join(noms)} : la liaison s'interrompt à {2*k:+d} u de la jonction", None
-    return 'ok', '', sum(ep)/len(ep), (C0[0]-b, C0[1])
+        cands = [pt]
+    def juge(pt):
+        xj, yc = pt
+        r1, r2 = _proche(_colonne(Bc, xj+4.0), yc), _proche(_colonne(Bc, xj+10.0), yc)
+        if r1 is None or r2 is None:
+            return 'trou', f"{' '.join(noms)} : la seconde lettre n'a pas d'entrée à la jonction", None
+        c1, c2 = (xj+4.0, 0.5*(r1[0]+r1[1])), (xj+10.0, 0.5*(r2[0]+r2[1]))
+        d = (c2[0]-c1[0], c2[1]-c1[1]); n_ = math.hypot(*d); d = (d[0]/n_, d[1]/n_)
+        C0 = (xj, c1[1]+(xj-c1[0])*d[1]/d[0])
+        for _ in range(4):                                 # affiner : le milieu d'une coupe d'un trait droit est sur son axe
+            m = []
+            for s in (2.0, 10.0):
+                P = (C0[0]+s*d[0], C0[1]+s*d[1]); r = _proche(_coupe(Bc, P, (-d[1], d[0])), 0.0)
+                # une coupe qui ne passe pas par P n'est pas celle de l'entrée (un autre trait de la lettre, juste dessous,
+                # ou un sommet de contour compté de travers) : on garde l'axe déjà lu
+                if r is None or not r[0] <= 0.0 <= r[1]: break
+                m.append((P[0]-d[1]*0.5*(r[0]+r[1]), P[1]+d[0]*0.5*(r[0]+r[1])))
+            if len(m) < 2: break
+            d = (m[1][0]-m[0][0], m[1][1]-m[0][1]); n_ = math.hypot(*d); d = (d[0]/n_, d[1]/n_)
+            C0 = (m[0][0]-2.0*d[0], m[0][1]-2.0*d[1])
+        nrm = (-d[1], d[0])
+        ep = []
+        for k in range(-2, 3):
+            P0 = (C0[0]+2.0*k*d[0], C0[1]+2.0*k*d[1])
+            a, c = _proche(_coupe(A, P0, nrm), 0.0), _proche(_coupe(Bc, P0, nrm), 0.0)
+            if a is None or c is None or not (a[0] <= 0.0 <= a[1] and c[0] <= 0.0 <= c[1]):
+                return 'trou', f"{' '.join(noms)} : les deux traits ne se recouvrent pas à la jonction", None
+            e_ = c[1]-c[0]; ep.append(e_)
+            accord = abs(a[0]-c[0]) <= TOL or abs(a[1]-c[1]) <= TOL
+            if not accord or min(a[0], c[0]) > -0.5*e_+TOL or max(a[1], c[1]) < 0.5*e_-TOL:
+                return 'marche', (f"{' '.join(noms)} : à la jonction, les bords des deux traits ne coïncident pas "
+                                  f"({a[0]:+.1f} / {a[1]:+.1f} contre {c[0]:+.1f} / {c[1]:+.1f} u)"), None
+        for k in range(-int(F/2), int(F/2)+1):
+            r = _proche(_coupe(U, (C0[0]+2.0*k*d[0], C0[1]+2.0*k*d[1]), nrm), 0.0)
+            if r is None or not r[0] <= 0.0 <= r[1]:
+                return 'trou', f"{' '.join(noms)} : la liaison s'interrompt à {2*k:+d} u de la jonction", None
+        return 'ok', '', sum(ep)/len(ep), (C0[0]-b, C0[1])
+    res = [juge(pt) for pt in cands]
+    return next((r_ for r_ in res if r_[0] == 'ok'), res[0])
 
 
 def attachee(N):

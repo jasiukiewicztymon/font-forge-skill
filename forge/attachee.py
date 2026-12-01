@@ -12,7 +12,7 @@ seule ; ensuite les raccords entre ses lettres, avec de petites adaptations si n
      ronde ('c'), le sommet d'une ronde ('h'), le bout d'un bras ou d'une barre ('k'). Après une sortie haute, la
      liaison descend un peu (le creux) et remonte vers le HAUT de la lettre suivante : elle ne lui casse pas sa
      structure. On entre dans une ronde par son extrême gauche (après un fût) ou par le haut (de loin ou d'en haut),
-     jamais par un raccord droit dans son flanc. Lié, le s devient le s cursif (seul, il reste le s validé).
+     jamais par un raccord droit dans son flanc. Lié, le s devient le s cursif (seul, ou après o b p f r v w, il reste le s validé).
      L'ESPACEMENT de l'écriture liée est le sien : un même blanc entre le dernier flanc d'une lettre et le premier de la
      suivante (`blanc_lie`), quelle que soit la liaison ; chaque sortie finit à une distance connue de son flanc.
 
@@ -293,6 +293,12 @@ FORMES = {'': (None, False), '.s': (None, True)}
 FORMES.update({'.e'+k+s_: (k, s_ == 's') for k in ENTREES for s_ in ('', 's')})
 
 
+def max_doux(a, b, k=4.0):
+    """Le plus grand de a et b, sans coude : au-dessus des deux, d'au plus k quand ils sont égaux, de presque rien quand
+    ils s'écartent. Pour une valeur qui dépend de la graisse : l'interpolation entre deux masters la suit (FIDÉLITÉ)."""
+    return 0.5*(a+b)+math.sqrt(0.25*(a-b)**2+k*k)
+
+
 def _f(g, x, y):
     """Un point donné depuis la frontière gauche, dans les coordonnées du corps de la lettre (décalé de g.dx)."""
     return (x-g.dx, y)
@@ -472,8 +478,9 @@ def minuscules(C, sfx=''):
             # après un creux : la place de remonter en pointe (un fût) ou d'épouser le haut d'une ronde ; celle d'une
             # courbe en S, plus longue, pour filer à plat dans une barre (t f) ou le haut du z
             if not r_ and grp == 'H': r_ = C.monte(C.tc-C.yc) if a_ is None or abs(a_) > 1.0 else C.run(C.tc-C.yc)
-            g.dx = max(g.dx, S[0]+(r_ if r_ else 0.06*X if grp == 'b' else 0.10*X)-P[0],
-                       S[0]+0.04*X-gauche)
+            # (un max ADOUCI : la place voulue diminue avec la graisse, le plancher augmente ; un max franc fait un coude
+            # entre deux masters, que l'interpolation ne suit pas — FIDÉLITÉ, « e.eb » à 450)
+            g.dx = max_doux(g.dx, max(S[0]+(r_ if r_ else 0.06*X if grp == 'b' else 0.10*X)-P[0], S[0]+0.04*X-gauche))
             # une barre à la hauteur d'x (t f), qui s'avance à gauche : loin de la barre du t d'avant, qui finit sur la
             # jonction (« tf », « tt »)
             if barre is not None and grp in 'bc': g.dx = max(g.dx, 0.06*X-barre)
@@ -648,22 +655,38 @@ def minuscules(C, sfx=''):
     g.trait(trace(g, nds))
     fin(g, oeil(g, xs, cy))
 
-    # --- s : seule, le s validé (italique, symétrique par demi-tour). Liée, le S CURSIF, le plus simple à lier : la
-    #     liaison monte en pointe, le trait redescend en ventre à droite, tourne en bas et finit en crochet vers la
-    #     gauche ; il sort par le bas, comme le c.
+    # --- s : seule, le s validé (italique, symétrique par demi-tour). Liée après une sortie basse (ou en début de
+    #     mot), le S CURSIF, le plus simple à lier : la liaison monte en pointe, le trait redescend en ventre à droite,
+    #     tourne en bas et finit en crochet vers la gauche ; il sort par le bas, comme le c. Après un creux (o b p f r
+    #     v w), le s validé, dont la liaison épouse le haut ; il sort par le bas de même.
     if not sfx:
         bw = 0.70*q; xl_ = x0; xr_ = x0+bw; xm = 0.5*(xl_+xr_)
         g = G('s', 0x73, xm, xl_-w/2)
         g.trait(trace(g, [(xr_-0.06*bw, top-0.15*X, 118), (xm, top, 180), (xl_+0.02*bw, 0.5*(top+cy), -90), (xm, cy, -12),
                           (xr_-0.02*bw, 0.5*(yb+cy), -90), (xm, yb, 180), (xl_+0.06*bw, yb+0.15*X, 118)]))
+    elif grp == 'H':
+        # après un creux (o b p f r v w) : le s VALIDÉ (l'italique), dont la liaison épouse le haut comme celui d'une
+        # ronde ; il sort par le bas, comme le s cursif. Le s cursif, venu d'en haut, n'a plus de côté gauche, et se lit
+        # mal quoi qu'on fasse : la liaison qui monte à sa pointe donne « ɔ » (« noɔ »), un val avant la pointe donne
+        # « y » (« noy »), une descente jusqu'en bas donne « u » (« nous » pour « nos »).
+        bw = 0.70*q; xl_ = x0; xr_ = x0+bw; xm = 0.5*(xl_+xr_)
+        nh, ng = (xm, top, 180), (xl_+0.02*bw, 0.5*(top+cy), -90)
+        Ph = sur(nh, ng, 0.30, envers=True)
+        # placé depuis son flanc à mi-hauteur (le rythme), mais jamais plus près de la jonction que 0,04 x pour le bord
+        # de sa panse du haut, plus à gauche : après un bras (r f v), elle avalerait la partie droite de la liaison
+        g = G('s', 0x73, xm, xl_+0.25*bw-w/2, lambda g: {'H': Ph},
+              recul=lambda k: 0.04*X+Ph[0][0]-(xl_-w/2) if k == 'H' else None)
+        g.trait(trace(g, [(xr_-0.06*bw, top-0.15*X, 118), nh, ng, (xm, cy, -12),
+                          (xr_-0.02*bw, 0.5*(yb+cy), -90), (xm, yb, 180), (xl_+0.06*bw, yb+0.15*X, 118)]))
+        if sor:
+            ch = g.chemin(xm, yb, 0)
+            ouvert = C.blanc['b']-C.blanc['c']-C.optR.get('o', 0.0)
+            jx = vers_sortie(ch, xr_-0.02*bw+w/2-C.flanc['c']-cosj+ouvert); g.trait(ch); fin(g, jx)
     else:
+        # après une sortie basse (un fût, c e s) ou en début de mot : le S CURSIF — la liaison (ou sa propre montée)
+        # monte en pointe : c'est son côté gauche.
         bs = 0.58*q; xp = x0+0.42*bs
-        # après un creux (o b p f r v w), l'entrée descend dans un petit val sous le creux, puis remonte raide à la
-        # pointe : venue à plat, elle effacerait la pointe, et le s se lirait « ɔ ».
-        xv, yv = xp-0.17*X, tc-0.38*X
-        g = G('s', 0x73, xp+0.15*bs, xp-0.12*bs-w/2,
-              lambda g: {'b': ((xp, tc), None), 'c': ((xp, tc), None), 'H': ((xp, tc), 72.0, [(xv, yv, 0.0)])},
-              recul=lambda k: 0.17*X+1.15*(C.yc-yv) if k == "H" else None)
+        g = G('s', 0x73, xp+0.15*bs, xp-0.12*bs-w/2, lambda g: {'b': ((xp, tc), None), 'c': ((xp, tc), None)})
         if not ent:                                  # début de mot : sa propre montée, celle qu'aurait une entrée basse
             gs = xp-0.12*bs-w/2
             dxb = max(C.flanc['b']+C.blanc['b']-gs, C.S0[0]+0.06*X-xp, C.S0[0]+0.04*X-gs)
