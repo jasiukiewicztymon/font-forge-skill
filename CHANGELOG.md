@@ -4,15 +4,15 @@
 
 Deux projets menés de bout en bout avec la personne et trois modèles (Maison Vérel, puis les Thermes de Valmont), et
 ce qu'ils ont appris : des questions posées dans une page, des règles de dessin tirées des retours, une charte de
-cohérence, des fonctions OpenType à la demande (chiffres elzéviriens). Puis huit chantiers qui ont porté la forge de
-six à quatorze bases, avec quatre options du moteur.
+cohérence, des fonctions OpenType à la demande (chiffres elzéviriens). Puis neuf chantiers qui ont porté la forge de
+six à quinze bases, avec quatre options du moteur.
 
 ### Nouvelles bases et options
 
 Chaque chantier a sa police de démonstration dans `forge/polices/alpha-test/` et son journal de fabrication dans
 `forge/polices/alpha-test/chantiers/`. Sans les nouvelles clés, aucune base existante ne bouge : `empreinte.py
 --comparer` sur les sept styles d'origine dit IDENTIQUE après chaque chantier, et des polices construites avant et
-après ont été comparées glyphe par glyphe avec fontTools. `nouveau.py` propose maintenant quatorze bases.
+après ont été comparées glyphe par glyphe avec fontTools. `nouveau.py` propose maintenant quinze bases.
 
 - **La base `modulaire`** : des lettres dessinées en cases sur une grille (5 rangs de hauteur d'x, 7 de capitales,
   8 d'ascendantes, 2 de descendantes), un module par case pleine — carré, rond ou carré aux coins arrondis
@@ -32,6 +32,27 @@ après ont été comparées glyphe par glyphe avec fontTools. `nouveau.py` propo
   net entre ses pointes, un pan coupé le long d'un côté). Fûts à losanges, courbes brisées en ogive, point = le carré
   du bec, capitales sobres à épine. Lisibilité : le n à tête de losange était le u retourné (15 % d'écart d'encre à
   24 px) ; le fût qui porte une épaule n'a plus de tête (37 %) ; test des confusions n-u, m-w, c-e, f-s, i-l, r-t.
+- **La base `attachee` : l'écriture attachée** (police *Liseron*, `wght` 300–700, LIVRABLE), construite en deux temps.
+  D'abord une italique monoligne à la plume ronde, penchée de 12° par dessin, aux lettres détachées — a et g à un
+  étage, f à jambage, arches nées haut dans le fût, une seule sortie (un crochet court) —, validée seule par la
+  personne. Puis les liaisons : chaque minuscule (accents, œ, æ compris) a dix formes, posées par calt selon ses deux
+  voisines ; quatre familles de sortie, une jonction invisible sur la frontière ; on entre dans une ronde par une
+  petite boucle ou par le haut, jamais par le flanc ; on ne rogne pas une lettre, c'est l'entrée de la suivante qui
+  s'adapte. Le s lié est le s cursif après une sortie basse (un fût, c e s) ou en début de mot ; après o b p f r v w,
+  il reste le s validé, et la liaison épouse son haut (venu d'en haut, le s cursif se lisait « noɔ », « noy » ou
+  « nous » : cinq essais). Seule ou sans calt, la lettre est l'italique validée. 602 glyphes, 450 règles de liaison.
+- **L'espacement d'une écriture liée** : le même blanc de flanc à flanc entre deux lettres (`blanc_lie`), tenu par la
+  place de chaque jonction ; mesuré par `liaisons.py --rythme`. La place d'une lettre liée, le plus grand de deux termes
+  qui dépendent de la graisse, est un max adouci (`max_doux`) : un `max` franc faisait un coude entre deux masters,
+  que l'interpolation ne suivait pas (FIDÉLITÉ, « e.eb » à 450).
+- **`LIAISONS`** (déclaration de recettes, `build.py`) : des formes posées selon les deux voisines, en tête de calt ;
+  `bord_gauche` / `bord_droit` : une forme liée commence et finit sur ses jonctions. `check.py` : CONTACT et SERRÉ ne
+  comptent pas deux minuscules liées (`LIEES`).
+- **Pente de dessin mesurée le long de la pente** : un style à `inclinaison` est espacé (`build.spacing`) et ses
+  ouvertures sont mesurées (`check.py`) dans l'espace droit du dessin. Sans effet sur les autres bases.
+- **`liaisons.py`** (appelé par `joints.py`) : sur la police construite, chaque paire de minuscules se lie-t-elle sans
+  trou ni marche — la mesure essaie tous les points de jonction de la police où les deux lettres ont de l'encre, et
+  retient le premier où la paire se lie ; et le rythme (`--rythme`).
 - **Un outil à largeur variable le long du trait, `profil.py`, et la base `incise`** (Linteau, `wght` 300–700,
   LIVRABLE) : la loi w(t) du trait incisé — un trait droit plus fin au milieu, évasé vers ses bouts libres, coupés net
   en léger creux ; un bout tenu garde la taille ; une clé, `evase` (0 = trait constant, 1 = fort). L'outil est séparé
@@ -82,11 +103,19 @@ après ont été comparées glyphe par glyphe avec fontTools. `nouveau.py` propo
   place les ponts — avant chaque intersection, jamais dans une courbe, un signe garde sa forme — avec les mots de la
   personne, et les deux pochoirs, minimal (règle 35, Crampon) ou classique, et quand prendre l'un ou l'autre (46). Le
   tableau « Ce que chaque outil impose » reçoit chaque nouvel outil et chaque option ; le guide 05 l'a maintenant aussi.
+- **Règles de dessin 47 à 50**, nées de l'écriture attachée, avec les mots de la personne : dans une écriture liée,
+  c'est la longueur de chaque liaison qui fixe l'espacement, le même blanc de flanc à flanc (47) ; on n'entre jamais
+  dans une ronde par un raccord droit dans son flanc — après un fût, une petite boucle ouverte par son extrême gauche ;
+  d'en haut, la liaison descend un peu puis remonte épouser son haut (48) ; on ne rogne pas une lettre pour la lier,
+  c'est l'entrée de la suivante qui s'adapte (49) ; d'abord les lettres détachées, validées, ensuite les liaisons (50).
+  Le tableau « Ce que chaque outil impose » reçoit la plume ronde penchée de l'écriture attachée.
 - **Les tests** : 38 de plus (`python3 tests.py modulaire squelette profil incise terminaisons bouts empattements
-  serif_texte gothique plume pochoir chasse_fixe`), dont les tests communs des bases rejoués sur chaque nouvelle base.
+  serif_texte gothique plume pochoir chasse_fixe`), dont les tests communs des bases rejoués sur chaque nouvelle base ;
+  puis 10 pour l'écriture attachée (`python3 tests.py attachee` : formes et règles, jonctions sur la frontière, la
+  lettre seule inchangée, liaisons et rythme sur la police construite).
 - **La documentation** : le texte de chaque chantier est intégré aux guides (03, 04, 05, 06, 07, 10), aux skills
   (quand proposer chaque base, chaque charpente et chaque option : generate-font, son lexique et sa fiche DA), à
-  `aide.py reglages` (toutes les nouvelles clés) et au site ; les huit journaux sont rangés dans `alpha-test/chantiers/`.
+  `aide.py reglages` (toutes les nouvelles clés) et au site ; les neuf journaux sont rangés dans `alpha-test/chantiers/`.
 
 ### Depuis Maison Vérel
 
@@ -156,9 +185,9 @@ après ont été comparées glyphe par glyphe avec fontTools. `nouveau.py` propo
 - **`stress` n'est pas un angle** : c'est l'exposant de la loi de largeur des épines de la base serif ; `aide.py` le
   décrivait comme l'inclinaison de l'axe des rondes, et `nuancier.py` le réglait pour des directions « axe incliné ».
   Les directions garalde, géorgien et sérif d'édition partent maintenant de la base serif-texte (clé `biais`, un vrai
-  axe oblique) ; la didone garde un axe droit et un passage abrupt (`stress` 3). `nuancier.py` connaît les quatorze
-  bases, les charpentes et les options (`"huma=sans:squelette=humaniste"`), et trois directions de plus
-  (`rock:gothique`, `tech:modulaire`, le pochoir de `moto:pochoir` par l'option). Test.
+  axe oblique) ; la didone garde un axe droit et un passage abrupt (`stress` 3). `nuancier.py` connaît les quinze
+  bases, les charpentes et les options (`"huma=sans:squelette=humaniste"`), et quatre directions de plus
+  (`rock:gothique`, `tech:modulaire`, `luxe:attachee`, le pochoir de `moto:pochoir` par l'option). Test.
 - **Deux styles d'essai de Faste** (`essai-faste-gy.json`, `essai-faste-texte.json`) levaient RÉFÉRENCE sur « = » : il
   leur manquait l'écart voulu que `faste.json` déclare depuis que les signes sont centrés sur l'axe des chiffres. Le
   contrôle RÉFÉRENCE devient une fonction de `check.py` (même sortie) ; un test vérifie qu'il voit encore le = sans

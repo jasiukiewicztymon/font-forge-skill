@@ -2,7 +2,7 @@
 
 ## 1. Choisir la base = choisir l'outil
 
-`python3 nouveau.py` liste les quatorze bases. Choisis par l'OUTIL que le brief appelle, pas par ressemblance de
+`python3 nouveau.py` liste les quinze bases. Choisis par l'OUTIL que le brief appelle, pas par ressemblance de
 surface :
 
 | Le brief demande… | Base | Pourquoi |
@@ -21,6 +21,7 @@ surface :
 | lettre brisée, gothique, blackletter : bière, métal, tatouage, menus, affiches | `gothique` | bec plat aux coins vifs à 40° : fûts à losanges, courbes brisées en ogive (textura modernisée) |
 | gravé, lapidaire, glyphique, signalétique, inscription | `incise` | trait incisé : fûts creusés au milieu, bouts libres évasés et coupés en creux ; l'évasement se règle (`evase`) et disparaît en petit |
 | signalétique, écrans, jeux, tech, affiches ; une grille visible | `modulaire` | un module (carré, rond ou arrondi) par case pleine ; la graisse est la taille du module : modules séparés en 300, traits pleins en 700 |
+| écriture attachée (cursive) : mariage, pâtisserie, cosmétique, enseigne, signature | `attachee` | italique monoligne à la plume ronde, penchée par dessin, dont les minuscules se lient (calt) ; titrage, 300-700 |
 | code, terminal, tableaux de chiffres | `sans`, `course` ou `course-titre`, avec l'option `"chasse_fixe": true` | une cellule de même largeur pour chaque caractère, formes de code (§ 3, point 4 ter ; guide 07) |
 | pochoir, marquage, caisse, affiche | une base à traits (`sans`, `course`, `course-titre`, `serif`), avec l'option `"pochoir": true` | des ponts avant chaque intersection droite (§ 3, point 4 ter ; guide 05, règle 46) |
 
@@ -45,9 +46,15 @@ le même squelette, il ne compte pas parmi les lettres redessinées.
 égyptiens, le pochoir. `sans-ronde` et `mecane` sont la base `sans` avec une option déjà posée ; la même option vaut
 sur `course` et `course-titre` (et le pochoir aussi sur `serif`).
 
+**Une écriture attachée** (base `attachee`) se règle en deux temps, comme elle a été faite : d'abord la lettre seule
+(`inclinaison`, `pas_n`, `branche`, la sortie), regardée détachée, dans les mots, et validée ; ensuite seulement les
+liaisons et leur espacement (`blanc_lie`, `creux` ; guide 10, « Une écriture attachée »). Seule, ou dans un logiciel
+qui ignore calt, chaque lettre reste l'italique validée.
+
 Aucune base ne convient ? Prends la plus proche par l'outil et dis-le. Créer un outil nouveau est possible (voir
-`gestes.py` : `Nib`, `flow` ; `gothique.py` : `BecCarre` ; `profil.py` ; `modulaire.py`, et comment chacun a été fait
-dans `polices/alpha-test/chantiers/`) mais c'est un autre travail : ne le fais que si le brief l'exige.
+`gestes.py` : `Nib`, `flow` ; `gothique.py` : `BecCarre` ; `profil.py` ; `modulaire.py` ; `attachee.py` : la plume
+ronde penchée et ses liaisons, et comment chacun a été fait dans `polices/alpha-test/chantiers/`) mais c'est un autre
+travail : ne le fais que si le brief l'exige.
 
 ## 2. Décider les signatures AVANT de dessiner
 
@@ -102,7 +109,7 @@ sont des conseils de lisibilité, pas des limites techniques : tu peux en sortir
    La plus grasse ne dépasse pas ce que le dessin supporte : `python3 check.py <nom>.json --limite` le mesure en
    quelques secondes et nomme la lettre qui cède. `default_wght` doit être une des clés de `weights` (un master).
 3. **Le caractère global** : rondeur (`roundness` / `squareness`), largeur (`width`, base course), contraste (`hair0`,
-   `h_ratio`, `nib_flat`), angles (`cut_angle`, `rise`, `head`, `nib_angle`, `biais`, `tete`).
+   `h_ratio`, `nib_flat`), angles (`cut_angle`, `rise`, `head`, `nib_angle`, `biais`, `tete`, `inclinaison`).
 4. **Les variantes de lettres** : `"variantes": {"a": "un-etage"}` choisit la forme des lettres qui en ont plusieurs (le a
    et le g à un ou deux étages, le y à queue droite ou courbe, le l à pied, le I à empattements, le 0 barré ou pointé,
    le 7 barré) ; `python3 aide.py variantes <nom>.json` les liste. C'est un réglage : il

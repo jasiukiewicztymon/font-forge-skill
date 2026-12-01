@@ -42,6 +42,8 @@ FORGE = [
          desc="Un sérif de texte, une garalde à la plume biaise : axe oblique, empattements en congé."),
     dict(name='Psautier', woff2=f'{DOSSIER}/Psautier[wght].woff2', group='Bases et options',
          desc="La lettre brisée : une textura modernisée, au bec plat tenu à 40°, aux coins vifs."),
+    dict(name='Liseron', woff2=f'{DOSSIER}/Liseron[wght].woff2', group='Bases et options',
+         desc="L'écriture attachée : une italique monoligne à la plume ronde, dont les minuscules se lient (calt)."),
     dict(name='Linteau', woff2=f'{DOSSIER}/Linteau[wght].woff2', group='Bases et options',
          desc="Le trait incisé : plus fin au milieu, évasé vers ses bouts, coupés en léger creux."),
     dict(name='Trame', woff2=f'{DOSSIER}/Trame[wght].woff2', group='Bases et options',

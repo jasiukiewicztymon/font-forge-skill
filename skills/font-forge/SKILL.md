@@ -12,7 +12,7 @@ la graisse de la famille n'est que la largeur de cet outil. Aucun générateur d
 (`.ttf`, `.woff2`), une épreuve et une page d'essai.
 
 Ce skill marche avec n'importe quel modèle parce que le travail est découpé en étapes vérifiables : on ne part jamais
-d'une page blanche (quatorze bases complètes qui passent tous les contrôles, et quatre options du moteur), une seule
+d'une page blanche (quinze bases complètes qui passent tous les contrôles, et quatre options du moteur), une seule
 commande dit si la police est livrable, et chaque alerte nomme la lettre, la graisse et le défaut. Il a été essayé sur
 cinq briefs fictifs avec trois tailles de modèle ; ce qui a gêné dans ces essais est corrigé dans les guides.
 
@@ -50,7 +50,7 @@ python3 aide.py                        # les guides et les commandes
 
 Les bases (étape 2) se choisissent par l'OUTIL que le brief appelle, et, pour la plume ronde de `sans`, par la
 CHARPENTE : géométrique (`sans`), humaniste (`sans-humaniste`) ou néo-grotesque (`sans-grotesque`). `python3
-nouveau.py` en liste quatorze :
+nouveau.py` en liste quinze :
 
 | Brief | Base |
 |---|---|
@@ -68,6 +68,7 @@ nouveau.py` en liste quatorze :
 | lettre brisée, gothique : bière, métal, tatouage, menus, affiches | `gothique` |
 | gravé, lapidaire, glyphique, signalétique, inscription, « taillé dans la pierre » | `incise` |
 | signalétique, écran, jeu, tech, affiche en cases ; lettres sur une grille | `modulaire` |
+| écriture attachée (cursive) : mariage, pâtisserie, cosmétique, enseigne, signature | `attachee` |
 
 Quatre OPTIONS du moteur se posent sur une base, sans réécrire ses recettes (guide 03, § 3) :
 
@@ -110,7 +111,8 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 | une police de code ou de terminal (chasse fixe, `"chasse_fixe": true`, `"cellule"`) | `guides/07-graisses-et-approche.md`, « La chasse fixe » ; `opt_chasse_fixe.py` |
 | des bouts ronds (pointe ronde de stylo technique) ou des empattements égyptiens sur toute la famille | clés `"bouts": "ronds"`, `"empattements": "egyptiens"` du style (bases sans, course, course-titre) ; `guides/04-modifier-une-recette.md`, « Les options de terminaison » |
 | un pochoir (des ponts dans les traits), sur une base à traits | clé `"pochoir"` ; `python3 opt_pochoir.py <nom>.json` (les ponts) et `--planche` (la famille) ; règles 35 et 46 (les deux pochoirs, et lequel choisir) |
-| lire ou modifier une recette en cases (modulaire), un trait incisé (incise), un geste brisé (gothique) | `guides/04-modifier-une-recette.md`, « Une recette en cases », « Le trait incisé », « Bec carré » |
+| lire ou modifier une recette en cases (modulaire), un trait incisé (incise), un geste brisé (gothique), une écriture liée (attachee) | `guides/04-modifier-une-recette.md`, « Une recette en cases », « Le trait incisé », « Bec carré », « Une écriture liée » |
+| une écriture attachée : d'abord l'italique aux lettres détachées, validée ; puis les liaisons, paire par paire | base `attachee` ; `guides/10-joints-et-variantes-contextuelles.md`, « Une écriture attachée » ; `python3 joints.py police.ttf` ; `python3 liaisons.py police.ttf --rythme "mots"` ; règles 47 à 50 |
 | comment une base ou une option a été faite (essais écartés, preuves, limites) | les journaux des chantiers : `polices/alpha-test/chantiers/` |
 | lire et modifier une recette (vocabulaire, règles, exemples) | `guides/04-modifier-une-recette.md` |
 | ce qui est bien ou mal dessiné, cohérence, goût | skill **font-forge-drawing-rules** (ou `guides/05-regles-de-dessin.md`) |
@@ -150,14 +152,15 @@ Lis le guide de l'étape où tu es, pas tous les guides d'avance.
   l'alphabet, et attends son choix.
 - **Les polices de la forge sont aussi les bases** : Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau, et
   les polices de démonstration des nouvelles bases et des options (Trame, Lisière, Socle, Linteau, Galet, Madrier,
-  Lutrin, Psautier, Réglette, Ajour, Persienne). Les retoucher change la base : seulement sur demande explicite de leur
-  auteur, et en suivant le § 6.
+  Lutrin, Psautier, Liseron, Réglette, Ajour, Persienne). Les retoucher change la base : seulement sur demande
+  explicite de leur auteur, et en suivant le § 6.
 - **Une base trop proche du brief.** Si le brief recoupe la raison d'être d'une base (« calligraphie arabe » sur
-  `calame`, « course automobile » sur `course`, « gothique » sur `gothique`), ses signatures évidentes existent déjà :
-  la police doit s'en distinguer par autre chose (pour la gothique : les capitales, l'angle du bec, des ogives arrondies
-  de rotunda, une fraktur…). `nouveau.py` liste, pour chaque base, où une police peut s'écarter. Une option (bouts
-  ronds, empattements, pochoir, chasse fixe) ou une charpente est un réglage : elle ne compte pas parmi les lettres
-  redessinées, il faut toujours des signatures.
+  `calame`, « course automobile » sur `course`, « gothique » sur `gothique`, « écriture attachée » sur `attachee`), ses
+  signatures évidentes existent déjà : la police doit s'en distinguer par autre chose (pour la gothique : les
+  capitales, l'angle du bec, des ogives arrondies de rotunda, une fraktur… ; pour l'écriture attachée : des capitales
+  cursives, une autre pente, une autre sortie — retouchées dans la lettre seule, avant les liaisons). `nouveau.py`
+  liste, pour chaque base, où une police peut s'écarter. Une option (bouts ronds, empattements, pochoir, chasse fixe)
+  ou une charpente est un réglage : elle ne compte pas parmi les lettres redessinées, il faut toujours des signatures.
 
 ## 4. Sans personne pour répondre, ou avec un petit modèle
 
@@ -213,9 +216,10 @@ changer un contrôle, le travail n'est plus « une police » mais « l'outil de 
 
 1. **Empreinte avant.** `python3 empreinte.py --ecrire /tmp/avant.json sans.json arpent.json faste.json
    sillage-texte.json sillage-titre.json roseau.json encre.json`, plus les styles des bases que ton changement peut
-   toucher (`lutrin.json`, `trame.json`, `linteau.json`, `psautier.json`, `lisiere.json`, `socle.json`, `galet.json`,
-   `madrier.json`, `reglette.json`, `ajour.json`, `persienne.json`). À la fin, `--comparer` doit ne citer que les glyphes
-   que tu voulais changer. Changer l'ORDRE des traits d'une lettre change aussi l'empreinte : garde l'ordre.
+   toucher (`lutrin.json`, `trame.json`, `linteau.json`, `psautier.json`, `liseron.json`, `lisiere.json`, `socle.json`,
+   `galet.json`, `madrier.json`, `reglette.json`, `ajour.json`, `persienne.json`). À la fin, `--comparer` doit ne
+   citer que les glyphes que tu voulais changer. Changer l'ORDRE des traits d'une lettre change aussi l'empreinte :
+   garde l'ordre.
 2. **Lis la recette de chaque base avant d'écrire** (`grep -n "G('R'" serif.py`, puis les lignes autour) : les cinq
    modules n'ont ni les mêmes gestes ni les mêmes noms, et le paramètre d'un geste peut être un bord visible, pas un axe.
 3. **Une modification, un regard** : `peek.py` de la lettre SEULE, en grand, aux deux graisses extrêmes du style (pas

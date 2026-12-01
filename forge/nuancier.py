@@ -24,6 +24,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 BASES = {'sans': 'sans.json', 'serif': 'faste.json', 'course': 'sillage-texte.json', 'course-titre': 'sillage-titre.json',
          'pinceau': 'encre.json', 'calame': 'roseau.json',
          'serif-texte': 'lutrin.json', 'modulaire': 'trame.json', 'incise': 'linteau.json', 'gothique': 'psautier.json',
+         'attachee': 'liseron.json',
          'sans-humaniste': 'lisiere.json', 'sans-grotesque': 'socle.json', 'sans-ronde': 'galet.json', 'mecane': 'madrier.json'}
 # Les clés qui ne sont pas des réglages de recettes mais des choix du style : la charpente de la base sans
 # ("squelette=humaniste"), les options du moteur ("bouts=ronds", "empattements=egyptiens", "pochoir=true",
@@ -78,7 +79,7 @@ UNIVERS = {
         ('plume', "plume plate, contraste doux", 'calame', {'nib_angle': 40, 'nib_flat': 0.45, 'xh': 520},
          "attaques de plume, sorties légères, lettres un peu larges"),
     ]),
-    'luxe': ("luxe, hôtel, mode, joaillerie", [
+    'luxe': ("luxe, hôtel, mode, joaillerie, cosmétique, mariage", [
         ('didone', "contraste extrême, axe vertical, passage abrupt du délié au plein", 'serif', {'hair_k': 0.0, 'stress': 3.0, 'xh': 460},
          "empattements filiformes, gouttes rondes, capitales larges"),
         ('garalde', "contraste doux, axe incliné (la plume biaise)", 'serif-texte', {'biais': 12.0, 'xh': 430},
@@ -87,6 +88,9 @@ UNIVERS = {
          "capitales larges, contraste léger, espacement généreux"),
         ('calligraphie', "plume plate élégante, contraste net", 'calame', {'nib_angle': 30, 'nib_flat': 0.2, 'xh': 470},
          "attaques et sorties de plume, une capitale à paraphe discret"),
+        ('attachee', "écriture attachée : italique monoligne à la plume ronde (l'esquisse montre les lettres détachées ; "
+         "les liaisons, posées par calt, se voient sur la police construite)", 'attachee', {},
+         "des capitales cursives, une sortie et des entrées à la main de la police, relues mot par mot (liaisons.py --rythme)"),
     ]),
     'londres': ("Londres, Angleterre, époque géorgienne, victorienne ou 1916", [
         ('georgien', "contraste plus franc, axe moins incliné : la gravure du XVIIIᵉ", 'serif-texte', {'biais': 7.0, 'hair_k': 0.16, 'xh': 450},

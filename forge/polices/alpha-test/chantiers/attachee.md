@@ -447,8 +447,8 @@ pâtisserie, enseigne peinte, signature, cosmétique. À ne pas confondre avec `
 - **Les capitales ne se lient pas** : romaines à la même plume ; la minuscule qui suit prend sa forme de début de mot.
   Des capitales cursives liées sont la première piste d'écart.
 - **Après r et f, le blanc mesuré est plus grand** : leur bras ou leur barre couvre le blanc qui suit (voulu, § 3.6).
-  Le s après o b p f r v w prend un peu plus de place, celle de son val.
-- **Gras** : à 700 (fût de 84 u), l'écriture devient dense, la boucle d'entrée et le val du s se ferment presque ; c'est
+  Le s validé, après o b p f r v w, garde libre la partie droite de la liaison : r→s est la paire la plus ouverte.
+- **Gras** : à 700 (fût de 84 u), l'écriture devient dense, la boucle d'entrée se ferme presque, et le « ss » cursif est la paire la plus serrée ; c'est
   un gras d'enseigne. Le petit corps (18 px) se lit, mais c'est une base de titrage.
 - **Les ligatures et les variantes à la demande** (ss01…) ne sont pas faites : une liaison les remplace.
 - **La taille de la police** : 602 glyphes (450 formes liées) ; woff2 de [WOFF2].

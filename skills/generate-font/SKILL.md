@@ -86,7 +86,8 @@ Donne la fiche courte ci-dessous, à recopier et compléter ; un « ? » veut di
 5. Époque, lieu, culture ou univers à évoquer :
 6. Des polices, logos ou lettrages que tu aimes — et un que tu n'aimes pas :
 7. L'outil ou l'effet : géométrique (règle et compas) / technique / à empattements / pinceau / plume / pochoir /
-   gravé / lettre brisée (gothique) / modulaire (des cases, une grille visible) / code (chasse fixe) / autre :
+   gravé / lettre brisée (gothique) / écriture attachée (lettres liées) / modulaire (des cases, une grille visible) /
+   code (chasse fixe) / autre :
 8. Des formes qui te tiennent à cœur (bouts ronds ou coupés, lettres larges ou étroites, contraste…) :
    et des lettres : un 1 avec drapeau courbe, en pente, droit ou sans drapeau ; a et g à un ou deux étages ; 0 barré… :
 9. Contraintes : caractères (€ & @ …), chiffres alignés, graisses, italique, langues :
@@ -187,7 +188,7 @@ python3 nuancier.py variantes out_<projet>/lettres.png bio:marche               
 Quand la DA est choisie et la base créée, on peut aller plus loin : 2 à 4 esquisses de la police elle-même sur
 quelques lettres (`n a e g R k` et un mot, skill font-forge, guide 03 § 2), et le choix de la personne.
 
-**Quelle base, quelle charpente, quelle option proposer.** La forge a quatorze bases, trois charpentes pour la plume
+**Quelle base, quelle charpente, quelle option proposer.** La forge a quinze bases, trois charpentes pour la plume
 ronde et quatre options du moteur ; le tableau « Les bases, les charpentes et les options » du `lexique.md` dit quand
 proposer chacune. Les cas qui reviennent :
 
@@ -204,6 +205,14 @@ proposer chacune. Les cas qui reviennent :
 - **`incise`** pour des lettres gravées, glyphiques, lapidaires : une inscription, une enseigne, une signalétique, une
   identité « taillée dans la pierre ». L'évasement se voit en grand et disparaît en petit : un titrage, ou un texte
   court en grand corps.
+- **`attachee`** quand le brief dit écriture attachée, cursive, lettres liées, « script » : faire-part et mariage,
+  pâtisserie, enseigne peinte, signature, cosmétique. Une italique monoligne à la plume ronde dont les minuscules se
+  lient par calt (police Liseron). À ne pas confondre avec `calame` (plume plate, lettres détachées) ni `pinceau`.
+  C'est une base de TITRAGE, à composer sans interlettrage (il coupe les liaisons). Signatures qui l'éloignent de
+  Liseron : des capitales cursives (Liseron les garde romaines), la pente, la sortie, les proportions — décidées et
+  validées sur les lettres détachées, avant les liaisons. Pour la montrer : `nuancier.py` (`luxe:attachee`) esquisse
+  les lettres détachées ; les liaisons se montrent sur une police construite (`epreuve.py` sur
+  `polices/alpha-test/Liseron[wght].ttf`, avec les mots du projet).
 - **`modulaire`** pour des lettres en cases, sobres : signalétique, écrans, jeux, tech, affiches. Une grille de modules
   n'est pas un effet « pixel » : sans demande, pas de glitch, de néon ni d'écran ; elle se dessine comme une police
   (escaliers réguliers, ronds lisibles, une charte). La forme du module (carré, rond, arrondi) est une question à poser.
@@ -227,6 +236,9 @@ Un projet admet plusieurs DA quand :
   latines déguisées en idéogrammes.
 - **un mot large** porte la demande : « moderne », « original », « identitaire », « élégant ». « Une linéale » aussi :
   géométrique, humaniste ou grotesque (la charpente, § 5 tour 2).
+- **« écriture attachée », « script », « manuscrite »** : liée (les minuscules se tiennent : faire-part, signature —
+  la base `attachee`) ou détachée (une italique, un pinceau, une plume plate) ; monoligne (la plume ronde de Liseron)
+  ou à pleins et déliés (plume, pinceau) ; et les capitales : romaines, ou cursives à dessiner.
 - **« gothique »** : la textura (droite, dense, solennelle — la base `gothique` telle quelle) ou la rotunda / fraktur
   (plus ronde, plus « allemande ») ; et l'époque : manuscrite (bec visible) ou gravée, imprimée (coins plus durs).
 - **deux usages** se cachent dans une seule police : logo + texte courant, affiche + petit corps.

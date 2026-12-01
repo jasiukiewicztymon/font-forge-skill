@@ -27,6 +27,9 @@ L'axe est DROIT par défaut (`slnt` 0) : la police s'ouvre droite, et la pente s
 (`font-variation-settings: "slnt" -12` en CSS). Si le brief veut une police penchée, dis-le dans le compte rendu avec
 la ligne CSS, et regarde les lignes penchées de l'épreuve (elles y sont dès que l'axe existe).
 Un sérif ou un pinceau penché n'est pas une italique : n'ajoute pas de pente à ces bases sans demande explicite.
+La base `attachee` est penchée par DESSIN : `"inclinaison": 12` (8 à 14 pour une italique) penche le squelette de toutes
+ses lettres, et l'espacement (`build.spacing`) comme les ouvertures (`check.py`) se mesurent le long de cette pente,
+dans l'espace droit du dessin. C'est une italique, pas un axe : `slant_max` y reste 0.
 
 ## L'approche (le blanc entre les lettres)
 
@@ -80,7 +83,33 @@ Plusieurs bases fixent elles-mêmes leurs unités d'approche dans leurs recettes
 l'épaisseur : pinceau, calame et gothique (`C.sb = dict(lc_S=…, lc_R=…, uc_S=…, uc_R=…)` au début de `build_glyphs`),
 sérif (`C.sb_n`), sérif de texte (`C.sb`, capitales et chiffres à 1,16 × le fût : une police de texte). Pour elles,
 `sb_stem` est sans effet : change la formule (cherche `C.sb` dans `<nom>_recettes.py`), ou règle `spacing`. La base
-modulaire a sa propre approche : une demi-case de chaque côté de la lettre, et un crénage en cases entières.
+modulaire a sa propre approche : une demi-case de chaque côté de la lettre, et un crénage en cases entières. La base
+`attachee` pose aussi `C.sb` elle-même (dans son `Ctx`), mais depuis deux réglages : `sb_stem` pour un fût de
+minuscule et `sb_stem_uc` pour un fût de capitale, [maigre, gras] chacun, réglés à part — le fût d'une minuscule porte
+la sortie, qui avance déjà vers la voisine ; celui d'une capitale n'a rien. Ils ne règlent que la lettre seule : entre
+deux lettres liées, l'espacement est celui de l'écriture liée (plus bas).
+
+## L'écriture liée (base `attachee`)
+
+Dans une écriture attachée, l'approche optique ne sert plus entre deux minuscules liées : elle mesure des approches,
+pas des liaisons (« e r » s'y collait, « i e » et « r i » s'y écartaient). C'est la longueur de chaque liaison qui fixe
+l'espacement (guide 05, règle 47) : entre le dernier flanc d'une lettre (à mi-hauteur d'x) et le premier de la
+suivante, le MÊME blanc, quelle que soit la liaison, `blanc_lie` × le blanc intérieur du n (0,85 dans Liseron). Chaque
+sortie finit à une distance connue de son dernier flanc, une par famille ; la lettre suivante est posée à ce blanc-là
+de la jonction, et son entrée s'adapte à la distance. Deux exceptions, écrites dans les recettes : après un bras ou une
+barre (f r v w), la lettre suivante vient aussi près que la liaison le permet ; et jamais plus près que la place qu'il
+faut à l'entrée pour monter ou redescendre sans revenir en arrière (en gras, le blanc grandit un peu).
+
+- **Régler** : `blanc_lie` (0,75 à 1,0 ; plus petit = plus serré) ; `creux` (la profondeur de la liaison haute, après
+  o b p f r v w). Le crénage ne joue pas entre deux lettres liées (`LIEES`) : la place de chaque lettre est celle de sa
+  liaison. Les capitales, les chiffres et les signes gardent l'approche optique et le crénage.
+- **Mesurer** : `python3 liaisons.py police.ttf --rythme "minimum mariage bonjour"`, sur la police construite : à
+  mi-hauteur d'x, les blancs successifs entre les traits qui portent les lettres (fûts, flancs des rondes), dans la
+  lettre et entre deux lettres. Liseron, à 400 : « nn » 164 u, « minimum » 160 à 164, er · ie · ri 183 · 163 · 204 (le
+  bras du r couvre déjà le blanc qui suit : plus lâche à la mesure, pas à l'œil). Le « ss » cursif reste la paire la
+  plus serrée.
+- **L'interlettrage** (`letter-spacing`, l'approche d'un logiciel de mise en page) écarte les lettres et ouvre les
+  jonctions : une écriture liée se compose à l'interlettrage 0 (guide 10, « Les limites »).
 
 ## La chasse fixe (police de code)
 
@@ -101,6 +130,6 @@ se touchent pas.
   niveau du moins (4.2 d), `*` centré comme un opérateur (4.7 b), `~` sur l'axe et `^` en haut (4.9 b).
 - **Contrôle CHASSE** : même chasse partout, aucune paire crénée, aucune encre hors de sa cellule. SIGNES y demande
   0,70 du fût de H au lieu de 0,80.
-- Ce qui ne marche pas encore : les bases `serif`, `serif-texte`, `pinceau`, `calame`, `gothique`, `incise` et
-  `modulaire` (le style le dit dès `faire.py`) ; les autres options du moteur avec la chasse fixe ; des ligatures de
-  code (`->`, `!=`, `<=`), une forme `case`, un deux-points relevé entre chiffres.
+- Ce qui ne marche pas encore : les bases `serif`, `serif-texte`, `pinceau`, `calame`, `gothique`, `incise`,
+  `modulaire` et `attachee` (le style le dit dès `faire.py`) ; les autres options du moteur avec la chasse fixe ; des
+  ligatures de code (`->`, `!=`, `<=`), une forme `case`, un deux-points relevé entre chiffres.

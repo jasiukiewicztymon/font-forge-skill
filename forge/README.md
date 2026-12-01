@@ -16,7 +16,7 @@ Les polices d'essai et de démonstration des bases sont dans `polices/alpha-test
 
 ## Les bases et les options
 
-`python3 nouveau.py` propose **quatorze bases** : un outil d'écriture et un alphabet complet qui passe tous les
+`python3 nouveau.py` propose **quinze bases** : un outil d'écriture et un alphabet complet qui passe tous les
 contrôles, avec la police de la forge faite avec lui.
 
 | Base | Outil | Recettes | Police |
@@ -35,6 +35,7 @@ contrôles, avec la police de la forge faite avec lui.
 | `gothique` | bec plat aux coins vifs : la lettre brisée | `gothique.py` | Psautier |
 | `incise` | trait incisé, à largeur variable le long du trait (`profil.py`) | `incise.py` | Linteau |
 | `modulaire` | un module par case d'une grille | `trame.py` (`modulaire.py`) | Trame |
+| `attachee` | plume ronde penchée par dessin : une italique dont les minuscules se lient (calt) | `attachee.py` | Liseron |
 
 Et **quatre options du moteur**, qui se posent sur une base sans réécrire ses recettes (un crochet dans
 `build.raw_master`) : la chasse fixe (`"chasse_fixe": true`, `opt_chasse_fixe.py` ; police de démonstration Réglette),
@@ -126,6 +127,9 @@ graisse (la bouche du e s'ouvre, l'épaule du a s'enroule moins), on le dit par 
   base sans (clé `"squelette"`) et les polices de démonstration des deux nouvelles.
 - `garalde.py`, `lutrin.json` : la base `serif-texte` (la plume biaise) et Lutrin.
 - `gothique.py`, `psautier.json` : la base `gothique` (le bec aux coins vifs, `BecCarre`) et Psautier.
+- `attachee.py`, `liseron.json` : la base « écriture attachée » (police Liseron) : l'italique aux lettres détachées,
+  et ses liaisons (dix formes par minuscule, posées par calt). `liaisons.py` : la vérification des liaisons sur la
+  police construite (appelée par `joints.py`) et leur rythme (`--rythme`).
 - `profil.py`, `incise.py`, `linteau.json` : l'outil à largeur variable le long du trait, la base `incise` et Linteau.
 - `modulaire.py`, `trame.py`, `trame.json` : l'outil de la base `modulaire` (grille, module, approche et crénage en
   cases, contrôles refaits sur la grille), ses recettes en cases et Trame.
@@ -827,9 +831,9 @@ Le processus complet (trois tours de questions, puis le dessin) mené avec trois
   (règle 39).
 - **Le 1 à bec** de la base serif était un crochet détaché du fût : il tient maintenant au fût par un congé (règle 40).
 
-## Huit chantiers : de nouvelles bases et des options du moteur (30 novembre 2026)
+## Neuf chantiers : de nouvelles bases et des options du moteur (30 novembre et 1er décembre 2026)
 
-Huit chantiers menés chacun dans sa copie du dépôt, puis fusionnés. Chacun a gardé son journal de fabrication, avec
+Neuf chantiers menés chacun dans sa copie du dépôt, puis fusionnés. Chacun a gardé son journal de fabrication, avec
 les essais écartés, les preuves et les limites : `polices/alpha-test/chantiers/<sujet>.md`. Une règle commune : aucune
 base existante ne bouge. Après chaque chantier, `empreinte.py --comparer` sur les sept styles d'origine (sans, arpent,
 faste, sillage-texte, sillage-titre, encre, roseau) dit IDENTIQUE, et plusieurs polices construites avant et après ont
@@ -983,6 +987,51 @@ master le long des deux bords d'une bande ; chaque coupe garde sa fenêtre de se
 attend les morceaux que donnent les ponts ; REPÈRE, BLANCS, ÉQUILIBRE et RÉFÉRENCE mesurent la lettre sans eux. Le
 placement « à l'horloge » a disparu du code ; le pochoir minimal de Crampon reste une pratique, à dessiner (règle 35).
 Point à dire : o O 0 Q ° 8 % @ & e gardent leurs contre-formes fermées, la police ne se découpe pas telle quelle.
+
+### L'écriture attachée : la base `attachee` (`attachee.py`, Liseron)
+
+Une écriture dont les minuscules se lient dans le mot. Une première version (Sarment, commit `6a907f7`) partait de la
+liaison : une écriture scolaire où chaque minuscule entrait et sortait sur une droite commune. La personne a demandé
+l'inverse : « le truc de la police liée utilise une font courbé normale et après trouve des racordement avec toutes les
+possibiilitées avec des petites adaptation de lettre si nécessaire mais valide avant déjà les lettre détachées ». D'où
+deux temps.
+- **D'abord l'italique aux lettres détachées, validée** (« go pour l'écriture attachée »). Une italique monoligne à la
+  plume ronde : trait constant, bouts en demi-disque — le seul outil où deux traits qui se recouvrent ne laissent
+  aucune couture, une liaison se pose n'importe où. Penchée de 12° par dessin (`inclinaison`, appliquée au squelette ;
+  l'espacement et les ouvertures se mesurent le long de la pente) ; a et g à un étage, f à jambage, arches nées haut
+  dans le fût, u et y en arche retournée ; une seule sortie, un crochet court, la même partout.
+- **Ensuite les liaisons, sans redessiner la lettre.** Chaque minuscule (accents, œ, æ, ı compris) a dix formes : seule,
+  début, fin et milieu de mot, selon la famille de la sortie d'avant. calt les pose selon les DEUX voisines, par une
+  nouvelle déclaration des recettes, `LIAISONS` (« classe derrière, glyphe, classe devant → forme », en tête de calt) :
+  450 règles, 602 glyphes. Seule, ou dans un logiciel sans calt, la lettre est l'italique validée.
+- **Une jonction invisible** : quatre familles de sortie (le crochet d'un fût, le bas d'une ronde, le sommet d'une
+  ronde, le bout d'un bras ou d'une barre) ; chacune finit sur une jonction posée sur la frontière, où les deux traits
+  sont droits et se recouvrent. Après o b p f r v w, la liaison descend un peu (`creux`) puis remonte vers le haut de
+  la lettre suivante : « comme ça, on casse pas la structure ».
+- **Entrer dans une ronde, ne rien rogner** (règles 48 et 49) : jamais un raccord droit dans le flanc d'une ronde ;
+  après un fût, une petite boucle OUVERTE entre par son extrême gauche (fermée, son œil se boucherait en gras) ; d'en
+  haut, l'entrée épouse le haut de la lettre. Le r garde tout son bras, la barre du f reste entière : c'est l'entrée de
+  la suivante qui s'adapte (après le r, le i remonte en pointe, le z part en diagonale).
+- **Le s, seule lettre prise sous une autre forme.** Après une sortie basse (un fût, c e s) ou en début de mot, le s
+  cursif (« utilise des S liés ») ; après o b p f r v w, le s validé, dont la liaison épouse le haut comme celui d'une
+  ronde. Venu d'en haut, le s cursif se lisait « noɔ », « noy » ou « nous » : cinq essais, en images dans le journal.
+- **L'espacement de l'écriture liée** (règle 47) : « le E et le R, ils sont collés presque. Et le I et le E, ils sont
+  trop espacés. » La longueur de chaque liaison fixe l'espacement : le même blanc de flanc à flanc entre deux lettres
+  (`blanc_lie`, 0,85 fois le blanc intérieur du n), tenu par la place de chaque jonction ; l'approche optique des
+  lettres détachées ne sert plus entre deux lettres liées. `liaisons.py --rythme` le mesure : à 400, « nn » 164 u,
+  « minimum » 160 à 164, er · ie · ri 183 · 163 · 204 (le bras du r, voulu).
+- **Un max adouci.** La place d'une lettre liée est le plus grand de deux termes qui dépendent de la graisse : le blanc
+  voulu (il baisse) et la place qu'il faut à l'entrée pour monter (elle monte). Un `max` franc faisait un coude entre
+  deux masters, que l'interpolation ne suit pas (« e.eb » à 450 : 3,2 u, FIDÉLITÉ) ; `max_doux` l'arrondit.
+- **Vérifier sur la police construite** : `liaisons.py` (appelé par `joints.py`) met chaque paire en forme avec
+  HarfBuzz, calt compris, et lit l'encre à la jonction : ni trou ni marche, 2500 paires sur 2500 à 300, 400 et 700. Il
+  essaie tous les points de jonction de la police où les deux lettres ont de l'encre (un bras gardé entier peut passer
+  au-dessus de la lettre suivante à l'un d'eux) et retient le premier où la paire se lie. `check.py` : CONTACT et SERRÉ
+  ne comptent pas deux minuscules liées (`LIEES`) ; tout le reste mesure la lettre seule.
+Aucune autre base ne bouge : `empreinte.py --comparer`, code d'avant la fusion contre code d'après, dit IDENTIQUE sur les
+dix-huit autres styles de la forge (les sept d'origine, les bases et les options). Reste ouvert : le « ss » cursif, la paire la plus serrée ; des
+capitales cursives (les capitales sont des romaines à la même plume, elles ne se lient pas). Un interlettrage coupe les
+liaisons. Une base de titrage, 300 à 700.
 
 ### En fusionnant
 

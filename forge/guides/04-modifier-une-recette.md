@@ -17,8 +17,9 @@ il faut SA copie : démarre la police avec `python3 nouveau.py sans-humaniste "N
 de glyphs.py à qui l'on ajoute la clé s'arrête avec un message : elle dessine le squelette géométrique, et changer de
 charpente en silence effacerait ses retouches.
 
-Trois bases ne s'écrivent pas avec les traits ordinaires : `modulaire` (un dessin en cases), `incise` (des traits qui
-disent ce que sont leurs bouts) et `gothique` (des lignes brisées). Leurs sections sont plus bas.
+Quatre bases ne s'écrivent pas avec les traits ordinaires : `modulaire` (un dessin en cases), `incise` (des traits qui
+disent ce que sont leurs bouts), `gothique` (des lignes brisées) et `attachee` (des gestes à la plume ronde penchée, et
+dix formes liées par minuscule). Leurs sections sont plus bas.
 
 Une ligne de recette se lit ainsi : `g = G('n', 0x6E)` crée le glyphe (nom, code Unicode), puis chaque appel pose UN
 trait : `g.stem(...)` un fût, `arch(g, ...)` une arche. Les noms courts sont des repères : `X` hauteur d'x, `CAP`,
@@ -61,12 +62,16 @@ se lit avec `oh(x1, x2, y)` (délié de x1 à la pointe, plein jusqu'à x2) et `
 | geste brisé | `brisee(g, [nœuds…])` : une ligne brisée de traits droits, le bec posé à chaque coin, UN polygone ; `tete(x, y)` / `pied(x, y)` : les losanges ; `oh` / `ob` : le haut / le bas d'une ogive ; `vise` : des nœuds dont le bord visible tombe sur un repère | gothique |
 | bouts d'un trait incisé | `libre='01'` (bouts qui s'évasent), `cote={bout: côté}`, `plat='haut'` ; `g.point(cx, cy, d)` | incise |
 | dessin en cases | `G('a', 0x61, """…""")` : un rang par ligne, « # » plein, « . » vide ; `bas`, `ancre`, `debord` | modulaire |
+| geste à la plume ronde penchée | `ch = g.chemin(x, y, a)` puis `ch.droite(x, y)`, `ch.vers(x, y, a)` (une courbe tangente) ; `g.trait(ch)` : bouts en demi-disque ; `crochet`, `jambage`, `arche` : les gestes communs ; `entrer`, `sortie_basse`, `sortie_creux` : les liaisons | attachee |
 
 ## Les règles qui font qu'une recette marche à TOUTES les graisses
 
 1. **Toute cote est une fonction linéaire de l'épaisseur du trait.** `x = 120 + 0.5*w`, jamais `min(a, b)`, `max`,
    `if w > 80`, `round`, `abs` : une cassure dans la formule fait un coude entre deux graisses (alerte FIDÉLITÉ).
    Si une forme doit bouger avec la graisse (une bouche qui s'ouvre, une lettre qui s'élargit), dis-le par une formule.
+   Si une cote doit prendre le plus grand de deux termes qui dépendent de la graisse (l'un baisse, l'autre monte), elle
+   change de régime entre deux masters et l'interpolation ne suit pas le coude : prends un max adouci
+   (`max_doux(a, b)`, dans `attachee.py` : au plus 4 u au-dessus des deux termes quand ils sont égaux).
 2. **Le même nombre de traits et de points à toutes les graisses.** Pas de trait ajouté « seulement en gras ».
 3. **Un trait qui en rejoint un autre finit caché dedans**, et part de l'AXE de l'autre trait (pas de son bord) : son
    bout coupé est alors entièrement dans l'encre. Rien ne dépasse, rien ne flotte.
@@ -146,8 +151,8 @@ graisse ; une cote calculée depuis la géométrie voisine marche à toutes.
 
 Une même lettre peut exister en plusieurs formes dans les recettes. Aujourd'hui : le **a** (à deux étages ou à un
 étage), le **g** (simple ou à deux étages) et le **y** (queue droite ou queue courbe), dans toutes les bases sauf
-`gothique` (qui n'a pas encore de variantes) ; le **0** (plein, barré ou pointé) et le **7** (simple ou barré), dans
-les mêmes ; le **l** (droit ou à pied) et le **I** (bâton ou à empattements) dans les bases où ils se confondent
+`gothique` et `attachee` (qui n'ont pas encore de variantes) ; le **0** (plein, barré ou pointé) et le **7** (simple
+ou barré), dans les mêmes ; le **l** (droit ou à pied) et le **I** (bâton ou à empattements) dans les bases où ils se confondent
 (`sans` et ses charpentes, `course`, `pinceau`, `modulaire`, `incise`). Les bases tirées de `sans` (`sans-humaniste`,
 `sans-grotesque`, `sans-ronde`, `mecane`), `modulaire` et `incise` ont les mêmes lettres et les mêmes noms de variantes
 que `sans`, redessinées avec leur charpente ou leur outil ; `serif-texte` a celles du a, du g, du y, du 0 et du 7. La
@@ -202,8 +207,8 @@ l ≠ I ≠ 1, 0 ≠ O) ou qui servent un usage (code, tableaux, écriture à la
 |---|---|---|---|
 | `l` | `droit` : un fût nu | `pied` : le fût tourne sur la ligne et repart à droite — le pied du t de la base | `sans` et les bases qui en sont tirées, `course`, `pinceau`, `modulaire`, `incise` (le l de `serif` et de `serif-texte` a ses empattements, celui de `calame` se couche déjà sur la ligne) |
 | `I` | `baton` : un fût nu | `empattements` : le fût entre deux barres (des bras à coupe de vitesse en `course`, deux barres qui montent au `pinceau`) | les mêmes (`serif`, `serif-texte` et `calame` les ont déjà) |
-| `0` | `plein` | `barre` : une barre oblique dans l'œil, ses deux bouts cachés sur l'axe de l'anneau ; `pointe` : le point de la police au centre | toutes sauf `gothique` |
-| `7` | `simple` | `barre` : une courte barre à mi-hauteur, centrée sur la diagonale | toutes sauf `gothique` |
+| `0` | `plein` | `barre` : une barre oblique dans l'œil, ses deux bouts cachés sur l'axe de l'anneau ; `pointe` : le point de la police au centre | toutes sauf `gothique` et `attachee` |
+| `7` | `simple` | `barre` : une courte barre à mi-hauteur, centrée sur la diagonale | toutes sauf `gothique` et `attachee` |
 
 ```json
 "variantes": {"l": "pied", "I": "empattements", "0": "barre", "7": "barre"}
@@ -397,6 +402,34 @@ pose sur son VRAI bord : un trait droit rend une `Ligne` dont `xat(y, 'w')`, `si
 creusé (le haut du 4, les bras du Y). Pour une autre base, l'outil s'emploie sans recettes nouvelles :
 `Classe = profil.outiller(glyphs.Glyph)` et `C.profil = profil.Profil.du_style(P)`. La loi de largeur et ses réglages
 (`evase`, `evase_bout`, `creux`…) sont en tête de `profil.py` et dans `aide.py reglages`.
+
+## Une écriture liée (base `attachee`)
+
+Dans la base `attachee`, une lettre est un geste à la plume ronde : `ch = g.chemin(x, y, a)` part de (x, y) dans la
+direction a (en degrés), `ch.droite(x, y)` file tout droit, `ch.vers(x, y, a)` tourne en courbe tangente jusqu'au point
+donné, où elle arrive dans la direction a ; `g.trait(ch)` l'épaissit, chaque bout en demi-disque. Les cotes se donnent
+dans l'espace DROIT du dessin : la pente (`inclinaison`) s'applique ensuite au squelette. Les gestes communs sont des
+fonctions, une décision de la charte chacune : `crochet` (la sortie, la même partout), `jambage`, `arche`, `cuvette`,
+`noeuds_panse_gauche` (la panse de a d g q).
+
+Chaque minuscule est dessinée une fois par FORME : `minuscules(C, sfx)` est appelée pour chaque suffixe de `FORMES`
+(`''` la lettre seule, `.s` début de mot, `.eb` … `.ek` fin de mot, `.ebs` … `.eks` milieu de mot). Une forme ne change
+pas la lettre seule, qui est la lettre validée ; elle lui ajoute :
+- une SORTIE prolongée jusqu'à la frontière droite, selon la famille de la lettre (`SORTIES`) : `sortie_basse`,
+  `vers_sortie`, `boucle` (g j y), `queue_q`, `pied_sortie` (k x), ou `sortie_creux` (la liaison haute de o b p f r v w) ;
+- une ENTRÉE qui part de la frontière gauche et finit SUR la lettre : `entrer(g, ent, cible)`, où les `cibles` de la
+  lettre donnent, pour chaque groupe d'entrée (après un fût, après c e s, après une liaison haute), le point où
+  l'entrée arrive et sa direction (`None` : en pointe).
+La place de la lettre (`place`) tient le blanc de l'écriture liée (`blanc_lie`), et prend le plus grand de deux termes
+par `max_doux` (règle 1). calt pose les formes selon les deux voisines : la déclaration `LIAISONS`, au niveau du module
+comme `LIGATURES` (guide 10) ; `LIEES(gauche, droite)` dit quelles paires se touchent par construction (le crénage ne
+joue pas entre elles, CONTACT et SERRÉ ne les comptent pas).
+
+Pour une police tirée de la base : retouche d'abord la lettre seule, regarde-la détachée et dans les mots, fais-la
+valider ; ensuite seulement les liaisons (règle 50). Un trait changé dans la lettre seule change ses dix formes. On ne
+rogne pas une lettre pour la lier : on règle l'ENTRÉE de la suivante, dans ses `cibles` (règle 49). Vérifie toujours
+sur la police construite : `python3 joints.py police.ttf` (chaque paire, sans trou ni marche) et
+`python3 liaisons.py police.ttf --rythme "minimum mariage bonjour"` (le blanc entre les lettres).
 
 ## Les options de terminaison : bouts ronds, empattements égyptiens
 

@@ -65,6 +65,8 @@ sauf demande contraire explicite du brief.
 17. **Le gras est plus serré** : le blanc entre deux fûts ne grandit jamais avec la graisse. Un titrage se serre plus qu'un texte.
 18. **Aucune paire ne se touche** (bras du f et point du i, accents larges, crochet du j).
 
+Une écriture liée (base `attachee`) a son espacement à elle : la longueur de chaque liaison le fixe (règle 47).
+
 ## La graisse
 
 19. **Chaque dessin a sa graisse maximale** : celle où la première contre-forme cède. On la mesure (`--limite`), on ne
@@ -182,7 +184,7 @@ Six règles venues des retours sur les signes et les variantes ; elles prolongen
 
 ## Nouveaux outils et options du moteur (chantiers des bases et des options)
 
-Quatre règles nées des chantiers qui ont ajouté des bases et des options à la forge (journaux dans
+Huit règles nées des chantiers qui ont ajouté des bases et des options à la forge (journaux dans
 `polices/alpha-test/chantiers/`) ; elles prolongent la numérotation du skill.
 
 43. **Un trait incisé ne s'évase que vers un bout libre.** Il est plus fin en son milieu et s'ouvre vers ses bouts
@@ -246,6 +248,40 @@ Quatre règles nées des chantiers qui ont ajouté des bases et des options à l
     l'affiche, quand le pochoir est le sujet ; c'est l'option `"pochoir"`. Quelques contre-formes restent fermées là où
     ni jonction droite ni méplat ne tiennent (e, a en linéale) : la police se lit comme un pochoir, mais ne se découpe
     pas toujours telle quelle — à dire à la personne.
+47. **Dans une écriture liée, c'est la longueur de chaque liaison qui fixe l'espacement.** Entre le dernier flanc
+    d'une lettre et le premier de la suivante, à mi-hauteur d'x, le même blanc, quelle que soit la liaison qui les joint
+    (`blanc_lie` : 0,85 fois le blanc intérieur du n dans Liseron). Chaque sortie finit à une distance connue de son
+    dernier flanc ; la lettre suivante est posée à ce blanc-là, et son entrée s'adapte à la distance. L'approche
+    optique des lettres détachées ne s'applique pas — elle mesure des approches, pas des liaisons : « e r » s'y colle,
+    « i e » et « r i » s'y écartent. Retour sur Liseron : « les espacements ne sont pas du tout bons. Par exemple, le E
+    et le R, ils sont collés presque. Et le I et le E, ils sont trop espacés. Le R et le I aussi. Et ainsi de suite. Il
+    faut vraiment travailler aussi l'espacement de cette écriture liée. Elle n'est pas comme pour les écritures
+    détachées. » Deux exceptions, écrites : après un bras ou une barre (f r v w), la lettre suivante vient aussi près
+    que la liaison le permet ; et jamais plus près que la place qu'il faut à l'entrée pour monter ou redescendre sans
+    revenir en arrière. Mesure : `python3 liaisons.py police.ttf --rythme "minimum mariage"`.
+48. **Entrer dans une ronde : jamais un raccord droit dans son flanc.** Après un fût, la liaison vient de près et d'en
+    bas : une petite boucle OUVERTE monte et entre par l'extrême gauche de la ronde, à sa tangente verticale, et se fond
+    dans le flanc qui remonte (fermée, en monoligne gras, son œil se boucherait). D'en haut (après o b p f r v w), la
+    liaison descend un peu, puis remonte épouser le haut de la ronde : rien n'entre dans son flanc, la lettre garde sa
+    structure. Les mots de la personne : « Tu peux rajouter une petite boucle qui se boucle pour rentrer, voilà pour
+    sortir, et se joint à l'extrême gauche de la nouvelle forme ronde », puis, sur b→o, p→a, o→u : « ça peut être une
+    ligne qui descend un tout petit peu, puis qui remonte vers le haut du U. Comme ça, on casse pas la structure. »
+49. **On ne rogne pas une lettre pour la lier : c'est l'entrée de la suivante qui s'adapte.** Le r garde tout son bras,
+    retombée comprise, et sa sortie part du bout du bras ; après lui, le i remonte en pointe au haut de son fût et le z
+    part en diagonale. La barre du f reste entière, la sortie la prolonge ; le bas du c et du e est prolongé en crochet,
+    pas coupé. « le R il pourrait faire son arrondi complet, puis après le Z il part un peu en diagonale par exemple, ou
+    le I à la place de limiter la courbe du R dans l'écriture attachée. » Une seule lettre change de forme pour se lier,
+    et seulement là où il le faut : le s (« utilise des S liés ») — le s cursif après une sortie basse (un fût, c e s)
+    ou en début de mot ; après o b p f r v w, le s validé, dont la liaison épouse le haut. Venu d'en haut, le s cursif
+    se lisait « noɔ », « noy » ou « nous ».
+50. **D'abord les lettres détachées, validées ; ensuite les liaisons.** Une écriture attachée se construit en deux
+    temps : une italique normale aux lettres détachées, regardée seule et dans les mots, validée par la personne ;
+    puis, sans la redessiner, de petites formes d'entrée et de sortie pour chaque paire. Partir de la liaison (une
+    droite commune où toutes les lettres entrent et sortent) donne une écriture scolaire aux lettres déformées
+    (Sarment, la première version) : « le truc de la police liée utilise une font courbé normale et après trouve des
+    racordement avec toutes les possibiilitées avec des petites adaptation de lettre si nécessaire mais valide avant
+    déjà les lettre détachées ». Seule, ou dans un logiciel qui ignore calt, chaque lettre reste la lettre validée.
+    (Les citations entières sont dans le journal du chantier, `forge/polices/alpha-test/chantiers/attachee.md`.)
 
 ## Ce que chaque outil impose
 
@@ -264,3 +300,4 @@ Quatre règles nées des chantiers qui ont ajouté des bases et des options à l
 | module sur une grille (modulaire) | un seul module partout, signes, point et accents compris ; les ronds sont un anneau à biseau d'une case ; les diagonales sont des escaliers à 45° (une case par rang), et ce qui est plus raide se fait droit puis à 45° — jamais de marches inégales ; une courbe ouverte finit à plat, au bout du plat de l'anneau ; deux cases qui se touchent par un coin font un trait, deux traits voulus séparés gardent une case vide ; une case vide entre deux lettres ; la graisse est la taille du module, la grille ne bouge pas |
 | chasse fixe (police de code, option `"chasse_fixe": true`) | chaque caractère dans une cellule de même largeur, aucun crénage ; une lettre trop large se resserre sur son squelette (les traits gardent leur épaisseur), jamais en écrasant l'image ; les lettres larges (m w M W @ œ Œ) et les signes s'allègent au lieu de s'élargir (règle 1) ; les étroites (i j l f r t I J 1) se remplissent avec les formes du code ; le zéro est pointé ; 0 O, l 1 I \|, rn m se vérifient dans un vrai bout de code |
 | pochoir (option `"pochoir"`) | un pont avant chaque intersection droite, le long du trait continu (le plein, puis le fût) ; jamais dans une courbe ; aucun morceau plus petit qu'un point et demi ; un signe garde sa forme (une coupure au plus) ; empattements, becs, points et accents entiers (règle 46) ; le pochoir minimal, lui, se dessine (règle 35) |
+| plume ronde penchée (italique, écriture attachée) | trait constant, bouts ronds ; pente de dessin appliquée au squelette, mesures le long de la pente ; arches et panses nées haut dans le fût, en biais ; une seule sortie par famille ; jambages en crochet miroir, en courbe tendue ; les lettres se valident détachées avant d'être liées (règle 50) ; jonctions droites et recouvrantes sur la frontière ; on entre dans une ronde par une petite boucle ouverte ou par le haut, jamais par son flanc (règle 48) ; la lettre de gauche n'est jamais rognée (règle 49) ; le même blanc de flanc à flanc, quelle que soit la liaison (règle 47) |

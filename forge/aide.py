@@ -39,7 +39,7 @@ REGLAGES = {
     'asc': ("hauteur des ascendantes (b d h k l)", "de cap à cap + 80 (au-delà, l'interligne devient difficile)", '*'),
     'dsc': ("profondeur des descendantes (g j p q y), négatif", "-180 à -240", '*'),
     'ov': ("dépassement des rondes au-delà des repères, en part de la hauteur", "0.012-0.022 ; ne pas mettre 0 : un o posé pile sur la ligne paraît plus petit qu'un n", '*'),
-    'cap_ratio': ("épaisseur du trait des capitales / celui des minuscules ; base modulaire : 1.0 (le même module partout)", "1.0-1.10", 'glyphs serif garalde course trame'),
+    'cap_ratio': ("épaisseur du trait des capitales / celui des minuscules ; base modulaire : 1.0 (le même module partout)", "1.0-1.10", 'glyphs serif garalde course trame attachee'),
     'w_ref': ("épaisseur de trait à laquelle les cotes des recettes ont été réglées", "ne pas changer : toutes les formules en dépendent", '*'),
     'weights': ("les graisses : {valeur wght: épaisseur du fût en unités}. Chaque entrée est un master. Base modulaire : le côté du "
                 "MODULE, du plus maigre (sous la cellule : des modules séparés) au plus gras (au-dessus : des traits pleins)",
@@ -47,16 +47,19 @@ REGLAGES = {
     'default_wght': ("la graisse par défaut (doit être une des clés de weights)", "une des clés de weights, obligatoirement (un master) : 400 pour du texte, la clé la plus proche de 600-700 pour un titrage", '*'),
     'slant_max': ("pente maximale en degrés (0 = pas d'axe de pente)", "0 ou 8-14 ; vérifié sur sans et course-titre seulement. L'axe est DROIT par défaut : la pente se choisit à l'usage (font-variation-settings: 'slnt' -12)", 'glyphs course'),
     'slant_mid': ("ajoute un master à mi-pente (traits épais + pente)", "true dès que la fidélité dépasse 2,5 u en penché", 'glyphs course'),
-    'squareness': ("rondeur des panses des minuscules : 0.5523 = cercle, plus haut = plus carré", "0.55-0.66", 'glyphs'),
-    'squareness_uc': ("idem pour les capitales", "un peu moins que squareness", 'glyphs'),
+    'squareness': ("rondeur des panses des minuscules : 0.5523 = cercle, plus haut = plus carré", "0.55-0.66", 'glyphs attachee'),
+    'squareness_uc': ("idem pour les capitales", "un peu moins que squareness", 'glyphs attachee'),
     'roundness': ("rondeur des panses : 0.5523 = ellipse, 0.72+ = rond carré", "serif 0.58-0.68 ; course 0.66-0.80 ; pinceau et calame 0.56-0.64", 'serif garalde course encre roseau'),
     'roundness_uc': ("idem pour les capitales", "un peu moins que roundness", 'serif garalde course encre roseau'),
     'dot': ("taille du point (i, j, ponctuation) en épaisseurs de trait ; base incise : sa largeur en traits (sa hauteur est "
-            "celle de sa coupe évasée)", "1.05-1.30 ; base incise 0.85-1.1", 'glyphs incise'),
+            "celle de sa coupe évasée)", "1.05-1.30 ; base incise 0.85-1.1", 'glyphs incise attachee'),
     'taper': ("amincissement du trait aux jonctions (piège à encre)", "0 = trait pur ; 0.1-0.25 pour une police de petit corps", 'glyphs'),
     'spacing': ("facteur global d'approche (blanc entre les lettres)", "0.9-1.15 ; préférer sb_stem pour régler finement", '*'),
     'spacing_mode': ("'optique' : approche d'un côté = approche d'un fût − blanc que ce côté porte déjà", "laisser 'optique'", '*'),
-    'sb_stem': ("approche d'un fût [à la graisse la plus maigre, à la plus grasse], en unités", "texte 70-85 → 55-65 ; titrage 55-65 → 38-48 ; le gras doit être plus serré", 'glyphs course'),
+    'sb_stem': ("approche d'un fût [à la graisse la plus maigre, à la plus grasse], en unités ; base attachée : celle d'un fût "
+                "de MINUSCULE (les capitales ont sb_stem_uc), qui ne règle que la lettre seule — entre deux lettres liées, "
+                "c'est blanc_lie", "texte 70-85 → 55-65 ; titrage 55-65 → 38-48 ; le gras doit être plus serré",
+                'glyphs course attachee'),
     'sb_round': ("approche d'une ronde, en part de celle d'un fût [maigre, gras]", "0.55-0.70", 'course'),
     'sb_depth': ("profondeur jusqu'où le blanc d'un côté ouvert est compté, en part de la hauteur d'x", "0.14-0.20", '*'),
     'sb_depth_fig': ("la même pour les chiffres, en part de sb_depth", "0.55-0.6 : dates et prix gardent un rythme régulier", '*'),
@@ -118,6 +121,19 @@ REGLAGES = {
     'brisure': ("pente du plein d'une ogive (le pan qui descend), en degrés", "30-45 ; plus haut = ogives plus pointues, épaules plus hautes", 'gothique'),
     'losange': ("longueur du losange de tête et de pied, en largeurs de bec", "0.4-0.8 ; 1.0 = le carré entier de la textura", 'gothique'),
     'point': ("longueur du point (i, j, ponctuation), en largeurs de bec", "0.7-1.0 ; laisser 0.9", 'gothique'),
+    # ------------------------------------------------ base attachée (attachee.py) : l'écriture liée, à la plume ronde penchée
+    'inclinaison': ("pente de DESSIN en degrés, appliquée au squelette (les traits gardent leur épaisseur) ; l'espacement et "
+                    "les ouvertures se mesurent le long de cette pente", "8-14 pour une italique", 'attachee'),
+    'pas_n': ("pas des fûts du n, en part de x (plus 0,55 trait) : la largeur des minuscules", "0.44-0.56", 'attachee'),
+    'branche': ("hauteur où l'arche (n m h r) naît dans le fût, en part de x", "0.50-0.66 ; plus haut = plus italique", 'attachee'),
+    'branche_panse': ("hauteur où la panse de a b d g p q naît dans le fût, en part de x", "0.56-0.72", 'attachee'),
+    'sb_stem_uc': ("approche d'un fût de capitale [maigre, gras], quand la sortie des minuscules oblige à régler les deux à part",
+                   "[90, 75]-[105, 88]", 'attachee'),
+    'blanc_lie': ("écriture liée : le blanc entre deux lettres, de flanc à flanc, en part du blanc intérieur du n ; il fixe la "
+                  "place de chaque jonction (l'approche optique ne sert plus entre deux lettres liées)",
+                  "0.75-1.0 ; plus petit = plus serré ; mesure : python3 liaisons.py <police>.ttf --rythme \"minimum mariage\"", 'attachee'),
+    # 'creux' (la profondeur du creux d'une liaison haute) : avec la base incise, plus bas — la même clé, un autre sens
+    'espace': ("chasse de l'espace entre deux mots, en unités (plus 0,2 trait)", "300-360 ; ESPACE (check.py) dit s'il faut l'élargir", 'attachee'),
     # ------------------------------------------------ base incise (incise.py, profil.py) : le trait incisé
     'evase': ("évasement du trait incisé : un trait droit plus fin au milieu, évasé vers ses bouts libres ; 0 = trait constant",
               "0.3-0.7 pour du texte et des titres ; 1 = fort (affiche) ; l'évasement se voit en grand et disparaît en petit", 'incise'),
@@ -127,7 +143,9 @@ REGLAGES = {
     'evase_angle': ("sur combien de degrés de son tournant le bout d'une courbe s'évase (sa naissance : le double)", "20-40", 'incise'),
     'evase_p': ("forme de l'évasement : 2 = trompe régulière, plus haut = concentré près du bout", "1.5-3", 'incise'),
     'evase_dedans': ("part de l'évasement du côté creux d'une courbe", "0.3-0.6 ; plus haut fait une lèvre au bout des crochets (j t f)", 'incise'),
-    'creux': ("flèche de la coupe d'un bout libre, en part de sa largeur", "0 (coupe droite) à 0.1", 'incise'),
+    'creux': ("base incise : la flèche de la coupe d'un bout libre, en part de sa largeur. Base attachée (écriture liée) : "
+              "la profondeur du creux d'une liaison haute (après o b p f r v w), sous la hauteur d'x, en part de x",
+              "incise : 0 (coupe droite) à 0.1 ; attachée : 0.04-0.10", 'incise attachee'),
     # ------------------------------------------------ base modulaire (modulaire.py, trame.py) : un module par case
     'cellule': ("base modulaire : le pas de la grille, en unités (le côté d'une case, la hauteur d'un rang). Avec \"chasse_fixe\" : "
                 "la largeur de la cellule de chaque caractère", "modulaire 80-110 (xh, cap, asc, dsc en sont des multiples) ; "
@@ -408,7 +426,7 @@ Commandes :
   python3 questionnaire.py questions.json out.html   un tour de questions dans une page : images, choix cliquables, champ
                                            libre, réponses à copier (skill generate-font ; exemple : questionnaire-exemple.json) ;
                                            --artefact : prête à publier comme artefact
-  python3 nouveau.py                       les quatorze bases, puis : python3 nouveau.py <base> "Nom" (le choix : guide 03 § 1 ;
+  python3 nouveau.py                       les quinze bases, puis : python3 nouveau.py <base> "Nom" (le choix : guide 03 § 1 ;
                                            les options du moteur — chasse fixe, bouts ronds, empattements, pochoir — : guide 03 § 3)
   python3 opt_pochoir.py <style.json> [--planche out_<nom>/pochoir.png]
                                            un pochoir ("pochoir" dans le style) : les ponts lettre par lettre, les intersections
@@ -431,6 +449,9 @@ Commandes :
   (joints entre lettres et variantes selon la voisine : guides/10-joints-et-variantes-contextuelles.md)
   python3 joints.py police.ttf [avant.ttf] sur une police construite : ses ligatures et variantes contextuelles se posent-elles
                                            où il faut, sans changer la longueur des mots ni, features coupées, la police d'avant ?
+  python3 liaisons.py police.ttf [planche.png] [--rythme "minimum mariage"]
+                                           une écriture attachée (base attachee) : chaque paire de minuscules se lie-t-elle
+                                           sans trou ni marche (joints.py l'appelle) ; --rythme : le blanc entre les lettres liées
   python3 planche_construites.py out.png "texte" avant.ttf apres.ttf
                                            une planche à montrer : une même ligne dans plusieurs polices construites, substitutions
                                            appliquées (la police livrée puis la nouvelle : la planche avant / après d'un joint)

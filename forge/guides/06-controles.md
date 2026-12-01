@@ -15,7 +15,7 @@ Regarde la lettre à la graisse nommée : `python3 peek.py <nom>.json out_<nom>/
 | Alerte | Ce qu'elle dit | Causes habituelles | Remède |
 |---|---|---|---|
 | STRUCTURE | les masters n'ont pas les mêmes points | un trait ou un point qui n'existe qu'à certaines graisses (`if`, seuil) | même recette à toutes les graisses ; aucune condition sur `w` |
-| FIDÉLITÉ | une graisse intermédiaire n'est pas le dessin direct (seuil : 2,5 u) | `min`, `max`, `abs`, `round` ou une cassure dans une formule ; un point lu par échantillons ; `g.cale` sur une forme qui bouge beaucoup (un calage n'est pas linéaire) ; une pente forte sur un trait épais | formule linéaire ; lecture exacte (dichotomie) ; réduire ce que `cale` doit rattraper (une forme qui s'élargit moins vite) ; en penché : `"slant_mid": true`. Cinq masters est la règle ; n'en ajoute un sixième que si tout le reste est linéaire et que l'écart demeure |
+| FIDÉLITÉ | une graisse intermédiaire n'est pas le dessin direct (seuil : 2,5 u) | `min`, `max`, `abs`, `round` ou une cassure dans une formule ; un point lu par échantillons ; `g.cale` sur une forme qui bouge beaucoup (un calage n'est pas linéaire) ; une pente forte sur un trait épais | formule linéaire ; lecture exacte (dichotomie) ; réduire ce que `cale` doit rattraper (une forme qui s'élargit moins vite) ; en penché : `"slant_mid": true`. Une valeur qui dépend de la graisse ne doit pas changer de régime entre deux masters : un `max` franc entre deux règles (l'une baisse, l'autre monte avec la graisse) fait un coude que l'interpolation ne suit pas (Liseron : « e.eb » à 450, 3,2 u) ; prends un max adouci (`max_doux`, dans `attachee.py`). Cinq masters est la règle ; n'en ajoute un sixième que si tout le reste est linéaire et que l'écart demeure |
 | BOUT CACHÉ | un bout déclaré caché sort de l'encre | le trait part du bord de l'autre au lieu de son axe ; coupe mal orientée ; l'autre trait a rétréci en maigre | faire partir le trait de l'axe ; couper le long du bord de l'autre trait |
 | POINTE | le bord d'une courbe se replie (boucle) | virage plus serré que la plume en gras | agrandir le rayon avec la graisse, ou laisser le moteur poser un coin (ne pas forcer une poignée) |
 | MORCEAUX | un morceau se décolle ou un trou apparaît/disparaît selon la graisse | deux traits qui ne se recouvrent plus en maigre ; contre-forme qui se bouche en gras | allonger le recouvrement ; faire bouger la géométrie avec la graisse |
@@ -50,6 +50,13 @@ case). `check.py` le dit en tête de sa sortie ; la raison de chaque remplacemen
 Une lettre faite de traits droits (base `gothique`) : PLUME la mesure au milieu de ses côtés, pas à ses coins
 (`check.points_de_mesure`). Si fontmake refuse la police (« differing number of points »), deux sommets d'un contour
 se confondent à l'arrondi dans un master : `python3 tests.py points_compatibles` nomme la lettre.
+
+Une base `attachee` (écriture attachée) : CONTACT et SERRÉ ne comptent pas deux minuscules liées (elles se touchent par
+construction, `LIEES`) ; tout le reste mesure la lettre seule, qui est la lettre validée. Les liaisons se vérifient sur
+la police construite, avec `joints.py` (chaque paire de minuscules, calt compris : un trou ou une marche à la jonction)
+et `liaisons.py --rythme` (le blanc entre les lettres : un blanc qui s'écarte du rythme vient d'une jonction de la
+famille mal placée, ou d'une entrée qui manque de place). Les lignes LONGUEUR de `joints.py` (« normal pour une variante
+laissée à l'approche optique ») y sont attendues : la place d'une lettre liée est celle de sa liaison.
 
 Avec les options de terminaison (`"bouts": "ronds"`, `"empattements": "egyptiens"`) : un BOUT CACHÉ ou un petit coin
 qui dépasse d'un bout rond vient d'un trait qui ne part pas de l'axe de l'autre (le moteur le fait finir au centre du

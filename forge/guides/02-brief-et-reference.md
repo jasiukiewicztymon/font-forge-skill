@@ -80,4 +80,8 @@ Le piège est le cliché : des lettres latines déguisées. La règle : **on rep
 la silhouette des lettres d'origine.** Une écriture, c'est d'abord un outil tenu d'une certaine façon (un pinceau qui
 appuie, un bec plat à angle fixe). Cherche l'outil, l'angle, l'ordre des traits — et écris du latin avec. Pour
 « gothique », la base `gothique` a déjà cet outil (le bec plat aux coins vifs, la textura) : la question devient
-laquelle (textura, rotunda, fraktur) et ce qui distinguera la police de Psautier (skill generate-font, § 7).
+laquelle (textura, rotunda, fraktur) et ce qui distinguera la police de Psautier (skill generate-font, § 7). Pour
+« écriture attachée », « cursive », « lettres liées » (mariage, faire-part, signature), la base `attachee` a déjà
+l'outil et les liaisons (une italique monoligne à la plume ronde, minuscules liées par calt) : la question devient
+liée ou détachée, et ce qui distinguera la police de Liseron — des capitales cursives, une autre pente, une autre
+sortie, d'autres proportions (skill generate-font, § 7).

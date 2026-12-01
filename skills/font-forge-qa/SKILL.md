@@ -35,7 +35,7 @@ Corrige dans cet ordre : ce qui plante → STRUCTURE et FIDÉLITÉ → le dessin
 | STRUCTURE | les masters n'ont pas les mêmes points | un trait ou un point qui n'existe qu'à certaines graisses | la même recette partout ; aucune condition sur l'épaisseur |
 | STYLE (faire.py) | le fichier de style est incomplet ou incohérent | `"usage"` non décidé ; `"mots"` vide ; `default_wght` absent de `weights` ; repères dans le désordre | corriger le `.json` (`aide.py reglages`) |
 | MOTS (faire.py) | la police ne sait pas écrire un mot du projet, ou elle porte le nom du projet | un caractère absent du jeu (souvent `&`) ; police baptisée du nom du client | dessiner le signe (guide 04, « Ajouter un signe ») ou dire clairement qu'il manque ; donner à la police un nom à elle |
-| FIDÉLITÉ | une graisse intermédiaire n'est pas le dessin direct (seuil 2,5 u) | `min`, `max`, `abs`, `round`, un seuil ; un calage (`g.cale`) qui rattrape trop ; pente forte sur trait épais | formule linéaire ; forme qui bouge moins vite ; `"slant_mid": true` ; un master de plus seulement en dernier recours |
+| FIDÉLITÉ | une graisse intermédiaire n'est pas le dessin direct (seuil 2,5 u) | `min`, `max`, `abs`, `round`, un seuil ; un calage (`g.cale`) qui rattrape trop ; pente forte sur trait épais ; un `max` franc entre deux règles dont l'une baisse et l'autre monte avec la graisse : la valeur change de régime entre deux masters, et l'interpolation ne suit pas le coude (Liseron : « e.eb » à 450, 3,2 u) | formule linéaire ; forme qui bouge moins vite ; une valeur qui doit choisir entre deux règles le fait sans coude : un max adouci (`max_doux`, dans `attachee.py`) ; `"slant_mid": true` ; un master de plus seulement en dernier recours |
 | BOUT CACHÉ | un bout déclaré caché sort de l'encre | le trait part du bord de l'autre au lieu de son axe ; avec `"bouts": "ronds"`, un petit coin qui dépasse d'un bout rond ; dans la base incise, un trait posé sur le bord nominal d'un fût creusé | partir de l'axe ; couper le long du bord de l'autre trait ; lis le geste de l'autre trait pour trouver son axe : son paramètre peut être le bord VISIBLE (le bas d'une panse de capitale), l'axe est alors un demi-trait plus haut ; bouts ronds : un trait qui part de l'axe d'un autre finit au centre de son bout rond (le moteur le fait quand l'axe y passe) ; incise : lire le vrai bord (`Ligne.xat`, `side`, les coins) |
 | POINTE | le bord d'une courbe se replie | virage plus serré que la plume en gras | rayon qui grandit avec la graisse |
 | MORCEAUX | un morceau se décolle, un trou apparaît ou se bouche selon la graisse | recouvrement trop court en maigre, contre-forme trop petite en gras | allonger le recouvrement ; faire bouger la géométrie avec la graisse |
@@ -61,8 +61,9 @@ Corrige dans cet ordre : ce qui plante → STRUCTURE et FIDÉLITÉ → le dessin
 | SERRÉ | plus de 5 % des paires de minuscules ont moins d'un tiers de fût entre deux flancs : de loin, elles bavent | en gras, l'approche rétrécit plus vite que le blanc des rondes | boîtes de contact : `"kern_floor": 0.5`, `"kern_tip": 0.5`, `"sb_flanc": 0.25` (guide 07) |
 | ESPACE | le blanc visible entre deux mots est sous 2,1 fois le blanc entre deux fûts | sorties ou bras qui entrent dans l'espace | élargir l'espace dans les recettes |
 | FAUX POINT | une forme de point au pied droit d'une lettre se lit « t. » | boule de fin de courbe sur la ligne de base | sortie ou coupe en bas ; boules en haut seulement |
-| CONTACT | deux lettres se touchent | accent large, crochet, bras du f | `"kern_open": true`, monter `kern_floor`, réduire l'accent |
-| APPROCHE | le blanc entre deux fûts grandit avec la graisse | approche qui suit l'épaisseur | `"sb_stem": [maigre, gras]` avec gras plus petit |
+| CONTACT | deux lettres se touchent | accent large, crochet, bras du f | `"kern_open": true`, monter `kern_floor`, réduire l'accent. Écriture attachée (`LIEES`) : deux minuscules liées se touchent par construction, CONTACT et SERRÉ ne les comptent pas ; leurs défauts se lisent avec `joints.py` (trou, marche) et `liaisons.py --rythme` (un blanc qui s'écarte du rythme : la jonction de la famille est mal placée, ou l'entrée manque de place) |
+| APPROCHE | le blanc entre deux fûts grandit avec la graisse | approche qui suit l'épaisseur | `"sb_stem": [maigre, gras]` avec gras plus petit (base `attachee` : `sb_stem` et `sb_stem_uc`, qui ne règlent que la lettre seule ; entre deux lettres liées, c'est `blanc_lie`) |
+| LIAISONS (`joints.py`, écriture attachée) | une paire de minuscules liées a un trou (« les deux traits ne se recouvrent pas à la jonction ») ou une marche (« les bords des deux traits ne coïncident pas ») | la lettre suivante posée trop près, qui avale la partie droite de la liaison (le s validé après r f v) ; une entrée qui ne part pas tout droit de la jonction, dans la direction de la sortie d'en face | un plancher qui laisse libre la partie droite de la liaison ; partir de la jonction (`depart`), droit, recouvert ; `python3 liaisons.py police.ttf planche.png` montre les paires en défaut, en grand |
 | RÉFÉRENCE | une lettre n'a pas la structure de la police de référence | recette reprise d'un autre style | refaire depuis la fiche (`analyse.py`), ou déclarer l'écart voulu dans `"reference_ecarts"`, par CARACTÈRE (`"="`, `"%"`), pas par nom de glyphe ; une variante choisie dans le style compte d'office |
 | IDENTITÉ (faire.py) | la police est la base renommée, ou la base avec d'autres réglages | moins de 40 % de lettres différentes de la base, ou moins de 12 lettres et chiffres redessinés | dessiner les signatures dans `<nom>_recettes.py` : la mesure liste ce qui est resté celui de la base |
 
@@ -112,6 +113,13 @@ entier, puis quelques lettres en grand aux graisses extrêmes :
   tous au même endroit d'une lettre à l'autre (avant l'intersection, le long du trait continu) ? aucune courbe coupée,
   aucun point qui ne tient à rien, # + × encore lisibles ? Dis à la personne que o O 0 8 e restent fermés.
 - **Une lettre brisée** (base gothique) : n-u, m-w, i-l, c-e, r-t à 18 px et à 24 px ; sous 18 px, seuls les gras tiennent.
+- **Une écriture attachée** (base attachee) : lis des mots liés sur la police CONSTRUITE, calt actif, en grand et en
+  petit (`epreuve.py police.ttf out.png 160 "400|bonjour mariage pâtisserie" "700|nos vers assis"`, puis `--petit`) :
+  aucune jonction visible, aucune entrée dans le flanc d'une ronde, le s lisible partout (« nos », « vers »), le même
+  blanc d'une lettre à l'autre. Puis `python3 joints.py police.ttf` (toutes les paires, sans trou ni marche, à chaque
+  graisse) et `python3 liaisons.py police.ttf --rythme "minimum mariage bonjour"` (le blanc entre les lettres : le
+  même partout, plus lâche après r et f, voulu ; le « ss » cursif reste la paire la plus serrée). Et une ligne sans
+  calt (`"400|bonjour|-calt"`) : chaque lettre seule doit rester l'italique validée.
 
 Les règles qui servent de mesure sont dans le skill font-forge-drawing-rules.
 
@@ -188,7 +196,9 @@ Retours déjà reçus, et où était la cause (règles du skill font-forge-drawi
 - « retravaille la virgule pour une courbe plus arrondu » (Calque) → une virgule droite qui ne tournait qu'au bout,
   un petit j : une seule courbe régulière de l'empreinte au bout (règle 9 bis), reprise par ; ’ ‘ “ ” ;
 - une loi coudée (`min`, `max`) pour borner un réglage lève FIDÉLITÉ : écrire une droite qui passe par les deux
-  valeurs voulues, et gagner le blanc ailleurs ;
+  valeurs voulues, et gagner le blanc ailleurs ; quand la valeur doit vraiment prendre la plus grande de deux règles
+  (l'une baisse, l'autre monte avec la graisse), un max adouci (`max_doux`, `attachee.py`) — un `max` franc avait
+  mis FIDÉLITÉ en alerte sur « e.eb » de Liseron, à 450 ;
 - « on ne voit pas l'évasement » (base incise) → c'est voulu en petit (il disparaît sous ~24 px) ; en grand, monter
   `evase` (0,7, 1). « Une petite bosse sous une barre, un éperon au pied d'un fût contre une panse » → un bout tenu
   déclaré libre : `libre='0'`, ou `cote={bout: côté}` (règle 43). « Un coin dépasse à une jonction » → le trait est
@@ -197,7 +207,21 @@ Retours déjà reçus, et où était la cause (règles du skill font-forge-drawi
   courbe au lieu de prendre sa place (règle 44 : l'outil change les bouts, pas l'étendue) ;
 - un empattement dans le blanc d'une lettre, sur la pointe du V ou du A, ou deux empattements qui se touchent → un
   empattement ne se pose que sur un bout libre, sur un repère, jamais sur une pointe, plus court vers une contre-forme
-  et en gras (règle 45).
+  et en gras (règle 45) ;
+- « valide avant déjà les lettre détachées » (une écriture attachée partie de la liaison, scolaire) → d'abord
+  l'italique aux lettres détachées, validée, ensuite les liaisons, sans redessiner la lettre (règle 50) ;
+- « une petite boucle qui se boucle pour rentrer […] et se joint à l'extrême gauche de la nouvelle forme ronde »,
+  « une ligne qui descend un tout petit peu, puis qui remonte vers le haut du U » → on n'entre jamais dans le flanc
+  d'une ronde : après un fût, une petite boucle ouverte par son extrême gauche ; d'en haut, une descente puis une
+  remontée qui épouse son haut (règle 48) ;
+- « le R il pourrait faire son arrondi complet, puis après le Z il part un peu en diagonale » → on ne rogne pas une
+  lettre pour la lier : le r garde son bras, c'est l'entrée de la suivante qui s'adapte (règle 49) ;
+- « utilise des S liés » → le s cursif après une sortie basse ou en début de mot ; après o b p f r v w, le s validé,
+  lié par le haut (le s cursif venu d'en haut se lisait « noɔ », « noy » ou « nous » : montre chaque essai dans un
+  mot, et lis-le) ;
+- « le E et le R, ils sont collés presque. Et le I et le E, ils sont trop espacés » → l'espacement d'une écriture
+  liée n'est pas celui des lettres détachées : le même blanc de flanc à flanc (`blanc_lie`), mesuré par
+  `liaisons.py --rythme` (règle 47).
 
 ## 5. Dire où on en est, sans arrondir
 

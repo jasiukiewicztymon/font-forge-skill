@@ -42,8 +42,10 @@ python3 -I inspiration.py --prendre jost    # télécharge la police et sa licen
 | calligraphie, invitation ; gothique | écriture à la plume | `charm` ; `grenzegotisch` | calame | hampes, angle de plume ; courbes brisées |
 
 La base est la plus proche par l'OUTIL, pas par la ressemblance (guide 03). Chaque entrée dit quels réglages bouger et ce
-qui reste à dessiner. Mécane et monospace n'ont pas de base à elles : écris dans le brief de quelle base tu pars. Deux
-références dans un genre : `python3 inspiration.py <genre>` dit laquelle prendre selon le brief.
+qui reste à dessiner. Mécane et monospace n'ont pas de base à elles : écris dans le brief de quelle base tu pars. Une
+écriture attachée (minuscules liées : mariage, faire-part, signature) part de la base `attachee`, quelle que soit la
+référence : `charm` peut en donner une charpente d'italique (pente, hampes), pas les liaisons. Deux références dans un
+genre : `python3 inspiration.py <genre>` dit laquelle prendre selon le brief.
 
 ## La démarche
 
