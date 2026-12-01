@@ -277,11 +277,11 @@ def _largeurs(C, ch, w):
     du trait) : la main n'appuie ni ne relâche d'un coup. Sans ce lissage, là où le trait tourne vite (l'épaule d'un n,
     le pied d'un fût qui repart en crochet, le haut d'une boucle), la largeur sautait du délié au plein en quelques
     unités : une marche sur le bord, des bosses (retour : « à la place d'avoir un trait gras puis, à un moment, ça
-    s'adoucit, on a un saut »). Les nœuds sont serrés (chaque courbe en six, chaque droite en quatre) pour que la
-    largeur varie sans facettes ; leur NOMBRE ne dépend pas de la graisse (les masters restent compatibles)."""
+    s'adoucit, on a un saut »). Chaque courbe est coupée en trois, chaque droite en quatre (des nœuds pour que la
+    largeur varie sans facettes) ; leur NOMBRE ne dépend pas de la graisse (les masters restent compatibles)."""
     sk = ch.sk
-    k = 6 if C.P.get('pression_douceur') else 3
-    _subdiviser(sk, k)
+    _subdiviser(sk, 3)                                # (en six, les courbes courtes — le bout d'une liaison — donnaient
+    #                                                    des segments de 4 u dont le bord se pliait : une DENT)
     if C.P.get('pression_douceur'): _couper_droites(sk, 4)
     sens = not getattr(ch, 'sans_sens', False)        # un trait droit de ligne() n'a pas d'ordre : sans le sens
     ws = [largeur_plume(C, d, w, sens) for d in _tangentes(sk.segs)]
@@ -306,7 +306,15 @@ def _largeurs(C, ch, w):
             a = 1.0-(1.0-min(1.0, (ty/0.5)**2))*(1.0-prox)   # (pas aux bouts : un bout qui entre dans une lettre y gardait
             #   le plein brut de sa direction — une bosse sur le dos du e après r ; les bouts posés sur un repère le
             #   sont par poser())
-            lis.append(max(dl, ws[i]+(num/den-ws[i])*a))
+            v = ws[i]+(num/den-ws[i])*a
+            # un virage plus serré que le demi-trait : le bord intérieur se replierait (une DENT au bout d'une entrée,
+            # dès que le trait s'alourdit) — le trait n'y est jamais plus large que 1,8 fois son rayon de courbure
+            # (règle 37 : les deux bords d'un trait ne se croisent pas)
+            for j0, j1 in ((i-1, i), (i, i+1)):        # le rayon du segment le plus courbe de chaque côté du nœud
+                if 0 <= j0 and j1 < len(tg):
+                    da = abs(math.atan2(cross(tg[j0], tg[j1]), dot(tg[j0], tg[j1])))
+                    if da > 1e-6: v = min(v, 1.6*(cum[j1]-cum[j0])/da)
+            lis.append(max(dl, v))
         ws = lis
     sk.ws = ws
 
@@ -805,8 +813,8 @@ def minuscules(C, sfx=''):
             # après un r, assez de place pour que la liaison, qui descend, rejoigne le point visé d'un seul arc (sa corde
             # pas plus raide que 20° : plus raide, elle tournait trop serré, et en gras le bord ne suivait plus : FIDÉLITÉ) ; une recherche du « plus haut point possible » sautait d'un point à l'autre selon
             # la graisse (FIDÉLITÉ)
-            if not r_ and grp == 'r':
-                dy = S[1]-P[1]; r_ = max(0.10*X, dy/math.tan(math.radians(20.0)))
+            if not r_ and grp == 'r':                  # (et au moins 0,9 trait : en gras, l'arc tournait plus serré
+                dy = S[1]-P[1]; r_ = max(0.10*X, dy/math.tan(math.radians(20.0))); r_ = max_doux(r_, 0.9*w, 6.0) if C.pression else r_   # que le trait : une DENT)
             if not r_ and grp in 'HKF':
                 dy = P[1]-S[1]
                 r_ = (C.monte(dy) if a_ is None or abs(a_) > 1.0 else C.run(dy)) if abs(dy) > 1.0 else 0.04*X
@@ -1076,7 +1084,8 @@ def minuscules(C, sfx=''):
         # pour que la corde de cet arc tombe sur le croisement : une courbe d'un seul sens, sans vaguelette
         # après un r, la liaison, qui descend, épouse le côté gauche du e en descendant (une seule courbe)
         return lambda g: {'b': ((xl, y0), a_lie), 'c': ((xl, y0), a_lie), 'H': tangente(n2, n3, C.ep, envers=True),
-                          'r': tangente(n2, n3, -108.0)}
+                          'r': tangente(n2, n3, -98.0 if C.pression else -108.0)}   # (plume à pression : -108°, son
+        #   dernier virage, sur un e plus étroit, faisait un crochet qui se repliait — une DENT, cachée dans le dos du e)
     ye = 0.42*X+0.30*w                                                   # la barre de l'œ part assez haut pour garder l'œil ouvert en gras
     pente_e = lambda k: (yk-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(0.5*((C.alc if k == 'c' else C.al)+a_lie)))
     g = G('e', 0x65, x0+rxe, x0-w/2, cibles_e(x0, yk), droite=x0+2*rxe+w/2,
@@ -1240,7 +1249,7 @@ def minuscules(C, sfx=''):
     pente_x = lambda k: (Pxb[1]-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(0.5*((C.alc if k == 'c' else C.al)+dxb)))
     g = G('x', 0x78, x1+rx_, x0-w/2, lambda g: {'b': (Pxb, dxb), 'c': (Pxb, dxb), 'H': (PxH, dxH), 'K': (PxK, dxK), 'r': (Pxr, dxr)},
           droite=x2+rx_+w/2, recul=lambda k: pente_x(k) if k in ('b', 'c') else
-          max(0.10*X, (C.S0r[1]-Pxr[1])/math.tan(math.radians(22.0))) if k == 'r' else None)   # après un r : un creux, puis le c retourné
+          (lambda r0: max_doux(r0, 0.9*w, 6.0) if C.pression else r0)(max(0.10*X, (C.S0r[1]-Pxr[1])/math.tan(math.radians(22.0)))) if k == 'r' else None)   # après un r : un creux, puis le c retourné
     g.trait(arc_trait(g, x1, cy, rx_, ry, phi_x, -115.0, KC))
     if sor:
         # la sortie du second c : l'arrondi large du c, prolongé (serré, il faisait « une ligne bizarre » dans « xi »)
