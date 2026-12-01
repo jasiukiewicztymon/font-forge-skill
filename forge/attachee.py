@@ -396,11 +396,14 @@ def sortie_epaule(ch, J):
 
 
 def boucle(ch, x):
-    """La sortie d'un jambage (g j y) : le crochet du jambage se referme en boucle, remonte croiser le fût SOUS la ligne
-    (loin de la panse du g, de l'arrondi du y) et rejoint la sortie basse au même point que le crochet d'un fût."""
+    """La sortie d'un jambage (g j y) : le jambage descend, fait demi-tour en bas vers la gauche, et remonte en UNE
+    diagonale droite, dans l'axe de la liaison (C.al) : elle croise le fût sous la ligne et file jusqu'à la jonction,
+    sans bosse ni vaguelette (« j'ai envie d'une ligne droite […] bien lisses »)."""
     C = ch.g.C; r = C.rd; yd = C.DSC-C.ov+C.w/2
-    ch.droite(x, yd+1.6*r).vers(x-1.05*r, yd, 180).vers(x-1.95*r, yd+1.0*r, 92).vers(x+0.5*C.rc, -0.11*C.X, 32)
-    ch.vers(x+1.8*C.rc, C.yE, C.al)
+    E = (x+1.8*C.rc, C.yE)                             # là où la sortie basse prend le relais
+    yQ = yd+0.75*r                                     # la diagonale part d'ici, au bout du demi-tour
+    xQ = E[0]-(E[1]-yQ)/math.tan(math.radians(C.al))
+    ch.droite(x, yd+1.2*r).vers(x-0.9*r, yd, 180).vers(xQ, yQ, C.al).droite(*E)
     return sortie_basse(ch)
 
 
@@ -441,6 +444,8 @@ def entrer(g, ent, cible):
     ch = depart(g, ent)
     for v in (cible[2] if len(cible) > 2 else ()):   # des points de passage (x, y, direction), avant d'arriver
         ch.vers(*v)
+    if a == 'corde':                                   # une entrée droite : elle arrive dans la direction de sa corde
+        a = angle(sub(P, ch.p))
     if a is None and ent == 'f' and abs(P[1]-g.C.tc) < 0.05*g.C.X:
         a = 0.0                                        # la barre du f file à plat sur ce qui est à sa hauteur (v w x)
     if a is None:
@@ -722,10 +727,12 @@ def minuscules(C, sfx=''):
         # d'en bas (après un fût, après c e s), la liaison FILE DANS LA LANGUETTE, dans sa direction : elle la prolonge vers
         # la gauche, comme quand on écrit un e attaché (« ça se touche mais ça se joint pas » : une entrée qui arrivait
         # de biais dans le flanc touchait le e sans s'y fondre)
-        L = ((xl, y0), 20.0)                       # le départ de la languette, dans sa direction
-        return lambda g: {'b': L, 'c': L, 'H': tangente(n2, n3, C.ep, envers=True)}
+        # elle arrive DROITE (sa corde), et le e est placé pour que cette droite tombe sur le départ de la languette
+        return lambda g: {'b': ((xl, y0), 'corde'), 'c': ((xl, y0), 'corde'), 'H': tangente(n2, n3, C.ep, envers=True)}
     ye = 0.42*X+0.30*w                                                   # la barre part assez haut pour garder l'œil ouvert en gras
-    g = G('e', 0x65, x0+rxe, x0-w/2, cibles_e(x0, ye), droite=x0+2*rxe+w/2)
+    pente_e = lambda k: (ye-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(C.alc if k == 'c' else C.al))
+    g = G('e', 0x65, x0+rxe, x0-w/2, cibles_e(x0, ye), droite=x0+2*rxe+w/2,
+          recul=lambda k: pente_e(k) if k in ('b', 'c') else None)
     fin(g, oeil(g, x0, ye))
     g = G('oe', 0x153, cxo, cxo-rxo-w/2, ronde((cxo-rxo, cy), cxo, rxo))
     g.rond(cxo, cy, rxo, ry)
@@ -748,7 +755,7 @@ def minuscules(C, sfx=''):
     # d'en haut (après o b p r v w f), la liaison descend en arrondi jusqu'à mi-hauteur, puis remonte raide à la pointe :
     # cette remontée est le côté gauche du s (sans elle, il se lit « ɔ » ; avec sa propre montée en plus, elle croisait
     # la liaison) — comme le pont des écritures scolaires après un o
-    yv = 0.55*X; xv = xp-0.24*X
+    yv = 0.42*X; xv = xp-0.22*X                        # le milieu du s : la liaison y descend, puis remonte
     haut_ = {'H': ((xp, yp), 72.0, [(xv, yv, 0.0)]), 'F': ((xp, yp), 72.0, [(xv, yv, 0.0)])}
     cib = {'b': ((xp, yp), None), 'c': ((xp, yp), None), **haut_}
     g = G('s', 0x73, xp, gs, lambda g: cib,
