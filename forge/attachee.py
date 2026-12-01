@@ -183,7 +183,7 @@ class Ctx(G0.Ctx):
         self.blanc = {'b': W, 'c': W, 'h': W, 'k': W}
         # après un bras ou une barre (f r v w), la lettre suivante vient aussi près que le raccord le permet : son premier
         # trait à Lh + kroom de la jonction ; c'est la sortie qui s'allonge, si son flanc (à mi-hauteur) le demande.
-        self.kroom = P.get('marge_bras', 0.03)*X     # (0,08 x laissait « ri », « ra » trop ouverts : 1,25 à 1,3 fois « nn »)
+        self.kroom = P.get('marge_bras', 0.08)*X
         self.flanc['k'] = self.Lh+self.kroom-0.5*w-W
         self.flanc['f'] = self.flanc['k']; self.blanc['f'] = W
         # ... et ce blanc est celui que l'ŒIL voit : une ronde, un côté ouvert (c e, x z) creusent le blanc au-dessus et
@@ -363,7 +363,8 @@ def sortie_creux(ch, J, epaule=None):
     plat jusqu'à la jonction J et e au-delà. J est reculé s'il faut, pour que la descente reste douce, et pour que la
     jonction soit hors de l'épaule de la ronde (epaule : son bord, à la hauteur du creux). Rend J (corps)."""
     C = ch.g.C
-    J = max(J, ch.p[0]+C.run(ch.p[1]-C.yc)+C.Lh, (epaule or -1e9)+C.e+2.0)
+    dy = ch.p[1]-C.yc                                  # le bout du bras du r est à la hauteur du creux : rien à descendre
+    J = max(J, ch.p[0]+(C.run(dy) if abs(dy) > 2.0 else 0.02*C.X)+C.Lh, (epaule or -1e9)+C.e+2.0)
     ch.vers(J-C.Lh, C.yc, 0).droite(J+C.e, C.yc)
     ch.coupe_fin = True                                # le bout est coupé : il finit dans l'entrée d'en face
     return J
@@ -545,7 +546,8 @@ def minuscules(C, sfx=''):
                 r_ = (C.monte(dy) if a_ is None or abs(a_) > 1.0 else C.run(dy)) if abs(dy) > 1.0 else 0.04*X
             # (un max ADOUCI : la place voulue diminue avec la graisse, le plancher augmente ; un max franc fait un coude
             # entre deux masters, que l'interpolation ne suit pas — FIDÉLITÉ, « e.eb » à 450)
-            g.dx = max_doux(g.dx, max(S[0]+(r_ if r_ else 0.06*X if grp == 'b' else 0.10*X)-P[0], S[0]+0.04*X-gauche))
+            g.dx = max_doux(g.dx, max(S[0]+(r_ if r_ else 0.06*X if grp == 'b' else 0.10*X)-P[0],
+                                      S[0]+(0.02*X if grp in 'HF' else 0.04*X)-gauche))
             # une barre à la hauteur d'x (t f), qui s'avance à gauche : loin de la barre du t d'avant, qui finit sur la
             # jonction (« tf », « tt »)
             if barre is not None and grp in 'bc': g.dx = max(g.dx, 0.06*X-barre)
@@ -740,7 +742,8 @@ def minuscules(C, sfx=''):
     xp, yp = xl_+0.20*bw, top+0.04*X                  # la pointe, un peu au-dessus de la hauteur d'x
     # un seul arrondi de la pointe au ventre (le dos en S faisait un coude sous la pointe), le bas, un crochet ouvert
     corps = [(xp, yp, -80), (xr_-0.02*bw, 0.30*X, -90), (xm-0.04*bw, yb, 180), (xl_+0.10*bw, yb+0.12*X, 120)]
-    gs = xl_+0.20*bw-w/2                               # son flanc gauche à mi-hauteur : le dos, sous la pointe
+    # son flanc gauche à mi-hauteur : d'en bas, sa montée (l'entrée) ; d'en haut, le dos de son ventre
+    gs = xl_+(0.45 if grp and grp in 'HF' else 0.20)*bw-w/2
     # d'en haut (après o b p r v w f), la montée vers la pointe est raide, comme la montée du s : elle n'a pas besoin de
     # la place d'une entrée qui remonte en pointe au haut d'un fût (« os » s'ouvrait à 1,3 fois « nn »)
     g = G('s', 0x73, xm, gs, lambda g: {'b': ((xp, yp), None), 'c': ((xp, yp), None), 'H': ((xp, yp), None),

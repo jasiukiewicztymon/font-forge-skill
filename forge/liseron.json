@@ -30,7 +30,7 @@
  "slant_max": 0,
  "inclinaison": 12,
  "blanc_lie": 0.85,
- "creux": 0.045,
+ "creux": 0.06,
  "spacing": 1.0,
  "dot": 1.25,
  "spacing_mode": "optique",
