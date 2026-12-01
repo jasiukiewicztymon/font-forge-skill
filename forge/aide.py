@@ -158,6 +158,9 @@ REGLAGES = {
                       "true pour une script à la plume pointue (Glycine)", 'attachee'),
     'boucles': ("hampes bouclées : b h k l montent en délié à droite de leur fût, tournent en haut et redescendent en plein — "
                 "une contre-forme de plus (check.py l'attend)", "false ; true pour une script (Glycine)", 'attachee'),
+    'signes_plein': ("écriture : le trait constant des signes et des accents, en part du plein (les points gardent \"dot\" "
+                     "fois le plein) ; une plume pointue appuie fort, au plein entier tirets et accents pèsent",
+                     "1 (Liseron) ; 0.65-0.75 pour un script à pression (scripts relevés : tiret 0,4 à 0,7 plein)", 'attachee'),
     'boucle': ("hampes bouclées : la hauteur de la boucle, en part de x", "0.30-0.40 ; laisser 0.34", 'attachee'),
     'ronde': ("la panse du o (et de c e), en part du pas du n", "0.47 (italique, Liseron) ; 0.55-0.62 (script : un o presque aussi "
               "large que haut)", 'attachee'),

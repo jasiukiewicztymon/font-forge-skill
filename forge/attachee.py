@@ -1344,15 +1344,23 @@ def chiffres(C):
     for y_ in (0.40*H, 0.60*H): ligne(g, (0.02*We, y_), (0.62*We, y_))
 
 
+def _au_trait_des_signes(C, dessin):
+    """Signes et accents : un trait constant (ni délié ni pression), à "signes_plein" du plein (1 par défaut). Une plume
+    pointue appuie fort dans ses pleins : à leur trait, tirets, guillemets et accents d'un script deviennent lourds (les
+    scripts relevés les tiennent entre 0,4 et 0,7 plein) ; les points (de "dot" fois le PLEIN) gardent leur taille."""
+    p_, w_, W_ = C.pression, C.w, C.W; f = C.P.get('signes_plein', 1.0)
+    C.pression = 0.0; C.w_plein = w_; C.w, C.W = w_*f, W_*f
+    try: dessin(C)
+    finally: C.pression, C.w, C.W = p_, w_, W_; del C.w_plein
+
+
 def signes(C):
-    p_ = C.pression; C.pression = 0.0                 # règle 52 : les signes gardent le plein trait (ni délié ni pression)
-    try: _signes(C)
-    finally: C.pression = p_
+    _au_trait_des_signes(C, _signes)                  # règle 52 : les signes gardent un trait de lettre
 
 
 def _signes(C):
     w, X, H, DSC = C.w, C.X, C.CAP, C.DSC
-    dd = C.P.get('dot', 1.25)*w; r = dd/2
+    dd = C.P.get('dot', 1.25)*getattr(C, 'w_plein', w); r = dd/2
     axe = 0.5*H                                                          # l'axe des signes des chiffres (règle 27)
 
     def G(nom, uni, ax=None): return C.glyph(nom, uni, 'punct', ax=ax)
@@ -1369,11 +1377,14 @@ def _signes(C):
     g = G('comma', 0x2C); virgule(g, r, r)
     g = G('colon', 0x3A); g.point(r, r, dd); g.point(r, X-r, dd)
     g = G('semicolon', 0x3B); virgule(g, r, r); g.point(r, X-r, dd)
-    g = G('exclam', 0x21); ligne(g, (r, H-w/2), (r, 0.32*H)); g.point(r, r, dd)
+    # le bas du trait du ! et du ? reste au-dessus du point, d'un blanc : quand le point grandit plus que le trait (une
+    # plume pointue en gras : "signes_plein" < 1, le point de "dot" fois le PLEIN), ils se touchaient
+    y_pt = max_doux(0.32*H, dd+0.5*w+0.06*H, 8.0)
+    g = G('exclam', 0x21); ligne(g, (r, H-w/2), (r, y_pt)); g.point(r, r, dd)
     Wq = 0.34*H+0.6*w
     g = G('question', 0x3F)
     g.trait(g.chemin(0.04*Wq, 0.76*H, 70).vers(0.50*Wq, H+C.ovc-w/2, 0).vers(Wq-w/2, 0.74*H, -90).vers(0.50*Wq, 0.46*H, -120)
-            .vers(0.42*Wq, 0.30*H, -90))
+            .vers(0.42*Wq, y_pt-0.02*H, -90))
     g.point(0.42*Wq, r, dd)
     yq = H-r; yo = H-3.1*r
     g = G('quoteright', 0x2019); virgule(g, r, yq)
@@ -1442,15 +1453,13 @@ def _signes(C):
 
 
 def accents(C):
-    p_ = C.pression; C.pression = 0.0                 # les accents aussi : un trait plein, lisible au-dessus de la lettre
-    try: _accents(C)
-    finally: C.pression = p_
+    _au_trait_des_signes(C, _accents)                 # les accents aussi : un trait constant, lisible au-dessus de la lettre
 
 
 def _accents(C):
     """Les accents : de petits traits de la même plume (la graisse du texte), posés au-dessus de la hauteur d'x ; « .case »,
     au-dessus des capitales, un peu plus bas sur elles. Centrés sur x = 0 (ax = 0) : build.py les pose sur l'axe de la lettre."""
-    w = C.w; dd = C.P.get('dot', 1.25)*w
+    w = C.w; dd = C.P.get('dot', 1.25)*getattr(C, 'w_plein', w)
     for sfx, base_y, k, ok in (('', C.X, 1.0, True), ('.case', C.CAP, 0.80, False)):
         y0 = base_y+0.10*C.X+0.5*w; ha = (0.20*C.X+0.2*w)*k
         g = C.glyph('acute'+sfx, 0xB4 if ok else None, 'mark', ax=0.0); ligne(g, (-0.30*ha, y0), (0.30*ha, y0+ha))

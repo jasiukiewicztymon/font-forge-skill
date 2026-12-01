@@ -131,6 +131,8 @@ class Outil:
             if len(xs) >= 2: self.sv = min(self.wv, xs[1]-xs[0])
         if 'hyphen' in gl:
             _, y0, _, y1 = _boite(gl['hyphen']); self.sh = min(self.sv, y1-y0)
+        if C.P.get('recipes') == 'attachee':           # écriture : § ¶ £ au trait constant de ses signes (règle 61)
+            self.wv = self.wh = self.sh = self.sv
 
     def vue(self, wv, wh):
         """Le même outil, à un autre trait (celui des signes)."""

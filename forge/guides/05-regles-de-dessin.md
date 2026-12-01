@@ -390,8 +390,13 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     contraste de 3 à 6. La largeur ne dépend que de la direction du trait : délié + (plein − délié) × cos(écart à la
     pente)^4 (`"pression"`, `"pression_p"`). Ce qui se pose sur un repère y pose son BORD : le haut et le bas d'une ronde
     sont des déliés (le squelette s'en rapproche), le bout d'une diagonale est posé à une demi-largeur de CE trait.
-    Les signes et les accents gardent le plein trait (règle 52). Une courbe longue qui passe du plein au délié se
-    coupe en trois avant de recevoir ses largeurs : sinon son bord se tord (une lettre en morceaux). Une plume POINTUE
+    Une courbe longue qui passe du plein au délié se coupe en trois avant de recevoir ses largeurs : sinon son bord se
+    tord (une lettre en morceaux). **Les épaisseurs se mesurent contre les scripts relevés** (`courbes.py`, même
+    hauteur d'x) : le Regular d'un script a un plein de 0,20 à 0,22 x (Glycine 400 n'en avait que 0,14 : un Light) ; la
+    loi tombe en cos² (en cos⁴, le plein restait dans les fûts et les rondes étaient presque monolignes) ; signes et
+    accents à trait constant, à `"signes_plein"` 0,7 du plein (au plein entier, tirets et accents pesaient ; les points
+    gardent 1,25 plein). Un effilage des bouts (la largeur qui monte du délié) a été essayé et écarté : fûts en
+    bouteille ou pincés sous le bout ; le bout rond du plein reste le plus net. Une plume POINTUE
     (`"pression_sens"`) n'appuie qu'en DESCENDANT : le même trait qui remonte reste en délié — le o a son plein à
     gauche, son délié à droite ; les hampes bouclées (`"boucles"` : b h k l) montent en délié, tournent, redescendent
     en plein. Une boucle est une contre-forme de plus (check.py l'attend).

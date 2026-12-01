@@ -13,6 +13,10 @@ dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
   réglable (`"ronde"`). Graisses de 44 à 100 (un gras plus plein).
   Les tendances viennent de `courbes.py`, un nouvel outil qui lit un script par son tracé (axe, épaisseur, direction) :
   relevé de Telma, Pencerio, Rosaline et Dancing Script (`chantiers/semi-liee.md`), puis remesure de Glycine.
+- **Glycine, les épaisseurs** (retour : « les jointures sont bonnes mais les largeurs de traits pas du tout ») : mesurée
+  contre Telma, Rosaline et Dancing à même hauteur d'x, Glycine 400 avait le plein d'un Light (0,14 x contre 0,20–0,22)
+  et sa loi en cos⁴ laissait les rondes presque monolignes. Loi en cos² (`"pression_p"` 2), graisses 66 à 146,
+  signes et accents à 0,7 plein (`"signes_plein"`, nouvelle clé), le bas du ! et du ? au-dessus d'un point plus gros.
 - **Les signes absents, dans toutes les polices** (règle 63) : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿ manquaient partout
   sauf dans la police de code. `signes_plus.py` les compose de la police (… ¡ ¿ \\ $) ou les trace avec les outils
   communs des bases, au trait des signes (parenthèse, trait d'union) ou des lettres (fût, délié du o, ou celui de la
