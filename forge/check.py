@@ -12,6 +12,7 @@ Chaque test répond à une erreur réellement rencontrée en dessinant cette fam
                point a seulement glissé le long de sa courbe (coin intérieur d'un trait très épais), on mesure
                la distance réelle entre les deux tracés. Alerte au-delà de 2,5 unités.
   STRUCTURE    mêmes contours, mêmes points, même ordre dans tous les masters (par construction ; vérifié).
+  SAUT         un trait à largeur variable (plume à pression) passe d'une largeur à l'autre sans marche (règle 65).
   BOUT CACHÉ   un trait qui en rejoint un autre : les deux coins de son bout doivent être DANS l'encre des
                autres traits (sinon : trait « pas vraiment rattaché » ou petit carré qui dépasse).
   POINTE       le bord d'un trait courbe ne se replie jamais sur lui-même : dans un virage plus serré que la
@@ -241,6 +242,20 @@ def run(P, verbose=True):
     for n, (d, w, s) in worst.items():
         if d > 2.5: alerts.append(('FIDÉLITÉ', n, f'{w}/{-s:g}', f'écart {d:.1f} u entre la police et le dessin direct'))
     fid = sorted(worst.items(), key=lambda kv: -kv[1][0])
+
+    # ---------------- SAUT (règle 65 : une largeur passe à une autre sans saut). Un trait à largeur variable (la plume
+    # à pression de la base attachée garde ses largeurs le long du trait : g.largeurs) ne change pas de largeur plus vite
+    # que "saut_max" (2 par défaut : la largeur gagne au plus 2 u par unité de longueur — chaque bord, 45°).
+    for (w, s), (C, gl) in direct.items():
+        for n, g in gl.items():
+            pire = 0.0; ou = None
+            for pts, ws in getattr(g, 'largeurs', []):
+                for i in range(len(ws)-1):
+                    ds = dist(pts[i], pts[i+1])
+                    if ds > 0.5 and abs(ws[i+1]-ws[i])/ds > pire: pire, ou = abs(ws[i+1]-ws[i])/ds, pts[i]
+            if pire > P.get('saut_max', 2.0):
+                alerts.append(('SAUT', n, f'{w}/{-s:g}', f'la largeur saute de {pire:.1f} u par unité de longueur près de '
+                               f'({ou[0]:.0f}, {ou[1]:.0f}) : une marche sur le bord (lisser la pression : "pression_douceur")'))
 
     # ---------------- BOUT CACHÉ (sur le dessin direct, partout dans l'espace)
     for (w, s), (C, gl) in direct.items():

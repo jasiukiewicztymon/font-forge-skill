@@ -291,16 +291,21 @@ def _largeurs(C, ch, w):
         pts = [sk.segs[0][1]]+[sg[-1] for sg in sk.segs]
         cum = [0.0]
         for a, b in zip(pts, pts[1:]): cum.append(cum[-1]+dist(a, b))
-        dl = w*(1.0-C.pression); lis = []; tg = _tangentes(sk.segs); tot = cum[-1]
+        dl = w*(1.0-C.pression); lis = []; tg = _tangentes(sk.segs)
+        reps = [C.X+C.ov, -C.ov, C.ASC+C.ov, C.DSC-C.ov, C.CAP+C.ovc, -C.ovc, C.X, 0.0, C.ASC, C.CAP, C.DSC]
         for i, si in enumerate(cum):
             num = den = 0.0
             for j, sj in enumerate(cum):
                 g_ = math.exp(-0.5*((si-sj)/sig)**2); num += g_*ws[j]; den += g_
             # le lissage s'efface (en carré : sans coude) là où le trait POSE la lettre sur ses repères — une tangente
-            # horizontale (le haut d'une ronde, le bas d'un crochet) et les bouts — : la largeur y reste celle de la
-            # direction, sur laquelle ces repères sont calculés (lissée, elle les faisait déborder de 2 à 10 u)
+            # horizontale (le haut d'une ronde, le bas d'un crochet) — : la largeur y reste celle de la direction, sur
+            # laquelle ces repères sont calculés (lissée, elle les faisait déborder de 2 à 10 u)
             ty = abs(tg[i][1])/(math.hypot(*tg[i]) or 1.0)
-            a = min(1.0, (ty/0.5)**2)*min(1.0, (si/sig)**2, ((tot-si)/sig)**2)
+            dy = min(abs(pts[i][1]-r_) for r_ in reps)   # seulement PRÈS d'un repère (un palier horizontal à mi-hauteur
+            prox = min(1.0, max(0.0, (dy-0.4*w)/(0.3*w)))   # — l'entrée du e après r — se lisse comme le reste)
+            a = 1.0-(1.0-min(1.0, (ty/0.5)**2))*(1.0-prox)   # (pas aux bouts : un bout qui entre dans une lettre y gardait
+            #   le plein brut de sa direction — une bosse sur le dos du e après r ; les bouts posés sur un repère le
+            #   sont par poser())
             lis.append(max(dl, ws[i]+(num/den-ws[i])*a))
         ws = lis
     sk.ws = ws
@@ -347,6 +352,8 @@ class Plume(G0.Glyph):
         w = self.C.w if w is None else w
         if self.C.pression and getattr(ch.sk, 'ws', None) is None:          # la plume à pression : une largeur par nœud
             _largeurs(self.C, ch, w)
+            pts = [ch.sk.segs[0][1]]+[sg[-1] for sg in ch.sk.segs]          # (pour le contrôle SAUT : la largeur le
+            self.largeurs = getattr(self, 'largeurs', [])+[(pts, list(ch.sk.ws))]   # long du trait)
         if getattr(ch, 'coupe_debut', False): bouts = bouts.replace('0', '')   # bout coupé sur une jonction haute
         if getattr(ch, 'coupe_fin', False): bouts = bouts.replace('1', '')
         try: st = Stroke(ch.sk, w)
@@ -1170,7 +1177,8 @@ def minuscules(C, sfx=''):
         wl_, wr_ = _wd(C, A, B_), _wd(C, B_, T_)
         A, B_, T_ = (x0, X-wl_/2), (x0+0.5*V, -C.ov+max(wl_, wr_)/2), (x0+V, X-wr_/2)
         if sor and C.sens:                             # plume pointue : la sortie REMONTE en délié, seul le bras gauche
-            for _ in range(2): B_ = (B_[0], -C.ov+_wd(C, A, B_)/2)   # touche encore le bas
+            for _ in range(3):                         # touche encore le bas ; le haut du bras, dont la direction a
+                B_ = (B_[0], -C.ov+_wd(C, A, B_)/2); A = (A[0], X-_wd(C, A, B_)/2)   # changé, est reposé avec lui
 
     def bras(A_, B__):
         def c_(g):

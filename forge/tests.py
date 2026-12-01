@@ -1147,6 +1147,23 @@ def test_plume_rondes_sur_leurs_reperes():
             assert abs(y0+ov) < 1.0 and (n == 'S' or abs(y1-H-ov) < 1.0), f"trait {w:g} : {n} de {y0:.1f} à {y1:.1f}"
 
 
+def test_plume_sans_saut():
+    """Règle 65 : la pression se lisse le long du trait — dans Glycine, aucune largeur ne change de plus de 2 u par
+    unité de longueur, en maigre et en gras ; sans "pression_douceur", l'épaule d'un n sautait (et le contrôle SAUT le
+    voit)."""
+    from pen import dist
+    P = charger(os.path.join(ICI, 'glycine.json'))
+    pente = lambda g: max([abs(ws[i+1]-ws[i])/dist(p[i], p[i+1]) for p, ws in getattr(g, 'largeurs', [])
+                           for i in range(len(ws)-1) if dist(p[i], p[i+1]) > 0.5] or [0.0])
+    for w in sorted(P['weights'].values())[::len(P['weights'])-1]:
+        gl = B.raw_master(P, w, 0.0)[1]
+        pire = max((pente(g), n) for n, g in gl.items())
+        assert pire[0] <= 2.0, f"trait {w:g} : {pire[1]} saute de {pire[0]:.1f}"
+    Q = dict(P); Q.pop('pression_douceur'); Q.pop('pression_seuil')
+    gl = B.raw_master(Q, max(P['weights'].values()), 0.0)[1]
+    assert max(pente(g) for g in gl.values()) > 2.0, "sans lissage, aucun saut : le test ne voit plus rien"
+
+
 def test_plume_pointue_et_boucles():
     """"pression_sens" : le même trait appuie en descendant la pente et reste en délié en la remontant ; "boucles" :
     b h k l gagnent la contre-forme de leur boucle, et check.py l'attend (formes_du_style)."""
