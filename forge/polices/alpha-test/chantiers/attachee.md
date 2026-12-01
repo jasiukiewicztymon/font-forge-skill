@@ -2,7 +2,7 @@
 
 > Journal du chantier, tel qu'il a été rendu à la fusion (le fichier s'appelait `NOTES-attachee.md`, à la racine du
 > dépôt). Son texte prêt à intégrer est maintenant dans les guides, les skills, `aide.py`, le README de la forge et le
-> CHANGELOG (v0.3-alpha). Les images de preuve sont gardées dans `images/attachee/` : `epreuve-finale.png`, `tour8-verification.png`, `s-0-avant-val-noy.png` à `s-5-retenu.png`, `temps1-alphabet.png`, `temps1-lettres-seules.png`, `temps1-mots.png`, `temps1-epreuve.png`, `temps1-epreuve-petit-corps.png`, `temps1-hauteurs.png`, `temps1-coherence.png`.
+> CHANGELOG (v0.3-alpha). Les images de preuve sont gardées dans `images/attachee/` : `epreuve-finale.png`, `tour9-avant-apres.png`, `tour9-essai-avant-apres.png`, `tour8-verification.png`, `s-0-avant-val-noy.png` à `s-5-retenu.png`, `temps1-alphabet.png`, `temps1-lettres-seules.png`, `temps1-mots.png`, `temps1-epreuve.png`, `temps1-epreuve-petit-corps.png`, `temps1-hauteurs.png`, `temps1-coherence.png`.
 
 Chantier : une nouvelle BASE de la forge, l'écriture attachée, où les minuscules se lient dans le mot. Code dans un
 module nouveau (`forge/attachee.py`) ; crochets minimes dans les fichiers partagés ; README, CHANGELOG, skills et guides
@@ -688,3 +688,53 @@ vu à 400 : « nn » 201, « oe » 207, « oz » 204, « ie » 241 ; plus ouvert
 269, « xe » 274, « ex » 276, « ax » 297, « az » 298, « zz » 297.
 
 Image : `images/attachee/tour9-essai-avant-apres.png` (avant / après, à 400 et 700).
+
+### 15.3 Ce que la personne a ajouté (ses mots)
+
+Sur l'essai :
+
+> « Le Q, je le joindrai par en haut avec les autres lettres, pas par en bas. Et puis le Z, pour lui donner parfois un
+> peu plus d'espace avec la jointure, je rallongerai sa partie du haut […]. Ensuite, le X, justement, avec les deux CC,
+> ça c'est pas mal. Juste, il faudrait lisser encore les courbes. […] Il y a certaines jointures, les courbes, elles
+> font des vaguelettes. Il faudrait que ce soit vraiment lissé, arrondi. […] J'avais très bien fait avec le J quand je
+> t'avais demandé de lisser, d'éviter les vaguelettes. Il faudrait l'appliquer partout. Sinon, c'est du très bon
+> travail. On commence à avoir une bonne police là. »
+
+Puis, pendant le travail :
+
+> « le R, parfois, quand il se connecte à une autre lettre, ça fait une sorte de cœur bizarre, une courbure bizarre.
+> Essaye que le R, après, il descende en une seule fois […] ou descendre une seule fois et puis avec une ligne smooth
+> reliée à un autre point possible de la lettre suivante. Et puis le X, après […] ça casse la structure du X. Alors
+> soit […] fais chaque C qui construit le X un peu plus rond, soit fait que le C après le deuxième C du X soit un peu
+> plus lisse après, parce que par exemple X, I, ça fait une ligne après un peu bizarre. »
+
+> « Il y a juste encore le RS qui me dérange un peu. […] c'est pas fluide […] soit […] tu fais pas la petite descente,
+> puis tu commences le S directement en haut, et juste tu reviens en bas. […] Là, c'est le S le souci maintenant. »
+
+### 15.4 Ce qui a changé (étape 2)
+
+| retour | ce qui a changé |
+|---|---|
+| « lissé, arrondi […] l'appliquer partout » | un DÉTECTEUR, `vagues.py` : il suit chaque trait sur le squelette, découpe ses tours en lobes (tours d'un même sens) et signale un petit lobe (flèche > 1,5 u) collé à un lobe contraire plus grand — une vaguelette — et les coudes. Au premier passage : 142 glyphes touchés (départ des arches de m n h r, creux de u y, languette du e, attaque du z, entrées d'en haut, entrée d'après c e s dans la panse de a d g q…). La cause commune : des poignées ÉGALES sur une courbe dont les deux tangentes ne sont pas symétriques autour de sa corde — elle part un peu à l'envers. `Chemin.vers` envoie désormais les poignées vers le sommet où se croisent les tangentes (pour un arc symétrique, la courbe ne change pas) : 0 vaguelette. Là où la courbe devait onduler, le point ou la direction visés ont changé (languette du e, entrée d'après c e s dans une ronde, entrée d'en bas du v et du w) |
+| (contrôles) | les recherches de point de tangence avançaient par pas : le point sautait d'une graisse à l'autre (FIDÉLITÉ) ; elles s'affinent maintenant jusqu'au point exact. Le s cursif n'a pas d'ouverture à droite (un ventre rond) : ses ouvertures déclarées pour cette base sont à gauche et au milieu. La boucle de sortie du y est un peu plus étroite (en gras, son croisement pinçait le raccord du creux) |
+| le q | il se lie PAR LE HAUT : du haut de son fût, un départ à plat descend au creux, comme les bras de v w (famille 'k') ; son jambage reste droit |
+| le z | sa barre du haut s'allonge à gauche, avec le crochet de son attaque : la liaison la rejoint plus tôt, loin du coin du bas |
+| le x | deux c RONDS (0,85 du c au lieu de 0,62) : étroits, leur sommet tournait plus serré que le trait en gras (le bord se repliait, une dent) ; il sort par l'arrondi large du c (serré, il faisait « une ligne bizarre » dans « xi ») |
+| le r, « une sorte de cœur » | le r a sa PROPRE jonction (une sixième famille, deux formes de plus par minuscule) : son bras continue tout droit sa descente (38°) jusqu'à la jonction ; la liaison s'arrondit en un arc équilibré et arrive PRESQUE À PLAT DANS LE FLANC de la lettre suivante, nettement sous son sommet — fût, premier bras du v w, sous la barre du t f ; dans une ronde, à un point fixe de son flanc gauche, assez loin pour un seul arc ; le e se prend par son côté gauche, en descendant. Essais écartés : filer à plat dans le haut du fût suivant — le bras du r devenait l'arche d'un n (« rn » se lisait « m », « ri » un n pointé) ; remonter raide dans le flanc (64°) — l'arc tournait serré au bout et son bord se repliait en gras (DENT) |
+| « le RS […] c'est pas fluide » | d'en haut (après o b p, v w q, f), la liaison va DROIT À LA POINTE du s, qui redescend ; plus de descente au milieu du s. Devant un s, le r sort à plat sous le sommet (comme un bras) : calt lui donne des formes à part (`r.sk`, `r.e…sk`), choisies quand la lettre suivante est un s |
+
+### 15.5 Preuves
+
+Vérification complète de la police (`faire.py liseron.json`, puis `liaisons.py`, `tests.py attachee`, `vagues.py`) :
+
+- **LIVRABLE** : aucun contrôle en alerte (le plus grand écart police / dessin direct : 2,5 u, sur le s lié d'en haut).
+- **Liaisons** : 2 500 paires liées sans trou ni marche sur 2 500, à 300, 400 et 700 ; six points de jonction.
+- **Tests** : 11 sur 11, dont le nouveau « sans vaguelette ».
+- **Vaguelettes** : aucune, dans aucune minuscule, au plus maigre, par défaut, au plus gras.
+- **La police** : 809 glyphes, 657 règles de liaison (quatorze formes par minuscule, plus les formes du r devant un s).
+- **Rythme** (blanc vu à 400, en unités) : « nn » 201 ; « minimum » 197 à 201 ; « bonjour » 197 à 208 ; « er » 195,
+  « ie » 235, « ri » 255 ; « qu » 207, « aqua » 200 à 207 ; « os » 247, « rs » 274, « re » 244 ; plus aérés, comme
+  voulu ou à regarder : « ro » 294, « rt » 290, « ax » 295, « az » 300, « zz » 299.
+
+Images : `images/attachee/tour9-avant-apres.png` (avant / après, à 400 et 700 : x z e, rs os fs, ri rn rire tourner
+ro, qu aqua quoi lexique, pizza azur zéro bonjour) et `images/attachee/epreuve-finale.png` (refaite).

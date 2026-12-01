@@ -274,12 +274,13 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     rondes, fait qu'elle soit un arrondi mais qui rentre pas à l'intérieur de ces formes […]. Comme ça, on réduit aussi
     un peu la distance entre les deux formes rondes. »
 49. **On ne rogne pas une lettre pour la lier : c'est l'entrée de la suivante qui s'adapte.** Le r garde tout son bras,
-    retombée comprise, et sa sortie part du bout du bras ; après lui, le i remonte en pointe au haut de son fût et le z
-    part en diagonale. Le bas du c et du e est prolongé en crochet, pas coupé. La barre du f file à sa hauteur : devant
+    retombée comprise, et sa sortie part du bout du bras ; après lui, le i remonte en pointe au haut de son fût. Le bas du c et du e est prolongé en crochet, pas coupé. La barre du f file à sa hauteur : devant
     un fût, droit sur son haut, qui perd son bout rond (« T'enlèves le petit arrondi en haut du I et tu colles
-    directement le F »). Le e garde sa languette : d'en bas, la liaison monte en arc et FILE DANS la languette, qui part dans la
-    direction où elle arrive — une boucle d'écriture, sans vaguelette (« ça se touche mais ça se joint pas », d'une
-    entrée qui arrivait de biais ; « fais-le rentrer dans le tracé du E ») ; sa sortie
+    directement le F »). Le e garde sa languette : c'est une boucle d'écriture, dont la languette part d'un croisement bas, presque à
+    plat, file à droite, monte, fait la boucle et redescend en recoupant son départ ; d'en bas, la liaison arrive au
+    croisement dans la direction de la languette et la PROLONGE — une seule ligne, qui traverse le côté gauche du e
+    (« ça se touche mais ça se joint pas », d'une entrée qui arrivait de biais ; « fais-le rentrer dans le tracé du
+    E » ; « partir plus en horizontal, faire la boucle et revenir en bas ») ; sa sortie
     prolonge l'arrondi du bas, large et bas, et un fût se rejoint de côté, en bas — rien ne monte près de la languette
     (« fait que le E se voit en bas du R […], comme ça, il n'y a pas cette déformation de la languette du E » ; « tu
     allonges l'arrondi comme ça, naturellement, il arrive facilement à là où il doit arriver »). « le R il pourrait
@@ -288,9 +289,10 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     de S dans la même police ») : dans une écriture attachée, le s cursif OUVERT des écritures scolaires (étudié sur
     Belle Allure : principes et proportions, aucun contour) — la liaison monte en courbe, couchée au départ et raide à
     la fin, jusqu'à une pointe ; le ventre descend à droite, tourne sous la pointe et remonte à gauche en crochet court,
-    loin de la montée (trop haut, il la touche en gras et ferme le s). D'en haut (après o b p r v w f), la liaison descend jusqu'au milieu du s puis remonte à la pointe
-    : une seule courbe, qui fait son côté gauche (« utilise celle du haut, mais […] qui descend un peu plus vers le bas
-    […] Puis merge ces deux courbes ») ; seul ou en début de mot, il a sa propre montée. Essayés et écartés : le s
+    loin de la montée (trop haut, il la touche en gras et ferme le s). D'en haut (après o b p, r v w q, f), la liaison va droit à la pointe et le s redescend : pas de
+    descente avant (« tu fais pas la petite descente, puis tu commences le S directement en haut, et juste tu reviens
+    en bas » ; descendre au milieu du s puis remonter, « c'est pas fluide ») ; seul ou en début de mot, il a sa propre
+    montée. Essayés et écartés : le s
     italique (sa montée croisait son crochet), un s fermé (une goutte, qui fermait aussi la liaison), une montée propre
     gardée d'en haut (une « double jointure »).
 50. **D'abord les lettres détachées, validées ; ensuite les liaisons.** Une écriture attachée se construit en deux
@@ -301,6 +303,26 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     racordement avec toutes les possibiilitées avec des petites adaptation de lettre si nécessaire mais valide avant
     déjà les lettre détachées ». Seule, ou dans un logiciel qui ignore calt, chaque lettre reste la lettre validée.
     (Les citations entières sont dans le journal du chantier, `forge/polices/alpha-test/chantiers/attachee.md`.)
+51. **Une courbe tourne d'un seul sens ; une liaison entre par un arrondi.** Entre deux droites, une courbe est un
+    arc : elle ne tourne jamais un peu à l'envers avant de tourner franchement — une vaguelette (« il faudrait que ce
+    soit vraiment lissé, arrondi […] J'avais très bien fait avec le J […] Il faudrait l'appliquer partout »). La
+    cause : des poignées égales sur une courbe dont les deux tangentes ne sont pas symétriques autour de sa corde ;
+    les poignées vont donc vers le SOMMET où se croisent les tangentes. Quand la corde sort de l'angle des tangentes,
+    la courbe doit onduler : on change le point ou la direction visés, pas les poignées (la languette du e prend la
+    direction de la liaison qui arrive ; après c e s, la liaison entre dans une ronde au point le plus haut qu'un seul
+    arc atteint ; d'en bas, elle vise le bras du v et du w sur sa ligne de pente). Le r DESCEND UNE SEULE FOIS : son
+    bras continue tout droit jusqu'à sa jonction (une famille à lui), et la liaison s'arrondit en un arc équilibré
+    jusqu'au flanc de la lettre suivante, où elle arrive presque à plat, nettement sous son sommet — remonter en pointe
+    au sommet, après le bras, dessinait « une sorte de cœur » ; filer à plat dans le haut du fût faisait du bras l'arche
+    d'un n (« rn » se lisait « m ») ; arriver raide dans le flanc faisait tourner l'arc serré au bout (une dent).
+    Devant un s, le r sort à plat sous le sommet, et la liaison file droit à la pointe (calt choisit la forme du r selon
+    la lettre qui suit). Un S voulu, le creux d'une liaison haute, a deux lobes égaux. Une lettre de
+    traits droits casse à la liaison (« ça casse la structure de la lettre ») : on y entre par un arrondi. Le x
+    devient deux arrondis dos à dos (« ɔc »), RONDS (étroits, leur sommet tournait plus serré que le trait en gras),
+    la liaison entrant dans le premier à sa tangente et sortant du second par l'arrondi large du c ; le z garde ses deux
+    angles (une arche à la place de sa barre du haut en fait un 2), mais son attaque devient un crochet qui file dans
+    la barre du haut, plus longue que celle du bas pour laisser de la place à la liaison. Le q se lie par le haut,
+    comme le r. Contrôle : `vagues.py` (lobes et coudes de chaque trait, sur le squelette).
 
 ## Ce que chaque outil impose
 

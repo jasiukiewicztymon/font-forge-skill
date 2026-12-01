@@ -41,13 +41,16 @@ après ont été comparées glyphe par glyphe avec fontTools. `nouveau.py` propo
   panse à son épaule et entre dans la suivante à son épaule, et les rondes se rapprochent. On ne rogne pas une lettre,
   c'est l'entrée de la suivante qui s'adapte : la barre du f file droit sur le haut d'un fût (« fi ») ; le e garde sa
   languette (la sortie d'une ronde par le bas prolonge son arrondi, large et bas, et un fût se rejoint en bas, « er » ;
-  d'en bas, la liaison monte en arc dans la languette, qui la prolonge, « ie »). Un seul s, le s cursif OUVERT des écritures scolaires, seul ou
-  lié (étudié sur Belle Allure : principes et proportions, aucun contour) ; d'en haut, la liaison descend au milieu du
-  s puis remonte à sa pointe. Des liaisons longues et douces : sorties basses à 35° (`sortie`), plus d'air
+  d'en bas, la liaison file dans la languette, qui la prolonge, « ie »). Une ligne continue, sans vaguelette (règle
+  51) : les poignées d'une courbe vont vers le sommet de ses tangentes ; le x en deux arrondis (« ɔc »), le z à
+  attaque arrondie et barre du haut allongée, le e en boucle d'écriture, le q lié par le haut ; `vagues.py` contrôle
+  les traits sur le squelette. Un seul s, le s cursif OUVERT des écritures scolaires, seul ou
+  lié (étudié sur Belle Allure : principes et proportions, aucun contour) ; d'en haut, la liaison va droit à sa
+  pointe. Le r descend une seule fois (sa propre jonction ; devant un s, une sortie à plat vers la pointe). Des liaisons longues et douces : sorties basses à 35° (`sortie`), plus d'air
   (`blanc_lie` 1,0), boucle de g j y en diagonale droite. Une base peut déclarer la forme qu'elle attend d'une lettre
   (`FORME_ATTENDUE`, lu par `check.py`). Les capitales ne se
   lient pas. Seule ou sans calt, la lettre
-  est l'italique validée. 702 glyphes, 550 règles de liaison.
+  est l'italique validée. 809 glyphes, 657 règles de liaison.
 - **L'espacement d'une écriture liée** : le même blanc de flanc à flanc entre deux lettres (`blanc_lie`), tenu par la
   place de chaque jonction ; mesuré par `liaisons.py --rythme`. La place d'une lettre liée, le plus grand de deux termes
   qui dépendent de la graisse, est un max adouci (`max_doux`) : un `max` franc faisait un coude entre deux masters,

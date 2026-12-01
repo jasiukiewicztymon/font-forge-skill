@@ -128,8 +128,9 @@ graisse (la bouche du e s'ouvre, l'épaule du a s'enroule moins), on le dit par 
 - `garalde.py`, `lutrin.json` : la base `serif-texte` (la plume biaise) et Lutrin.
 - `gothique.py`, `psautier.json` : la base `gothique` (le bec aux coins vifs, `BecCarre`) et Psautier.
 - `attachee.py`, `liseron.json` : la base « écriture attachée » (police Liseron) : l'italique aux lettres détachées,
-  et ses liaisons (douze formes par minuscule, posées par calt). `liaisons.py` : la vérification des liaisons sur la
-  police construite (appelée par `joints.py`) et leur rythme (`--rythme`).
+  et ses liaisons (quatorze formes par minuscule, posées par calt). `liaisons.py` : la vérification des liaisons sur la
+  police construite (appelée par `joints.py`) et leur rythme (`--rythme`). `vagues.py` : les vaguelettes et les
+  coudes de chaque trait, lus sur le squelette (règle 51).
 - `profil.py`, `incise.py`, `linteau.json` : l'outil à largeur variable le long du trait, la base `incise` et Linteau.
 - `modulaire.py`, `trame.py`, `trame.json` : l'outil de la base `modulaire` (grille, module, approche et crénage en
   cases, contrôles refaits sur la grille), ses recettes en cases et Trame.
@@ -1000,11 +1001,11 @@ deux temps.
   aucune couture, une liaison se pose n'importe où. Penchée de 12° par dessin (`inclinaison`, appliquée au squelette ;
   l'espacement et les ouvertures se mesurent le long de la pente) ; a et g à un étage, f à jambage, arches nées haut
   dans le fût, u et y en arche retournée ; une seule sortie, un crochet court, la même partout.
-- **Ensuite les liaisons, sans redessiner la lettre.** Chaque minuscule (accents, œ, æ, ı compris) a douze formes :
+- **Ensuite les liaisons, sans redessiner la lettre.** Chaque minuscule (accents, œ, æ, ı compris) a quatorze formes :
   seule, début, fin et milieu de mot, selon la famille de la sortie d'avant. calt les pose selon les DEUX voisines, par
   une nouvelle déclaration des recettes, `LIAISONS` (« classe derrière, glyphe, classe devant → forme », en tête de
-  calt) : 550 règles, 702 glyphes. Seule, ou dans un logiciel sans calt, la lettre est l'italique validée.
-- **Une jonction invisible** : cinq familles de sortie, chacune à sa hauteur — le crochet d'un fût et le bas d'une
+  calt) : 657 règles, 809 glyphes. Seule, ou dans un logiciel sans calt, la lettre est l'italique validée.
+- **Une jonction invisible** : six familles de sortie, chacune à sa hauteur — le crochet d'un fût et le bas d'une
   ronde (en bas), l'épaule d'une ronde (o b p : le fond de l'arrondi, `creux_rond`), le bout d'un bras (r v w : le
   creux, `creux`), la barre du f (à sa hauteur) ; chacune finit sur une jonction posée sur la frontière, où les deux
   traits sont droits et se recouvrent. D'une ronde à l'autre, la liaison quitte la panse à son épaule (`epaule`, 45°),
@@ -1012,19 +1013,29 @@ deux temps.
 - **Rester hors des formes, ne rien rogner** (règles 48 et 49) : jamais un raccord droit dans le flanc d'une ronde ;
   après un fût, une petite boucle OUVERTE entre par son extrême gauche (fermée, son œil se boucherait en gras) ; d'une
   ronde à l'autre, de l'épaule à l'épaule. Le r garde tout son bras : c'est l'entrée de la suivante qui s'adapte (après
-  le r, le i remonte en pointe, le z part en diagonale). La barre du f file droit sur le haut d'un fût (« fi », « fu »)
-  ou dans une barre (« ft »). Le e garde sa languette : d'en bas, la liaison monte en arc et file dedans, la languette partant dans la direction où elle arrive ; la sortie d'une ronde par
+  le r, le i remonte en pointe). La barre du f file droit sur le haut d'un fût (« fi », « fu »)
+  ou dans une barre (« ft »). Le e est une boucle d'écriture : sa languette part d'un croisement bas, presque à plat ; d'en bas, la liaison arrive au croisement dans sa direction et la prolonge, une seule ligne ; la sortie d'une ronde par
   le bas (c e œ æ s) prolonge son arrondi, large et bas (`sortie_ronde`, 30°), et un fût se rejoint de côté, en bas
   (« er », « en ») : rien ne monte près de la languette.
 - **Un seul s, le s cursif ouvert des écritures scolaires**, seul ou lié (« J'ai pas envie d'avoir deux styles de S
   dans la même police ») : la liaison monte en courbe jusqu'à une pointe, le ventre descend à droite, tourne sous la
-  pointe et remonte à gauche en crochet court. D'en haut, la liaison descend jusqu'au milieu du s puis remonte à la
-  pointe, une seule courbe. Étudié sur Belle Allure (Jean Boyault) — rendue et observée, aucun contour repris : sa
+  pointe et remonte à gauche en crochet court. D'en haut, la liaison va droit à sa pointe, et le s redescend. Étudié sur Belle Allure (Jean Boyault) — rendue et observée, aucun contour repris : sa
   licence permet l'usage, pas la modification.
 - **Des liaisons longues et douces** : les sorties basses finissent à 35° (`sortie`), l'air entre deux lettres liées
   est plus large (`blanc_lie` 1,0) ; la boucle de g j y remonte en une diagonale droite, tangente à son demi-tour ;
-  dans « ie », la liaison monte en arc dans la languette, qui la prolonge. `FORME_ATTENDUE` (une déclaration des recettes, lue par
+  dans « ie », la liaison file droit dans la languette du e, qui la prolonge. `FORME_ATTENDUE` (une déclaration des recettes, lue par
   `check.py`) permet à une base d'attendre une autre forme d'une lettre.
+- **Une ligne continue, sans vaguelette** (règle 51) : « il faudrait que ce soit vraiment lissé, arrondi […]
+  l'appliquer partout ». Une courbe tourne d'un seul sens : les poignées d'une courbe vont vers le sommet où se croisent
+  ses deux tangentes (`Chemin.vers` ; pour un arc symétrique, c'est la courbe d'avant) — des poignées égales sur une
+  courbe dissymétrique la faisaient d'abord tourner à l'envers (142 glyphes touchés, 0 après). Où la courbe devait
+  onduler, le point ou la direction visés ont changé : la languette du e prend la direction de la liaison, le bras du
+  r descend une seule fois (sa propre jonction : son bras continue tout droit ; la liaison arrive presque à plat
+  dans le flanc de la lettre suivante, sous son sommet — au sommet, « rn » se lisait « m » ; devant un s, des formes à part le font
+  sortir à plat et filer à la pointe du s), l'entrée d'après c e s dans une ronde vise le point le plus haut qu'un
+  seul arc atteint, celle du v et du w vise leur bras sur sa ligne de pente. Le x devient deux arrondis dos à dos (« ɔc ») ; le
+  z garde ses angles mais son attaque devient un crochet qui file dans une barre du haut plus longue ; le q se lie par
+  le haut (famille du r). `vagues.py` le contrôle, et un test.
 - **L'espacement de l'écriture liée** (règle 47) : « le E et le R, ils sont collés presque. Et le I et le E, ils sont
   trop espacés. » La longueur de chaque liaison fixe l'espacement : le même blanc de flanc à flanc entre deux lettres
   (`blanc_lie`, 0,85 fois le blanc intérieur du n), tenu par la place de chaque jonction ; l'approche optique des

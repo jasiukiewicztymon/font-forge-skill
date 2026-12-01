@@ -9,7 +9,7 @@ de base. Quand un défaut signalé devient une règle (guide 09), ajoute son tes
 AssertionError avec une phrase disant ce qui ne va pas. Les tests ne remplacent pas check.py (qui contrôle UNE police) :
 ils contrôlent que les contrôles et les bases tiennent toujours.
 """
-import os, sys
+import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # marche aussi avec python3 -I (mode isolé)
 from style import charger
 from pen import Sk, flat, KC
@@ -1100,7 +1100,7 @@ ATTACHEE = 'liseron.json'
 
 
 def test_attachee_formes_et_regles():
-    """Chaque minuscule a ses douze formes (seule, début, et fin ou milieu de mot après chacune des cinq familles de
+    """Chaque minuscule a ses quatorze formes (seule, début, et fin ou milieu de mot après chacune des six familles de
     sortie) ; calt les pose selon les DEUX voisines (LIAISONS) ; LIEES dit quelles paires se touchent par dessin."""
     import attachee as Att
     P = charger(os.path.join(ICI, ATTACHEE))
@@ -1133,6 +1133,7 @@ def test_attachee_jonctions_sur_la_frontiere():
         sp = B.spacing(P, C, gl, {})[0]
         J = {'b': ((0.0, C.yJ), C.u), 'c': ((0.0, C.yJc), C.uc)}
         J.update({k: ((0.0, C.haut[k]), (1.0, 0.0)) for k in 'hkf'})
+        J['r'] = ((0.0, C.yJr), C.ur)                  # le r : son bras continue sa descente jusqu'à la jonction
         droits = lambda g: [s for s in g.skel if s[0] == 'L']
         for n, g in gl.items():
             ent, sor = Att.forme(n)
@@ -1221,6 +1222,21 @@ def test_attachee_une_seule_sortie():
             assert max(abs(a-b) for p, q in zip(forme, ref) for a, b in zip(p, q)) < 1e-6, f"{n} ({quoi}) : sa sortie n'est pas celle du a"
         for n in 'b c e f g j k o p q r s v w x y z'.split():
             assert not gl[n].crochets, f"{n} ({quoi}) : une sortie là où la charte n'en met pas"
+
+
+def test_attachee_sans_vaguelette():
+    """« Il faudrait que ce soit vraiment lissé, arrondi […] l'appliquer partout » : aucun trait des minuscules, seules ou
+    liées, au plus maigre et au plus gras, ne tourne un peu à l'envers avant de tourner franchement (vagues.py) ; et le
+    détecteur voit une vaguelette quand il y en a une (une courbe dissymétrique à poignées égales)."""
+    import vagues as V
+    d0, d1, L = (math.cos(math.radians(24)), math.sin(math.radians(24))), (0.0, 1.0), math.dist((0, 0), (240, 90))
+    k = 2/(3*(1+math.cos(math.radians(33))))
+    ondule = [('L', (-60, -27), (0, 0)), ('C', (0, 0), (d0[0]*k*L, d0[1]*k*L), (240.0, 90-k*L), (240, 90))]
+    assert any(d[0] == 'VAGUE' for d in V.defauts(ondule)), "vagues.py ne voit plus une vaguelette évidente"
+    for quoi in ('maigre', 'gras'):
+        P, C, gl = master(ATTACHEE, quoi)
+        res = V.glyphes(gl)
+        assert not res, f"vaguelettes ({quoi}) : " + "; ".join(f"{n} {d}" for n, d in list(res.items())[:6])
 
 
 def test_attachee_formes_italiques():

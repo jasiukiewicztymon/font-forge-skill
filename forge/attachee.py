@@ -92,6 +92,18 @@ class Chemin:
         q = (float(x), float(y)); d1 = vd(a); L = dist(self.p, q)
         if k is None:
             th = math.acos(max(-1.0, min(1.0, dot(self.d, d1))))
+            # SANS VAGUELETTE : si les deux tangentes se croisent devant le départ et derrière l'arrivée (au sommet V), les
+            # poignées vont vers V, chacune dans sa proportion (celle d'un arc de cercle du même tour) : le polygone est
+            # convexe, la courbe tourne d'un seul sens. Pour un arc symétrique, c'est exactement la courbe d'avant ; pour
+            # un arc dissymétrique, des poignées égales le faisaient d'abord tourner un peu à l'envers (une vaguelette).
+            den = cross(self.d, d1); r = sub(q, self.p)
+            if abs(den) > 1e-6 and th < math.radians(170.0):
+                s0, s1 = cross(r, d1)/den, cross(self.d, r)/den
+                if s0 > 0 and s1 > 0:
+                    f = (4.0/3.0)*math.tan(th/4)/math.tan(th/2)
+                    self.sk.curve(add(self.p, mul(self.d, f*s0)), sub(q, mul(d1, f*s1)), q, l)
+                    self.p, self.d = q, d1
+                    return self
             k = 2.0/(3.0*(1.0+math.cos(th/2)))
         self.sk.curve(add(self.p, mul(self.d, k*L)), sub(q, mul(d1, k*L)), q, l)
         self.p, self.d = q, d1
@@ -166,6 +178,14 @@ class Ctx(G0.Ctx):
         self.yh = self.tc-P.get('creux_rond', 0.15)*X
         # celle de la barre du f : à sa hauteur, sans creux ; devant un fût, la barre file droit sur le haut du fût
         self.haut = {'h': self.yh, 'k': self.yc, 'f': self.tc}
+        # celle du r (famille 'r') : le bras du r, qui finit en retombant (ar sous l'horizontale), CONTINUE sa descente
+        # tout droit jusqu'à sa jonction ; la lettre suivante y entre en passant par un petit creux et remonte dans son
+        # flanc, sous son sommet (« que le R descende en une seule fois […] avec une ligne smooth reliée à un autre point
+        # de la lettre suivante » : remonter au sommet de la suivante, après le bras, dessinait « une sorte de cœur »)
+        self.ar = 38.0; self.ur = vd(-self.ar)
+        self.ybr_r = self.top-0.06*X                   # le bout du bras du r
+        self.yJr = self.ybr_r-self.Lj*math.sin(math.radians(self.ar))
+        self.S0r = (self.Lj*self.ur[0], self.yJr+self.Lj*self.ur[1])
         self.ep = P.get('epaule', 45.0)                # la tangente où la liaison quitte une ronde, et où elle y entre
         self.rh = 0.55*w+8.0                           # rayon du coin où le dernier bras de v w tourne à plat
         self.rxo = 0.47*self.pn; self.rxc = 0.92*self.rxo
@@ -180,9 +200,10 @@ class Ctx(G0.Ctx):
         self.flanc = {'b': 0.5*w-1.8*self.rc-cosj,
                       'c': self.rxc+0.5*w-self.Rc*math.sin(math.radians(self.alc))-self.Lj*self.uc[0],
                       'h': self.rxo+0.5*w-self.run(self.top-self.yc)-self.Lh,
-                      'k': None}
+                      'k': None,
+                      'r': 0.5*w-0.78*self.pn-self.Lj*math.cos(math.radians(self.ar))}   # le fût du r, depuis sa jonction
         W = P.get('blanc_lie', 0.85)*(self.pn-w)
-        self.blanc = {'b': W, 'c': W, 'h': W, 'k': W}
+        self.blanc = {'b': W, 'c': W, 'h': W, 'k': W, 'r': W}
         # après un bras ou une barre (f r v w), la lettre suivante vient aussi près que le raccord le permet : son premier
         # trait à Lh + kroom de la jonction ; c'est la sortie qui s'allonge, si son flanc (à mi-hauteur) le demande.
         self.kroom = P.get('marge_bras', 0.08)*X
@@ -294,23 +315,45 @@ def _ecart(a, b):
     return abs((a-b+180.0) % 360.0-180.0)
 
 
+def _affine(f, x, pas, n=40):
+    """Le minimum de f près de x (à ±pas), par trichotomie : une recherche sur une grille donne un point qui SAUTE d'un
+    pas à l'autre quand la graisse change — l'interpolation entre deux masters ne le suit pas (FIDÉLITÉ)."""
+    a, b = x-pas, x+pas
+    for _ in range(n):
+        m1, m2 = a+(b-a)/3, b-(b-a)/3
+        if f(m1) < f(m2): b = m2
+        else: a = m1
+    return 0.5*(a+b)
+
+
+def _seuil(f, a, b, n=40):
+    """Le point de [a, b] où f change de signe (f(a), f(b) de signes contraires), par dichotomie."""
+    fa = f(a)
+    for _ in range(n):
+        m = 0.5*(a+b)
+        if (f(m) > 0) == (fa > 0): a, fa = m, f(m)
+        else: b = m
+    return 0.5*(a+b)
+
+
 def tangente(n0, n1, cible, envers=False):
     """(point, direction) sur la courbe de n0 à n1 (Chemin.vers), là où sa direction est la plus proche de `cible`."""
-    t = min((k/80.0 for k in range(1, 80)), key=lambda t: _ecart(sur(n0, n1, t, envers)[1], cible))
-    return sur(n0, n1, t, envers)
+    e = lambda t: _ecart(sur(n0, n1, min(1.0, max(0.0, t)), envers)[1], cible)
+    t = _affine(e, min((k/80.0 for k in range(1, 80)), key=e), 1/80.0)
+    return sur(n0, n1, min(1.0, max(0.0, t)), envers)
 
 
 def tangente_arc(cx, cy, rx, ry, k, a0, cible, sens):
     """(point, direction) sur l'arc d'ovale parcouru depuis l'angle a0 (sens -1 : horaire, +1 : antihoraire), là où sa
     direction est la plus proche de `cible`."""
-    a1 = min((a0+sens*0.5*i for i in range(2, 179)), key=lambda a: _ecart(sur_arc(cx, cy, rx, ry, k, a0, a)[1], cible))
-    return sur_arc(cx, cy, rx, ry, k, a0, a1)
+    return sur_arc(cx, cy, rx, ry, k, a0, angle_tangente(cx, cy, rx, ry, k, a0, cible, sens))
 
 
 def angle_tangente(cx, cy, rx, ry, k, a0, cible, sens):
     """L'angle de l'arc d'ovale parcouru depuis a0 (sens -1 : horaire, +1 : antihoraire) où sa direction est la plus
     proche de `cible` (comme tangente_arc, mais rend l'angle, pour y faire commencer l'arc)."""
-    return min((a0+sens*0.5*i for i in range(2, 179)), key=lambda a: _ecart(sur_arc(cx, cy, rx, ry, k, a0, a)[1], cible))
+    e = lambda a: _ecart(sur_arc(cx, cy, rx, ry, k, a0, a)[1], cible)
+    return _affine(e, min((a0+sens*0.5*i for i in range(2, 179)), key=e), 0.5)
 
 
 def sur_droite(A, B, y):
@@ -330,10 +373,16 @@ def sur_droite(A, B, y):
 # finit SUR la lettre) ou PROLONGE sa sortie jusqu'à la frontière droite. On ne rogne jamais une lettre validée pour la
 # lier : c'est l'entrée de la suivante qui s'adapte. Deux lettres liées se rencontrent sur la frontière, où leurs deux
 # traits sont droits et se recouvrent : la jonction ne se voit pas.
-ENTREES = 'bchkf'
+ENTREES = 'bchkfr'
 HAUTES_E = 'hkf'                               # entrées qui viennent d'en haut (du creux, de la barre du f)
 FORMES = {'': (None, False), '.s': (None, True)}
 FORMES.update({'.e'+k+s_: (k, s_ == 's') for k in ENTREES for s_ in ('', 's')})
+# Le r DEVANT UN S sort comme un bras (famille 'k', à plat sous le sommet) : sa sortie à lui descend, et le s, qui
+# commence en haut, à sa pointe, demandait une descente puis une remontée (« le RS […] c'est pas fluide […] tu fais pas
+# la petite descente, puis tu commences le S directement en haut »). Des formes de plus pour le r seul, posées par calt
+# quand la lettre suivante est un s.
+FORMES_R = {'.sk': (None, 'k')}
+FORMES_R.update({'.e'+k+'sk': (k, 'k') for k in ENTREES})
 
 
 def max_doux(a, b, k=4.0):
@@ -402,14 +451,14 @@ def sortie_epaule(ch, J):
     return J
 
 
-def boucle(ch, x):
+def boucle(ch, x, large=0.9):
     """La sortie d'un jambage (g j y) : le jambage descend, fait demi-tour en bas vers la gauche, et remonte en UNE
     diagonale droite, dans l'axe de la liaison (C.al) : elle croise le fût sous la ligne et file jusqu'à la jonction,
     sans bosse ni vaguelette (« j'ai envie d'une ligne droite […] bien lisses »)."""
     C = ch.g.C; r = C.rd; yd = C.DSC-C.ov+C.w/2
     # le demi-tour est un ARC DE CERCLE (rayon r, centre au-dessus du bas) : le bas, l'extrême gauche, puis le point où
     # sa tangente est l'axe de la liaison ; de là, la diagonale droite, tangente à l'arc (ni coude ni bosse)
-    xB = x-0.9*r; cxy = (xB, yd+r)
+    xB = x-large*r; cxy = (xB, yd+r)                   # large : l'écart du demi-tour au jambage
     phi = math.radians(C.al+90.0)
     Q = (cxy[0]+r*math.cos(phi), cxy[1]+r*math.sin(phi))
     E = (Q[0]+(C.yE-Q[1])/math.tan(math.radians(C.al)), C.yE)
@@ -437,7 +486,8 @@ def depart(g, ent):
     """Le début de toute entrée : de la jonction, tout droit dans la direction de la sortie d'en face (cachée dedans).
     Rend le Chemin, au bout de cette partie droite."""
     C = g.C
-    if ent and ent in HAUTES_E: J, a, L = (0.0, C.haut[ent]), 0.0, C.Lh
+    if ent == 'r': J, a, L = (0.0, C.yJr), -C.ar, C.Lj
+    elif ent and ent in HAUTES_E: J, a, L = (0.0, C.haut[ent]), 0.0, C.Lh
     elif ent == 'c': J, a, L = (0.0, C.yJc), C.alc, C.Lj
     else: J, a, L = (0.0, C.yJ), C.al, C.Lj
     d = vd(a)
@@ -532,7 +582,7 @@ def optique(C, K=1.0, plafond=0.55):
 # ----------------------------------------------------------------------------- les minuscules
 def minuscules(C, sfx=''):
     """Toutes les minuscules dans une forme (FORMES) : sfx '' (la lettre seule, validée), '.s', '.eb', '.ebs', …"""
-    ent, sor = FORMES[sfx]
+    ent, sor = FORMES[sfx] if sfx in FORMES else FORMES_R[sfx]
     w, X, ASC, DSC = C.w, C.X, C.ASC, C.DSC
     yb, top, tc, q = C.yb, C.top, C.tc, C.pn
     cy = 0.5*(top+yb); ry = 0.5*(top-yb)
@@ -542,9 +592,10 @@ def minuscules(C, sfx=''):
     y_pt = t_s-dd/2                                                      # le point du i et du j
     x0 = w/2                                                             # l'axe du premier fût
     cosj = C.Lj*C.u[0]
-    grp = ('F' if ent == 'f' else 'H') if ent and ent in HAUTES_E else ent   # 'b' (bas, proche), 'c' (bas, loin), 'H' (haut), 'F' (la barre du f)
+    # 'b' (bas, proche), 'c' (bas, loin), 'H' (haut, d'une ronde), 'K' (haut, d'un bras : r v w q), 'F' (la barre du f)
+    grp = {'f': 'F', 'k': 'K'}.get(ent, 'H') if ent and ent in HAUTES_E else ent
 
-    def G(nom, uni, ax, gauche, cibles=None, recul=None, droite=None, barre=None, haut=None):
+    def G(nom, uni, ax, gauche, cibles=None, recul=None, droite=None, barre=None, haut=None, exact=False):
         """Le glyphe d'une forme : décalé pour tenir le blanc voulu après la lettre d'avant ; `cibles(g)` donne, pour
         chaque groupe d'entrée, le point de la lettre où l'entrée finit et sa direction d'arrivée (None : en pointe)."""
         g = C.glyph(nom+sfx, None if sfx else uni, 'lc', ax=ax)
@@ -552,19 +603,27 @@ def minuscules(C, sfx=''):
         g.dx = place(C, ent, gauche+C.optL.get(nom, 0.0)) if ent else 0.0
         if ent:
             # ... mais jamais plus près que la place qu'il faut à l'entrée pour monter ou descendre sans revenir en arrière
-            S = (C.Lh, C.haut[ent]) if grp in 'HF' else C.S0c if grp == 'c' else C.S0
+            S = (C.Lh, C.haut[ent]) if grp in 'HKF' else C.S0c if grp == 'c' else C.S0r if grp == 'r' else C.S0
             cible = cibles(g).get(grp) or cibles(g)['H']                 # 'F' : comme 'H', sauf devant un fût
             P, a_ = cible[:2]
             r_ = recul(grp) if recul else None
             # d'en haut : la place de remonter en pointe (un fût) ou d'épouser une ronde ; celle d'une courbe en S, plus
             # longue, pour filer à plat dans une barre (t f) ou le haut du z ; rien, si l'on file déjà à sa hauteur
-            if not r_ and grp in 'HF':
+            # après un r, assez de place pour que la liaison, qui descend, rejoigne le point visé d'un seul arc (sa corde
+            # pas plus raide que 20° : plus raide, elle tournait trop serré, et en gras le bord ne suivait plus : FIDÉLITÉ) ; une recherche du « plus haut point possible » sautait d'un point à l'autre selon
+            # la graisse (FIDÉLITÉ)
+            if not r_ and grp == 'r':
+                dy = S[1]-P[1]; r_ = max(0.10*X, dy/math.tan(math.radians(20.0)))
+            if not r_ and grp in 'HKF':
                 dy = P[1]-S[1]
                 r_ = (C.monte(dy) if a_ is None or abs(a_) > 1.0 else C.run(dy)) if abs(dy) > 1.0 else 0.04*X
             # (un max ADOUCI : la place voulue diminue avec la graisse, le plancher augmente ; un max franc fait un coude
             # entre deux masters, que l'interpolation ne suit pas — FIDÉLITÉ, « e.eb » à 450)
             g.dx = max_doux(g.dx, max(S[0]+(r_ if r_ else 0.06*X if grp == 'b' else 0.10*X)-P[0],
-                                      S[0]+(0.02*X if grp in 'HF' else 0.04*X)-gauche))
+                                      S[0]+(0.02*X if grp in 'HKF' else 0.04*X)-gauche))
+            # exact : la lettre est placée PAR son entrée (le e : la liaison est une droite qui file dans la languette ;
+            # plus loin, elle devrait s'aplatir puis remonter, une vaguelette)
+            if exact and grp in 'bc' and r_: g.dx = S[0]+r_-P[0]
             # une barre à la hauteur d'x (t f), qui s'avance à gauche : loin de la barre du t d'avant, qui finit sur la
             # jonction (« tf », « tt ») — un max ADOUCI, lui aussi (un max franc faisait un coude dans « t » lié entre 300
             # et 400 : FIDÉLITÉ)
@@ -585,15 +644,29 @@ def minuscules(C, sfx=''):
         if ent: g.width = jx+g.dx
         else: g.bord_droit = jx+g.dx
 
+    def apres_r(g, x, y_max=None):
+        """Après un r, dans un fût en x : de S0r (la liaison descend, à ar), un arc ÉQUILIBRÉ jusqu'au FLANC du fût, où
+        elle arrive presque à plat (10°), là où la corde descend de 15° — nettement sous le sommet (au haut du fût, à
+        plat, le bras du r en faisait l'arche d'un n : « rn » se lisait « m » ; en arrivant raide, 64°, l'arc tournait
+        serré au bout et son bord se repliait en gras : une dent)."""
+        S = _f(g, *C.S0r)
+        y = S[1]-(x-S[0])*math.tan(math.radians(15.0))
+        y = -max_doux(-max_doux(y, 0.45*X, 8.0), -(tc-0.20*X if y_max is None else y_max), 8.0)
+        return (x, y), 10.0
+
     def fut(x, y_top=tc, y_max=None):
         """Les entrées d'une lettre qui commence par un fût en x : de côté après une sortie basse proche ; en pointe au
         haut du fût après une sortie basse lointaine ou un creux (une montante : de côté, près de la hauteur d'x)."""
         if y_top > X+1:
             return lambda g: {'b': cote(C, g, x, y_max), 'c': ((x, tc-0.06*X), None), 'H': ((x, tc-0.03*X), None),
-                              'F': ((x, tc), 0.0)}
+                              'K': ((x, C.yc), 0.0), 'F': ((x, tc), 0.0), 'r': apres_r(g, x)}
         # après c e s, de côté et en bas comme après un fût : une liaison qui monterait au haut du fût longerait le e et
         # déformerait sa languette (« fait que le E se voit en bas du R »)
-        return lambda g: {'b': cote(C, g, x, y_max), 'c': cote(C, g, x, y_max, 'c'), 'H': ((x, tc), None), 'F': ((x, tc), 0.0)}
+        # après un bras (r v w q), À PLAT dans le fût, à la hauteur du creux, comme la barre du f : remonter en pointe au
+        # haut du fût, après le bras du r qui vient de descendre, dessinait « une sorte de cœur » (« que le R descende en
+        # une seule fois […] avec une ligne smooth reliée à un autre point de la lettre suivante »)
+        return lambda g: {'b': cote(C, g, x, y_max), 'c': cote(C, g, x, y_max, 'c'), 'H': ((x, tc), None),
+                          'K': ((x, C.yc), 0.0), 'F': ((x, tc), 0.0), 'r': apres_r(g, x)}
 
     def epaule(g): return bord_au_creux(C, g)
 
@@ -604,12 +677,42 @@ def minuscules(C, sfx=''):
         tangente, à gauche du sommet."""
         k = C.sq if k is None else k
         H = tangente_arc(cx, cy, rx, ry, k, 180.0, C.ep, -1)
-        return lambda g: {'b': (P, 90.0), 'c': sur_arc(cx, cy, rx, ry, k, 160, 125), 'H': H}
+
+        def de_loin(g):
+            # le point le plus HAUT de la ronde où la liaison arrive d'un seul arc (sa direction d'arrivée au moins 6° au-
+            # dessus de sa corde) : plus haut, elle devait monter raide puis se recourber, un S
+            S = _f(g, *C.S0c)
+            ok = lambda a1: (lambda Pd: Pd[1]-angle(sub(Pd[0], S))-6.0)(sur_arc(cx, cy, rx, ry, k, 180.0, a1))
+            grille = [180.0-2.5*i for i in range(1, 23)][::-1]
+            for i, a1 in enumerate(grille):
+                if ok(a1) >= 0:
+                    if i: a1 = _seuil(ok, grille[i-1], a1)      # le point exact où l'arc d'une seule courbe devient possible
+                    return sur_arc(cx, cy, rx, ry, k, 180.0, a1)
+            return P, 90.0
+        K_ = tangente_arc(cx, cy, rx, ry, k, 180.0, 28.0, -1)   # après un bras : près du sommet, sans creux à remonter
+        R_ = sur_arc(cx, cy, rx, ry, k, 180.0, 155.0)  # après un r : un point FIXE du flanc gauche, où la ronde monte raide
+        return lambda g: {'b': (P, 90.0), 'c': de_loin(g), 'H': H, 'K': K_, 'r': R_}
 
     def ronde_noeuds(nds_):
         """Les mêmes entrées, pour une panse tracée par nœuds (a d g q æ : nds_[1] son sommet, nds_[2] son extrême gauche)."""
         H = tangente(nds_[1], nds_[2], C.ep, envers=True)
-        return lambda g: {'b': ((nds_[2][0], nds_[2][1]), 90.0), 'c': sur(nds_[1], nds_[2], 0.45, envers=True), 'H': H}
+
+        def de_loin(g):
+            # comme pour une ronde : le point le plus haut de la panse où la liaison arrive d'un seul arc
+            S = _f(g, *C.S0c)
+            ok = lambda t: (lambda Pd: (Pd[1] % 360.0 if Pd[1] % 360.0 <= 180.0 else -1e3)-angle(sub(Pd[0], S))-6.0)(
+                sur(nds_[1], nds_[2], t, envers=True))
+            grille = [0.20+0.025*i for i in range(33)]
+            for i, t in enumerate(grille):
+                if ok(t) >= 0:
+                    if i: t = _seuil(ok, grille[i-1], t)
+                    Pt, dt = sur(nds_[1], nds_[2], t, envers=True)
+                    return Pt, dt % 360.0
+            return (nds_[2][0], nds_[2][1]), 90.0
+        K_ = tangente(nds_[1], nds_[2], 28.0, envers=True)
+        R_ = sur(nds_[1], nds_[2], 0.70, envers=True)
+        R_ = (R_[0], R_[1] % 360.0)
+        return lambda g: {'b': ((nds_[2][0], nds_[2][1]), 90.0), 'c': de_loin(g), 'H': H, 'K': K_, 'r': R_}
 
     # --- i ı j l : un fût et sa sortie (j : son jambage, ou la boucle qui sort).
     for nom, uni in (('dotlessi', 0x131), ('i', 0x69)):
@@ -647,8 +750,14 @@ def minuscules(C, sfx=''):
     #     (rien n'est rogné) : la sortie descend encore un peu, au creux, et la lettre suivante remonte.
     g = G('r', 0x72, x0+0.3*q, x0-w/2, fut(x0))
     g.trait(g.chemin(x0, tc, -90).droite(x0, w/2))
-    ch = g.chemin(x0, C.ybr, 72).vers(x0+0.50*q, top, 0).vers(x0+0.78*q, top-0.08*X, -38)
-    jx = sortie_creux(ch, x0+w/2-C.flanc['k']) if sor else None            # son flanc : le fût (le bras le couvre)
+    # (le bout du bras est un peu AU-DESSUS du creux : la sortie y descend d'un seul geste ; à sa hauteur, elle devait
+    # passer dessous et remonter, une vaguelette à la sortie du r)
+    ch = g.chemin(x0, C.ybr, 72).vers(x0+0.50*q, top, 0).vers(x0+0.78*q, C.ybr_r, -C.ar)
+    jx = None
+    if sor == 'k':                                     # devant un s : comme un bras, à plat au creux, sous le sommet
+        jx = sortie_creux(ch, x0+w/2-C.flanc['k'])
+    elif sor:                                          # la sortie : le bras continue sa descente, tout droit, jusqu'à la jonction
+        J = add(ch.p, mul(C.ur, C.Lj)); ch.droite(*add(J, mul(C.ur, C.e))); jx = J[0]
     g.trait(ch); fin(g, jx)
 
     # --- u y : l'arche retournée, le second fût et sa sortie (u) ou son jambage (y).
@@ -659,11 +768,13 @@ def minuscules(C, sfx=''):
         if nom == 'u':
             crochet(g, ch, x0+q)
             if sor: jx = sortie_basse(ch)
-        elif sor: jx = boucle(ch, x0+q)
+        elif sor: jx = boucle(ch, x0+q, 0.72)           # plus étroite : son croisement passe sous le raccord du creux
         else: jambage(g, ch, x0+q)
         g.trait(ch); fin(g, jx)
 
     # --- a d g q : la panse née dans le fût de droite ; le fût finit par la sortie (a d), un jambage (g), un bout rond (q).
+    #     Le q se lie PAR LE HAUT (« le Q, je le joindrai par en haut ») : du haut du fût, un départ file à droite et
+    #     descend au creux, comme la sortie du r (famille 'k') ; son jambage reste droit.
     xs = x0+q
     nds = noeuds_panse_gauche(C, xs, q)
     for nom, uni, haut, bas in (('a', 0x61, tc, 'sortie'), ('d', 0x64, ya, 'sortie'), ('g', 0x67, tc, 'jambage'),
@@ -677,8 +788,11 @@ def minuscules(C, sfx=''):
         elif bas == 'jambage':
             if sor: jx = boucle(ch, xs)
             else: jambage(g, ch, xs)
-        elif sor: jx = queue_q(ch, xs)
-        else: ch.droite(xs, DSC+w/2)
+        else:
+            ch.droite(xs, DSC+w/2)
+            if sor:
+                ch2 = g.chemin(xs, tc, 0.0)                 # à plat du haut du fût, puis le creux (comme v w)
+                jx = sortie_creux(ch2, xs+w/2-C.flanc['k']); g.trait(ch2)
         g.trait(ch); fin(g, jx)
 
     # --- b p : le fût ; la panse naît dans le fût comme une arche. b : le fût tourne en bas et remonte la panse. Ils
@@ -725,13 +839,19 @@ def minuscules(C, sfx=''):
     # droite, monte, fait la boucle et redescend à gauche en recoupant son départ, puis le bas. Lié d'en bas, la liaison
     # arrive au croisement dans la direction de la languette : c'est UNE ligne, qui traverse le côté gauche du e (« partir
     # plus en horizontal, faire la boucle et revenir en bas » ; « il faut vraiment s'imaginer une ligne continue »)
-    a_lie = 24.0
+    a_lie = C.alc                                      # la languette à 30°, la direction des liaisons d'une ronde (après
+    # un fût, la liaison, à 35°, s'y couche de 5° sur toute sa longueur ; plus raide, en gras la languette montait moins
+    # vite que sa corde et tournait d'abord vers le bas)
     yk = 0.26*X+0.60*w
 
     def oeil(g, xl, y0, a0=20.0):
         """L'œil du e, d'un seul geste : de la gauche, la barre monte vers la droite (a0) et tourne dans la panse, qui
         passe par son départ, fait le bas et finit comme le c — ou sort. Rend la jonction de sortie (ou None)."""
-        ch = g.chemin(xl, y0, a0).vers(xl+2*rxe, 0.5*(y0+top)+0.03*X, 90).vers(xl+rxe, top, 180).vers(xl, y0, -90)
+        # le côté droit de la boucle, assez haut pour que la languette monte d'un seul sens, avec 6° de marge sur sa
+        # corde (en gras, la boucle s'élargit et la languette, partie à 30°, n'y montait presque plus)
+        yr = 0.5*(y0+top)+0.03*X
+        if a0 > 25.0: yr = max_doux(yr, y0+2*rxe*math.tan(math.radians(a0+6.0)), 6.0)   # (le e ; pas l'œ, à 20°)
+        ch = g.chemin(xl, y0, a0).vers(xl+2*rxe, yr, 90).vers(xl+rxe, top, 180).vers(xl, y0, -90)
         ch.vers(xl+rxe, yb, 0)
         if sor:
             jx = sortie_ronde(ch); g.trait(ch)
@@ -747,11 +867,13 @@ def minuscules(C, sfx=''):
         # de biais dans le flanc touchait le e sans s'y fondre)
         # elle arrive en ARC (de la direction de la sortie d'avant à celle de la languette, plus couchée), et le e est placé
         # pour que la corde de cet arc tombe sur le croisement : une courbe d'un seul sens, sans vaguelette
-        return lambda g: {'b': ((xl, y0), a_lie), 'c': ((xl, y0), a_lie), 'H': tangente(n2, n3, C.ep, envers=True)}
+        # après un r, la liaison, qui descend, épouse le côté gauche du e en descendant (une seule courbe)
+        return lambda g: {'b': ((xl, y0), a_lie), 'c': ((xl, y0), a_lie), 'H': tangente(n2, n3, C.ep, envers=True),
+                          'r': tangente(n2, n3, -108.0)}
     ye = 0.42*X+0.30*w                                                   # la barre de l'œ part assez haut pour garder l'œil ouvert en gras
     pente_e = lambda k: (yk-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(0.5*((C.alc if k == 'c' else C.al)+a_lie)))
     g = G('e', 0x65, x0+rxe, x0-w/2, cibles_e(x0, yk), droite=x0+2*rxe+w/2,
-          recul=lambda k: pente_e(k) if k in ('b', 'c') else None)
+          recul=lambda k: pente_e(k) if k in ('b', 'c') else None, exact=True)
     fin(g, oeil(g, x0, yk, a_lie))
     g = G('oe', 0x153, cxo, cxo-rxo-w/2, ronde((cxo-rxo, cy), cxo, rxo))
     g.rond(cxo, cy, rxo, ry)
@@ -772,14 +894,14 @@ def minuscules(C, sfx=''):
     # touchait dès la graisse 400 et fermait le s
     corps = [(xp, yp, -45), (xp+0.50*X, 0.40*X, -90), (xp+0.14*X, yb, 180), (xp-0.02*X, yb+0.13*X, 110)]
     gs = xp-0.10*X-w/2                                 # son flanc gauche : le crochet
-    # d'en haut (après o b p r v w f), la liaison descend en arrondi jusqu'à mi-hauteur, puis remonte raide à la pointe :
-    # cette remontée est le côté gauche du s (sans elle, il se lit « ɔ » ; avec sa propre montée en plus, elle croisait
-    # la liaison) — comme le pont des écritures scolaires après un o
-    yv = 0.42*X; xv = xp-0.22*X                        # le milieu du s : la liaison y descend, puis remonte
-    haut_ = {'H': ((xp, yp), 72.0, [(xv, yv, 0.0)]), 'F': ((xp, yp), 72.0, [(xv, yv, 0.0)])}
+    # d'en haut (après o b p, v w q, le r devant un s, la barre du f) : DROIT À LA POINTE, sans descendre d'abord ; le s
+    # commence en haut et redescend (« tu fais pas la petite descente, puis tu commences le S directement en haut, et
+    # juste tu reviens en bas »). (Au huitième tour, la liaison descendait jusqu'au milieu du s puis remontait à la
+    # pointe : « le RS […] c'est pas fluide ».)
+    haut_ = {'H': ((xp, yp), None), 'K': ((xp, yp), None), 'F': ((xp, yp), 40.0), 'r': ((xp, yp), None)}
     cib = {'b': ((xp, yp), None), 'c': ((xp, yp), None), **haut_}
     g = G('s', 0x73, xp, gs, lambda g: cib,
-          recul=lambda k: 0.75*C.run(C.haut[ent]-yv)+(xp-xv)+0.02*X if k in ('H', 'F') else 0.30*X if k == 'b' else None)
+          recul=lambda k: 0.30*X if k == 'b' else None)
     if not ent:                                        # seul ou en début de mot : SA montée, une courbe couchée au départ,
         S = (xp-0.52*X, yb+0.03*X)                     # raide à la pointe (comme une liaison basse)
         g.trait(g.chemin(S[0], S[1], 15.0).vers(xp, yp, 72.0))
@@ -792,8 +914,11 @@ def minuscules(C, sfx=''):
     #     Venue d'en haut, l'entrée file dans la barre ; de loin (après c e s), elle monte en pointe au bout de la barre ;
     #     après un fût, elle rejoint le fût de côté.
     xt = x0+0.14*X
+    # (après un r, la barre loin de la liaison qui passe dessous — sinon elle s'y refermait en gras — : la place de
+    # l'entrée la compte, d'un seul terme ; un max de plus faisait un coude entre deux graisses, FIDÉLITÉ)
     g = G('t', 0x74, xt, xt-w/2, lambda g: {'b': cote(C, g, xt, tc-0.18*X), 'c': ((xt-0.12*X, tc), None),
-                                             'H': ((xt-0.14*X, tc), 0.0)}, barre=xt-0.14*X-w/2, haut=xt-0.14*X-w/2)
+                                             'H': ((xt-0.14*X, tc), 0.0), 'r': apres_r(g, xt, tc-0.32*X)},
+          barre=xt-0.14*X-w/2, haut=xt-0.14*X-w/2, recul=lambda k: 0.26*X+w/2 if k == 'r' else None)
     ch = crochet(g, g.chemin(xt, t_s-w/2, -90), xt)
     jx = sortie_basse(ch) if sor else None
     g.trait(ch); ligne(g, (xt-0.14*X, tc), (xt+0.24*X, tc)); fin(g, jx)
@@ -802,7 +927,8 @@ def minuscules(C, sfx=''):
     #     haut : entière, puis le creux.
     rf = C.rd; xf = x0+1.8*rf; yfa = ASC+C.ov-w/2; yfd = DSC-C.ov+w/2
     g = G('f', 0x66, xf, xf-w/2, lambda g: {'b': cote(C, g, xf, tc-0.18*X), 'c': ((xf-0.14*X, tc), None),
-                                             'H': ((xf-0.16*X, tc), 0.0)}, barre=xf-0.16*X-w/2, haut=xf-0.16*X-w/2)
+                                             'H': ((xf-0.16*X, tc), 0.0), 'r': apres_r(g, xf, tc-0.32*X)},
+          barre=xf-0.16*X-w/2, haut=xf-0.16*X-w/2, recul=lambda k: 0.28*X+w/2 if k == 'r' else None)
     g.trait(g.chemin(xf+1.8*rf, yfa-0.5*rf, 125).vers(xf+1.05*rf, yfa, 180).vers(xf, yfa-1.6*rf, -90).droite(xf, yfd+1.6*rf)
             .vers(xf-1.05*rf, yfd, 180).vers(xf-1.8*rf, yfd+0.5*rf, 125))
     if sor:
@@ -829,8 +955,17 @@ def minuscules(C, sfx=''):
 
     def bras(A_, B__):
         def c_(g):
-            (P, a) = cote(C, g, A_[0])
-            return {'b': (sur_droite(A_, B__, P[1]), a), 'c': (A_, None), 'H': (A_, None)}
+            # d'en bas : le point du bras où la corde de la liaison (57°, comme cote) le rencontre — pris à la verticale
+            # du haut du bras puis glissé sur le bras, il fuyait à droite et la liaison tournait d'abord vers le bas
+            def sur_le_bras(S, a):
+                u_, v_ = vd(a), sub(B__, A_)
+                return S[1]+cross(sub(A_, S), v_)/cross(u_, v_)*u_[1]
+            S = _f(g, *C.S0)
+            y = -max_doux(-max_doux(sur_le_bras(S, 57.0), S[1]+0.08*C.X, 8.0), -(C.tc-0.30*C.X), 8.0)
+            Sr = _f(g, *C.S0r)                       # après un r : un petit creux, puis le bras en montant, sous son sommet
+            yr = -max_doux(-max_doux(sur_le_bras(Sr, -15.0), 0.45*C.X, 8.0), -(C.tc-0.20*C.X), 8.0)
+            return {'b': (sur_droite(A_, B__, y), 64.0), 'c': (A_, None), 'H': (A_, None), 'K': (sur_droite(A_, B__, C.yc), 0.0),
+                    'r': (sur_droite(A_, B__, yr), 10.0)}
         return c_
 
     def bras_sortie(g, B, T):
@@ -839,15 +974,15 @@ def minuscules(C, sfx=''):
         J = sortie_creux(ch, sur_droite(B, T, cy)[0]+w/2-C.flanc['k']); g.trait(ch)
         return J
     # après la barre du f : un peu de barre droite avant le coin du premier bras, sinon le bras tombe sur la jonction
-    g = G('v', 0x76, x0+0.5*V, sur_droite(A, B_, cy)[0]-w/2, bras(A, B_), haut=x0-w/2,
-          recul=lambda k: 0.10*X if k == 'F' else None)
+    # après un bras ou un r, le haut du premier bras loin de la jonction (plus près, il la touchait : « qv », « vv »)
+    recul_vw = lambda k: 0.10*X if k == 'F' else 0.14*X if k == 'K' else 0.16*X if k == 'r' else None
+    g = G('v', 0x76, x0+0.5*V, sur_droite(A, B_, cy)[0]-w/2, bras(A, B_), haut=x0-w/2, recul=recul_vw)
     ligne(g, A, B_)
     if sor: fin(g, bras_sortie(g, B_, T_))
     else: ligne(g, B_, T_)
     Ww = 1.50*q; ym = 0.80*X-w/2
     pts = [(x0, tc), (x0+0.25*Ww, yb), (x0+0.5*Ww, ym), (x0+0.75*Ww, yb), (x0+Ww, tc)]
-    g = G('w', 0x77, x0+0.5*Ww, sur_droite(pts[0], pts[1], cy)[0]-w/2, bras(pts[0], pts[1]), haut=x0-w/2,
-          recul=lambda k: 0.10*X if k == 'F' else None)
+    g = G('w', 0x77, x0+0.5*Ww, sur_droite(pts[0], pts[1], cy)[0]-w/2, bras(pts[0], pts[1]), haut=x0-w/2, recul=recul_vw)
     ligne(g, pts[0], pts[1]); ligne(g, pts[1], pts[2]); ligne(g, pts[2], pts[3])
     if sor: fin(g, bras_sortie(g, pts[3], pts[4]))
     else: ligne(g, pts[3], pts[4])
@@ -856,18 +991,24 @@ def minuscules(C, sfx=''):
     #     liaison monte et ENTRE dans le premier à sa tangente ; d'en haut, elle l'épouse à l'épaule, comme une ronde ; la
     #     sortie part du bas du second, comme celle du c. (Les deux diagonales droites cassaient la lettre à la liaison :
     #     « ça casse la structure de la lettre ».)
-    rx_ = 0.62*rxc
+    rx_ = 0.85*rxc                                     # deux c RONDS (plus étroits, leur sommet tournait plus serré que
+    #                                                    le trait en gras : le bord se repliait, une dent)
     x1 = x0+0.87*rx_; x2 = x1+2*rx_+0.25*w             # les centres : le premier finit à gauche sur x0, le second le touche
-    phi_b = 150.0                                      # d'en bas : la liaison entre là, à la tangente
+    phi_b = 160.0                                      # d'en bas : la liaison entre là, à la tangente (assez bas : plus
+    #                                                    haut, sa montée l'écartait de la lettre d'avant)
     Pxb, dxb = sur_arc(x1, cy, rx_, ry, KC, 180.0, phi_b)
     phi_h = angle_tangente(x1, cy, rx_, ry, KC, 180.0, C.ep, -1)   # d'en haut : à l'épaule
     PxH, dxH = sur_arc(x1, cy, rx_, ry, KC, 180.0, phi_h)
-    phi_x = {None: 134.0, 'b': phi_b, 'c': phi_b}.get(grp, phi_h)
+    phi_k = angle_tangente(x1, cy, rx_, ry, KC, 180.0, 28.0, -1)   # après un bras : près du sommet
+    PxK, dxK = sur_arc(x1, cy, rx_, ry, KC, 180.0, phi_k)
+    phi_x = {None: 134.0, 'b': phi_b, 'c': phi_b, 'K': phi_k, 'r': phi_b}.get(grp, phi_h)
     pente_x = lambda k: (Pxb[1]-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(0.5*((C.alc if k == 'c' else C.al)+dxb)))
-    g = G('x', 0x78, x1+rx_, x0-w/2, lambda g: {'b': (Pxb, dxb), 'c': (Pxb, dxb), 'H': (PxH, dxH)}, haut=x0-w/2,
-          droite=x2+rx_+w/2, recul=lambda k: pente_x(k) if k in ('b', 'c') else None)
+    g = G('x', 0x78, x1+rx_, x0-w/2, lambda g: {'b': (Pxb, dxb), 'c': (Pxb, dxb), 'H': (PxH, dxH), 'K': (PxK, dxK), 'r': (Pxb, dxb)}, haut=x0-w/2,
+          droite=x2+rx_+w/2, recul=lambda k: pente_x(k) if k in ('b', 'c') else
+          (C.S0r[1]-Pxb[1])/math.tan(math.radians(22.0)) if k == 'r' else None)   # après un r : un creux, puis le c retourné
     g.trait(arc_trait(g, x1, cy, rx_, ry, phi_x, -115.0, KC))
     if sor:
+        # la sortie du second c : l'arrondi large du c, prolongé (serré, il faisait « une ligne bizarre » dans « xi »)
         ch = arc_trait(g, x2, cy, rx_, ry, 46, 270, KC)
         jx = sortie_ronde(ch, x2+rx_+w/2-C.flanc['c']-C.Lj*C.uc[0]); g.trait(ch); fin(g, jx)
     else: g.trait(arc_trait(g, x2, cy, rx_, ry, 46, 314, KC))
@@ -878,14 +1019,17 @@ def minuscules(C, sfx=''):
     #     sortie. (Les trois traits droits, la liaison plantée dans le coin, cassaient la lettre ; une arche à la place de
     #     la barre du haut en faisait un 2 ; un jambage, à boucle ou ouvert, nouait ou se lisait mal.)
     Zw = 0.80*q
-    T0 = (x0, tc-0.20*X, 72.0)                         # le départ du crochet
-    B0 = (x0+0.24*Zw, tc, 0.0)                         # il file dans la barre du haut
+    # la partie du haut est plus longue que celle du bas, à gauche : la liaison la rejoint plus tôt, loin du coin du bas
+    # (« je rallongerai sa partie du haut pour lui donner un peu plus d'espace »)
+    T0 = (x0-0.18*Zw, tc-0.20*X, 72.0)                 # le départ du crochet
+    B0 = (x0+0.06*Zw, tc, 0.0)                         # il file dans la barre du haut
     TR, D = (x0+Zw, tc), (x0, w/2)                     # les deux angles
     pente_z = lambda k: (T0[1]-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(0.5*((C.alc if k == 'c' else C.al)+T0[2])))
     g = G('z', 0x7A, x0+0.5*Zw, x0-w/2, lambda g: {'b': ((T0[0], T0[1]), T0[2]), 'c': ((T0[0], T0[1]), T0[2]),
-                                                    'H': ((B0[0], B0[1]), 0.0)}, haut=x0-w/2,
-          recul=lambda k: pente_z(k) if k in ('b', 'c') else None)
-    ch = g.chemin(*T0).vers(*B0) if grp not in ('H', 'F') else g.chemin(*B0)
+                                                    'H': ((B0[0], B0[1]), 0.0), 'r': ((T0[0], T0[1]), T0[2])}, haut=x0-w/2,
+          recul=lambda k: pente_z(k) if k in ('b', 'c') else
+          max(0.10*X, (C.S0r[1]-T0[1])/math.tan(math.radians(18.0))) if k == 'r' else None)
+    ch = g.chemin(*T0).vers(*B0) if grp not in ('H', 'K', 'F') else g.chemin(*B0)
     g.trait(ch.droite(*TR)); ligne(g, TR, D)
     ch = g.chemin(D[0], D[1], 0.0).droite(x0+Zw, w/2)
     jx = vers_sortie(ch) if sor else None
@@ -1137,6 +1281,10 @@ def accents(C):
 
 def build_glyphs(C):
     for sfx in FORMES: minuscules(C, sfx)
+    for sfx in FORMES_R:                               # le r seul (les autres lettres de ces formes ne servent pas)
+        avant = set(C.glyphs); minuscules(C, sfx)
+        for n in set(C.glyphs)-avant:
+            if n != 'r'+sfx: del C.glyphs[n]
     capitales(C); chiffres(C); signes(C); accents(C)
     return C.glyphs
 
@@ -1144,11 +1292,13 @@ def build_glyphs(C):
 # ----------------------------------------------------------------------------- déclarations (build.py, check.py)
 MINUSCULES = 'a b c d e f g h i j k l m n o p q r s t u v w x y z dotlessi oe ae'.split()
 SORTIES = {'h': 'b o p',                       # du sommet d'une ronde : le creux, puis la lettre suivante remonte
-           'k': 'r v w',                       # du bout d'un bras : de même, flanc plus court
+           'k': 'v w q',                       # du bout d'un bras (du haut du fût du q) : de même, flanc plus court
+           'r': 'r',                           # du bras du r, qui continue sa descente
            'f': 'f',                           # de la barre du f, à sa hauteur : devant un fût, droit sur son haut
            'c': 'c e oe ae s x'}               # du bas d'une ronde ; toutes les autres : du crochet d'un fût ('b')
 _COMPO = [c for c in G0.COMPOSITES if c[2] in MINUSCULES]            # à á â ä ç é è ê ë ì í î ï ó ô ö ù ú û ü ÿ
 COMPOSITES = list(G0.COMPOSITES)+[(n+sfx, None, b+sfx, a) for n, u, b, a in _COMPO for sfx in FORMES if sfx]
+COMPOSITES += [(n+sfx, None, b+sfx, a) for n, u, b, a in _COMPO if b == 'r' for sfx in FORMES_R]
 _BASE = {n: b for n, u, b, a in COMPOSITES}
 _SEULES = MINUSCULES+[c[0] for c in _COMPO]                          # les minuscules telles que le texte les donne
 
@@ -1164,9 +1314,9 @@ def forme(nom):
     lettre, _, s_ = b.partition('.')
     s_ = '.'+s_ if s_ else ''
     lettre = _BASE.get(lettre, lettre)
-    if lettre not in MINUSCULES or s_ not in FORMES: return None, None
-    ent, sor = FORMES[s_]
-    return ent, (_sortie(lettre) if sor else None)
+    if lettre not in MINUSCULES or (s_ not in FORMES and not (lettre == 'r' and s_ in FORMES_R)): return None, None
+    ent, sor = FORMES[s_] if s_ in FORMES else FORMES_R[s_]
+    return ent, (sor if isinstance(sor, str) else _sortie(lettre) if sor else None)
 
 
 def LIEES(gauche, droite):
@@ -1183,8 +1333,14 @@ def _liaisons():
     for k in ENTREES:
         classes['sortie_'+k] = ' '.join(n+s_ for n in _SEULES if _sortie(_BASE.get(n, n)) == k
                                         for s_ in ['.s']+['.e'+e_+'s' for e_ in ENTREES])
+    # le r devant un s : ses formes à sortie de bras sont dans la classe 'k', et posées avant les autres
+    classes['sortie_k'] += ' '+' '.join(n+s_ for n in _SEULES if _BASE.get(n, n) == 'r' for s_ in FORMES_R)
+    classes['suivante_s'] = ' '.join(n for n in _SEULES if _BASE.get(n, n) == 's')
     regles = []
     for n in _SEULES:
+        if _BASE.get(n, n) == 'r':
+            regles += [('sortie_'+k, n, 'suivante_s', n+'.e'+k+'sk') for k in ENTREES]
+            regles.append((None, n, 'suivante_s', n+'.sk'))
         regles += [('sortie_'+k, n, 'suivante', n+'.e'+k+'s') for k in ENTREES]   # milieu de mot
         regles += [('sortie_'+k, n, None, n+'.e'+k) for k in ENTREES]             # fin de mot
         regles.append((None, n, 'suivante', n+'.s'))                               # début de mot
@@ -1192,6 +1348,11 @@ def _liaisons():
 
 
 LIAISONS = _liaisons()
+# Les ouvertures que check.py mesure sur les côtés : celles de toutes les bases, sauf le s, qui est ici le s cursif
+# ouvert — une ouverture à gauche (entre le crochet et la montée) et au milieu ; à droite, un ventre rond, fermé (une
+# colonne près de son bord frôle son intérieur : ce n'est pas une fente).
+import check as _check
+OUVERTURES = dict(_check.OUVERTURES, s='gm')
 # Le trait d'union collé à une minuscule descend au milieu des minuscules (règle 27), comme dans toutes les bases : après
 # toutes les formes des minuscules.
 APRES = [('hyphen', ' '.join(n+s_ for n in _SEULES for s_ in FORMES), 'hyphen.bdc')]
