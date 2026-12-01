@@ -7,6 +7,7 @@
 <meta name="description" content="Un atelier où des modèles d'IA dessinent des polices variables par le code : une lettre est une liste de traits, un trait est un squelette épaissi par un outil. Les outils, les règles de dessin et le journal complet de chaque police.">
 <meta name="theme-color" content="#f1f3ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131617" media="(prefers-color-scheme: dark)">
+<script>document.documentElement.classList.add('js')</script>
 <link rel="preload" href="polices/calque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="polices/polices.css">
 <link rel="stylesheet" href="site.css">
@@ -14,20 +15,20 @@
 </head>
 <body>
 
-<header class="barre">
+<header class="barre" id="barre">
   <div class="barre-dedans">
     <a class="logo" href="#haut" aria-label="forge, retour en haut">forge</a>
-    <nav aria-label="Sections">
+    <nav class="menu" id="menu" aria-label="Sections">
       <a href="#lettre">Une lettre</a>
       <a href="#demarche">La démarche</a>
-      <a href="#polices">Les polices</a>
       <a href="#skills">Les skills</a>
       <a href="#outils">Les outils</a>
       <a href="#regles">Les règles</a>
-      <a href="#rate">Ce qui a raté</a>
       <a href="#demarrer">Démarrer</a>
+      <span class="menu-trait" aria-hidden="true"></span>
     </nav>
-    <a class="depot" href="https://github.com/jasiukiewicztymon/font-forge-skill">Le dépôt sur GitHub</a>
+    <a class="depot" href="https://github.com/jasiukiewicztymon/font-forge-skill">GitHub <span aria-hidden="true">→</span></a>
+    <button class="menu-bouton" id="menu-bouton" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
 </header>
 
@@ -35,27 +36,26 @@
 
   <section class="ouverture" aria-labelledby="t-ouverture">
     <p class="etiquette">font-forge-skill · v0.3 alpha</p>
-    <svg viewBox="0 0 3055 1180" role="img" aria-label="Le mot forge en Calque, sur ses repères : ascendante, hauteur d'x, ligne de base, descendante.">
-      <line class="ligne pointillee" x1="0" y1="140" x2="3055" y2="140"/><text class="cote" x="2585" y="118" font-size="84">asc 750</text>
-      <line class="ligne" x1="0" y1="360" x2="3055" y2="360"/><text class="cote" x="2585" y="338" font-size="84">x 530</text>
-      <line class="ligne" x1="0" y1="890" x2="3055" y2="890"/><text class="cote" x="2585" y="868" font-size="84">base 0</text>
-      <line class="ligne pointillee" x1="0" y1="1110" x2="3055" y2="1110"/><text class="cote" x="2585" y="1088" font-size="84">desc −220</text>
-      <text class="mot" id="mot-forge" x="20" y="890" font-size="1000" font-weight="700">forge</text>
-    </svg>
-    <div class="outil">
-      <label class="etiquette" for="graisse-logo">La largeur de l'outil</label>
-      <output id="graisse-logo-v" for="graisse-logo">124 u · wght 700</output>
-      <input id="graisse-logo" type="range" min="300" max="700" step="1" value="700" style="grid-column: 1 / -1" aria-describedby="graisse-logo-v">
-    </div>
+    <figure class="mot-vivant">
+      <svg id="mot-svg" viewBox="0 0 3055 1250" role="img" aria-label="Le mot forge en Calque, sur ses repères : la lettre sous le curseur prend de la graisse et penche.">
+        <line class="ligne pointillee" x1="0" y1="140" x2="3055" y2="140"/><text class="cote" x="2585" y="118" font-size="84">asc 750</text>
+        <line class="ligne" x1="0" y1="360" x2="3055" y2="360"/><text class="cote" x="2585" y="338" font-size="84">x 530</text>
+        <line class="ligne" x1="0" y1="890" x2="3055" y2="890"/><text class="cote" x="2585" y="868" font-size="84">base 0</text>
+        <line class="ligne pointillee" x1="0" y1="1110" x2="3055" y2="1110"/><text class="cote" x="2585" y="1088" font-size="84">desc −220</text>
+        <text class="mot" id="mot-forge" x="20" y="890" font-size="1000" font-weight="300"><tspan>f</tspan><tspan>o</tspan><tspan>r</tspan><tspan>g</tspan><tspan>e</tspan></text>
+        <g id="mot-cotes" class="cotes-lettres" aria-hidden="true"></g>
+      </svg>
+      <figcaption class="legende">Promène la souris sur le mot, ou touche-le : la lettre la plus proche prend de la graisse (<code>wght</code> 300–700), et penche d'autant plus que tu descends (<code>slnt</code> 0 à −10°). C'est le même dessin, avec une pointe plus fine ou plus large.</figcaption>
+    </figure>
     <h1 id="t-ouverture" class="chapo">Des polices d'écriture dessinées par le code, comme le fait un dessinateur de caractères, par des modèles d'IA qui expliquent chaque décision.</h1>
     <div class="colonne">
-      <p>Ici, une lettre est une liste de traits. Un trait est un squelette épaissi par un outil (une plume ronde, une plume à contraste, un pinceau, un calame), et la graisse de toute la famille n'est que la largeur de cet outil : déplace le curseur, c'est le même dessin, avec une pointe plus fine ou plus large. Aucun générateur d'images.</p>
-      <p>Le projet publie ses outils, ses règles de dessin, et le journal complet de chaque police : les questions posées, les réponses citées, les esquisses, les erreurs et leurs corrections. On montre comment c'est fait, y compris ce qui a raté.</p>
+      <p>Ici, une lettre est une liste de traits. Un trait est un squelette épaissi par un outil (une plume ronde, une plume à contraste, un pinceau, un calame), et la graisse de toute la famille n'est que la largeur de cet outil. Aucun générateur d'images.</p>
+      <p>Le projet publie ses outils, ses règles de dessin, et le journal complet de chaque police : les questions posées, les réponses citées, les esquisses et les corrections.</p>
     </div>
     <div class="chiffres">
       <div><strong>5</strong><span class="legende">skills pour Claude</span></div>
-      <div><strong>15</strong><span class="legende">bases, et 4 options du moteur</span></div>
-      <div><strong>59</strong><span class="legende">règles de dessin, nées de retours et d'erreurs</span></div>
+      <div><strong>15</strong><span class="legende">bases d'outils, et 4 options du moteur</span></div>
+      <div><strong>59</strong><span class="legende">règles de dessin, nées de retours</span></div>
       <div><strong>48</strong><span class="legende">polices construites, avec leurs sources</span></div>
     </div>
   </section>
@@ -65,16 +65,28 @@
       <p class="etiquette">Une lettre</p>
       <h2 id="t-lettre">Un squelette, un outil, une largeur</h2>
     </div>
-    <div class="deux">
-      <div class="colonne">
-        <p>Chaque lettre est écrite en Python : une suite de traits, chacun avec son squelette (des droites, des arcs) et l'outil qui le trace. Une plume ronde donne un trait constant ; une plume à contraste donne des pleins et des déliés ; un pinceau s'appuie et se relève ; un calame garde son angle.</p>
-        <p>La forge construit la police variable entière à partir de ces recettes, la contrôle, et dit si elle est <strong>LIVRABLE</strong> : aucun trait qui se croise, aucun bout qui dépasse son repère, aucune paire qui se touche, à toutes les graisses.</p>
-        <p class="legende">À droite : les traits de « forgena » en Calque Bold, chacun détouré seul. Là où un trait en rejoint un autre, son bout est caché dans l'encre de l'autre ; tous les autres bouts finissent en demi-cercle, la forme de la pointe.</p>
-      </div>
-      <figure>
-        <div class="planche"><img src="images/construction.webp" alt="Les lettres f o r g e n a en Calque Bold, chaque trait détouré en rouge : les bouts cachés dans les jonctions sont visibles." width="1600" height="463" loading="lazy"></div>
-      </figure>
+    <div class="colonne">
+      <p>Chaque lettre est écrite en Python : une suite de traits, chacun avec son squelette (des droites, des arcs) et l'outil qui le trace. Une plume ronde donne un trait constant ; une plume à contraste donne des pleins et des déliés ; un pinceau s'appuie et se relève ; un calame garde son angle.</p>
+      <p>La forge construit la police variable entière à partir de ces recettes, la contrôle, et dit si elle est <strong>LIVRABLE</strong> : aucun trait qui se croise, aucun bout qui dépasse son repère, aucune paire qui se touche, à toutes les graisses.</p>
     </div>
+    <figure class="etabli" id="etabli">
+      <div class="etabli-planche">
+        <svg id="lettre-svg" role="img" aria-label="Le mot trait en Calque, dessiné trait par trait par une pointe ronde qui suit chaque squelette."></svg>
+      </div>
+      <div class="etabli-commandes">
+        <div class="bascule" role="group" aria-label="Ce qui est montré">
+          <button type="button" data-vue="encre" aria-pressed="false">L'encre</button>
+          <button type="button" data-vue="traits" aria-pressed="true">Les traits</button>
+          <button type="button" data-vue="squelette" aria-pressed="false">Le squelette</button>
+        </div>
+        <label class="largeur" for="lettre-w"><span class="etiquette">La largeur de l'outil</span>
+          <output id="lettre-w-v" for="lettre-w">124 u · wght 700</output>
+          <input id="lettre-w" type="range" min="52" max="124" step="1" value="124">
+        </label>
+        <button type="button" class="pastille" id="lettre-tracer">Tracer à nouveau</button>
+      </div>
+      <figcaption id="lettre-info" class="etabli-info" aria-live="polite"><span class="etiquette">Le mot « trait » en Calque</span><span>Survole un trait, ou touche-le : il passe devant les autres, en bleu, et montre le bout qu'il cache dans l'encre d'un autre.</span></figcaption>
+    </figure>
     <h3>Les quinze bases</h3>
     <p class="legende">Chaque police part d'une base : un outil et un jeu complet de recettes qui passent tous les contrôles. Les échantillons sont les polices d'essai faites pendant le développement, puis les polices de démonstration des bases ajoutées ensuite, chacune avec le <a href="https://github.com/jasiukiewicztymon/font-forge-skill/tree/main/forge/polices/alpha-test/chantiers">journal de son chantier</a>.</p>
     <div class="bases">
@@ -109,120 +121,26 @@
       <p class="etiquette">La démarche</p>
       <h2 id="t-demarche">Du cahier des charges à la police livrée</h2>
     </div>
-    <div class="deux">
-      <ol class="etapes">
-        <li><strong>Écouter.</strong><span>Une description détaillée, une fiche à remplir, ou un brainstorming guidé quand la personne ne sait pas encore ce qu'elle veut (skill generate-font).</span></li>
-        <li><strong>Préciser, en montrant.</strong><span>Des questions seulement sur ce qui manque et change le dessin, posées dans une page, avec une image par option. Ce que le cahier des charges dit déjà ne se redemande pas.</span></li>
-        <li><strong>Écrire la fiche et la charte.</strong><span>La direction artistique en neuf lignes, et quelques décisions tenues sur tous les caractères : la fin des traits, les jonctions, le point, la hauteur des signes.</span></li>
-        <li><strong>Esquisser.</strong><span>Deux ou trois directions sur quelques lettres, puis un choix motivé.</span></li>
-        <li><strong>Dessiner jusqu'à LIVRABLE.</strong><span>Recette par recette ; <code>faire.py</code> construit, contrôle et dit ce qui ne va pas, lettre et graisse comprises.</span></li>
-        <li><strong>Regarder en grand.</strong><span>LIVRABLE dit qu'une police est propre, pas qu'elle est bonne. Chaque jonction, chaque signe, à toutes les graisses.</span></li>
-        <li><strong>Transformer chaque retour en règle.</strong><span>Une remarque de la personne devient une correction, puis une règle de dessin et, quand c'est possible, un contrôle automatique.</span></li>
+    <div class="parcours" id="parcours">
+      <div class="parcours-repere" aria-hidden="true">
+        <div class="parcours-colle">
+          <svg viewBox="0 0 1000 1000">
+            <line class="ligne pointillee" x1="0" y1="150" x2="1000" y2="150"/><text class="cote" x="760" y="128" font-size="44">cap 700</text>
+            <line class="ligne" x1="0" y1="850" x2="1000" y2="850"/><text class="cote" x="760" y="828" font-size="44">base 0</text>
+            <text class="chiffre" id="etape-chiffre" x="40" y="850" font-size="1000">1</text>
+          </svg>
+          <p class="etiquette"><span id="etape-nom">Écouter</span> · <span id="etape-rang">1</span> sur 7</p>
+        </div>
+      </div>
+      <ol class="etapes" id="etapes">
+        <li><span class="etiquette">Étape 1</span><h3>Écouter</h3><p>Une description détaillée, une fiche à remplir, ou un brainstorming guidé quand la personne ne sait pas encore ce qu'elle veut (skill <code>generate-font</code>).</p></li>
+        <li><span class="etiquette">Étape 2</span><h3>Préciser, en montrant</h3><p>Des questions seulement sur ce qui manque et change le dessin, posées dans une page, avec une image par option. Ce que le cahier des charges dit déjà ne se redemande pas.</p></li>
+        <li><span class="etiquette">Étape 3</span><h3>Écrire la fiche et la charte</h3><p>La direction artistique en neuf lignes, et quelques décisions tenues sur tous les caractères : la fin des traits, les jonctions, le point, la hauteur des signes.</p></li>
+        <li><span class="etiquette">Étape 4</span><h3>Esquisser</h3><p>Deux ou trois directions sur quelques lettres, puis un choix motivé.</p></li>
+        <li><span class="etiquette">Étape 5</span><h3>Dessiner jusqu'à LIVRABLE</h3><p>Recette par recette ; <code>faire.py</code> construit, contrôle et dit ce qui ne va pas, lettre et graisse comprises.</p></li>
+        <li><span class="etiquette">Étape 6</span><h3>Regarder en grand</h3><p>LIVRABLE dit qu'une police est propre, pas qu'elle est bonne. Chaque jonction, chaque signe, à toutes les graisses.</p></li>
+        <li><span class="etiquette">Étape 7</span><h3>Transformer chaque retour en règle</h3><p>Une remarque de la personne devient une correction, puis une règle de dessin et, quand c'est possible, un contrôle automatique.</p></li>
       </ol>
-      <figure>
-        <div class="planche"><img src="images/page-questions.webp" alt="La page de questions sur la hauteur des signes de Calque : pour chaque question, des options illustrées par des images de la police." width="1100" height="1500" loading="lazy"></div>
-        <figcaption class="legende">Un tour de questions dans une page : chaque option est montrée dans la police elle-même. Ici, la hauteur des signes de Calque.</figcaption>
-      </figure>
-    </div>
-    <div class="deux">
-      <figure>
-        <div class="planche"><img src="images/esquisses-calque.webp" alt="Deux esquisses de Calque : A, normographe strict ; B, normographe humaniste." width="1600" height="687" loading="lazy"></div>
-        <figcaption class="legende">Les esquisses de Calque. A, le normographe strict, faisait dessin technique et rapprochait « rn » de « m » ; B a été retenue.</figcaption>
-      </figure>
-      <figure>
-        <div class="planche"><img src="images/coherence-calque.webp" alt="La planche de cohérence de Calque : huit lignes, de la fin des courbes aux signes, en 400 et 700." width="1400" height="1418" loading="lazy"></div>
-        <figcaption class="legende">La planche de cohérence (<code>coherence.py</code>) : chaque décision de la charte, avec tous les caractères qu'elle touche. Une lettre traitée autrement que sa ligne est un défaut.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section id="polices" aria-labelledby="t-polices">
-    <div class="entete">
-      <p class="etiquette">Les polices</p>
-      <h2 id="t-polices">Toutes construites par la forge, toutes avec leurs sources</h2>
-    </div>
-    <p class="mesure">Chaque police est rangée par version de la forge, puis par projet et par modèle, avec ses sources pour la reconstruire, le rapport du modèle et le journal du projet. Les exemples ci-dessous sont composés avec les fichiers eux-mêmes.</p>
-
-    <div class="projet">
-      <h3>Calque, la police de ce site</h3>
-      <div class="vedette">
-        <textarea id="essai" spellcheck="false" aria-label="Texte d'essai en Calque">Lance python3 faire.py ville1.json dans forge/polices/v0.3-alpha/</textarea>
-        <div class="reglages">
-          <label class="etiquette" for="essai-wght">Graisse <output id="essai-wght-v">400</output>
-            <input id="essai-wght" type="range" min="300" max="700" step="1" value="400">
-          </label>
-          <label class="etiquette" for="essai-slnt">Pente <output id="essai-slnt-v">0°</output>
-            <input id="essai-slnt" type="range" min="0" max="10" step="0.5" value="0">
-          </label>
-        </div>
-      </div>
-      <p class="mesure legende">Cahier des charges écrit pour le projet, dessinée par <code>claude-opus-5-5</code> : la pointe ronde d'un stylo technique qui suit un squelette. <code>wght</code> 300–700, <code>slnt</code> 0 à −10°, 174 caractères. Relue en grand, retouchée deux fois à la demande de la personne : le zéro sans point, la virgule d'une seule courbe, le + du ± carré, puis la hauteur de chaque famille de signes, choisie sur une page de questions. <a href="https://github.com/jasiukiewicztymon/font-forge-skill/blob/main/forge/polices/v0.3-alpha/la-forge/JOURNAL.md">Le journal</a>.</p>
-    </div>
-
-    <div class="projet">
-      <h3>Thermes de Valmont : un cahier des charges, trois modèles</h3>
-      <p class="mesure">Des bains thermaux du Valais ; le cahier des charges voulait une police qui ait « l'air d'avoir été taillée dans la pierre ». Le même cahier des charges confié à trois modèles : un tour de questions, les réponses de la personne, puis le dessin. Les trois polices sont LIVRABLE.</p>
-      <div class="trio">
-        <div class="carte">
-          <div class="modele"><strong>Bisse</strong><span class="puce ok">jugée satisfaisante</span><span class="legende">claude-opus-5-5</span></div>
-          <p class="echantillon grand" style="font-family:'F-bisse';font-weight:500;letter-spacing:0.08em">VALMONT</p>
-          <p class="echantillon moyen" style="font-family:'F-bisse'">Bassin extérieur · 34 °C</p>
-        </div>
-        <div class="carte">
-          <div class="modele"><strong>Entaille</strong><span class="legende">claude-sonnet-5-5</span></div>
-          <p class="echantillon grand" style="font-family:'F-entaille';font-weight:500;letter-spacing:0.08em">VALMONT</p>
-          <p class="echantillon moyen" style="font-family:'F-entaille'">Bassin extérieur · 34 °C</p>
-        </div>
-        <div class="carte">
-          <div class="modele"><strong>Lapide</strong><span class="legende">claude-haiku-5-5</span></div>
-          <p class="echantillon grand" style="font-family:'F-lapide';font-weight:500;letter-spacing:0.08em">VALMONT</p>
-          <p class="echantillon moyen" style="font-family:'F-lapide'">Bassin extérieur · 34 °C</p>
-        </div>
-      </div>
-      <blockquote><p>« on voit que opus uniquement fourni un resultat satisfaisant pour un usage sérieux »</p></blockquote>
-      <p class="legende mesure">Le verdict de la personne. Depuis, une police destinée à un usage réel est confiée au modèle le plus capable. <a href="https://github.com/jasiukiewicztymon/font-forge-skill/blob/main/forge/polices/v0.3-alpha/thermes-valmont/JOURNAL.md">Le journal de Valmont</a>.</p>
-    </div>
-
-    <div class="projet">
-      <h3>Maison Vérel : trois tours de questions, deux versions</h3>
-      <p class="mesure">Une parfumerie parisienne. Le processus complet avec la personne : un premier cadrage à cases refusé, trois tours de questions, le dessin, les retours, puis une version 2.</p>
-      <div class="trio">
-        <div class="carte">
-          <div class="modele"><strong>Intaille</strong><span class="legende">claude-opus-5-5</span></div>
-          <p class="echantillon grand" style="font-family:'F-intaille-titre'">MAISON VÉREL</p>
-          <p class="echantillon moyen" style="font-family:'F-intaille-texte'">Composé au Palais-Royal depuis 1927.</p>
-        </div>
-        <div class="carte">
-          <div class="modele"><strong>Arcade</strong><span class="legende">claude-sonnet-5-5</span></div>
-          <p class="echantillon grand" style="font-family:'F-arcade-titre'">MAISON VÉREL</p>
-          <p class="echantillon moyen" style="font-family:'F-arcade-texte'">Composé au Palais-Royal depuis 1927.</p>
-        </div>
-        <div class="carte">
-          <div class="modele"><strong>Burin</strong><span class="legende">claude-haiku-5-5</span></div>
-          <p class="echantillon grand" style="font-family:'F-burin'">MAISON VÉREL</p>
-          <p class="echantillon moyen" style="font-family:'F-burin'">Composé au Palais-Royal depuis 1927.</p>
-        </div>
-      </div>
-      <p class="legende mesure"><a href="https://github.com/jasiukiewicztymon/font-forge-skill/blob/main/forge/polices/v0.3-alpha/maison-verel/JOURNAL.md">Le journal de Maison Vérel</a>, questions et réponses comprises.</p>
-    </div>
-
-    <div class="projet">
-      <h3>v0.1 alpha : sept briefs, trois modèles, 21 polices</h3>
-      <p class="mesure">Un même prompt de sept briefs, confié tel quel à trois modèles. Les 21 polices sont LIVRABLE ; ce que les contrôles ne voient pas (une police trop proche de sa base, un brief mal servi) est écrit dans <a href="https://github.com/jasiukiewicztymon/font-forge-skill/blob/main/forge/polices/v0.1-alpha/JOURNAL.md">le journal</a>.</p>
-      <div class="defile">
-        <table class="v01">
-          <thead><tr><th scope="col">Brief</th><th scope="col">claude-haiku-5-5</th><th scope="col">claude-sonnet-5-5</th><th scope="col">claude-opus-5-5</th></tr></thead>
-          <tbody>
-            <tr><td class="brief">Festival rock années 80</td><td class="police" style="font-family:'F-v01-haiku-criniere';font-weight:700">Crinière<small>course-titre</small></td><td class="police" style="font-family:'F-v01-sonnet-larsen';font-weight:700">Larsen<small>course-titre</small></td><td class="police" style="font-family:'F-v01-opus-fulgure';font-weight:700">Fulgure<small>calame</small></td></tr>
-            <tr><td class="brief">Motocross et quad</td><td class="police" style="font-family:'F-v01-haiku-orniere';font-weight:700">Ornière<small>course</small></td><td class="police" style="font-family:'F-v01-sonnet-crampon';font-weight:700">Crampon<small>course-titre</small></td><td class="police" style="font-family:'F-v01-opus-crampon';font-weight:700">Crampon<small>course-titre, pochoir</small></td></tr>
-            <tr><td class="brief">Entreprise web</td><td class="police" style="font-family:'F-v01-haiku-cadrant'">Cadrant<small>course</small></td><td class="police" style="font-family:'F-v01-sonnet-routage'">Routage<small>course</small></td><td class="police" style="font-family:'F-v01-opus-cuivre'">Cuivre<small>course</small></td></tr>
-            <tr><td class="brief">Magasin bio</td><td class="police" style="font-family:'F-v01-haiku-terreau'">Terreau<small>course</small></td><td class="police" style="font-family:'F-v01-sonnet-graine'">Graine<small>sans</small></td><td class="police" style="font-family:'F-v01-opus-semence'">Semence<small>sans</small></td></tr>
-            <tr><td class="brief">Hôtel de luxe à Londres</td><td class="police" style="font-family:'F-v01-haiku-brumell'">Brumell<small>serif</small></td><td class="police" style="font-family:'F-v01-sonnet-sceptre'">Sceptre<small>serif</small></td><td class="police" style="font-family:'F-v01-opus-hanovre'">Hanovre<small>serif</small></td></tr>
-            <tr><td class="brief">Restaurant de sushi</td><td class="police" style="font-family:'F-v01-haiku-kaiten'">Kaiten<small>calame</small></td><td class="police" style="font-family:'F-v01-sonnet-sumi'">Sumi<small>pinceau</small></td><td class="police" style="font-family:'F-v01-opus-estampe'">Estampe<small>pinceau</small></td></tr>
-            <tr><td class="brief">La police du projet</td><td class="police" style="font-family:'F-v01-haiku-fondation'">Fondation<small>sans</small></td><td class="police" style="font-family:'F-v01-sonnet-lueur'">Lueur<small>calame</small></td><td class="police" style="font-family:'F-v01-opus-enclume'">Enclume<small>sans, égyptienne</small></td></tr>
-          </tbody>
-        </table>
-      </div>
     </div>
   </section>
 
@@ -248,13 +166,12 @@
     </div>
     <p class="mesure">Une boîte à outils Python. Les principaux, dans l'ordre où on s'en sert ; <code>python3 aide.py</code> donne tous les autres et les onze guides.</p>
     <dl class="outils">
-      <div><dt><code>nouveau.py</code></dt><dd>Démarre une police à partir d'une des quinze bases : <code>python3 nouveau.py pinceau "Ma Police"</code>.</dd></div>
+      <div><dt><code>nouveau.py</code></dt><dd>Démarre une police à partir d'une base : <code>python3 nouveau.py pinceau "Ma Police"</code>.</dd></div>
       <div><dt><code>nuancier.py</code></dt><dd>Les esquisses : des directions et des formes de lettres à montrer à la personne.</dd></div>
       <div><dt><code>questionnaire.py</code></dt><dd>Un tour de questions dans une page : images, choix cliquables, champ libre, réponses à copier.</dd></div>
       <div><dt><code>peek.py</code></dt><dd>L'aperçu direct de quelques lettres, sans construire ; <code>--raw</code> montre chaque trait, <code>--mesure</code> ses bords.</dd></div>
       <div><dt><code>faire.py</code></dt><dd>Tout en une commande : style, contrôles, identité, construction, épreuves et page d'essai. Finit par LIVRABLE ou par la liste de ce qui ne va pas.</dd></div>
       <div><dt><code>check.py</code></dt><dd>Les contrôles seuls ; <code>--limite</code> donne la graisse maximale que le dessin supporte.</dd></div>
-      <div><dt><code>opt_pochoir.py</code></dt><dd>Un pochoir : les ponts lettre par lettre, les intersections laissées entières et pourquoi ; <code>--planche</code> montre toute la famille.</dd></div>
       <div><dt><code>coherence.py</code></dt><dd>La planche de cohérence : chaque décision de la charte sur tous les caractères qu'elle touche, signes compris.</dd></div>
       <div><dt><code>hauteurs.py</code></dt><dd>Où sont les signes par rapport aux repères, dans les contextes qui décident ; <code>--viser</code> montre une option sur une copie de la police, avant de la dessiner.</dd></div>
       <div><dt><code>epreuve.py</code></dt><dd>L'épreuve standard d'une police construite, en grand et en petit corps.</dd></div>
@@ -267,7 +184,7 @@
       <p class="etiquette">Les règles de dessin</p>
       <h2 id="t-regles">Chaque règle vient d'un retour</h2>
     </div>
-    <p class="mesure">Quand la personne dit qu'une lettre cloche, la remarque est citée, corrigée, puis écrite en règle pour que le défaut ne revienne pas. En voici neuf, avec les mots qui les ont fait naître.</p>
+    <p class="mesure">Quand la personne dit qu'une lettre cloche, la remarque est citée, corrigée, puis écrite en règle pour que le défaut ne revienne pas. En voici six, avec les mots qui les ont fait naître.</p>
     <div class="regles">
       <div class="carte regle"><span class="num">42</span><h3>Une charte, tenue partout</h3><p>Quelques décisions (la fin des courbes, les fûts, les angles intérieurs, le point…) valent pour tous les caractères qu'elles touchent, ou pour aucun.</p><q>« soit tu l'utilises partout, soit nulle part »</q></div>
       <div class="carte regle"><span class="num">42 bis</span><h3>La charte vaut aussi pour les signes</h3><p>Un point est un bout de trait sans longueur : si les bouts du + se creusent, le point et la virgule aussi.</p><q>« appliqué dans le plus mais pas dans le point, mais pourquoi ? c'est ça la consistance aussi »</q></div>
@@ -275,30 +192,8 @@
       <div class="carte regle"><span class="num">42 quater</span><h3>La hauteur des signes se choisit avec la personne</h3><p>Quand plusieurs pratiques existent, on montre les options dans leurs contextes et on demande, à chaque police.</p><q>« si plusieur possibilitées existent demander à l'utilisateur ses préférences à chaque fois »</q></div>
       <div class="carte regle"><span class="num">9 bis</span><h3>La virgule est une seule courbe</h3><p>Elle part du point et tourne d'un bout à l'autre ; un trait droit qui ne tourne qu'au bout se lit comme un petit j.</p><q>« retravaille la virgule pour une courbe plus arrondu »</q></div>
       <div class="carte regle"><span class="num">41</span><h3>Deux lettres qui partagent un trait se distinguent ailleurs</h3><p>Avant de donner à une lettre la forme d'une voisine, vérifier ce qui les sépare encore, dans un mot, en petit.</p><span class="legende">Née d'un « notes » qui se lisait « nofes ».</span></div>
-      <div class="carte regle"><span class="num">46</span><h3>Un pochoir suit une règle, la même partout</h3><p>Un pont avant chaque intersection droite, le long du trait qui continue ; on ne coupe jamais une courbe, et un signe garde sa forme.</p><q>« un hashtag doit ressembler à un hashtag »</q></div>
-      <div class="carte regle"><span class="num">35</span><h3>Un pochoir minimal : un pont par contre-forme, et large</h3><p>L'autre pochoir, plus discret : une seule ouverture par contre-forme fermée, un blanc franc, aucun pont décoratif.</p><q>« les trous doivent être plus larges, et moins nombreux »</q></div>
-      <div class="carte regle"><span class="num">36</span><h3>Un geste appuyé se dose</h3><p>Une sortie balayée au bout de toutes les jambes fait une vaguelette répétée : elle se garde pour une variante, ou pour une ou deux lettres.</p><q>« une vaguelette moche en bas à droite »</q></div>
     </div>
     <p class="legende"><a href="https://github.com/jasiukiewicztymon/font-forge-skill/blob/main/skills/font-forge-drawing-rules/SKILL.md">Toutes les règles</a></p>
-  </section>
-
-  <section id="rate" aria-labelledby="t-rate">
-    <div class="entete">
-      <p class="etiquette">Ce qui a raté</p>
-      <h2 id="t-rate">Les erreurs restent dans les journaux</h2>
-    </div>
-    <ul class="rate">
-      <li><strong>Une police propre n'est pas une bonne police.</strong><span>Sur les Thermes de Valmont, les trois polices étaient LIVRABLE ; une seule convenait à un usage sérieux. Les contrôles disent ce qui est faux, pas ce qui est juste.</span></li>
-      <li><strong>Deux polices livrables sur sept, au premier passage.</strong><span>En v0.1 alpha, Haiku a eu besoin de deux relances, la seconde avec une piste par police tirée de ses propres diagnostics. Trois de ses polices, refaites sur la même base, se ressemblaient.</span></li>
-      <li><strong>Un congé posé sur deux lettres seulement.</strong><span>Sur Maison Vérel, une idée donnée « si tu veux » a été appliquée au 5 et au 2, et a cassé leur courbe. Elle aurait dû être montrée sur toute la famille, avec et sans. D'où la règle 42.</span></li>
-      <li><strong>Un premier cadrage refusé.</strong><span>Toujours sur Maison Vérel, des questions à cases ne laissaient pas la personne dire ce qu'elle voulait. Le tour 1 pose maintenant des questions ouvertes, et le tour 2 seulement des choix illustrés.</span></li>
-      <li><strong>Un pochoir aux ponts posés au hasard.</strong><span>Le premier pochoir du moteur posait une ouverture « à 1 h » dans chaque contre-forme : « les placement des ouverture dans pochoir ne sont pas réflechis ils sont trop aléatoire ». La version suivante coupait les courbes et les signes, jusqu'à ce qu'un # ne ressemble plus à un #. La règle 46 en est née.</span></li>
-      <li><strong>Des signes placés sans demander.</strong><span>Calque a été livrée avec les tirets et le deux-points au réglage par défaut de la forge. Les retouches de la personne ont fait naître une recherche, un skill et une page de questions.</span></li>
-    </ul>
-    <figure>
-      <div class="planche"><img src="images/hauteurs-calque.webp" alt="Calque avant et après les choix de hauteur : les signes mathématiques et les tirets descendent près des minuscules." width="1600" height="999" loading="lazy"></div>
-      <figcaption class="legende">La hauteur des signes de Calque, avant et après les réponses de la personne, avec les repères.</figcaption>
-    </figure>
   </section>
 
   <section id="demarrer" aria-labelledby="t-demarrer">
@@ -334,6 +229,7 @@ python3 faire.py ma-police.json</pre>
   </div>
 </footer>
 
+<script src="lettre.js"></script>
 <script src="site.js"></script>
 </body>
 </html>

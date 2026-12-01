@@ -1,8 +1,8 @@
 # Le site du projet
 
-`docs/` est le site de font-forge-skill : une page statique (`index.html`, `site.css`, `site.js`), composée en Calque,
-la police du projet, avec les vraies polices de la forge en démonstration. Aucune construction : GitHub Pages la sert
-telle quelle.
+`docs/` est le site de font-forge-skill : une page statique (`index.html`, `site.css`, `site.js`, `lettre.js`),
+composée en Calque, la police du projet. La section « Une lettre » dessine le mot « trait » dans la page, à partir des
+squelettes de Calque (`lettre.js`). Aucune construction : GitHub Pages la sert telle quelle.
 
 ## Le publier sur GitHub Pages (gratuit)
 
@@ -19,15 +19,17 @@ fois le travail fusionné dans `main`.
 
 ## Le mettre à jour
 
-Quand une police ou une image de processus change dans `forge/polices/` :
+Quand une police change dans `forge/polices/` :
 
 ```bash
 python3 docs/mettre_a_jour.py
 ```
 
-Le script recopie les polices woff2 (`docs/polices/`), écrit leurs `@font-face` (`docs/polices/polices.css`) et
-convertit les images en WebP (`docs/images/`). Pour ajouter une police ou une image au site, ajoute-la aux listes
-`POLICES` ou `IMAGES` du script, puis à `index.html`.
+Le script recopie les polices woff2 (`docs/polices/`), écrit leurs `@font-face` (`docs/polices/polices.css`),
+convertit les images listées en WebP (`docs/images/`, aucune pour l'instant) et écrit `docs/lettre.js` : les traits du
+mot de la section « Une lettre » (`MOT`), tirés des recettes de Calque à chacune de ses graisses et placés comme dans
+la police (il lui faut les dépendances de la forge, `forge/requirements.txt`). Pour ajouter une police ou une image au
+site, ajoute-la aux listes `POLICES` ou `IMAGES` du script, puis à `index.html`.
 
 ## Le regarder en local
 
