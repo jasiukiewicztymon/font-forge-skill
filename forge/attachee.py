@@ -745,12 +745,17 @@ def minuscules(C, sfx=''):
     # et remonte à gauche en crochet COURT, loin de la montée (proche, il la touchait et fermait le s)
     corps = [(xp, yp, -45), (xp+0.50*X, 0.40*X, -90), (xp+0.14*X, yb, 180), (xp-0.10*X, yb+0.24*X, 98)]
     gs = xp-0.10*X-w/2                                 # son flanc gauche : le crochet
-    cib = {'b': ((xp, yp), None), 'c': ((xp, yp), None), 'H': ((xp, yp), None), 'F': ((xp, yp), None)}
+    # d'en haut (après o b p r v w f), la liaison descend en arrondi jusqu'à mi-hauteur, puis remonte raide à la pointe :
+    # cette remontée est le côté gauche du s (sans elle, il se lit « ɔ » ; avec sa propre montée en plus, elle croisait
+    # la liaison) — comme le pont des écritures scolaires après un o
+    yv = 0.55*X; xv = xp-0.24*X
+    haut_ = {'H': ((xp, yp), 72.0, [(xv, yv, 0.0)]), 'F': ((xp, yp), 72.0, [(xv, yv, 0.0)])}
+    cib = {'b': ((xp, yp), None), 'c': ((xp, yp), None), **haut_}
     g = G('s', 0x73, xp, gs, lambda g: cib,
-          recul=lambda k: max(0.7*(yp-C.haut[ent]), 0.6*w) if k in ('H', 'F') else None)
-    if not ent or grp in ('H', 'F'):                   # seul, en début de mot, ou d'en haut : SA montée, une courbe
-        S = (xp-0.80*X, yb)                            # couchée au départ, raide à la pointe (comme une liaison basse)
-        g.trait(g.chemin(S[0], S[1], 4.0).vers(xp, yp, 72.0))
+          recul=lambda k: 0.75*C.run(C.haut[ent]-yv)+(xp-xv)+0.02*X if k in ('H', 'F') else None)
+    if not ent:                                        # seul ou en début de mot : SA montée, une courbe couchée au départ,
+        S = (xp-0.46*X, yb+0.03*X)                     # raide à la pointe (comme une liaison basse)
+        g.trait(g.chemin(S[0], S[1], 20.0).vers(xp, yp, 72.0))
     g.trait(trace(g, corps))
     if sor:
         ch = g.chemin(xp+0.14*X, yb, 0)
