@@ -1,0 +1,53 @@
+{
+ "family": "Liseron",
+ "recipes": "attachee",
+ "brief": "Base « attachée » : une italique monoligne à la plume ronde (trait constant, bouts ronds), penchée de 12° par dessin, dont les minuscules se LIENT. Seule, chaque lettre est l'italique validée (a et g à un étage, f à jambage, arches nées haut dans le fût, une seule sortie : un crochet court) ; dans le mot, calt lui donne sa forme selon ses deux voisines. Quatre familles de sortie, jonctions droites et recouvrantes sur la frontière ; après o b p f r v w, la liaison descend un peu puis remonte vers le haut de la lettre suivante ; on entre dans une ronde par son extrême gauche ou par le haut, jamais dans son flanc ; lié, le s devient le s cursif (après o b p f r v w, le s validé, lié par le haut). Espacement propre à l'écriture liée : un même blanc de flanc à flanc entre deux lettres. Capitales romaines à la même plume. Titrage : mariage, pâtisserie, cosmétique, enseigne, signature. Axe : graisse.",
+ "usage": "titrage",
+ "mots": [
+  "bonjour",
+  "pâtisserie",
+  "mariage",
+  "Élise & Noé",
+  "ouvert"
+ ],
+ "xh": 450,
+ "cap": 680,
+ "asc": 760,
+ "dsc": -250,
+ "ov": 0.02,
+ "cap_ratio": 1.0,
+ "squareness": 0.56,
+ "squareness_uc": 0.56,
+ "w_ref": 48,
+ "weights": {
+  "300": 36,
+  "400": 48,
+  "500": 60,
+  "600": 72,
+  "700": 84
+ },
+ "default_wght": 400,
+ "slant_max": 0,
+ "inclinaison": 12,
+ "blanc_lie": 0.85,
+ "creux": 0.06,
+ "spacing": 1.0,
+ "dot": 1.25,
+ "spacing_mode": "optique",
+ "sb_depth": 0.14,
+ "sb_depth_fig": 0.6,
+ "sb_overhang": 0.5,
+ "sb_stem": [
+  56,
+  36
+ ],
+ "sb_stem_uc": [
+  100,
+  84
+ ],
+ "kern_open": true,
+ "kern_floor": 0.5,
+ "kern_strength": 0.7,
+ "kern_tip": 0.5,
+ "sb_flanc": 0.0
+}

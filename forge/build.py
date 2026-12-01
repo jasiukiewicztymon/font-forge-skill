@@ -126,10 +126,21 @@ def mv(cs, dx):
 CHIFFRES = ('zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine')
 
 
+def redresse(cs, t, pivot):
+    """Les contours d'une lettre penchée par sa pente de DESSIN, ramenés à l'espace droit (x - (y - pivot) × tan)."""
+    f = lambda p: (p[0]-(p[1]-pivot)*t, p[1])
+    return [(f(s), [tuple([x[0]]+[f(q) for q in x[1:]]) for x in g]) for s, g in cs]
+
+
 def spacing(P, C, gl, topo):
-    """Blancs latéraux, mesurés sur le master DROIT de cette graisse (les penchés reprennent les mêmes)."""
+    """Blancs latéraux, mesurés sur le master DROIT de cette graisse (les penchés reprennent les mêmes). Une écriture
+    PENCHÉE PAR DESSIN (« inclinaison » : une italique) se mesure le long de sa pente, dans l'espace droit du dessin,
+    comme une italique s'espace : sinon un fût penché paraît porter du blanc (son pied avance, sa tête recule), que la
+    profondeur limite ne compte qu'en partie — l'approche obtenue n'est plus celle qu'on règle, et en gras le plancher
+    d'un flanc prend le relais : le blanc entre deux fûts grandit avec la graisse (APPROCHE)."""
     propre = getattr(recipes(P), 'approche', None)    # une base qui pose elle-même ses chasses (la grille : modulaire.py)
     if propre: return propre(P, C, gl, topo)
+    incl = math.tan(math.radians(P.get('inclinaison', 0.0)))
     f = P.get('spacing', 1.0)
     ox0, _, ox1, _ = bbox(contours_of(gl['o'], topo))
     o_sb = ((ox1-ox0-2*C.w)*0.10+C.w*0.22)*f; n_sb = o_sb*1.5
@@ -150,9 +161,10 @@ def spacing(P, C, gl, topo):
     overhang = P.get('sb_overhang', 0.0); fig_depth = P.get('sb_depth_fig', 1.0); sb_min = P.get('sb_min'); sb_flanc = P.get('sb_flanc', 0.0)
     sp = {}
     for n, g in gl.items():
-        if g.width is not None:
-            sp[n] = dict(dx=0.0, width=round(g.width), ax=None); continue
+        if g.width is not None:                       # chasse dessinée par la recette (espace ; écriture attachée)
+            sp[n] = dict(dx=0.0, width=round(g.width), ax=g.ax); continue
         cs = contours_of(g, topo)
+        if incl: cs = redresse(cs, incl, C.pivot)
         key = 'uc' if g.case in ('uc', 'fig') else 'lc'
         Su, Ru = U[key+'_S'], U[key+'_R']
         if g.case == 'fig': Su, Ru = Su*0.85, Ru*0.85
@@ -212,7 +224,14 @@ def spacing(P, C, gl, topo):
                     pr = float(np.where(zo, np.maximum(np.nan_to_num(mx, nan=xr)-xr, 0.0), 0.0).sum())*6.0/H
                     lsb += min(overhang*pl, 0.6*T); rsb += min(overhang*pr, 0.6*T)
         dx = lsb-(lref if lref is not None else xl)
-        sp[n] = dict(dx=dx, width=round(xr+dx+rsb), ax=(g.ax if g.ax is not None else (x0+x1)/2)+dx)
+        wd = xr+dx+rsb
+        # ÉCRITURE ATTACHÉE : un côté peut être posé par la jonction d'un raccord. Une forme qui ENTRE commence à la
+        # frontière (bord_gauche, dans le dessin) ; une forme qui SORT finit sur sa jonction (bord_droit) : la chasse y
+        # tombe pile (dx arrondi en conséquence), là où la lettre suivante prend le raccord. L'autre côté reste optique.
+        bg, bd = getattr(g, 'bord_gauche', None), getattr(g, 'bord_droit', None)
+        if bg is not None: dx = -bg; wd = xr+dx+rsb
+        if bd is not None: wd = round(bd+dx); dx = wd-bd
+        sp[n] = dict(dx=dx, width=round(wd), ax=(g.ax if g.ax is not None else (x0+x1)/2)+dx)
     for n, g in gl.items():
         # UNE VARIANTE PEUT GARDER LA PLACE DE SA LETTRE : g.chasse_de = 'r' dans la recette de r.rond. Elle prend alors
         # l'approche gauche et la chasse de r, quoi que fasse son bout : la lettre qui suit reste où elle était, et c'est
@@ -242,7 +261,8 @@ def assemble(gl, topo, sp, COMPOSITES=_R.COMPOSITES):
         fin[n] = dict(cs=mv(contours_of(g, topo), sp[n]['dx']), width=sp[n]['width'], uni=g.uni, case=g.case, ax=sp[n]['ax'])
     for name, uni, base, acc in COMPOSITES:
         b, a = fin[base], fin[acc]
-        fin[name] = dict(cs=b['cs']+mv(a['cs'], b['ax']-a['ax']), width=b['width'], uni=[uni], case=b['case'], ax=b['ax'], base=base)
+        fin[name] = dict(cs=b['cs']+mv(a['cs'], b['ax']-a['ax']), width=b['width'], uni=[uni] if uni else [], case=b['case'],
+                         ax=b['ax'], base=base)               # uni None : une lettre accentuée posée par substitution
     return fin
 
 
@@ -414,6 +434,58 @@ def apres(P, glyphes=None):
     return out
 
 
+def debut_de_mot(P, glyphes=None):
+    """Les formes de DÉBUT DE MOT, déclarées par les recettes au niveau du module :
+
+        DEBUT_DE_MOT = ("a b c … z", [("a", "a.debut"), ("o", "o.debut")])   # a devient a.debut s'il ne SUIT PAS une de
+                                                                               # ces lettres (début de ligne, après une espace)
+    Le pendant d'APRES : APRES pose une forme quand une lettre précède, DEBUT_DE_MOT quand aucune ne précède (une
+    écriture attachée commence le mot sans trait d'entrée). Écrit dans calt, après APRES : `ignore sub @mot a'; sub a'
+    by a.debut;`. Les lettres accentuées suivent leur lettre de base dans la liste des lettres du mot. Rend (lettres du
+    mot, [(glyphe, forme de début)]) ; une liste vide si rien n'est déclaré. Tuple ou fonction du style."""
+    R = recipes(P); v = getattr(R, 'DEBUT_DE_MOT', None)
+    if not v: return (), []
+    mot, regles = v(P) if callable(v) else v
+    mot = mot.split(); mot += [c[0] for c in getattr(R, 'COMPOSITES', []) if c[2] in mot and c[0] not in mot]
+    regles = [(s_, d_) for s_, d_ in regles]
+    if glyphes is not None:
+        connus = set(glyphes) | {c[0] for c in getattr(R, 'COMPOSITES', [])}
+        manque = [n for n in mot+[x for r in regles for x in r] if n not in connus]
+        if manque:
+            sys.exit(f"DEBUT_DE_MOT : glyphe(s) déclaré(s) mais pas dessiné(s) : {' '.join(sorted(set(manque)))}. "
+                     f"Dessine-le dans les recettes (G('{manque[0]}', None)) ou retire la règle.")
+    return tuple(mot), regles
+
+
+def liaisons(P, glyphes=None):
+    """Les formes d'une ÉCRITURE ATTACHÉE selon leurs deux voisines, déclarées par les recettes au niveau du module :
+
+        LIAISONS = ({"sort": "n.s a.s …", "suivante": "a b c …"},            # des classes de glyphes, nommées
+                    [("sort", "n", "suivante", "n.ebs"),                     # n suit une forme qui sort ET précède une minuscule
+                     ("sort", "n", None, "n.eb"), (None, "n", "suivante", "n.s")])
+
+    Une règle (classe derrière, glyphe, classe devant, forme) pose la forme quand le glyphe suit un glyphe de la classe
+    « derrière » ET précède un glyphe de la classe « devant » (None : sans condition de ce côté). Écrites en tête de calt,
+    dans l'ordre : pour un glyphe, la première qui convient s'applique ; la lettre d'avant a déjà sa forme, celle d'après
+    pas encore. C'est ce qui donne à chaque minuscule sa forme isolée, de début, de milieu ou de fin de mot, ce que
+    CONTEXTUELLES (devant) et APRES (derrière) ne font pas seules. Rend ({nom: glyphes}, règles) ; vides sans déclaration.
+    Tuple ou fonction du style."""
+    R = recipes(P); v = getattr(R, 'LIAISONS', None)
+    if not v: return {}, []
+    classes, regles = v(P) if callable(v) else v
+    classes = {k: tuple(c.split()) for k, c in classes.items()}
+    regles = [tuple(r) for r in regles]
+    if glyphes is not None:
+        connus = set(glyphes) | {c[0] for c in getattr(R, 'COMPOSITES', [])}
+        manque = sorted({n for c in classes.values() for n in c if n not in connus}
+                        | {x for _, s_, _, d_ in regles for x in (s_, d_) if x not in connus})
+        inconnues = sorted({k for a_, _, b_, _ in regles for k in (a_, b_) if k and k not in classes})
+        if manque or inconnues:
+            sys.exit(f"LIAISONS : glyphe(s) déclaré(s) mais pas dessiné(s) : {' '.join(manque[:12])} ; classes inconnues : "
+                     f"{' '.join(inconnues)}. Dessine-les dans les recettes ou retire la règle.")
+    return classes, regles
+
+
 def fonctions(P, glyphes=None):
     """Les fonctions OpenType à la demande (que le logiciel active : chiffres elzéviriens, jeux de formes), déclarées par
     les recettes au niveau du module :
@@ -452,6 +524,10 @@ def cotes(P):
         out[dst] = (out.get(comps[0], (comps[0],)*2)[0], out.get(comps[-1], (comps[-1],)*2)[1])
     for src, _, dst in ctx+apres(P):
         out[dst] = out.get(src, (src, src))
+    for src, dst in debut_de_mot(P)[1]:
+        out[dst] = out.get(src, (src, src))
+    for _, src, _, dst in liaisons(P)[1]:
+        out[dst] = out.get(src, (src, src))
     for regles in fonctions(P).values():
         for src, dst in regles:
             out.setdefault(dst, out.get(src, (src, src)))
@@ -467,7 +543,9 @@ def features_fea(P, glyphes):
     ("t_t", "a c d e g o q", "t_t.rond")). La feature `kern` n'est pas écrite ici : fontmake la tire du crénage des
     UFO, comme avant, et l'ajoute à ce texte."""
     lig, ctx = substitutions(P, glyphes); ap = apres(P, glyphes); fx = fonctions(P, glyphes)
-    if not lig and not ctx and not ap and not fx: return ''
+    mot, dm = debut_de_mot(P, glyphes)
+    cl, li = liaisons(P, glyphes)
+    if not lig and not ctx and not ap and not fx and not dm and not li: return ''
     L = ['# écrit par build.py depuis LIGATURES et CONTEXTUELLES des recettes — ne pas modifier à la main',
          'languagesystem DFLT dflt;', 'languagesystem latn dflt;', '']
     if lig:
@@ -475,16 +553,23 @@ def features_fea(P, glyphes):
         for comps, dst in sorted(lig, key=lambda x: -len(x[0])):          # la plus longue d'abord : f f i avant f f
             L.append(f"    sub {' '.join(comps)} by {dst};")
         L += ['} liga;', '']
-    if ctx or ap:
+    if ctx or ap or dm or li:
+        for k, noms in cl.items():
+            L.append(f"@liaison_{k} = [{' '.join(noms)}];")
         for i, (src, dv, dst) in enumerate(ctx):
             L.append(f"@devant_{i+1} = [{' '.join(dv)}];")
         for i, (src, dr, dst) in enumerate(ap):
             L.append(f"@apres_{i+1} = [{' '.join(dr)}];")
+        if dm: L.append(f"@mot = [{' '.join(mot)}];")
         L.append('feature calt {')
+        for avant, src, apres_, dst in li:                              # écriture attachée : les deux voisines
+            L.append(f"    sub {'@liaison_'+avant+' ' if avant else ''}{src}'{' @liaison_'+apres_ if apres_ else ''} by {dst};")
         for i, (src, dv, dst) in enumerate(ctx):
             L.append(f"    sub {src}' @devant_{i+1} by {dst};")
         for i, (src, dr, dst) in enumerate(ap):
             L.append(f"    sub @apres_{i+1} {src}' by {dst};")
+        for src, dst in dm:                                            # début de mot : aucune lettre du mot avant
+            L += [f"    ignore sub @mot {src}';", f"    sub {src}' by {dst};"]
         L += ['} calt;', '']
     for tag, regles in sorted(fx.items()):                             # à la demande : onum, ss01…
         L.append(f'feature {tag} {{')
@@ -548,6 +633,8 @@ def family(P):
             kerns[m['wght']] = cren(P, fins[m['name']], C) if cren else \
                 kerning(fins[m['name']], U, C, P.get('kern_open', False), P.get('kern_floor', 0.0), P.get('kern_strength', 0.6),
                         P.get('kern_tip', 1.0), P.get('kern_ouvert_droit', '').split(), P.get('kern_ouvert_gauche', '').split())
+            lie = getattr(recipes(P), 'LIEES', None)  # écriture attachée : deux lettres qui se lient ne se crénent pas (la
+            if lie: kerns[m['wght']] = {k: v for k, v in kerns[m['wght']].items() if not lie(*k)}   # liaison bougerait)
             for src, dv, dst in substitutions(P)[1]:
                 # UNE VARIANTE QUI GARDE LA PLACE DE SA LETTRE (g.chasse_de) garde aussi son crénage devant les lettres pour
                 # lesquelles elle est dessinée : la voisine reste exactement où elle était, la longueur des mots ne change
@@ -618,11 +705,13 @@ def main(sp, out):
         import opt_chasse_fixe; opt_chasse_fixe.drapeaux(P, f)
     f.save(ttf); f.flavor = 'woff2'; f.save(ttf.replace('.ttf', '.woff2'))
     if fea:
-        lig, ctx = substitutions(P); ctx = ctx+apres(P); fx = fonctions(P)
-        arr = {d for _, d in lig} | {d for _, _, d in ctx} | {d for r in fx.values() for _, d in r}
+        lig, ctx = substitutions(P); ctx = ctx+apres(P); fx = fonctions(P); dm = debut_de_mot(P)[1]; li = liaisons(P)[1]
+        arr = {d for _, d in lig} | {d for _, _, d in ctx} | {d for r in fx.values() for _, d in r} | {d for _, d in dm} | {d for *_, d in li}
         sans = sorted(n for n in first if not first[n]['uni'] and n in arr)
         print(f"substitutions : {len(lig)} ligature(s) (liga), {len(ctx)} variante(s) contextuelle(s) (calt)"
-              + ''.join(f", {tag} ({len(r)})" for tag, r in sorted(fx.items())) + f" | glyphes sans code Unicode : {' '.join(sans)}")
+              + (f", {len(dm)} forme(s) de début de mot (calt)" if dm else '')
+              + (f", {len(li)} règle(s) de liaison (calt, {len({d for *_, d in li})} formes liées)" if li else '')
+              + ''.join(f", {tag} ({len(r)})" for tag, r in sorted(fx.items())) + f" | glyphes sans code Unicode : {' '.join(sans[:20])}" + (f" … ({len(sans)})" if len(sans) > 20 else ''))
     print('OK', ttf, '| paires de crénage', len(keys))
     return ttf
 

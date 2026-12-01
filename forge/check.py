@@ -87,6 +87,17 @@ FORME.update({n: ({2}, zero_) for n in 'f_i f_f_i'.split()})
 OUVERTURES = {'a': 'gm', 'e': 'dm', 's': 'gdm', 'c': 'd', 'g': 'm', 'S': 'gdm', 'C': 'd', 'G': 'dm', 'two': 'g', 'three': 'gm',
               'five': 'gdm', 'six': 'dm', 'nine': 'gm'}
 
+
+def dans_la_pente(P, polys):
+    """Une pente de DESSIN (« inclinaison » : une italique, une écriture penchée) : les ouvertures se mesurent dans
+    l'espace droit du dessin, la colonne suit la pente de la lettre. Penchée, une colonne verticale à 12 % ou 88 % de
+    la largeur ne traverse plus le haut ET le bas de la lettre (ils ne sont plus l'un au-dessus de l'autre) : elle ne
+    voit pas l'ouverture du c, du s, du 2, ou tombe dans l'angle rentrant sous la barre du G. Sans pente de dessin,
+    rien ne change."""
+    t = math.tan(math.radians(P.get('inclinaison', 0.0)))
+    return polys if not t else [[(p[0]-p[1]*t, p[1]) for p in q] for q in polys]
+
+
 # JEU : les caractères que toute police de la forge doit avoir (ceux des six bases).
 JEU = ('!"#%&\'()+,-./0123456789:;=?@ABCDEFGHIJKLMNOPQRSTUVWXYZ`abcdefghijklmnopqrstuvwxyz¨«°´·¸»ÀÁÂÄÇÈÉÊËÌÍÎÏÓÔÖ×ÙÚÛÜ'
        'àáâäçèéêëìíîïóôöùúûüÿıŒœŸˆ–—‘’“”€−')
@@ -320,7 +331,7 @@ def run(P, verbose=True):
                         alerts.append(('CONTRE-FORME', n, f'{w}/{-s:g}', f'trou épais de {th:.0f} u seulement pour un trait de {ww:.0f} u'))
             if s == 0 and n in OUV:                           # ouvertures sur les côtés (s, e, a, 3, 5...) : pas de fente non plus
                 import analyse as A
-                polys = [flat(c_, 10) for c_ in at(w, s, n)]
+                polys = dans_la_pente(P, [flat(c_, 10) for c_ in at(w, s, n)])
                 xs_ = [p[0] for q in polys for p in q]; x0_, x1_ = getattr(gl[n], 'corps_x', (min(xs_), max(xs_)))   # sans empattements
                 for side in OUV[n]:                           # 'g' / 'd' : près du bord ; 'm' : au milieu (fente entre deux
                     col = A.runs(polys, x0_+{'g': 0.12, 'd': 0.88, 'm': 0.5}[side]*(x1_-x0_), 0)   # horizontales : 6, 9, a, e, g)
@@ -345,6 +356,8 @@ def run(P, verbose=True):
     # ---------------- BLANCS JUMEAUX (M, W, m, w : deux contre-formes sœurs gardent la même largeur ; jambes du M stables)
     import analyse as A_
     twins = {'M': 0.14, 'W': 0.86, 'm': 0.30, 'w': 0.86}        # hauteur de la mesure, en part de la hauteur de la lettre
+    # Une pente de dessin (« inclinaison ») est déduite de l'inclinaison des jambes du M.
+    incl = P.get('inclinaison', 0.0)
     lean = {}
     for w, s in samples:
         if s != 0: continue
@@ -361,7 +374,7 @@ def run(P, verbose=True):
                 f0, f1 = (0.30, 0.70) if P.get('nib_angle') or P.get('empattements', 'aucun') != 'aucun' else (0.12, 0.88)   # hors des tailles en biais et des dalles
                 lo, hi = A_.runs(polys, f0*Hh, 1), A_.runs(polys, f1*Hh, 1)
                 if lo and hi:
-                    lean[w] = (math.degrees(math.atan2(hi[0][0]-lo[0][0], (f1-f0)*Hh)), math.degrees(math.atan2(lo[-1][1]-hi[-1][1], (f1-f0)*Hh)))
+                    lean[w] = (math.degrees(math.atan2(hi[0][0]-lo[0][0], (f1-f0)*Hh))-incl, math.degrees(math.atan2(lo[-1][1]-hi[-1][1], (f1-f0)*Hh))+incl)
     if lean:
         ws_ = sorted(lean); a0, a1 = lean[ws_[0]], lean[ws_[-1]]
         for side, k_ in (('gauche', 0), ('droite', 1)):
@@ -500,6 +513,8 @@ def run(P, verbose=True):
     # ---------------- CONTACT et APPROCHE (masters droits : la pente ne change pas les distances rang par rang)
     import numpy as np
     kf = P.get('kern_floor', 0.0); gaps_nn = []
+    lie = getattr(B.recipes(P), 'LIEES', None) or (lambda a_, b_: False)   # écriture attachée : ces paires se touchent
+    # par dessin (la sortie de l'une est l'entrée de l'autre) ; joints.py vérifie qu'elles se lient sans trou ni bosse.
     for m in ms:
         if m['slant'] != 0: continue
         fin = fins[m['name']]; kern = kerns[m['wght']]
@@ -519,7 +534,7 @@ def run(P, verbose=True):
             mn = B.near_all(Rg[i], Lf, max(thr, 12.0))                          # distance en biais comprise
             for j in np.where(mn < 1e8)[0]:
                 R_ = names_[j]
-                if fin[L]['case'] == 'lc' and fin[R_]['case'] == 'uc': continue
+                if fin[L]['case'] == 'lc' and fin[R_]['case'] == 'uc' or lie(L, R_): continue
                 d_ = mn[j]+kern.get((L, R_), 0)
                 if d_ >= thr: continue
                 # la boîte de contact dépend de ce qui se fait face : entière entre deux flancs, réduite pour un bout
@@ -536,6 +551,7 @@ def run(P, verbose=True):
             for a_ in bas:
                 re_ = fin[a_]['width']-prof[a_][1]; mn = B.near_all(re_, Lb, lim+6.0)
                 for j, b_ in enumerate(bas):
+                    if lie(a_, b_): continue
                     k_ = kern.get((a_, b_), 0)
                     d_ = float(B.near_all(re_+k_, Lb[j:j+1], lim+6.0)[0]) if k_ else float(mn[j])
                     # un simple bout (pied de t, bras de r) peut avancer près de sa voisine ; deux flancs, non
@@ -608,6 +624,7 @@ def run(P, verbose=True):
                 xt = sum(p[0] for p in pts if p[1] > max(ys)-3)/sum(1 for p in pts if p[1] > max(ys)-3)
                 xb = sum(p[0] for p in pts if p[1] < min(ys)+3)/sum(1 for p in pts if p[1] < min(ys)+3)
                 lean_ = 2*direct[(w, 0)][0].hx if P.get('nib_angle') else 0.0   # plume plate : l'axe penche de ce que le
+                lean_ += (max(ys)-min(ys))*math.tan(math.radians(incl))         # pente de dessin du style (« inclinaison »)
                 if abs(xt-xb-lean_)/(max(xs)-min(xs)) > 0.06:                    # bec impose (haut à droite), pas plus
                     alerts.append(('ÉQUILIBRE', n, f'{w}', f'sommet à {xt-xb:+.0f} u du point bas'+(f' (le bec en impose {lean_:+.0f})' if lean_ else '')))
 
@@ -696,7 +713,7 @@ def cede(P, w):
                 hx = [p[0] for p in h]; hy = [p[1] for p in h]; th = abs(area(h))/max(max(hx)-min(hx), max(hy)-min(hy))
                 if th < hole_min*ww: return f'CONTRE-FORME {n} : trou épais de {th:.0f} u seulement pour un trait de {ww:.0f} u'
         if n in OUV:
-            polys = [flat(c_, 10) for c_ in cs]; xs_ = [p[0] for q in polys for p in q]; x0_, x1_ = getattr(g, 'corps_x', (min(xs_), max(xs_)))
+            polys = dans_la_pente(P, [flat(c_, 10) for c_ in cs]); xs_ = [p[0] for q in polys for p in q]; x0_, x1_ = getattr(g, 'corps_x', (min(xs_), max(xs_)))
             for side in OUV[n]:
                 col = A.runs(polys, x0_+{'g': 0.12, 'd': 0.88, 'm': 0.5}[side]*(x1_-x0_), 0)
                 gaps = [b_[0]-a_[1] for a_, b_ in zip(col, col[1:])]

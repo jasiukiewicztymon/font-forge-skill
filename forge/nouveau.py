@@ -81,6 +81,15 @@ BASES = {
                             "tête et de pied (losange) et la taille du point (point) ; l'ouverture des contre-formes (cn, ck dans les "
                             "recettes) ; la parure des capitales (l'épine, un délié doublant le fût, des capitales rondes) ; des lettres "
                             "repensées (a, g, k, s, v w y, r rond, z à barre) ; une rotunda (ogives arrondies) ou une fraktur (capitales courbes)"),
+    'attachee': dict(style='liseron.json', outil="plume ronde à bouts ronds, penchée par dessin : une italique monoligne dont "
+                                                "les minuscules se lient (calt)",
+                     pour="écriture attachée (cursive) : mariage, pâtisserie, cosmétique, enseigne, signature ; titrage ; "
+                          "graisse 300-700. Seule, la lettre est l'italique validée ; dans le mot, calt lui donne sa forme "
+                          "selon ses deux voisines",
+                     ecarts="la pente (inclinaison) ; la largeur (pas_n) ; la hauteur où naissent les arches et les panses "
+                            "(branche, branche_panse) ; le blanc de l'écriture liée (blanc_lie) et le creux des liaisons "
+                            "hautes (creux) ; la sortie (le crochet) ; des capitales cursives ; la forme du point. Garder : "
+                            "une seule sortie par famille, les jonctions sur la frontière, le blanc égal de flanc à flanc"),
 }
 A_RETIRER = ('reference', 'reference_ttf', 'reference_ecarts', 'brief')
 import squelettes; BASES.update(squelettes.BASES)        # sans-humaniste, sans-grotesque : la base sans sur une autre charpente

@@ -79,9 +79,14 @@ def verifier(chemin, avant=None):
         if not ok: ecarts.append(quoi)
         print(f"  {'ok ' if ok else 'NON'} {quoi}" + (f" — {detail}" if detail else ''))
     print(f"{os.path.basename(chemin)} : {len(lig)} ligature(s), {len(ctx)} variante(s) contextuelle(s) ; graisses vérifiées : {', '.join(map(str, gs))}")
-    if not lig and not ctx:
-        print("  la police n'a ni ligature ni variante contextuelle (pas de feature liga / calt) : rien à vérifier ici")
-        if not avant: return ecarts
+    import liaisons                                   # écriture attachée : chaque paire de minuscules se lie-t-elle
+    att = liaisons.verifier(N, dit)                   # sans trou ni bosse ? (None : la police n'est pas attachée ; les
+    if not lig and not ctx:                           # écarts sont comptés par dit, une ligne par graisse)
+        print("  la police n'a ni ligature ni variante contextuelle (pas de feature liga / calt) : rien à vérifier ici" if att is None
+              else "  pas de ligature ni de variante posée devant une lettre : les formes posées par calt sont vérifiées ci-dessus")
+        if not avant:
+            if att is not None: print("TOUT EST CONFORME" if not ecarts else f"{len(ecarts)} ÉCART(S) — lignes « NON » ci-dessus")
+            return ecarts
 
     if lig or ctx: print("SUBSTITUTIONS")
     faux = [(s, N.forme(s, g0)[0]) for s, d in lig if N.forme(s, g0)[0] != [d]]
