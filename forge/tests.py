@@ -975,7 +975,9 @@ def test_attachee_liaisons_police_construite():
     try: assert L.mesurer(N, 'nn', N.graisses[0], J)[0] in ('marche', 'trou'), "un décalage de 6 u à la jonction n'est plus vu"
     finally: N.forme = forme
     assert N.forme('bonjour', 400)[0] == ['b.s', 'o.ehs', 'n.ehs', 'j.ebs', 'o.ebs', 'u.ehs', 'r.eb'], "calt : « bonjour » mal mis en forme"
-    assert N.forme('a', 400)[0] == ['a'] and N.forme('Noé', 400)[0] == ['N', 'o.s', 'eacute.eh'], "calt : formes isolée et de début"
+    assert N.forme('a', 400)[0] == ['a'] and N.forme('Bob', 400)[0] == ['B', 'o.s', 'b.eh'], "calt : formes isolée et de début"
+    # règle 59 : une capitale qui finit en bas à droite se lie (N), une autre reste détachée (B, ci-dessus)
+    assert N.forme('Noé', 400)[0] == ['N.s', 'o.ebs', 'eacute.eh'], "calt : la capitale N ne se lie plus à la minuscule"
     assert N.forme('peut-être', 400)[0][3:5] == ['t.eb', 'hyphen.bdc'], "le trait d'union ne suit plus une fin de mot"
 
 
