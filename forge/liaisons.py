@@ -205,7 +205,7 @@ def jonctions(N, wght):
             pen.closePath()
         return P
     out = []
-    for p in ('nn', 'on', 'bn', 'vn', 'wn', 'rn'):
+    for p in ('nn', 'on', 'bn', 'vn', 'wn', 'rn', 'fn'):
         if not all(ord(c) in N.tt.getBestCmap() for c in p): continue
         pr = _paire(N, p, wght)
         if pr is None: continue

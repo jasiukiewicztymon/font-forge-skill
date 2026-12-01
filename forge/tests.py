@@ -1100,7 +1100,7 @@ ATTACHEE = 'liseron.json'
 
 
 def test_attachee_formes_et_regles():
-    """Chaque minuscule a ses dix formes (seule, début, et fin ou milieu de mot après chacune des quatre familles de
+    """Chaque minuscule a ses douze formes (seule, début, et fin ou milieu de mot après chacune des cinq familles de
     sortie) ; calt les pose selon les DEUX voisines (LIAISONS) ; LIEES dit quelles paires se touchent par dessin."""
     import attachee as Att
     P = charger(os.path.join(ICI, ATTACHEE))
@@ -1119,6 +1119,7 @@ def test_attachee_formes_et_regles():
     for a, b in oui: assert Att.LIEES(a, b), f"LIEES({a}, {b}) devrait être vrai"
     for a, b in non: assert not Att.LIEES(a, b), f"LIEES({a}, {b}) devrait être faux"
     assert Att.forme('ocircumflex.s') == (None, 'h') and Att.forme('e.ebs') == ('b', 'c'), "familles de sortie mal lues"
+    assert Att.forme('f.s') == (None, 'f') and Att.forme('i.ef') == ('f', None), "la barre du f a sa propre famille"
 
 
 def test_attachee_jonctions_sur_la_frontiere():
@@ -1131,7 +1132,7 @@ def test_attachee_jonctions_sur_la_frontiere():
         P, C, gl = master(ATTACHEE, quoi)
         sp = B.spacing(P, C, gl, {})[0]
         J = {k: ((0.0, C.yJ), C.u) for k in 'bc'}
-        J.update({k: ((0.0, C.yc), (1.0, 0.0)) for k in 'hk'})
+        J.update({k: ((0.0, C.haut[k]), (1.0, 0.0)) for k in 'hkf'})
         droits = lambda g: [s for s in g.skel if s[0] == 'L']
         for n, g in gl.items():
             ent, sor = Att.forme(n)
