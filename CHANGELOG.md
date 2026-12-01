@@ -41,8 +41,9 @@ après ont été comparées glyphe par glyphe avec fontTools. `nouveau.py` propo
   panse à son épaule et entre dans la suivante à son épaule, et les rondes se rapprochent. On ne rogne pas une lettre,
   c'est l'entrée de la suivante qui s'adapte : la barre du f file droit sur le haut d'un fût (« fi ») ; le e garde sa
   languette (la sortie d'une ronde par le bas prolonge son arrondi, large et bas, et un fût se rejoint en bas, « er » ;
-  d'en bas, la liaison file dans la languette, « ie »). Un seul s, le s cursif, seul ou lié (une montée jusqu'à la
-  pointe, un seul arrondi jusqu'au ventre, à la largeur du s italique), le plus simple à lier. Les capitales ne se
+  d'en bas, la liaison file dans la languette, « ie »). Un seul s, le s cursif FERMÉ, seul ou lié (une montée droite
+  jusqu'à la pointe, le ventre qui revient fermer sur elle, la sortie qui repart du bas) ; une base peut déclarer la
+  forme qu'elle attend d'une lettre (`FORME_ATTENDUE`, lu par `check.py`). Les capitales ne se
   lient pas. Seule ou sans calt, la lettre
   est l'italique validée. 702 glyphes, 550 règles de liaison.
 - **L'espacement d'une écriture liée** : le même blanc de flanc à flanc entre deux lettres (`blanc_lie`), tenu par la

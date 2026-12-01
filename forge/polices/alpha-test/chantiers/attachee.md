@@ -539,4 +539,43 @@ lient toujours pas (§ 10).
 
 ### 12.3 Preuves
 
+Cette version n'a pas été livrée : le sixième tour (§ 13) a refait le s avant la fin de sa vérification.
+
+## 13. Le sixième tour : le s fermé des modèles d'écriture
+
+### 13.1 Ce que la personne a demandé (ses mots)
+
+> « Il y a des jointures de S bizarres, par exemple, le O et le S bizarre, le R et le S c'est très bizarre. Le A et le
+> S n'est pas fluide, le S et le E n'est pas fluide, le N et le S est déformé, le I et le S est déformé. Mais c'est
+> surtout encore le S qui m'embête […]. Le S, il est vraiment catastrophique. Essaye de t'informer comment ça marche le
+> S enlié et comment faire les jointures, etc. »
+
+### 13.2 Ce que disent les sources
+
+Recherche faite par moteur de recherche ; les documents eux-mêmes (PDF d'Éduscol et de circonscriptions) n'étaient pas
+joignables depuis la session (réseau), seuls leurs extraits l'étaient :
+
+- le s est une lettre « à trait d'attaque » montant : Zaner-Bloser le range parmi les lettres qui commencent par une
+  « undercurve » (i, t, u, w, e, l, b, h, f, k, r, s, j, p) — [groupements Zaner-Bloser](https://www.zaner-bloser.com/sites/default/files/texas/RG0123N_download_groupings.pdf) ;
+- Éduscol (ressources maternelle, *Graphisme et écriture*) : la lettre s « est d'un tracé complexe : la courbure se trace
+  dans le sens horaire, et si elle s'éloigne trop du trait d'attaque, le « s » peut alors s'ouvrir au point d'être
+  méconnaissable » ; le choix de son ductus peut se faire selon « les conditions qui permettent de faciliter les
+  ligatures de cette lettre avec la lettre précédente » — [document](https://ien-chatou.ac-versailles.fr/IMG/pdf/l_ecriture.pdf) ;
+- le s cursif doit rester suffisamment fermé pour être reconnaissable — [Une tête bien faite, écriture cursive](https://www.unetetebienfaite.fr/ecriture-cursive/).
+
+D'où le s retenu : une montée DROITE jusqu'à la pointe, un ventre qui reste près d'elle et revient la FERMER, la sortie
+qui repart du bas. (Un message de commit du même jour cite aussi D'Nealian et Zaner-Bloser mot pour mot : ces
+formules venaient de mémoire, pas des sources lues ; elles ont été retirées du code.)
+
+### 13.3 Ce qui a changé
+
+| retour | ce qui a changé |
+|---|---|
+| « le N et le S est déformé, le I et le S est déformé », « le A et le S n'est pas fluide » | le s est FERMÉ : une montée droite à 65° (dans le squelette ; un peu moins, penchée) jusqu'à la pointe, sur le repère des rondes ; le ventre descend, se gonfle (0,21 x à droite de la pointe), revient sur la ligne et ferme sur la montée à 0,2 x ; la sortie repart du bas. Lié d'en bas, l'ENTRÉE EST LA MONTÉE : la lettre est placée pour que la liaison monte droit, à 65°, de la jonction à la pointe (elle se courbait de 50° à 76° : la montée ondulait). Un s de voile mince (70°, ventre collé) avait été essayé : il se couchait en trait et faisait une tache en gras |
+| « le O et le S bizarre, le R et le S c'est très bizarre » | d'en haut (après o b p r v w f), la liaison arrive à la pointe et le s garde SA montée : il est fermé, le même qu'ailleurs. Trois façons comparées sur « os rs nos vers » : descendre au pied du s puis remonter par la montée (la vague se lit comme une lettre de plus, « novs ») ; arriver à la pointe sans montée (le s ne ferme plus, « noɔ ») ; arriver à la pointe, montée gardée (retenue) |
+| « le S et le E n'est pas fluide » | la sortie du s repart du bas de son ventre et prolonge l'arrondi (sortie_ronde), comme celle du c et du e ; elle file dans la languette du e |
+| (contrôles) | `FORME_ATTENDUE` : une base peut déclarer la forme qu'elle attend d'une lettre (le s fermé a une contre-forme), lue par `check.py` ; la pointe du s est sur le repère des rondes (REPÈRE) ; le côté d'un fût rejoint d'en bas a des bornes adoucies (FIDÉLITÉ de « u.ec », « y.ec ») ; `liaisons.py` sonde la jonction d'une ronde par le bas (« en ») |
+
+### 13.4 Preuves
+
 (La vérification de cette version est en cours ; ses résultats viennent ici.)

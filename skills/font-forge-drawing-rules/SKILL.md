@@ -323,9 +323,12 @@ Nées des chantiers qui ont ajouté des bases et des options à la forge (leurs 
     allonges l'arrondi comme ça, naturellement, il arrive facilement à là où il doit arriver »). « le R il pourrait
     faire son arrondi complet, puis après le Z il part un peu en diagonale par exemple, ou le I à la place de limiter la
     courbe du R dans l'écriture attachée. » UN SEUL s dans une police, seul ou lié (« J'ai pas envie d'avoir deux styles
-    de S dans la même police ») : dans une écriture attachée, le s cursif — une montée jusqu'à la pointe, un seul
-    arrondi de la pointe au ventre, un crochet ouvert —, le plus simple à lier (« l'autre il est beaucoup plus simple à
-    utiliser ») ; le s italique, essayé, demandait une montée qui croisait son crochet du bas.
+    de S dans la même police ») : dans une écriture attachée, le s cursif FERMÉ — une montée droite jusqu'à la pointe,
+    le ventre qui descend et revient fermer sur la montée, la sortie qui repart du bas ; le s reste près de sa montée («
+    si elle s'éloigne trop du trait d'attaque, le « s » peut alors s'ouvrir au point d'être méconnaissable », Éduscol).
+    Lié d'en bas, l'entrée EST sa montée, droite ; d'en haut (après o b p r v w f), la liaison arrive à la pointe et le
+    s garde sa montée. Essayés et écartés : le s italique (sa montée croisait son crochet), un s cursif ouvert (« noɔ
+    »), une liaison qui descend au pied du s puis remonte (« novs »).
 50. **D'abord les lettres détachées, validées ; ensuite les liaisons.** Une écriture attachée se construit en deux
     temps : une italique normale aux lettres détachées, regardée seule et dans les mots, validée par la personne ;
     puis, sans la redessiner, de petites formes d'entrée et de sortie pour chaque paire. Partir de la liaison (une

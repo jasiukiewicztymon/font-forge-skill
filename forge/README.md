@@ -1016,10 +1016,11 @@ deux temps.
   ou dans une barre (« ft »). Le e garde sa languette : d'en bas, la liaison file dedans, dans sa direction ; la sortie d'une ronde par
   le bas (c e œ æ s) prolonge son arrondi, large et bas (`sortie_ronde`, 30°), et un fût se rejoint de côté, en bas
   (« er », « en ») : rien ne monte près de la languette.
-- **Un seul s, le s cursif**, seul ou lié (« J'ai pas envie d'avoir deux styles de S dans la même police ») : une
-  montée jusqu'à la pointe (seul, la sienne ; lié, l'entrée), un seul arrondi de la pointe au ventre, à la largeur du s
-  italique, un crochet ouvert ; il sort par le bas en prolongeant l'arrondi de son ventre, comme le c et le e. Le s
-  italique, essayé à sa place, demandait une montée qui croisait son crochet du bas.
+- **Un seul s, le s cursif fermé**, seul ou lié (« J'ai pas envie d'avoir deux styles de S dans la même police ») :
+  une montée droite à 65° jusqu'à la pointe, le ventre qui descend et revient fermer sur la montée, la sortie qui
+  repart du bas — le s des modèles d'écriture, qui « reste près de son trait d'attaque » (Éduscol). Lié d'en bas,
+  l'entrée est sa montée ; d'en haut, la liaison arrive à la pointe et le s garde sa montée. `FORME_ATTENDUE` (une
+  déclaration des recettes, lue par `check.py`) lui donne sa contre-forme.
 - **L'espacement de l'écriture liée** (règle 47) : « le E et le R, ils sont collés presque. Et le I et le E, ils sont
   trop espacés. » La longueur de chaque liaison fixe l'espacement : le même blanc de flanc à flanc entre deux lettres
   (`blanc_lie`, 0,85 fois le blanc intérieur du n), tenu par la place de chaque jonction ; l'approche optique des

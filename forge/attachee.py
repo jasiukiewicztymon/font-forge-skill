@@ -459,7 +459,8 @@ def cote(C, g, x, y_max=None, fam='b'):
     à 57°), entre un peu au-dessus de la partie droite et y_max. fam : la famille de la sortie d'avant ('b' ou 'c')."""
     S = _f(g, *(C.S0c if fam == 'c' else C.S0))
     y = S[1]+(x-S[0])*math.tan(math.radians(57.0))
-    return (x, min(max(y, S[1]+0.08*C.X), C.tc-0.30*C.X if y_max is None else y_max)), 64.0
+    haut = C.tc-0.30*C.X if y_max is None else y_max   # bornes ADOUCIES (FIDÉLITÉ : un min ou un max franc fait un coude)
+    return (x, -max_doux(-max_doux(y, S[1]+0.08*C.X), -haut)), 64.0
 
 
 def bord_au_creux(C, g):
@@ -733,13 +734,11 @@ def minuscules(C, sfx=''):
     g.trait(trace(g, nds))
     fin(g, oeil(g, xs, cy))
 
-    # --- s : UN SEUL s dans la police, le s CURSIF, seul ou lié, tel que les modèles d'écriture le décrivent : une
-    #     montée droite jusqu'à la pointe, puis le ventre qui descend et revient FERMER sur la montée (D'Nealian :
-    #     « close » ; Zaner-Bloser : « undercurve, curve down back, undercurve »), et la sortie qui repart du bas. Le s
-    #     reste près de sa montée : « si elle s'éloigne trop du trait d'attaque, le s peut s'ouvrir au point d'être
-    #     méconnaissable » (Éduscol). Seul (ou en début de mot), sa propre montée ; lié, l'entrée est sa montée, droite.
-    import os as _os
-    _mode = _os.environ.get('S_H', 'pied')
+    # --- s : UN SEUL s dans la police, le s CURSIF, seul ou lié : une montée droite jusqu'à la pointe (le s est une
+    #     lettre à « trait d'attaque » montant, dans les modèles d'écriture), puis le ventre qui descend et revient FERMER
+    #     sur la montée, et la sortie qui repart du bas. Le s reste près de sa montée : « si elle s'éloigne trop du trait
+    #     d'attaque, le « s » peut alors s'ouvrir au point d'être méconnaissable » (Éduscol). Seul (ou en début de mot),
+    #     sa propre montée ; lié d'en bas, l'entrée est sa montée, droite.
     th = 65.0; cot = 1.0/math.tan(math.radians(th))
     xp, yp = x0+0.40*X, top                            # la pointe, sur le repère des rondes (le dépassement)
     att = lambda y: xp-(yp-y)*cot                      # la montée, à la hauteur y
@@ -747,20 +746,17 @@ def minuscules(C, sfx=''):
     yF = yb+0.02*X; xF = att(yF)                       # le pied de sa propre montée
     corps = [(xp, yp, -72), (xp+0.21*X, 0.36*X, -90), (xp-0.02*X, yb, 180), (att(yK), yK, 118)]
     gs = att(0.5*X)-w/2                                # son flanc gauche à mi-hauteur : la montée
-    cib = {'b': ((xp, yp), th), 'c': ((xp, yp), th)}
-    if _mode == 'pied':                                # d'en haut : la liaison descend au pied, puis remonte par la montée
-        cib['H'] = ((xp, yp), th, [(xF-0.04*X, yb+0.03*X, 15.0)])
-    else:                                              # d'en haut : droit à la pointe
-        cib['H'] = ((xp, yp), None)
-    cib['F'] = cib['H']
+    # d'en bas, l'entrée EST la montée (droite, à 65°) ; d'en haut (après o b p r v w f), la liaison arrive à la pointe
+    # et le s garde SA montée : il reste fermé, le même partout. (Essayés : descendre jusqu'au pied puis remonter par
+    # la montée — la vague se lisait comme une lettre de plus, « novs » ; arriver à la pointe sans montée — le s ne
+    # fermait plus, « noɔ ».)
+    cib = {'b': ((xp, yp), th), 'c': ((xp, yp), th), 'H': ((xp, yp), None), 'F': ((xp, yp), None)}
     def rec(k):
         S = (C.Lh, C.haut[ent]) if k in ('H', 'F') else (C.S0c if k == 'c' else C.S0)
         if k in ('b', 'c'): return (yp-S[1])*cot       # la corde de l'entrée EST la montée
-        if _mode == 'pied': return C.run(S[1]-yF)*0.8+(yp-yF)*cot
-        if _mode == 'complet': return max(0.7*(yp-S[1]), 0.6*w)+(yp-0.5*X)*cot*0.0
         return max(0.7*(yp-S[1]), 0.6*w)
     g = G('s', 0x73, xp, gs, lambda g: cib, recul=rec)
-    if not ent or (_mode == 'complet' and grp in ('H', 'F')):   # seul, en début de mot (ou d'en haut) : sa propre montée
+    if not ent or grp in ('H', 'F'):                   # seul, en début de mot, ou d'en haut : sa propre montée
         g.trait(g.chemin(xF, yF, th).droite(xp, yp))
     g.trait(trace(g, corps))
     if sor:

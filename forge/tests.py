@@ -1150,11 +1150,11 @@ def test_attachee_jonctions_sur_la_frontiere():
 def test_attachee_la_lettre_ne_change_pas():
     """On ne rogne pas une lettre pour la lier : le corps de chaque forme liée est celui de la lettre seule (décalé), le
     bras du r entier compris ; seules changent les fins que la sortie prolonge (bas du c e, jambe du k x, barre du z,
-    jambages, s cursif)."""
+    jambages) ; le s, lié d'en bas, prend l'entrée pour montée (sa propre montée ne s'ajoute pas)."""
     from pen import dist
     for quoi in ('maigre', 'gras'):
         P, C, gl = master(ATTACHEE, quoi)
-        for n in 'a b d h i l m n o p r s t u v w dotlessi'.split():   # s : un seul s, le s validé, seul ou lié
+        for n in 'a b d h i l m n o p r s t u v w dotlessi'.split():   # s : un seul s, le s cursif, seul ou lié
             ref = [s for s in gl[n].skel]
             for s_ in ('.s', '.ebs', '.ehs', '.eks', '.ecs'):
                 g = gl[n+s_]; dx = g.dx
@@ -1162,7 +1162,8 @@ def test_attachee_la_lettre_ne_change_pas():
                 pareil = lambda s, t: s[0] == t[0] and all(dist(p, q) < 1e-6 for p, q in zip(s[1:], t[1:]))
                 garde = [s for s in ref if any(pareil(bouge(s), t) for t in g.skel)]
                 # tout est là, tel quel (la sortie s'ajoute au bout) ; seul le dernier bras de v w tourne à plat avant son bout
-                assert len(garde) >= len(ref)-(1 if n in "vw" else 0), f"{n+s_} ({quoi}) : {len(ref)-len(garde)} pièces de la lettre seule ont changé"
+                tol = 1 if n in "vw" or (n == 's' and s_ in ('.ebs', '.ecs')) else 0
+                assert len(garde) >= len(ref)-tol, f"{n+s_} ({quoi}) : {len(ref)-len(garde)} pièces de la lettre seule ont changé"
 
 
 def test_attachee_liaisons_police_construite():

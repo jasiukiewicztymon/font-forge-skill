@@ -216,9 +216,11 @@ Retours déjà reçus, et où était la cause (règles du skill font-forge-drawi
   remontée qui épouse son haut (règle 48) ;
 - « le R il pourrait faire son arrondi complet, puis après le Z il part un peu en diagonale » → on ne rogne pas une
   lettre pour la lier : le r garde son bras, c'est l'entrée de la suivante qui s'adapte (règle 49) ;
-- « utilise des S liés », puis « J'ai pas envie d'avoir deux styles de S dans la même police » et « l'autre il est
-  beaucoup plus simple à utiliser » → un seul s, le s cursif, seul ou lié ; ses courbes d'un seul arrondi (un dos en
-  S fait un coude sous la pointe) ; lis-le dans un mot après chaque famille de sortie (règle 49) ;
+- « utilise des S liés », « J'ai pas envie d'avoir deux styles de S », « l'autre il est beaucoup plus simple », puis
+  « Le S, il est vraiment catastrophique. Essaye de t'informer comment ça marche » → un seul s, le s cursif FERMÉ des
+  modèles d'écriture (montée droite, ventre qui revient fermer sur elle, sortie du bas) ; lis-le dans un mot après
+  chaque famille de sortie — d'en haut, garde sa montée : sans elle il ne ferme plus (« noɔ ») ; une liaison qui
+  descend à son pied se lit comme une lettre de plus (« novs ») (règle 49) ;
 - « ça se touche mais ça se joint pas » (« ie ») → une entrée qui arrive de biais dans un flanc touche la lettre sans
   s'y fondre : fais-la filer dans un trait de la lettre, dans sa direction (la languette du e) (règle 49) ;
 - « fait qu'elle soit un arrondi mais qui rentre pas à l'intérieur de ces formes » → d'une ronde à l'autre, la liaison
