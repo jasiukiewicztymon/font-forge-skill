@@ -456,3 +456,36 @@ pâtisserie, enseigne peinte, signature, cosmétique. À ne pas confondre avec `
   un gras d'enseigne. Le petit corps (18 px) se lit, mais c'est une base de titrage.
 - **Les ligatures et les variantes à la demande** (ss01…) ne sont pas faites : une liaison les remplace.
 - **La taille de la police** : 602 glyphes (450 formes liées) ; woff2 de [WOFF2].
+
+## 10. Le troisième retour : les liaisons reprises
+
+### 10.1 Ce que la personne a demandé (ses mots)
+
+> « Les S que tu as fait, les S liés là, parfois ils sont fins, parfois ils sont pas fins. Il faut que y ait à peu près
+> tout le temps la même largeur, que ce soit plutôt la largeur plus large que la moins large. Ensuite, la liaison entre
+> le B et le O, ou justement des formes rondes, fait qu'elle soit un arrondi mais qui rentre pas à l'intérieur de ces
+> formes, pas seulement à l'extérieur. Comme ça, on réduit aussi un peu la distance entre les deux formes rondes.
+> Ensuite, par exemple, si on a un E et un R, fait que le E se voit en bas du R, quelque part en bas, comme ça, il n'y
+> a pas cette déformation de la languette du E, comme ça fait avec le I et le E. Ouais, même la même chose pour par
+> exemple, le O, le U. Il faudra que la liaison ne rentre pas à l'intérieur du O et vienne sur le haut du U. Sinon,
+> c'est surtout les S qui sont à retravailler parce qu'ils sont inconstants, leurs tracés sont moches. […] Puis il y a
+> certaines lettres, par exemple, comme le F et le I, ils sont pas obligatoirement collés si t'as pas de moyen de le
+> coller facilement. T'enlèves le petit arrondi en haut du I et tu colles directement le F, honnêtement. Après, par
+> exemple, tu peux aussi faire des variantes où les majuscules ne se collent pas aux minuscules ou bien se collent,
+> c'est à toi de voir. »
+
+### 10.2 Ce qui a changé
+
+| retour | ce qui a changé | où |
+|---|---|---|
+| « parfois ils sont fins, parfois ils sont pas fins […] la largeur plus large » ; « leurs tracés sont moches » | le s cursif prend la largeur du s validé (0,70 pas du n) et sa panse du bas, nœud pour nœud : seule sa tête change (une pointe au lieu de la panse du haut). Son dos est en S : il tombe raide sous la pointe, puis s'ouvre en ventre (un dos d'un seul arrondi faisait un « δ »). Son crochet est plus court : il ne referme pas la panse sur la montée, même en gras (sinon un trou à 500, MORCEAUX) | `attachee.py`, le s |
+| « la liaison entre le B et le O […] un arrondi mais qui rentre pas à l'intérieur de ces formes […] on réduit aussi un peu la distance » ; « que la liaison ne rentre pas à l'intérieur du O et vienne sur le haut du U » | la sortie de o b p partait du sommet et descendait aussitôt : elle coupait l'épaule de la ronde. Elle part maintenant de l'ÉPAULE, tangente (45° sous l'horizontale, `epaule`), descend en arrondi jusqu'au fond de la liaison (`creux_rond`, 0,15 x sous la hauteur d'x) ; l'entrée dans une ronde remonte, symétrique, jusqu'à son épaule gauche. La liaison reste dehors, et les rondes se rapprochent (« oo » : 177 u entre les lettres, comme « nn »). Devant un fût (« ou »), l'entrée remonte en pointe au haut du fût | une famille de sortie par hauteur : `C.haut` ; `sortie_epaule`, `tangente`, `tangente_arc` |
+| « si on a un E et un R, fait que le E se voit en bas du R […] pas cette déformation de la languette du E, comme ça fait avec le I et le E » | après c e s, un fût de la hauteur d'x se rejoint de côté, en bas (comme après un fût), au lieu d'une montée jusqu'en haut qui longeait le e (« er », « en », « ei ») ; après un fût, la liaison entre dans le flanc gauche du e SOUS la languette, tangente, au lieu de la petite boucle qui entrait dans le départ de la languette (« ie ») | `fut()`, `cibles_e` |
+| « le F et le I […] T'enlèves le petit arrondi en haut du I et tu colles directement le F » | la barre du f a sa propre famille de sortie, `f`, à sa hauteur (sans creux) : devant un fût, elle file droit sur son haut, qui perd son bout rond dans le coin (« fi », « fn », « fu ») ; devant une barre, elle file dedans (« ft », « fz ») ; devant ce qui est à sa hauteur (v w x, le haut du s), elle arrive à plat. Douze formes par minuscule au lieu de dix, 550 règles de liaison, 702 glyphes | `SORTIES['f']`, groupe d'entrée `F` |
+| « tu peux aussi faire des variantes où les majuscules ne se collent pas aux minuscules ou bien se collent, c'est à toi de voir » | gardées non liées : des capitales romaines n'ont pas de sortie ; les lier demanderait des capitales cursives, qui sortent vers la minuscule — la première piste d'un prochain tour | — |
+
+Deux contrôles ont aidé à finir : DENT sur b h k l après le f (la barre arrivait sous sa hauteur sur une montante : elle y arrive maintenant à plat, à la hauteur d'x) ; `liaisons.py` sur f+v et f+w (le premier bras tombait sur la jonction : un peu de barre droite avant son coin, `recul`).
+
+### 10.3 Preuves
+
+(La vérification de la version finale est en cours ; ses résultats viennent ici.)

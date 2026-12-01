@@ -415,6 +415,8 @@ def entrer(g, ent, cible):
     ch = depart(g, ent)
     for v in (cible[2] if len(cible) > 2 else ()):   # des points de passage (x, y, direction), avant d'arriver
         ch.vers(*v)
+    if a is None and ent == 'f' and abs(P[1]-g.C.tc) < 0.05*g.C.X:
+        a = 0.0                                        # la barre du f file à plat sur ce qui est à sa hauteur (v w x)
     if a is None:
         cd = angle(sub(P, ch.p))
         a = min(80.0, max(50.0, cd+14.0)) if ent not in HAUTES_E else min(60.0, max(25.0, cd+12.0))
@@ -543,7 +545,8 @@ def minuscules(C, sfx=''):
         """Les entrées d'une lettre qui commence par un fût en x : de côté après une sortie basse proche ; en pointe au
         haut du fût après une sortie basse lointaine ou un creux (une montante : de côté, près de la hauteur d'x)."""
         if y_top > X+1:
-            return lambda g: {'b': cote(C, g, x, y_max), 'c': ((x, tc-0.06*X), None), 'H': ((x, tc-0.03*X), None)}
+            return lambda g: {'b': cote(C, g, x, y_max), 'c': ((x, tc-0.06*X), None), 'H': ((x, tc-0.03*X), None),
+                              'F': ((x, tc), 0.0)}
         # après c e s, de côté et en bas comme après un fût : une liaison qui monterait au haut du fût longerait le e et
         # déformerait sa languette (« fait que le E se voit en bas du R »)
         return lambda g: {'b': cote(C, g, x, y_max), 'c': cote(C, g, x, y_max), 'H': ((x, tc), None), 'F': ((x, tc), 0.0)}
@@ -722,8 +725,9 @@ def minuscules(C, sfx=''):
         Ph = tangente(nh, ng, C.ep, envers=True)
         # placé depuis son flanc à mi-hauteur (le rythme), mais jamais plus près de la jonction que 0,04 x pour le bord
         # de sa panse du haut, plus à gauche : après un bras (r f v), elle avalerait la partie droite de la liaison
-        g = G('s', 0x73, xm, xl_+0.25*bw-w/2, lambda g: {'H': Ph},
-              recul=lambda k: 0.04*X+Ph[0][0]-(xl_-w/2) if k == 'H' else None)
+        Pf = ((xm, top), 0.0)                        # après la barre du f : elle file dans son haut
+        g = G('s', 0x73, xm, xl_+0.25*bw-w/2, lambda g: {'H': Ph, 'F': Pf},
+              recul=lambda k: 0.04*X+{'H': Ph, 'F': Pf}[k][0][0]-(xl_-w/2) if k in ('H', 'F') else None)
         g.trait(trace(g, [(xr_-0.06*bw, top-0.15*X, 118), nh, ng, (xm, cy, -12),
                           (xr_-0.02*bw, 0.5*(yb+cy), -90), (xm, yb, 180), (xl_+0.06*bw, yb+0.15*X, 118)]))
         if sor:
@@ -744,7 +748,7 @@ def minuscules(C, sfx=''):
             g.trait(g.chemin(S[0], S[1], C.al).vers(xp, yp, a))
         # la pointe ; le dos en S (il tombe raide, puis s'ouvre en ventre) ; le bas et le crochet du s validé
         g.trait(trace(g, [(xp, yp, -85), (xl_+0.42*bw, 0.70*X, -55), (xr_-0.02*bw, 0.30*X, -90), (xm, yb, 180),
-                          (xl_+0.06*bw, yb+0.15*X, 118)]))
+                          (xl_+0.13*bw, yb+0.10*X, 128)]))       # un crochet plus court : la panse reste ouverte
         if sor:
             ch = g.chemin(xm, yb, 0)
             ouvert = C.blanc['b']-C.blanc['c']-C.optR.get('o', 0.0)
@@ -800,13 +804,16 @@ def minuscules(C, sfx=''):
         ch = g.chemin(B[0], B[1], a).droite(*sub(T, mul(d, lt))).vers(T[0]+lt, tc, 0)
         J = sortie_creux(ch, sur_droite(B, T, cy)[0]+w/2-C.flanc['k']); g.trait(ch)
         return J
-    g = G('v', 0x76, x0+0.5*V, sur_droite(A, B_, cy)[0]-w/2, bras(A, B_), haut=x0-w/2)
+    # après la barre du f : un peu de barre droite avant le coin du premier bras, sinon le bras tombe sur la jonction
+    g = G('v', 0x76, x0+0.5*V, sur_droite(A, B_, cy)[0]-w/2, bras(A, B_), haut=x0-w/2,
+          recul=lambda k: 0.10*X if k == 'F' else None)
     ligne(g, A, B_)
     if sor: fin(g, bras_sortie(g, B_, T_))
     else: ligne(g, B_, T_)
     Ww = 1.50*q; ym = 0.80*X-w/2
     pts = [(x0, tc), (x0+0.25*Ww, yb), (x0+0.5*Ww, ym), (x0+0.75*Ww, yb), (x0+Ww, tc)]
-    g = G('w', 0x77, x0+0.5*Ww, sur_droite(pts[0], pts[1], cy)[0]-w/2, bras(pts[0], pts[1]), haut=x0-w/2)
+    g = G('w', 0x77, x0+0.5*Ww, sur_droite(pts[0], pts[1], cy)[0]-w/2, bras(pts[0], pts[1]), haut=x0-w/2,
+          recul=lambda k: 0.10*X if k == 'F' else None)
     ligne(g, pts[0], pts[1]); ligne(g, pts[1], pts[2]); ligne(g, pts[2], pts[3])
     if sor: fin(g, bras_sortie(g, pts[3], pts[4]))
     else: ligne(g, pts[3], pts[4])
