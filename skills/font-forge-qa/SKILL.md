@@ -98,6 +98,14 @@ entier, puis quelques lettres en grand aux graisses extrêmes :
 - **Les signatures.** Visibles ? Appliquées partout où elles devraient, en haut comme en bas ? Les capitales et les
   chiffres portent-ils aussi la main de la police, ou sont-ils restés ceux de la base ?
 - **Les fins de traits.** Aucune pointe, aucun cheveu, aucune ondulation, la même fin partout.
+- **Les courbes.** Chaque courbe tourne d'un seul sens entre deux droites : `python3 vagues.py <nom>.json --tout`
+  doit dire AUCUNE VAGUELETTE (règle 51). Une vaguelette se voit en grand, à l'endroit qu'il indique ; elle vient
+  presque toujours d'une courbe dont la corde sort de l'angle de ses deux tangentes — on change le point ou la
+  direction visés, pas les poignées.
+- **Le rythme d'une écriture liée.** `liaisons.py police.ttf --rythme "…"` sur des mots, et sur TOUTES les paires
+  quand on règle l'espacement : une lettre dont la moyenne s'écarte de « nn » (le z, le x, le r…) a une cause
+  commune à toutes ses paires (une attaque trop haute, une sortie trop longue), qu'on corrige une fois. Le blanc vu
+  surestime une lettre au côté ouvert (z, x, c) : regarder la paire avant de la serrer.
 - **Les substitutions.** Un trait d'union qui descend après une minuscule, une ligature, un bout qui change devant une
   ronde ne se voient que sur la police CONSTRUITE : `python3 epreuve.py police.ttf out.png 96 "400|peut-être 5-3 A-B"`
   ou `planche_construites.py` (`peek.py` et `planche_texte.py` dessinent les lettres une à une).

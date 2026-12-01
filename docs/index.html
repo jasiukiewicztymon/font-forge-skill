@@ -104,7 +104,7 @@
       <div class="base"><span class="etiquette">gothique · bec aux coins vifs</span><p class="echantillon" style="font-family:'F-psautier'">Hamburgefonstiv</p><span class="legende">Psautier : une textura modernisée, courbes brisées en ogive</span></div>
       <div class="base"><span class="etiquette">incise · trait incisé</span><p class="echantillon" style="font-family:'F-linteau'">Hamburgefonstiv</p><span class="legende">Linteau : fûts creusés au milieu, bouts évasés</span></div>
       <div class="base"><span class="etiquette">modulaire · un module par case</span><p class="echantillon" style="font-family:'F-trame';font-weight:700">Hamburgefonstiv</p><span class="legende">Trame : une grille ; en maigre, les modules se séparent</span></div>
-      <div class="base"><span class="etiquette">attachee · écriture attachée</span><p class="echantillon" style="font-family:'F-liseron'">bonjour mariage</p><span class="legende">Liseron : une italique à la plume ronde dont les minuscules se lient ; seule, chaque lettre reste détachée</span></div>
+      <div class="base"><span class="etiquette">attachee · écriture attachée</span><p class="echantillon" style="font-family:'F-liseron'">bonjour mariage</p><span class="legende">Liseron : une écriture attachée à la plume ronde, d'une ligne continue sans vaguelette ; seule, chaque lettre reste détachée</span></div>
     </div>
     <h3>Les quatre options du moteur</h3>
     <p class="legende">Une option se pose sur une base sans réécrire ses recettes, et touche toute la famille d'un coup. Comme une charpente ou une variante, c'est un réglage : la police a toujours besoin de ses signatures.</p>
@@ -175,6 +175,7 @@
       <div><dt><code>coherence.py</code></dt><dd>La planche de cohérence : chaque décision de la charte sur tous les caractères qu'elle touche, signes compris.</dd></div>
       <div><dt><code>hauteurs.py</code></dt><dd>Où sont les signes par rapport aux repères, dans les contextes qui décident ; <code>--viser</code> montre une option sur une copie de la police, avant de la dessiner.</dd></div>
       <div><dt><code>epreuve.py</code></dt><dd>L'épreuve standard d'une police construite, en grand et en petit corps.</dd></div>
+      <div><dt><code>vagues.py</code></dt><dd>Les vaguelettes et les coudes de chaque trait, lus sur le squelette : une courbe doit tourner d'un seul sens.</dd></div>
       <div><dt><code>tests.py</code></dt><dd>Les tests de la forge elle-même : bases, axes des signes, fonctions OpenType, mesures.</dd></div>
     </dl>
   </section>
@@ -184,13 +185,14 @@
       <p class="etiquette">Les règles de dessin</p>
       <h2 id="t-regles">Chaque règle vient d'un retour</h2>
     </div>
-    <p class="mesure">Quand la personne dit qu'une lettre cloche, la remarque est citée, corrigée, puis écrite en règle pour que le défaut ne revienne pas. En voici six, avec les mots qui les ont fait naître.</p>
+    <p class="mesure">Quand la personne dit qu'une lettre cloche, la remarque est citée, corrigée, puis écrite en règle pour que le défaut ne revienne pas. En voici sept, avec les mots qui les ont fait naître.</p>
     <div class="regles">
       <div class="carte regle"><span class="num">42</span><h3>Une charte, tenue partout</h3><p>Quelques décisions (la fin des courbes, les fûts, les angles intérieurs, le point…) valent pour tous les caractères qu'elles touchent, ou pour aucun.</p><q>« soit tu l'utilises partout, soit nulle part »</q></div>
       <div class="carte regle"><span class="num">42 bis</span><h3>La charte vaut aussi pour les signes</h3><p>Un point est un bout de trait sans longueur : si les bouts du + se creusent, le point et la virgule aussi.</p><q>« appliqué dans le plus mais pas dans le point, mais pourquoi ? c'est ça la consistance aussi »</q></div>
       <div class="carte regle"><span class="num">42 ter</span><h3>Un signe composé reprend ses signes</h3><p>Le + de ± est le même + que le signe plus ; pour le faire tenir, on réduit l'ensemble, jamais une branche seule.</p><q>« le + dans le symbol plus ou moins devrait rester carré »</q></div>
       <div class="carte regle"><span class="num">42 quater</span><h3>La hauteur des signes se choisit avec la personne</h3><p>Quand plusieurs pratiques existent, on montre les options dans leurs contextes et on demande, à chaque police.</p><q>« si plusieur possibilitées existent demander à l'utilisateur ses préférences à chaque fois »</q></div>
       <div class="carte regle"><span class="num">9 bis</span><h3>La virgule est une seule courbe</h3><p>Elle part du point et tourne d'un bout à l'autre ; un trait droit qui ne tourne qu'au bout se lit comme un petit j.</p><q>« retravaille la virgule pour une courbe plus arrondu »</q></div>
+      <div class="carte regle"><span class="num">51</span><h3>Une courbe tourne d'un seul sens</h3><p>Entre deux droites, une courbe est un arc : elle ne part jamais un peu à l'envers avant de tourner. Ses poignées visent le sommet de ses deux tangentes ; un outil trouve les vaguelettes qui restent.</p><q>« il faudrait que ce soit vraiment lissé, arrondi […] Il faudrait l'appliquer partout »</q></div>
       <div class="carte regle"><span class="num">41</span><h3>Deux lettres qui partagent un trait se distinguent ailleurs</h3><p>Avant de donner à une lettre la forme d'une voisine, vérifier ce qui les sépare encore, dans un mot, en petit.</p><span class="legende">Née d'un « notes » qui se lisait « nofes ».</span></div>
     </div>
     <p class="legende"><a href="https://github.com/jasiukiewicztymon/font-forge-skill/blob/main/skills/font-forge-drawing-rules/SKILL.md">Toutes les règles</a></p>

@@ -625,8 +625,10 @@ def build_glyphs(C):
     if var('1') == 'pied': heng(g, x1-0.30*Wf, x1+0.30*Wf, 0.5*Wh, flat=True)                       # "variantes": {"1": "pied"}
     g = fig('two', 0x32); yb2 = 0.50*1.12*Wh; x2 = 0.04*Wf; d2 = 0.11*Wf
     g.flow(depart([((0.10*Wf, 0.75*H), (0.30, 1.0), 0.74*W), ((0.50*Wf, H+ovc-0.5*thin), (1, 0), thin),
-                   ((Wf-0.50*W-0.03*Wf, 0.715*H), (0, -1), 0.96*W), ((0.52*Wf, 0.37*H), (-0.80, -1.0), 0.60*W, 0.40),
-                   ((x2+d2, yb2), (-0.86, -1.0), 0.60*W, 0.36)]), c1=le_long((x2+d2, yb2), (1, 0)))
+                   ((Wf-0.50*W-0.03*Wf, 0.715*H), (0, -1), 0.96*W, 0.46), ((x2+d2, yb2), (-1.25, -1.0), 0.60*W, 0.30)]),
+           c1=le_long((x2+d2, yb2), (1, 0)))
+    # (la diagonale, d'UNE courbe du flanc à la base : avec un nœud au milieu, les trois points tournaient à l'envers
+    # à certaines graisses — une vaguelette, vagues.py)
     # La base du 2 est À PLAT sur la ligne (retour d'usage) : une barre qui PORTE le signe sur la ligne de base ne monte
     # pas, sinon il a l'air de basculer. Les barres qui montent de 6° sont celles qui ne portent rien (4, 7, E, T...).
     g.cale(lambda dy: heng(g, x2, 1.02*Wf, yb2+dy, 1.12, flat=True), 0.0)

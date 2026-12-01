@@ -112,7 +112,7 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 | des bouts ronds (pointe ronde de stylo technique) ou des empattements égyptiens sur toute la famille | clés `"bouts": "ronds"`, `"empattements": "egyptiens"` du style (bases sans, course, course-titre) ; `guides/04-modifier-une-recette.md`, « Les options de terminaison » |
 | un pochoir (des ponts dans les traits), sur une base à traits | clé `"pochoir"` ; `python3 opt_pochoir.py <nom>.json` (les ponts) et `--planche` (la famille) ; règles 35 et 46 (les deux pochoirs, et lequel choisir) |
 | lire ou modifier une recette en cases (modulaire), un trait incisé (incise), un geste brisé (gothique), une écriture liée (attachee) | `guides/04-modifier-une-recette.md`, « Une recette en cases », « Le trait incisé », « Bec carré », « Une écriture liée » |
-| une écriture attachée : d'abord l'italique aux lettres détachées, validée ; puis les liaisons, paire par paire | base `attachee` ; `guides/10-joints-et-variantes-contextuelles.md`, « Une écriture attachée » ; `python3 joints.py police.ttf` ; `python3 liaisons.py police.ttf --rythme "mots"` ; règles 47 à 50 |
+| une écriture attachée : d'abord l'italique aux lettres détachées, validée ; puis les liaisons, paire par paire | base `attachee` ; `guides/10-joints-et-variantes-contextuelles.md`, « Une écriture attachée » ; `python3 joints.py police.ttf` ; `python3 liaisons.py police.ttf --rythme "mots"` ; `python3 vagues.py <nom>.json` ; règles 47 à 51 |
 | comment une base ou une option a été faite (essais écartés, preuves, limites) | les journaux des chantiers : `polices/alpha-test/chantiers/` |
 | lire et modifier une recette (vocabulaire, règles, exemples) | `guides/04-modifier-une-recette.md` |
 | ce qui est bien ou mal dessiné, cohérence, goût | skill **font-forge-drawing-rules** (ou `guides/05-regles-de-dessin.md`) |
@@ -126,6 +126,7 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 | comparer des signes, des chiffres ou des variantes entre styles, sans construire | `python3 planche_texte.py out.png "texte" <styles…>` |
 | vérifier que les proportions tiennent du plus maigre au plus gras | `python3 proportions.py <nom>.json` (guide 05, règle 19 bis) |
 | une petite dent au bout d'un trait, en gras (alerte DENT) | `python3 dents.py <nom>.json` : où elle est, et quels angles de fin sont propres |
+| une courbe qui ondule, « bossue », « des vaguelettes » | `python3 vagues.py <nom>.json --tout` (règle 51) : la courbe dont le tour s'inverse, et où |
 | après avoir modifié la forge elle-même (moteur, contrôles, recettes de base) | `python3 tests.py` : les tests automatisés des règles |
 | montrer une même ligne dans plusieurs polices CONSTRUITES (ligatures et substitutions appliquées) | `python3 planche_construites.py out.png "texte" polices/alpha-test/*.ttf` |
 | vérifier que la charte tient : chaque décision (fins, fûts, angles intérieurs, point…) sur toutes ses lettres | `python3 coherence.py <nom>.json out_<nom>/coherence.png` |

@@ -13,7 +13,10 @@ segments du squelette qui se touchent bout à bout), on y lit la direction pas �
           sens contraire au moins 1,5 fois plus grand. Un S voulu (le creux d'une liaison haute, deux lobes égaux) ne
           l'est pas ; une inflexion de quelques degrés sur toute une liaison (flèche d'une unité) non plus : elle ne se voit
           pas.
-  COUDE   un saut de direction de 2 à 60° entre deux segments qui se suivent (au-delà, c'est une pointe voulue).
+  COUDE   un saut de direction de 2 à 60° entre deux segments qui se suivent, dont l'un au moins est une courbe (au-delà
+          de 60°, c'est une pointe voulue).
+Un trait fait seulement de droites n'est pas lu : c'est une ligne brisée voulue (le bec de la gothique) ou le squelette
+de construction d'une base qui calcule ses contours à part (la plume biaise de serif-texte) — pas la forme dessinée.
 La cause habituelle : une courbe dont les deux tangentes ne sont pas symétriques autour de sa corde, tracée avec des
 poignées égales — elle part un peu à l'envers. Remède (attachee.py, Chemin.vers) : les poignées vont vers le sommet où se
 croisent les deux tangentes ; et quand la corde sort de l'angle des tangentes (la courbe DOIT onduler), changer le point
@@ -57,9 +60,10 @@ def _wrap(a): return (a+180.0) % 360.0-180.0
 def defauts(trait, seuil=SEUIL, fleche=FLECHE):
     """Les vaguelettes et les coudes d'un trait : [('VAGUE', tour°, flèche, point) | ('COUDE', saut°, 0, point)]."""
     out, th, P = [], [], []
+    if all(s[0] == 'L' for s in trait): return out
     for i, s in enumerate(trait):
         pd = _points(s)
-        if i and th and math.hypot(*pd[0][1]) > 1e-6:
+        if i and th and math.hypot(*pd[0][1]) > 1e-6 and 'C' in (s[0], trait[i-1][0]):
             saut = _wrap(_ang(pd[0][1])-th[-1])
             if 2.0 < abs(saut) < 60.0: out.append(('COUDE', round(saut, 1), 0.0, tuple(round(v) for v in pd[0][0])))
         for p, d in pd:

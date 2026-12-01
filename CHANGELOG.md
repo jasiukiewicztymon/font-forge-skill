@@ -46,7 +46,9 @@ après ont été comparées glyphe par glyphe avec fontTools. `nouveau.py` propo
   attaque arrondie et barre du haut allongée, le e en boucle d'écriture, le q lié par le haut ; `vagues.py` contrôle
   les traits sur le squelette. Un seul s, le s cursif OUVERT des écritures scolaires, seul ou
   lié (étudié sur Belle Allure : principes et proportions, aucun contour) ; d'en haut, la liaison va droit à sa
-  pointe. Le r descend une seule fois (sa propre jonction ; devant un s, une sortie à plat vers la pointe). Des liaisons longues et douces : sorties basses à 35° (`sortie`), plus d'air
+  pointe. Le r descend une seule fois (sa propre jonction ; devant un s, une sortie à plat vers la pointe).
+  L'espacement réglé sur les 676 paires (le z, le x, le c, le r rapprochés). `vagues.py` passé sur toutes les polices
+  de démonstration : le 2 d'Encre et le g de Lutrin corrigés. Des liaisons longues et douces : sorties basses à 35° (`sortie`), plus d'air
   (`blanc_lie` 1,0), boucle de g j y en diagonale droite. Une base peut déclarer la forme qu'elle attend d'une lettre
   (`FORME_ATTENDUE`, lu par `check.py`). Les capitales ne se
   lient pas. Seule ou sans calt, la lettre

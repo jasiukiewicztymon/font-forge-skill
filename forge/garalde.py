@@ -550,7 +550,11 @@ def build_glyphs(C):
         # boucle, vers 10 h, là où elle tourne elle aussi vers la gauche : le lien et la boucle font un seul geste.
         P_ln = milieu(D_eye, 228.0); E_ln = milieu(D_loop, 146.0)
         _, dE = ov_pt(ov_loop, 146.0)
-        d0 = unit((-0.45, -1.0)); Lc = dist(P_ln, E_ln)
+        # son départ, d'après sa CORDE : entre la corde et l'arrivée dans la boucle, la courbe tourne d'un seul sens
+        # (parti à une pente fixe, plus couchée que sa corde au plus maigre, le lien ondulait : vagues.py)
+        a_ch = math.degrees(math.atan2(E_ln[1]-P_ln[1], E_ln[0]-P_ln[0])); a_E = math.degrees(math.atan2(dE[1], dE[0]))
+        a0 = a_ch+0.4*(a_ch-a_E)
+        d0 = (math.cos(math.radians(a0)), math.sin(math.radians(a0))); Lc = dist(P_ln, E_ln)
         sk = g.sk().move(P_ln[0], P_ln[1], 0.80*H).curve(add(P_ln, mul(d0, 0.35*Lc)), sub(E_ln, mul(dE, 0.35*Lc)), E_ln, 0.80*H)
         g.stroke(sk, hide='01')
         C.apertures['gorge du g'] = y_eb-y_lt

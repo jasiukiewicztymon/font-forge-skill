@@ -258,7 +258,13 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     faut vraiment travailler aussi l'espacement de cette écriture liée. Elle n'est pas comme pour les écritures
     détachées. » Deux exceptions, écrites : après un bras ou une barre (f r v w), la lettre suivante vient aussi près
     que la liaison le permet ; et jamais plus près que la place qu'il faut à l'entrée pour monter ou redescendre sans
-    revenir en arrière. Mesure : `python3 liaisons.py police.ttf --rythme "minimum mariage"`.
+    revenir en arrière. Mesure : `python3 liaisons.py police.ttf --rythme "minimum mariage"`. Puis toutes les paires :
+    une lettre trop loin de TOUTES ses voisines a une cause commune (« souvent le z après une lettre est trop loin »).
+    Avant le z, la liaison devait monter jusqu'à une attaque haute et loin à gauche : une attaque plus basse, presque
+    droite, rapproche le z ; elle s'arrête là où sa lisibilité commence à céder (un coin du haut arrondi fait du z un 2)
+    et là où la liaison toucherait un coin (celui du bas du z, reculé d'autant). Une précaution qui éloigne une lettre
+    (après c e s, ne pas barrer l'œil du e) se revoit quand la forme qui la justifiait change. Le blanc vu surestime
+    une lettre au côté ouvert (z, x, c) : on regarde la paire avant de la serrer.
 48. **Une liaison reste hors des formes qu'elle joint.** Après un fût, la liaison vient de près et d'en bas : une
     petite boucle OUVERTE monte et entre par l'extrême gauche de la ronde, à sa tangente verticale, et se fond dans le
     flanc qui remonte (fermée, en monoligne gras, son œil se boucherait). D'une ronde à l'autre (après o b p), la

@@ -2,7 +2,7 @@
 
 > Journal du chantier, tel qu'il a été rendu à la fusion (le fichier s'appelait `NOTES-attachee.md`, à la racine du
 > dépôt). Son texte prêt à intégrer est maintenant dans les guides, les skills, `aide.py`, le README de la forge et le
-> CHANGELOG (v0.3-alpha). Les images de preuve sont gardées dans `images/attachee/` : `epreuve-finale.png`, `tour9-avant-apres.png`, `tour9-essai-avant-apres.png`, `tour8-verification.png`, `s-0-avant-val-noy.png` à `s-5-retenu.png`, `temps1-alphabet.png`, `temps1-lettres-seules.png`, `temps1-mots.png`, `temps1-epreuve.png`, `temps1-epreuve-petit-corps.png`, `temps1-hauteurs.png`, `temps1-coherence.png`.
+> CHANGELOG (v0.3-alpha). Les images de preuve sont gardées dans `images/attachee/` : `epreuve-finale.png`, `tour10-espacement-avant-apres.png`, `tour9-avant-apres.png`, `tour9-essai-avant-apres.png`, `tour8-verification.png`, `s-0-avant-val-noy.png` à `s-5-retenu.png`, `temps1-alphabet.png`, `temps1-lettres-seules.png`, `temps1-mots.png`, `temps1-epreuve.png`, `temps1-epreuve-petit-corps.png`, `temps1-hauteurs.png`, `temps1-coherence.png`.
 
 Chantier : une nouvelle BASE de la forge, l'écriture attachée, où les minuscules se lient dans le mot. Code dans un
 module nouveau (`forge/attachee.py`) ; crochets minimes dans les fichiers partagés ; README, CHANGELOG, skills et guides
@@ -738,3 +738,45 @@ Vérification complète de la police (`faire.py liseron.json`, puis `liaisons.py
 
 Images : `images/attachee/tour9-avant-apres.png` (avant / après, à 400 et 700 : x z e, rs os fs, ri rn rire tourner
 ro, qu aqua quoi lexique, pizza azur zéro bonjour) et `images/attachee/epreuve-finale.png` (refaite).
+
+## 16. Le dixième tour : l'espacement de toutes les paires, et toutes les bases au lissage
+
+### 16.1 Ce que la personne a demandé (ses mots)
+
+> « okay maintenant fixe les espacement souvant le z après une lettre est trop loin etc, c'est pas le seul mais un
+> exemple puis mets au propre, finalement mets à jours bases sur les site, chacun doit être encore retravaillé avec
+> les nouvelle connaissances que t'as et mets à jour les skills »
+
+### 16.2 L'espacement, mesuré sur les 676 paires
+
+`liaisons.rythme` sur toutes les paires de minuscules liées, à 400 (le blanc vu, de 0,1 à 0,9 x ; « nn » : 201 u).
+Ce qui s'écartait avait une cause par lettre, commune à toutes ses paires :
+
+| lettre (moyenne avant → après) | cause | correction |
+|---|---|---|
+| avant le z (278 → 253) | la liaison montait jusqu'à une attaque haute (0,8 x) et loin à gauche, qui poussait le corps du z à droite | une attaque plus basse (0,64 x), presque droite (87°), moins à gauche ; le coin du bas reculé de 0,10 du z, pour que la liaison passe à sa gauche (sinon elle le touchait en gras). Plus bas, le coin du haut s'arrondirait et le z se lirait 2 : la limite est là |
+| avant le x (286 → 276) | une entrée haute dans le premier arrondi | au plus à gauche de l'arrondi (178°) |
+| après le c (264 → 251) | une sortie longue, et le côté droit du c ouvert | un arrondi de sortie plus court (0,6), le bas du c gardé sur son repère (partie avant le bas, la sortie le relevait : REPÈRE) |
+| après le x (268 → 259) | même cause (le second c du x) | sa sortie part un peu avant le bas (le premier arrondi tient le repère) |
+| après le r (271 → 261) | la jonction dans le fût suivant, très basse | un peu plus haut (encore nettement sous le sommet) |
+| après c e s, avant z x | une précaution (ne pas barrer l'œil du e) qui éloignait le z et le x | retirée pour eux : le e est une boucle qui sort par le bas, la liaison ne le barre plus |
+
+Essais écartés : raccourcir les parties droites de la jonction du r (la liaison partait plus haut et devait aller
+plus loin pour descendre : « ri » de 255 à 280) ; viser plus haut dans les rondes après un r (l'arc tournait trop serré :
+une dent en gras). Ce qui reste large : après un r devant une ronde (« ro » 294), un bras devant un t ou un f (« vt »
+279), et le blanc vu des lettres au côté ouvert (z, x), que la mesure surestime — regardées une à une, ces paires se
+lisent serrées.
+
+### 16.3 Les autres bases, au lissage
+
+`vagues.py --tout` sur les dix-huit polices de démonstration du site : seize sans vaguelette. Corrigés : le 2 d'Encre
+(sa diagonale, d'une seule courbe du flanc à la base ; avec un nœud au milieu, les trois points tournaient à l'envers
+à certaines graisses) et le lien du g de Lutrin (son départ pris d'après sa corde). `vagues.py` ne lit plus un trait
+fait seulement de droites : c'est la ligne brisée voulue de la gothique (Psautier), ou le squelette de construction de
+la plume biaise (Lutrin), pas la forme dessinée.
+
+### 16.4 Preuves
+
+Liseron, Encre et Lutrin reconstruits : LIVRABLE tous les trois. Liseron : 2 500 paires liées sans trou ni marche sur
+2 500 à 300, 400 et 700, aucune vaguelette, aucune dent. Tests de la forge : 61 sur 61. Image :
+`images/attachee/tour10-espacement-avant-apres.png` (avant / après, à 400 et 700).

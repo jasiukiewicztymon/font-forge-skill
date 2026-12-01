@@ -1035,7 +1035,16 @@ deux temps.
   sortir à plat et filer à la pointe du s), l'entrée d'après c e s dans une ronde vise le point le plus haut qu'un
   seul arc atteint, celle du v et du w vise leur bras sur sa ligne de pente. Le x devient deux arrondis dos à dos (« ɔc ») ; le
   z garde ses angles mais son attaque devient un crochet qui file dans une barre du haut plus longue ; le q se lie par
-  le haut (famille du r). `vagues.py` le contrôle, et un test.
+  le haut (famille du r). `vagues.py` le contrôle, et un test. Passé sur les dix-huit polices de démonstration :
+  seize sans vaguelette ; le 2 d'Encre (sa diagonale, d'une seule courbe) et le lien du g de Lutrin (son départ
+  d'après sa corde) corrigés. Un trait fait seulement de droites n'est pas lu (la ligne brisée de la gothique, le
+  squelette de construction de la plume biaise).
+- **Toutes les paires, une à une** : `liaisons.rythme` sur les 676 paires de minuscules, à 400. Ce qui s'écartait de
+  « nn » avait une cause par lettre : avant le z, une attaque haute et loin à gauche (plus basse, presque droite ;
+  le coin du bas reculé pour que la liaison passe) ; avant le x, une entrée haute (au plus à gauche du premier
+  arrondi) ; après le c, une sortie trop longue (plus courte, le bas gardé sur son repère) ; après le r, une
+  jonction trop basse dans le fût suivant. Une précaution d'après c e s (ne pas barrer l'œil du e) ne vaut plus pour
+  le z et le x : le e sort par le bas.
 - **L'espacement de l'écriture liée** (règle 47) : « le E et le R, ils sont collés presque. Et le I et le E, ils sont
   trop espacés. » La longueur de chaque liaison fixe l'espacement : le même blanc de flanc à flanc entre deux lettres
   (`blanc_lie`, 0,85 fois le blanc intérieur du n), tenu par la place de chaque jonction ; l'approche optique des
