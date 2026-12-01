@@ -488,7 +488,7 @@ Deux contrôles ont aidé à finir : DENT sur b h k l après le f (la barre arri
 
 ### 10.3 Preuves
 
-(La vérification de la version finale est en cours ; ses résultats viennent ici.)
+Cette version n'a pas été livrée : les § 11 et 12 l'ont remplacée.
 
 ## 11. Le quatrième tour : un seul s, l'arrondi du e prolongé
 
@@ -514,5 +514,29 @@ Deux contrôles ont aidé à finir : DENT sur b h k l après le f (la barre arri
 | « un mouvement naturel, lisse, propre. Un humain, quand il écrit, il fait pas des trucs comme ça » | écrit dans la règle 48 : une liaison prolonge la courbe d'où elle part, sans coude ni aplat | règle 48 |
 
 ### 11.3 Preuves
+
+Cette version n'a pas été livrée : le cinquième tour (§ 12) l'a remplacée avant la fin de sa vérification.
+
+## 12. Le cinquième tour : le s cursif, seul s ; « ie » ; l'espacement
+
+### 12.1 Ce que la personne a demandé (ses mots)
+
+> « les espacements entre les lettres sont pas encore top. Il y a certaines jointures qui ne sont pas complètes, genre
+> le I et le E. Genre ça se touche mais ça se joint pas. Et puis ce S-là que tu as choisi d'utiliser, il est très
+> compliqué à faire les jointures avec. […] Alors soit le changer, soit faire, je sais pas trop […] l'autre il est
+> beaucoup plus simple à utiliser. »
+
+### 12.2 Ce qui a changé (il passe devant le § 11 pour le s)
+
+| retour | ce qui a changé | où |
+|---|---|---|
+| « ce S-là […] très compliqué à faire les jointures avec » ; « l'autre il est beaucoup plus simple » | **un seul s : le s CURSIF**, seul ou lié, et c'est aussi le glyphe `s` par défaut : une montée jusqu'à la pointe (seul, la sienne, depuis la ligne ; lié, l'entrée), un seul arrondi de la pointe au ventre, à la largeur du s italique (0,70 pas du n), un crochet ouvert. Un dos en S faisait un coude sous la pointe (quatre dessins comparés, le plus lisse gardé). Il sort en prolongeant l'arrondi de son ventre (`sortie_ronde`). Le s italique, qui demandait une montée croisant son crochet du bas, est retiré | `attachee.py`, le s ; règle 49 |
+| « le I et le E […] ça se touche mais ça se joint pas » | d'en bas (après un fût, après c e s), la liaison FILE DANS la languette du e, dans sa direction (20°), et la prolonge vers la gauche, comme quand on écrit un e attaché ; l'entrée sous la languette, de biais dans le flanc, touchait sans se fondre | `cibles_e` ; règle 49 |
+| « les espacements entre les lettres sont pas encore top » | mesuré (`liaisons.py --rythme`, blanc vu entre les lettres à 400, « nn » = 164 u) : après un bras, « ri » 204 → 191, « ra » 218 → 201, « re » 214 → 197, « vo » 194 → 186 ; « os » 213 → 178. La cause n'était pas la marge mais deux planchers : le bout du bras du r est à la hauteur du creux, sa sortie n'a plus de longueur de descente à ménager ; une lettre entrée d'en haut peut venir à 0,02 x (au lieu de 0,04) de la fin de la liaison ; le s entré d'en haut se place depuis le dos de son ventre, pas depuis sa pointe. Un premier essai (un creux moins profond) avait ÉLARGI « ri » : le bout du bras, sous la nouvelle jonction, devait remonter | `sortie_creux`, `G()`, le s |
+
+Reste plus ouvert que le reste : « rs » (237 à 400 ; le bras du r, puis la pointe du s, haute). Les capitales ne se
+lient toujours pas (§ 10).
+
+### 12.3 Preuves
 
 (La vérification de cette version est en cours ; ses résultats viennent ici.)
