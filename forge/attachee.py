@@ -733,32 +733,38 @@ def minuscules(C, sfx=''):
     g.trait(trace(g, nds))
     fin(g, oeil(g, xs, cy))
 
-    # --- s : UN SEUL s dans la police, le s CURSIF, seul ou lié (« J'ai pas envie d'avoir deux styles de S dans la même
-    #     police » ; « l'autre il est beaucoup plus simple à utiliser »). Une montée jusqu'à la pointe ; de la pointe, un
-    #     seul arrondi descend en ventre à droite, à la largeur du s italique ; le bas tourne et revient vers la gauche en
-    #     crochet ouvert. Seul (ou en début de mot), il a sa propre montée ; lié,
-    #     l'entrée est sa montée. Il sort par le bas en prolongeant l'arrondi de son ventre (sortie_ronde), comme c et e.
-    bw = 0.70*q; xl_ = x0; xr_ = x0+bw; xm = 0.5*(xl_+xr_)
-    xp, yp = xl_+0.20*bw, top+0.04*X                  # la pointe, un peu au-dessus de la hauteur d'x
-    # un seul arrondi de la pointe au ventre (le dos en S faisait un coude sous la pointe), le bas, un crochet ouvert
-    corps = [(xp, yp, -80), (xr_-0.02*bw, 0.30*X, -90), (xm-0.04*bw, yb, 180), (xl_+0.10*bw, yb+0.12*X, 120)]
-    # son flanc gauche à mi-hauteur : d'en bas, sa montée (l'entrée) ; d'en haut, le dos de son ventre
-    gs = xl_+(0.45 if grp and grp in 'HF' else 0.20)*bw-w/2
-    # d'en haut (après o b p r v w f), la montée vers la pointe est raide, comme la montée du s : elle n'a pas besoin de
-    # la place d'une entrée qui remonte en pointe au haut d'un fût (« os » s'ouvrait à 1,3 fois « nn »)
-    g = G('s', 0x73, xm, gs, lambda g: {'b': ((xp, yp), None), 'c': ((xp, yp), None), 'H': ((xp, yp), None),
-                                        'F': ((xp, yp), None)},
-          recul=lambda k: max(0.7*(yp-C.haut[ent]), 0.6*w) if k in ('H', 'F') else None)
-    if not ent:                                        # seul ou en début de mot : sa propre montée, comme une entrée basse
-        dxb = max(C.flanc['b']+C.blanc['b']-gs, C.S0[0]+0.06*X-xp, C.S0[0]+0.04*X-gs) if sfx else 0.0
-        S = (C.S0[0]-dxb, C.S0[1]) if sfx else (xl_-0.10*X, yb+0.10*X)
-        a = min(80.0, max(50.0, angle(sub((xp, yp), S))+14.0))
-        g.trait(g.chemin(S[0], S[1], C.al if sfx else 40.0).vers(xp, yp, a))
+    # --- s : UN SEUL s dans la police, le s CURSIF, seul ou lié, tel que les modèles d'écriture le décrivent : une
+    #     montée droite jusqu'à la pointe, puis le ventre qui descend et revient FERMER sur la montée (D'Nealian :
+    #     « close » ; Zaner-Bloser : « undercurve, curve down back, undercurve »), et la sortie qui repart du bas. Le s
+    #     reste près de sa montée : « si elle s'éloigne trop du trait d'attaque, le s peut s'ouvrir au point d'être
+    #     méconnaissable » (Éduscol). Seul (ou en début de mot), sa propre montée ; lié, l'entrée est sa montée, droite.
+    import os as _os
+    _mode = _os.environ.get('S_H', 'pied')
+    th = 65.0; cot = 1.0/math.tan(math.radians(th))
+    xp, yp = x0+0.40*X, top                            # la pointe, sur le repère des rondes (le dépassement)
+    att = lambda y: xp-(yp-y)*cot                      # la montée, à la hauteur y
+    yK = yb+0.20*X                                     # où le bas revient fermer sur la montée
+    yF = yb+0.02*X; xF = att(yF)                       # le pied de sa propre montée
+    corps = [(xp, yp, -72), (xp+0.21*X, 0.36*X, -90), (xp-0.02*X, yb, 180), (att(yK), yK, 118)]
+    gs = att(0.5*X)-w/2                                # son flanc gauche à mi-hauteur : la montée
+    cib = {'b': ((xp, yp), th), 'c': ((xp, yp), th)}
+    if _mode == 'pied':                                # d'en haut : la liaison descend au pied, puis remonte par la montée
+        cib['H'] = ((xp, yp), th, [(xF-0.04*X, yb+0.03*X, 15.0)])
+    else:                                              # d'en haut : droit à la pointe
+        cib['H'] = ((xp, yp), None)
+    cib['F'] = cib['H']
+    def rec(k):
+        S = (C.Lh, C.haut[ent]) if k in ('H', 'F') else (C.S0c if k == 'c' else C.S0)
+        if k in ('b', 'c'): return (yp-S[1])*cot       # la corde de l'entrée EST la montée
+        if _mode == 'pied': return C.run(S[1]-yF)*0.8+(yp-yF)*cot
+        return max(0.7*(yp-S[1]), 0.6*w)
+    g = G('s', 0x73, xp, gs, lambda g: cib, recul=rec)
+    if not ent:                                        # seul ou en début de mot : sa propre montée, depuis la ligne
+        g.trait(g.chemin(xF, yF, th).droite(xp, yp))
     g.trait(trace(g, corps))
     if sor:
-        ch = g.chemin(xm-0.04*bw, yb, 0)
-        ouvert = C.blanc['b']-C.blanc['c']-C.optR.get('o', 0.0)
-        jx = sortie_ronde(ch, xr_-0.02*bw+w/2-C.flanc['c']-C.Lj*C.uc[0]+ouvert); g.trait(ch); fin(g, jx)
+        ch = g.chemin(xp-0.02*X, yb, 0)
+        jx = sortie_ronde(ch, xp+0.21*X+w/2-C.flanc['c']-C.Lj*C.uc[0]); g.trait(ch); fin(g, jx)
 
     # --- t : un fût (sans attaque) qui monte au repère du t, et sa sortie ; la barre à la hauteur d'x, plus longue à droite.
     #     Venue d'en haut, l'entrée file dans la barre ; de loin (après c e s), elle monte en pointe au bout de la barre ;
@@ -1144,5 +1150,6 @@ def _liaisons():
 LIAISONS = _liaisons()
 # Le trait d'union collé à une minuscule descend au milieu des minuscules (règle 27), comme dans toutes les bases : après
 # toutes les formes des minuscules.
+FORME_ATTENDUE = {'s': ({1}, {1})}                 # le s cursif est fermé : une contre-forme (check.py, FORME)
 APRES = [('hyphen', ' '.join(n+s_ for n in _SEULES for s_ in FORMES), 'hyphen.bdc')]
 MOTS_JOINTS = "bonjour ouvert mariage pâtisserie — on vous a vu, bravo"
