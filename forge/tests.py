@@ -238,7 +238,8 @@ def test_chasse_fixe():
     for style in ('sans.json', 'sillage-texte.json'):
         P = charger(os.path.join(ICI, style))
         assert not CF.actif(P), f"{style} : une base ne déclare pas la chasse fixe"
-        assert 'bar' not in master(style, 'defaut')[2], f"{style} : sans la clé, les signes du code n'entrent pas dans la base"
+        gl_ = master(style, 'defaut')[2]                # (les signes du code viennent alors de signes_plus.py, pas du module)
+        assert not any(getattr(g_, 'cf_cellule', False) for g_ in gl_.values()), f"{style} : sans la clé, le module de chasse fixe a tracé des signes"
         cles = sorted(P['weights'], key=int); ext = (cles[0], cles[-1])          # deux masters : le plus maigre, le plus gras
         Q = dict(P, chasse_fixe=True, cellule=600, slant_max=0, weights={k: P['weights'][k] for k in ext}, default_wght=int(ext[0]))
         ms, fins, kerns, topo, bad, raw = B.family(Q)
