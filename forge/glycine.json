@@ -17,17 +17,17 @@
  "cap_ratio": 1.0,
  "squareness": 0.52,
  "squareness_uc": 0.56,
- "w_ref": 86,
+ "w_ref": 88,
  "weights": {
   "300": 66,
-  "350": 76,
-  "400": 86,
+  "350": 77,
+  "400": 88,
   "450": 96,
-  "500": 106,
-  "550": 116,
-  "600": 126,
-  "650": 136,
-  "700": 146
+  "500": 104,
+  "550": 110,
+  "600": 116,
+  "650": 122,
+  "700": 128
  },
  "default_wght": 400,
  "slant_max": 0,
@@ -57,11 +57,12 @@
  "sb_rythme": false,
  "liaison": "semi",
  "pression": 0.75,
- "pression_p": 2.0,
+ "pression_p": 1.0,
  "ronde": 0.68,
  "pas_n": 0.54,
  "branche": 0.25,
  "pression_sens": true,
  "boucles": true,
- "signes_plein": 0.7
+ "signes_plein": 0.7,
+ "pression_seuil": 62.0
 }

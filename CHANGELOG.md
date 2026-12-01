@@ -15,7 +15,8 @@ dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
   relevé de Telma, Pencerio, Rosaline et Dancing Script (`chantiers/semi-liee.md`), puis remesure de Glycine.
 - **Glycine, les épaisseurs** (retour : « les jointures sont bonnes mais les largeurs de traits pas du tout ») : mesurée
   contre Telma, Rosaline et Dancing à même hauteur d'x, Glycine 400 avait le plein d'un Light (0,14 x contre 0,20–0,22)
-  et sa loi en cos⁴ laissait les rondes presque monolignes. Loi en cos² (`"pression_p"` 2), graisses 66 à 146,
+  et sa loi en cos⁴ laissait les rondes presque monolignes. Loi en cosinus écrêté (`"pression_seuil"` 62°, nouvelle
+  clé : le délié plat autour de l'horizontale garde les rondes sur leurs repères), graisses 66 à 128 (le 400 à 88),
   signes et accents à 0,7 plein (`"signes_plein"`, nouvelle clé), le bas du ! et du ? au-dessus d'un point plus gros.
 - **Les signes absents, dans toutes les polices** (règle 63) : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿ manquaient partout
   sauf dans la police de code. `signes_plus.py` les compose de la police (… ¡ ¿ \\ $) ou les trace avec les outils

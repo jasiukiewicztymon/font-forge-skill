@@ -1135,6 +1135,18 @@ def test_plume_a_pression():
     assert C.pression == 0 and C.hw == C.w, "sans la clé, la plume de Liseron a changé"
 
 
+def test_plume_rondes_sur_leurs_reperes():
+    """Plume à pression, loi écrêtée ("pression_seuil") : le bas et le haut des rondes (o c e a, O C S) tombent sur
+    leurs repères à toutes les graisses (en cos², ils en débordaient de 2 u, et cela grandissait avec le trait)."""
+    P = charger(os.path.join(ICI, 'glycine.json'))
+    for w in sorted(P['weights'].values())[::2]:
+        C, gl = B.raw_master(P, w, 0.0)[:2]
+        for n in 'o c e a O C S'.split():
+            _, y0, _, y1 = B.bbox(B.contours_of(gl[n], {}))
+            H, ov = (C.CAP, C.ovc) if n.isupper() else (C.X, C.ov)
+            assert abs(y0+ov) < 1.0 and (n == 'S' or abs(y1-H-ov) < 1.0), f"trait {w:g} : {n} de {y0:.1f} à {y1:.1f}"
+
+
 def test_plume_pointue_et_boucles():
     """"pression_sens" : le même trait appuie en descendant la pente et reste en délié en la remontant ; "boucles" :
     b h k l gagnent la contre-forme de leur boucle, et check.py l'attend (formes_du_style)."""

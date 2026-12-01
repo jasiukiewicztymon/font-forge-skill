@@ -393,7 +393,9 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     Une courbe longue qui passe du plein au délié se coupe en trois avant de recevoir ses largeurs : sinon son bord se
     tord (une lettre en morceaux). **Les épaisseurs se mesurent contre les scripts relevés** (`courbes.py`, même
     hauteur d'x) : le Regular d'un script a un plein de 0,20 à 0,22 x (Glycine 400 n'en avait que 0,14 : un Light) ; la
-    loi tombe en cos² (en cos⁴, le plein restait dans les fûts et les rondes étaient presque monolignes) ; signes et
+    loi est un cosinus ÉCRÊTÉ (`"pression_seuil"` 62°) : le plein monte largement vers la pente (Telma : 0,75 à 30°,
+    0,45 à 45°) et le délié reste exactement plat autour de l'horizontale — en cos⁴, le plein restait dans les fûts
+    (rondes presque monolignes) ; en cos², le bas des rondes débordait de 2 u de son repère ; signes et
     accents à trait constant, à `"signes_plein"` 0,7 du plein (au plein entier, tirets et accents pesaient ; les points
     gardent 1,25 plein). Un effilage des bouts (la largeur qui monte du délié) a été essayé et écarté : fûts en
     bouteille ou pincés sous le bout ; le bout rond du plein reste le plus net. Une plume POINTUE

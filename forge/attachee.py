@@ -229,6 +229,17 @@ class Ctx(G0.Ctx):
         self.glyphs[name] = g
         return g
 
+def _appui(C, e):
+    """La part du plein, pour un trait à e degrés de la pente : cos^p, ou — "pression_seuil" (degrés) — un cosinus ÉCRÊTÉ,
+    nul au-delà du seuil : le délié est alors exactement plat autour de l'horizontale (le bas d'une ronde tombe pile sur
+    son repère ; en cos², il en débordait de 2 u) et le plein monte LARGEMENT vers la pente, comme dans les scripts
+    relevés (Telma : 0,75 du plein à 30° de la pente, 0,45 à 45°, presque rien à 60°)."""
+    c = math.cos(math.radians(e)); s = C.P.get('pression_seuil')
+    if s is None: return max(0.0, c)**C.pp
+    c0 = math.cos(math.radians(s))
+    return max(0.0, (c-c0)/(1.0-c0))**C.pp
+
+
 def largeur_plume(C, d, w, sens=False):
     """La plume à pression : la largeur du trait dans la direction d (espace final). sens=True (option "pression_sens",
     la plume POINTUE) : seul le trait qui DESCEND appuie ; celui qui monte, même dans la pente, reste un délié (la
@@ -237,11 +248,11 @@ def largeur_plume(C, d, w, sens=False):
         a = math.degrees(math.atan2(d[1], d[0])) % 360.0; bas = (C.ap+180.0) % 360.0
         e_ = min(abs(a-bas), 360.0-abs(a-bas))
         delie = w*(1.0-C.pression)
-        return delie+(w-delie)*max(0.0, math.cos(math.radians(e_)))**C.pp if e_ < 90.0 else delie
+        return delie+(w-delie)*_appui(C, e_) if e_ < 90.0 else delie
     a = math.degrees(math.atan2(d[1], d[0])) % 180.0
-    e = math.radians(min(abs(a-C.ap), 180.0-abs(a-C.ap)))
+    e = min(abs(a-C.ap), 180.0-abs(a-C.ap))
     delie = w*(1.0-C.pression)
-    return delie+(w-delie)*max(0.0, math.cos(e))**C.pp
+    return delie+(w-delie)*_appui(C, e)
 
 
 def _subdiviser(sk, k):
