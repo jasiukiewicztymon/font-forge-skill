@@ -245,20 +245,24 @@ d'entrée et de sortie posées par calt, sans redessiner la lettre. Partir de la
 les lettres entrent et sortent) donne une écriture scolaire, aux lettres déformées. La base `attachee` (Liseron) est
 faite ainsi ; son journal raconte les deux temps (`polices/alpha-test/chantiers/attachee.md`).
 
-- **Dix formes par minuscule, posées selon les DEUX voisines** : seule, début, fin et milieu de mot, selon la famille de
+- **Douze formes par minuscule, posées selon les DEUX voisines** : seule, début, fin et milieu de mot, selon la famille de
   la sortie d'avant. La déclaration `LIAISONS` des recettes (règles « classe derrière, glyphe, classe devant →
   forme ») les écrit en tête de calt. Ni `CONTEXTUELLES` (la lettre qui suit) ni `APRES` (celle qui précède) ne
   suffisent seules : un glyphe n'y reçoit qu'une forme par passage. Seule, ou sans calt, la lettre est la lettre
   validée. Après une lettre liée, la ponctuation et l'espace ne changent rien (la lettre prend sa forme de fin de mot) ;
   les capitales ne se lient pas.
-- **Une jonction invisible** : sur la frontière, les deux traits sont droits et se recouvrent ; quatre familles de
-  sortie (le crochet d'un fût, le bas d'une ronde, le sommet d'une ronde, le bout d'un bras ou d'une barre).
-- **On n'entre jamais dans le flanc d'une ronde** (règle 48) : après un fût, une petite boucle ouverte entre par son
-  extrême gauche ; après une liaison haute, l'entrée descend un peu puis remonte épouser le haut de la lettre.
+- **Une jonction invisible** : sur la frontière, les deux traits sont droits et se recouvrent ; cinq familles de
+  sortie (le crochet d'un fût, le bas d'une ronde, l'épaule d'une ronde, le bout d'un bras, la barre du f), chacune à
+  sa hauteur.
+- **Une liaison reste hors des formes** (règle 48) : après un fût, une petite boucle ouverte entre par l'extrême gauche
+  d'une ronde ; d'une ronde à l'autre, la liaison quitte la panse à son épaule, tangente, descend en arrondi et entre
+  dans la suivante à son épaule — elle n'entre dans aucune des deux, et les rondes se rapprochent.
 - **On ne rogne pas** (règle 49) : la lettre de gauche garde toute sa forme, c'est l'entrée de la suivante qui
-  s'adapte. Une seule lettre change de forme pour se lier : le s, cursif après une sortie basse (un fût, c e s) ou en
-  début de mot ; après o b p f r v w, il reste le s validé, et la liaison épouse son haut comme celui d'une ronde
-  (venu d'en haut, le s cursif se lisait « noɔ », « noy » ou « nous »).
+  s'adapte — la barre du f file droit sur le haut d'un fût ; après c e s, un fût se rejoint de côté, en bas ; après un
+  fût, on entre dans le e sous sa languette. Une seule lettre change de forme pour se lier : le s, cursif après une
+  sortie basse (un fût, c e s) ou en début de mot ; après o b p f r v w, il reste le s validé, et la liaison épouse
+  son haut comme celui d'une ronde (venu d'en haut, le s cursif se lisait « noɔ », « noy » ou « nous »). Les deux s
+  ont la même largeur et la même panse du bas.
 - **L'espacement est celui de l'écriture liée** (règle 47) : le même blanc de flanc à flanc entre deux lettres
   (`blanc_lie`), tenu par la place de chaque jonction ; l'approche optique des lettres détachées ne sert plus, le
   crénage ne joue pas entre deux lettres liées (`LIEES`). Guide 07, « L'écriture liée ».
@@ -291,7 +295,7 @@ faite ainsi ; son journal raconte les deux temps (`polices/alpha-test/chantiers/
   liée se compose à l'interlettrage 0 ; un logiciel qui ignore calt (certains traitements de texte, un champ de
   formulaire) montre les lettres détachées — la police reste lisible, c'est l'italique validée. Ce qui reste ouvert
   dans Liseron : le « ss » cursif est la paire la plus serrée (lisible, mais la plus proche) ; les capitales, romaines,
-  ne se lient pas ; à 700, l'écriture devient dense et la boucle d'entrée se ferme presque (un gras d'enseigne) ;
+  ne se lient pas (choix tenu : il faudrait des capitales cursives, qui sortent vers la minuscule) ; à 700, l'écriture devient dense et la boucle d'entrée se ferme presque (un gras d'enseigne) ;
   c'est une base de titrage.
 - **Une police tirée de cette base en hérite.** `nouveau.py pinceau "…"` copie les recettes d'Encre, joints compris.
   Si la nouvelle police change l'approche, le crénage, la montée ou la longueur des barres, les pas des ligatures et

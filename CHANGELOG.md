@@ -35,12 +35,16 @@ après ont été comparées glyphe par glyphe avec fontTools. `nouveau.py` propo
 - **La base `attachee` : l'écriture attachée** (police *Liseron*, `wght` 300–700, LIVRABLE), construite en deux temps.
   D'abord une italique monoligne à la plume ronde, penchée de 12° par dessin, aux lettres détachées — a et g à un
   étage, f à jambage, arches nées haut dans le fût, une seule sortie (un crochet court) —, validée seule par la
-  personne. Puis les liaisons : chaque minuscule (accents, œ, æ compris) a dix formes, posées par calt selon ses deux
-  voisines ; quatre familles de sortie, une jonction invisible sur la frontière ; on entre dans une ronde par une
-  petite boucle ou par le haut, jamais par le flanc ; on ne rogne pas une lettre, c'est l'entrée de la suivante qui
-  s'adapte. Le s lié est le s cursif après une sortie basse (un fût, c e s) ou en début de mot ; après o b p f r v w,
-  il reste le s validé, et la liaison épouse son haut (venu d'en haut, le s cursif se lisait « noɔ », « noy » ou
-  « nous » : cinq essais). Seule ou sans calt, la lettre est l'italique validée. 602 glyphes, 450 règles de liaison.
+  personne. Puis les liaisons : chaque minuscule (accents, œ, æ compris) a douze formes, posées par calt selon ses
+  deux voisines ; cinq familles de sortie, chacune à sa hauteur, une jonction invisible sur la frontière. Une liaison
+  reste hors des formes qu'elle joint : une petite boucle ouverte après un fût ; d'une ronde à l'autre, elle quitte la
+  panse à son épaule et entre dans la suivante à son épaule, et les rondes se rapprochent. On ne rogne pas une lettre,
+  c'est l'entrée de la suivante qui s'adapte : la barre du f file droit sur le haut d'un fût (« fi ») ; le e garde sa
+  languette (après c e s, un fût se rejoint en bas, « er » ; après un fût, on entre sous la languette, « ie »). Le s
+  lié est le s cursif après une sortie basse ou en début de mot ; après o b p f r v w, il reste le s validé, et la
+  liaison épouse son haut (venu d'en haut, le s cursif se lisait « noɔ », « noy » ou « nous » : cinq essais) ; les
+  deux s ont la même largeur et la même panse du bas. Les capitales ne se lient pas. Seule ou sans calt, la lettre
+  est l'italique validée. 702 glyphes, 550 règles de liaison.
 - **L'espacement d'une écriture liée** : le même blanc de flanc à flanc entre deux lettres (`blanc_lie`), tenu par la
   place de chaque jonction ; mesuré par `liaisons.py --rythme`. La place d'une lettre liée, le plus grand de deux termes
   qui dépendent de la graisse, est un max adouci (`max_doux`) : un `max` franc faisait un coude entre deux masters,

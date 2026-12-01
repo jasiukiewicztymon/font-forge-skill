@@ -128,7 +128,7 @@ graisse (la bouche du e s'ouvre, l'épaule du a s'enroule moins), on le dit par 
 - `garalde.py`, `lutrin.json` : la base `serif-texte` (la plume biaise) et Lutrin.
 - `gothique.py`, `psautier.json` : la base `gothique` (le bec aux coins vifs, `BecCarre`) et Psautier.
 - `attachee.py`, `liseron.json` : la base « écriture attachée » (police Liseron) : l'italique aux lettres détachées,
-  et ses liaisons (dix formes par minuscule, posées par calt). `liaisons.py` : la vérification des liaisons sur la
+  et ses liaisons (douze formes par minuscule, posées par calt). `liaisons.py` : la vérification des liaisons sur la
   police construite (appelée par `joints.py`) et leur rythme (`--rythme`).
 - `profil.py`, `incise.py`, `linteau.json` : l'outil à largeur variable le long du trait, la base `incise` et Linteau.
 - `modulaire.py`, `trame.py`, `trame.json` : l'outil de la base `modulaire` (grille, module, approche et crénage en
@@ -1000,21 +1000,26 @@ deux temps.
   aucune couture, une liaison se pose n'importe où. Penchée de 12° par dessin (`inclinaison`, appliquée au squelette ;
   l'espacement et les ouvertures se mesurent le long de la pente) ; a et g à un étage, f à jambage, arches nées haut
   dans le fût, u et y en arche retournée ; une seule sortie, un crochet court, la même partout.
-- **Ensuite les liaisons, sans redessiner la lettre.** Chaque minuscule (accents, œ, æ, ı compris) a dix formes : seule,
-  début, fin et milieu de mot, selon la famille de la sortie d'avant. calt les pose selon les DEUX voisines, par une
-  nouvelle déclaration des recettes, `LIAISONS` (« classe derrière, glyphe, classe devant → forme », en tête de calt) :
-  450 règles, 602 glyphes. Seule, ou dans un logiciel sans calt, la lettre est l'italique validée.
-- **Une jonction invisible** : quatre familles de sortie (le crochet d'un fût, le bas d'une ronde, le sommet d'une
-  ronde, le bout d'un bras ou d'une barre) ; chacune finit sur une jonction posée sur la frontière, où les deux traits
-  sont droits et se recouvrent. Après o b p f r v w, la liaison descend un peu (`creux`) puis remonte vers le haut de
-  la lettre suivante : « comme ça, on casse pas la structure ».
-- **Entrer dans une ronde, ne rien rogner** (règles 48 et 49) : jamais un raccord droit dans le flanc d'une ronde ;
-  après un fût, une petite boucle OUVERTE entre par son extrême gauche (fermée, son œil se boucherait en gras) ; d'en
-  haut, l'entrée épouse le haut de la lettre. Le r garde tout son bras, la barre du f reste entière : c'est l'entrée de
-  la suivante qui s'adapte (après le r, le i remonte en pointe, le z part en diagonale).
+- **Ensuite les liaisons, sans redessiner la lettre.** Chaque minuscule (accents, œ, æ, ı compris) a douze formes :
+  seule, début, fin et milieu de mot, selon la famille de la sortie d'avant. calt les pose selon les DEUX voisines, par
+  une nouvelle déclaration des recettes, `LIAISONS` (« classe derrière, glyphe, classe devant → forme », en tête de
+  calt) : 550 règles, 702 glyphes. Seule, ou dans un logiciel sans calt, la lettre est l'italique validée.
+- **Une jonction invisible** : cinq familles de sortie, chacune à sa hauteur — le crochet d'un fût et le bas d'une
+  ronde (en bas), l'épaule d'une ronde (o b p : le fond de l'arrondi, `creux_rond`), le bout d'un bras (r v w : le
+  creux, `creux`), la barre du f (à sa hauteur) ; chacune finit sur une jonction posée sur la frontière, où les deux
+  traits sont droits et se recouvrent. D'une ronde à l'autre, la liaison quitte la panse à son épaule (`epaule`, 45°),
+  descend en arrondi et entre dans la suivante à son épaule : elle reste dehors, et les rondes se rapprochent.
+- **Rester hors des formes, ne rien rogner** (règles 48 et 49) : jamais un raccord droit dans le flanc d'une ronde ;
+  après un fût, une petite boucle OUVERTE entre par son extrême gauche (fermée, son œil se boucherait en gras) ; d'une
+  ronde à l'autre, de l'épaule à l'épaule. Le r garde tout son bras : c'est l'entrée de la suivante qui s'adapte (après
+  le r, le i remonte en pointe, le z part en diagonale). La barre du f file droit sur le haut d'un fût (« fi », « fu »)
+  ou dans une barre (« ft »). Le e garde sa languette : après un fût, on entre sous elle ; après c e s, un fût se
+  rejoint de côté, en bas (« er »).
 - **Le s, seule lettre prise sous une autre forme.** Après une sortie basse (un fût, c e s) ou en début de mot, le s
   cursif (« utilise des S liés ») ; après o b p f r v w, le s validé, dont la liaison épouse le haut comme celui d'une
   ronde. Venu d'en haut, le s cursif se lisait « noɔ », « noy » ou « nous » : cinq essais, en images dans le journal.
+  Les deux s ont la même largeur, celle du s validé, et la même panse du bas ; le s cursif a un dos en S (il tombe
+  raide sous la pointe, puis s'ouvre en ventre) et un crochet court, qui ne referme pas sa panse en gras.
 - **L'espacement de l'écriture liée** (règle 47) : « le E et le R, ils sont collés presque. Et le I et le E, ils sont
   trop espacés. » La longueur de chaque liaison fixe l'espacement : le même blanc de flanc à flanc entre deux lettres
   (`blanc_lie`, 0,85 fois le blanc intérieur du n), tenu par la place de chaque jonction ; l'approche optique des

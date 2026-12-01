@@ -8,7 +8,7 @@ Chantier : une nouvelle BASE de la forge, l'écriture attachée, où les minuscu
 module nouveau (`forge/attachee.py`) ; crochets minimes dans les fichiers partagés ; README, CHANGELOG, skills et guides
 non touchés : les textes à y reporter sont au § 7 et au § 8.
 
-## 0. Où on en est : deux temps, le second est fait
+## 0. Où on en est : deux temps, puis un troisième tour
 
 Une première version (police **Sarment**, commit `6a907f7`) partait de la liaison : une écriture scolaire où chaque
 minuscule entrait et sortait sur une droite commune. La personne l'a vue et a demandé de construire la base autrement ;
@@ -27,6 +27,10 @@ D'où deux temps :
   calt ; les lettres validées ne sont pas redessinées. Deux retours de la personne en cours de route (§ 3.1) ont fixé
   l'entrée dans les rondes, la liaison haute, le s cursif, les lignes lissées et un espacement propre à l'écriture
   liée.
+- **Troisième tour — les liaisons reprises (§ 10).** Après avoir vu la police livrée, la personne a demandé des
+  liaisons qui restent hors des rondes, des s d'une seule largeur et mieux tracés, une languette du e jamais
+  déformée, et la barre du f droit sur le haut d'un fût. Le § 10 dit ce qui a changé ; il passe devant les § 3.3 à
+  3.5 là où ils diffèrent (cinq familles de sortie au lieu de quatre, douze formes au lieu de dix).
 
 Seule (sans voisine, ou dans un logiciel qui ignore calt), chaque lettre est EXACTEMENT celle du temps 1 : le glyphe
 par défaut n'a pas bougé (`test_attachee_la_lettre_ne_change_pas`). Sarment reste dans l'historique (`6a907f7`).

@@ -259,21 +259,30 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     détachées. » Deux exceptions, écrites : après un bras ou une barre (f r v w), la lettre suivante vient aussi près
     que la liaison le permet ; et jamais plus près que la place qu'il faut à l'entrée pour monter ou redescendre sans
     revenir en arrière. Mesure : `python3 liaisons.py police.ttf --rythme "minimum mariage"`.
-48. **Entrer dans une ronde : jamais un raccord droit dans son flanc.** Après un fût, la liaison vient de près et d'en
-    bas : une petite boucle OUVERTE monte et entre par l'extrême gauche de la ronde, à sa tangente verticale, et se fond
-    dans le flanc qui remonte (fermée, en monoligne gras, son œil se boucherait). D'en haut (après o b p f r v w), la
-    liaison descend un peu, puis remonte épouser le haut de la ronde : rien n'entre dans son flanc, la lettre garde sa
-    structure. Les mots de la personne : « Tu peux rajouter une petite boucle qui se boucle pour rentrer, voilà pour
-    sortir, et se joint à l'extrême gauche de la nouvelle forme ronde », puis, sur b→o, p→a, o→u : « ça peut être une
-    ligne qui descend un tout petit peu, puis qui remonte vers le haut du U. Comme ça, on casse pas la structure. »
+48. **Une liaison reste hors des formes qu'elle joint.** Après un fût, la liaison vient de près et d'en bas : une
+    petite boucle OUVERTE monte et entre par l'extrême gauche de la ronde, à sa tangente verticale, et se fond dans le
+    flanc qui remonte (fermée, en monoligne gras, son œil se boucherait). D'une ronde à l'autre (après o b p), la
+    liaison quitte la panse à son ÉPAULE, tangente, descend en arrondi et entre dans la ronde suivante à son épaule,
+    tangente de même : elle reste dehors, et les deux rondes se rapprochent. Jamais un raccord droit dans un flanc,
+    jamais un départ du sommet qui, en descendant aussitôt, couperait l'épaule. Les mots de la personne : « Tu peux
+    rajouter une petite boucle qui se boucle pour rentrer […] et se joint à l'extrême gauche de la nouvelle forme
+    ronde » ; sur b→o, p→a, o→u : « ça peut être une ligne qui descend un tout petit peu, puis qui remonte vers le haut
+    du U. Comme ça, on casse pas la structure » ; puis : « la liaison entre le B et le O, ou justement des formes
+    rondes, fait qu'elle soit un arrondi mais qui rentre pas à l'intérieur de ces formes […]. Comme ça, on réduit aussi
+    un peu la distance entre les deux formes rondes. »
 49. **On ne rogne pas une lettre pour la lier : c'est l'entrée de la suivante qui s'adapte.** Le r garde tout son bras,
     retombée comprise, et sa sortie part du bout du bras ; après lui, le i remonte en pointe au haut de son fût et le z
-    part en diagonale. La barre du f reste entière, la sortie la prolonge ; le bas du c et du e est prolongé en crochet,
-    pas coupé. « le R il pourrait faire son arrondi complet, puis après le Z il part un peu en diagonale par exemple, ou
-    le I à la place de limiter la courbe du R dans l'écriture attachée. » Une seule lettre change de forme pour se lier,
-    et seulement là où il le faut : le s (« utilise des S liés ») — le s cursif après une sortie basse (un fût, c e s)
-    ou en début de mot ; après o b p f r v w, le s validé, dont la liaison épouse le haut. Venu d'en haut, le s cursif
-    se lisait « noɔ », « noy » ou « nous ».
+    part en diagonale. Le bas du c et du e est prolongé en crochet, pas coupé. La barre du f file à sa hauteur : devant
+    un fût, droit sur son haut, qui perd son bout rond (« T'enlèves le petit arrondi en haut du I et tu colles
+    directement le F »). Le e garde sa languette : après un fût, la liaison entre dans son flanc gauche SOUS la
+    languette ; après c e s, un fût se rejoint de côté, en bas, au lieu d'une montée qui longerait le e (« fait que le E
+    se voit en bas du R […], comme ça, il n'y a pas cette déformation de la languette du E »). « le R il pourrait faire
+    son arrondi complet, puis après le Z il part un peu en diagonale par exemple, ou le I à la place de limiter la
+    courbe du R dans l'écriture attachée. » Une seule lettre change de forme pour se lier, et seulement là où il le
+    faut : le s (« utilise des S liés ») — le s cursif après une sortie basse (un fût, c e s) ou en début de mot ;
+    après o b p f r v w, le s validé, dont la liaison épouse le haut (venu d'en haut, le s cursif se lisait « noɔ »,
+    « noy » ou « nous »). Les deux s ont la même largeur, celle du s validé, et la même panse du bas : « Il faut que y
+    ait à peu près tout le temps la même largeur, que ce soit plutôt la largeur plus large que la moins large. »
 50. **D'abord les lettres détachées, validées ; ensuite les liaisons.** Une écriture attachée se construit en deux
     temps : une italique normale aux lettres détachées, regardée seule et dans les mots, validée par la personne ;
     puis, sans la redessiner, de petites formes d'entrée et de sortie pour chaque paire. Partir de la liaison (une
@@ -300,4 +309,4 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
 | module sur une grille (modulaire) | un seul module partout, signes, point et accents compris ; les ronds sont un anneau à biseau d'une case ; les diagonales sont des escaliers à 45° (une case par rang), et ce qui est plus raide se fait droit puis à 45° — jamais de marches inégales ; une courbe ouverte finit à plat, au bout du plat de l'anneau ; deux cases qui se touchent par un coin font un trait, deux traits voulus séparés gardent une case vide ; une case vide entre deux lettres ; la graisse est la taille du module, la grille ne bouge pas |
 | chasse fixe (police de code, option `"chasse_fixe": true`) | chaque caractère dans une cellule de même largeur, aucun crénage ; une lettre trop large se resserre sur son squelette (les traits gardent leur épaisseur), jamais en écrasant l'image ; les lettres larges (m w M W @ œ Œ) et les signes s'allègent au lieu de s'élargir (règle 1) ; les étroites (i j l f r t I J 1) se remplissent avec les formes du code ; le zéro est pointé ; 0 O, l 1 I \|, rn m se vérifient dans un vrai bout de code |
 | pochoir (option `"pochoir"`) | un pont avant chaque intersection droite, le long du trait continu (le plein, puis le fût) ; jamais dans une courbe ; aucun morceau plus petit qu'un point et demi ; un signe garde sa forme (une coupure au plus) ; empattements, becs, points et accents entiers (règle 46) ; le pochoir minimal, lui, se dessine (règle 35) |
-| plume ronde penchée (italique, écriture attachée) | trait constant, bouts ronds ; pente de dessin appliquée au squelette, mesures le long de la pente ; arches et panses nées haut dans le fût, en biais ; une seule sortie par famille ; jambages en crochet miroir, en courbe tendue ; les lettres se valident détachées avant d'être liées (règle 50) ; jonctions droites et recouvrantes sur la frontière ; on entre dans une ronde par une petite boucle ouverte ou par le haut, jamais par son flanc (règle 48) ; la lettre de gauche n'est jamais rognée (règle 49) ; le même blanc de flanc à flanc, quelle que soit la liaison (règle 47) |
+| plume ronde penchée (italique, écriture attachée) | trait constant, bouts ronds ; pente de dessin appliquée au squelette, mesures le long de la pente ; arches et panses nées haut dans le fût, en biais ; une seule sortie par famille ; jambages en crochet miroir, en courbe tendue ; les lettres se valident détachées avant d'être liées (règle 50) ; jonctions droites et recouvrantes sur la frontière ; une liaison reste hors des formes qu'elle joint — une petite boucle ouverte après un fût, de l'épaule d'une ronde à l'épaule de la suivante (règle 48) ; la lettre de gauche n'est jamais rognée (règle 49) ; le même blanc de flanc à flanc, quelle que soit la liaison (règle 47) |

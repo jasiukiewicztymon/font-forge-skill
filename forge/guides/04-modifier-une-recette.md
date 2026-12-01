@@ -19,7 +19,7 @@ charpente en silence effacerait ses retouches.
 
 Quatre bases ne s'écrivent pas avec les traits ordinaires : `modulaire` (un dessin en cases), `incise` (des traits qui
 disent ce que sont leurs bouts), `gothique` (des lignes brisées) et `attachee` (des gestes à la plume ronde penchée, et
-dix formes liées par minuscule). Leurs sections sont plus bas.
+douze formes liées par minuscule). Leurs sections sont plus bas.
 
 Une ligne de recette se lit ainsi : `g = G('n', 0x6E)` crée le glyphe (nom, code Unicode), puis chaque appel pose UN
 trait : `g.stem(...)` un fût, `arch(g, ...)` une arche. Les noms courts sont des repères : `X` hauteur d'x, `CAP`,
@@ -426,7 +426,7 @@ comme `LIGATURES` (guide 10) ; `LIEES(gauche, droite)` dit quelles paires se tou
 joue pas entre elles, CONTACT et SERRÉ ne les comptent pas).
 
 Pour une police tirée de la base : retouche d'abord la lettre seule, regarde-la détachée et dans les mots, fais-la
-valider ; ensuite seulement les liaisons (règle 50). Un trait changé dans la lettre seule change ses dix formes. On ne
+valider ; ensuite seulement les liaisons (règle 50). Un trait changé dans la lettre seule change ses douze formes. On ne
 rogne pas une lettre pour la lier : on règle l'ENTRÉE de la suivante, dans ses `cibles` (règle 49). Vérifie toujours
 sur la police construite : `python3 joints.py police.ttf` (chaque paire, sans trou ni marche) et
 `python3 liaisons.py police.ttf --rythme "minimum mariage bonjour"` (le blanc entre les lettres).

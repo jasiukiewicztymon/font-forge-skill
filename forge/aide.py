@@ -132,7 +132,11 @@ REGLAGES = {
     'blanc_lie': ("écriture liée : le blanc entre deux lettres, de flanc à flanc, en part du blanc intérieur du n ; il fixe la "
                   "place de chaque jonction (l'approche optique ne sert plus entre deux lettres liées)",
                   "0.75-1.0 ; plus petit = plus serré ; mesure : python3 liaisons.py <police>.ttf --rythme \"minimum mariage\"", 'attachee'),
-    # 'creux' (la profondeur du creux d'une liaison haute) : avec la base incise, plus bas — la même clé, un autre sens
+    'creux_rond': ("écriture liée : la profondeur du fond de l'arrondi qui joint deux rondes (après o b p), sous la hauteur d'x, "
+                   "en part de x ; la liaison quitte la panse à son épaule et y redescend", "0.10-0.20", 'attachee'),
+    'epaule': ("écriture liée : la tangente (en degrés sous l'horizontale) où la liaison quitte une ronde et entre dans la "
+               "suivante ; plus grand = plus bas sur l'épaule", "35-55", 'attachee'),
+    # 'creux' (la profondeur du creux d'une liaison haute, après r v w) : avec la base incise, plus bas — la même clé, un autre sens
     'espace': ("chasse de l'espace entre deux mots, en unités (plus 0,2 trait)", "300-360 ; ESPACE (check.py) dit s'il faut l'élargir", 'attachee'),
     # ------------------------------------------------ base incise (incise.py, profil.py) : le trait incisé
     'evase': ("évasement du trait incisé : un trait droit plus fin au milieu, évasé vers ses bouts libres ; 0 = trait constant",
@@ -144,7 +148,7 @@ REGLAGES = {
     'evase_p': ("forme de l'évasement : 2 = trompe régulière, plus haut = concentré près du bout", "1.5-3", 'incise'),
     'evase_dedans': ("part de l'évasement du côté creux d'une courbe", "0.3-0.6 ; plus haut fait une lèvre au bout des crochets (j t f)", 'incise'),
     'creux': ("base incise : la flèche de la coupe d'un bout libre, en part de sa largeur. Base attachée (écriture liée) : "
-              "la profondeur du creux d'une liaison haute (après o b p f r v w), sous la hauteur d'x, en part de x",
+              "la profondeur du creux d'une liaison haute après un bras (r v w), sous la hauteur d'x, en part de x",
               "incise : 0 (coupe droite) à 0.1 ; attachée : 0.04-0.10", 'incise attachee'),
     # ------------------------------------------------ base modulaire (modulaire.py, trame.py) : un module par case
     'cellule': ("base modulaire : le pas de la grille, en unités (le côté d'une case, la hauteur d'un rang). Avec \"chasse_fixe\" : "
