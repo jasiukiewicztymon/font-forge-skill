@@ -2,6 +2,7 @@
 
     python3 liaisons.py police.ttf                  toutes les paires de minuscules, aux graisses mini, défaut et maxi
     python3 liaisons.py police.ttf planche.png      et une planche : les liaisons en défaut, sinon un échantillon, en grand
+    python3 liaisons.py police.ttf --rythme "minimum mariage"   le rythme : les blancs entre les traits, à mi-hauteur d'x
 
     python3 liaisons.py "out_<nom>/<Police>[wght].ttf" out_<nom>/liaisons.png
 
@@ -26,7 +27,7 @@ from fontTools.pens.recordingPen import RecordingPen
 
 F = 10.0             # demi-longueur de liaison lue de part et d'autre de la jonction (unités)
 TOL = 1.5            # variation tolérée de l'épaisseur, en travers de la liaison (unités)
-LETTRES = 'abcdefghijklmnopqrstuvwxyzéèàçôœ'
+LETTRES = 'abcdefghijklmnopqrstuvwxyzàáâäçèéêëìíîïóôöùúûüÿœæı'   # toutes les minuscules du jeu commun, et æ ı
 
 
 def _plat(rec, n=12):
@@ -93,14 +94,15 @@ def _paire(N, txt, wght):
 
 def _coupe(polys, P0, d):
     """Les intervalles d'encre [(t0, t1)] le long de la droite P0 + t·d (contours sans chevauchement : pair / impair)."""
-    ts = []
+    ts = []; dd = d[0]*d[0]+d[1]*d[1]
     for c in polys:
         for (x0, y0), (x1, y1) in zip(c, c[1:]+c[:1]):
-            ex, ey = x1-x0, y1-y0; den = d[0]*ey-d[1]*ex
-            if abs(den) < 1e-12: continue
-            qx, qy = x0-P0[0], y0-P0[1]
-            t = (qx*ey-qy*ex)/den; u = (qx*d[1]-qy*d[0])/den
-            if 0.0 <= u < 1.0: ts.append(t)
+            # de quel côté de la droite est chaque sommet ; une arête compte si elle la traverse, demi-ouverte du même
+            # côté pour toutes : un sommet où le contour touche la droite sans la traverser compte 0 ou 2 fois, jamais 1
+            s0 = d[0]*(y0-P0[1])-d[1]*(x0-P0[0]); s1 = d[0]*(y1-P0[1])-d[1]*(x1-P0[0])
+            if (s0 <= 0.0 < s1) or (s1 <= 0.0 < s0):
+                u = s0/(s0-s1); qx, qy = x0+u*(x1-x0)-P0[0], y0+u*(y1-y0)-P0[1]
+                ts.append((qx*d[0]+qy*d[1])/dd)
     ts.sort()
     return list(zip(ts[0::2], ts[1::2]))
 
@@ -148,7 +150,9 @@ def mesurer(N, txt, wght, jonctions=None):
         m = []
         for s in (2.0, 10.0):
             P = (C0[0]+s*d[0], C0[1]+s*d[1]); r = _proche(_coupe(Bc, P, (-d[1], d[0])), 0.0)
-            if r is None: break
+            # une coupe qui ne passe pas par P n'est pas celle de l'entrée (un autre trait de la lettre, juste dessous,
+            # ou un sommet de contour compté de travers) : on garde l'axe déjà lu
+            if r is None or not r[0] <= 0.0 <= r[1]: break
             m.append((P[0]-d[1]*0.5*(r[0]+r[1]), P[1]+d[0]*0.5*(r[0]+r[1])))
         if len(m) < 2: break
         d = (m[1][0]-m[0][0], m[1][1]-m[0][1]); n_ = math.hypot(*d); d = (d[0]/n_, d[1]/n_)
@@ -239,6 +243,72 @@ def verifier(N, dit, planche=None):
     return ecarts
 
 
+def _pente(N, wght, X):
+    """La pente des fûts de la police (tangente), lue sur le l : décalage de son fût entre 0,35 x et 0,65 x."""
+    if ord('l') not in N.tt.getBestCmap(): return 0.0
+    polys = _encre(N, wght, [(N.forme('l', wght)[0][0], 0.0)])
+    a, b = _coupe(polys, (0.0, 0.35*X), (1.0, 0.0)), _coupe(polys, (0.0, 0.65*X), (1.0, 0.0))
+    if not a or not b: return 0.0
+    return (0.5*(b[0][0]+b[0][1])-0.5*(a[0][0]+a[0][1]))/(0.30*X)
+
+
+def _corps(N, wght, nom, x, X):
+    """L'encre du CORPS d'une forme liée : la lettre seule (le glyphe de base, avant le premier point du nom), posée là
+    où la forme l'a mise — retrouvée en faisant coïncider ses coupes avec celles de la forme. Sans base reconnue dans la
+    forme (le s cursif, dont la lettre seule est l'autre s), l'encre de la forme entière."""
+    F = _encre(N, wght, [(nom, x)])
+    base = nom.split('.')[0]
+    if base == nom or base not in N.tt.getGlyphOrder(): return F
+    B = _encre(N, wght, [(base, 0.0)])
+    hs = [X*k/10.0 for k in range(1, 10)]
+    rF = {h: _coupe(F, (0.0, h), (1.0, 0.0)) for h in hs}; rB = {h: _coupe(B, (0.0, h), (1.0, 0.0)) for h in hs}
+    tot = sum(b[1]-b[0] for h in hs for b in rB[h]) or 1.0
+
+    def part(s_):                                      # la part du corps (décalé de s_) qui tombe dans l'encre de la forme
+        return sum(max(0.0, min(b[1]+s_, f[1])-max(b[0]+s_, f[0])) for h in hs for b in rB[h] for f in rF[h])/tot
+    cands = {round(f[k]-b[k], 1) for h in hs for f in rF[h] for b in rB[h] for k in (0, 1)}
+    if not cands: return F
+    s_ = max(cands, key=part)
+    return [[(q[0]+s_, q[1]) for q in c] for c in B] if part(s_) > 0.85 else F
+
+
+def rythme(N, mot, wght):
+    """LE RYTHME d'un mot lié, tel que la police le met en forme. De chaque lettre, on ne garde que son CORPS (la lettre
+    seule, retrouvée dans sa forme liée : ni entrée ni sortie ; le s cursif, sans lettre seule : sa forme entière, dont
+    la montée est le flanc gauche),
+    redressé (la pente des fûts ôtée). Entre deux lettres, deux mesures :
+      - de FLANC À FLANC : de 0,4 à 0,6 x, du dernier flanc de l'une au premier de l'autre ;
+      - le blanc VU : de 0,1 à 0,9 x, ligne par ligne, l'écart des deux corps (plafonné à 1,5 fois le blanc intérieur
+        du n : un côté ouvert ne compte pas sans fin), en moyenne. C'est lui que l'espacement lié rend égal.
+    Les blancs DANS une lettre : ses contre-formes à mi-hauteur.
+    Rend [(flanc à flanc, 'entre', glyphe de gauche, de droite, blanc vu) | (blanc, 'dans', glyphe, glyphe, None)]."""
+    X = N.tt['OS/2'].sxHeight or 500
+    t = _pente(N, wght, X)
+    redresse = lambda polys: [[(q[0]-(q[1]-0.5*X)*t, q[1]) for q in c] for c in polys]
+    rangs = [X*k/20.0 for k in range(2, 19)]
+    plafond = None
+    if ord('n') in N.tt.getBestCmap():                 # le blanc intérieur du n, à mi-hauteur
+        m = _coupe(redresse(_encre(N, wght, [(N.forme('n', wght)[0][0], 0.0)])), (0.0, 0.5*X), (1.0, 0.0))
+        if len(m) > 1: plafond = 1.5*(m[1][0]-m[0][1])
+    noms, _, av = N.forme(mot, wght)
+    xs = [float(sum(av[:i])) for i in range(len(av))]
+    out = []; avant = None
+    for n, x in zip(noms, xs):
+        polys = redresse(_corps(N, wght, n, x, X))
+        coupes = {h: _coupe(polys, (0.0, h), (1.0, 0.0)) for h in rangs}
+        mil = [h for h in rangs if 0.4*X-1 <= h <= 0.6*X+1]
+        if not any(coupes[h] for h in mil): avant = None; continue        # une espace, un signe sans corps ici
+        g_ = min(r[0] for h in mil for r in coupes[h]); d_ = max(r[1] for h in mil for r in coupes[h])
+        if avant is not None:
+            ec = [min(r[0] for r in coupes[h])-avant[2][h] for h in rangs if coupes[h] and h in avant[2]]
+            vu = sum(min(e, plafond) if plafond else e for e in ec)/len(ec) if ec else None
+            out.append((g_-avant[0], 'entre', avant[1], n, vu))
+        m = coupes[0.5*X]
+        out += [(b[0]-a[1], 'dans', n, n, None) for a, b in zip(m, m[1:])]
+        avant = (d_, n, {h: max(r[1] for r in coupes[h]) for h in rangs if coupes[h]})
+    return out
+
+
 def dessiner(N, sortie, paires, corps=220):
     """Une planche : chaque paire en grand, aux graisses de N, la frontière marquée d'un trait fin."""
     from PIL import Image, ImageDraw
@@ -264,6 +334,16 @@ if __name__ == '__main__':
     if len(sys.argv) < 2: sys.exit(__doc__)
     import joints
     N = joints.Police(sys.argv[1]); ec = []
+    if '--rythme' in sys.argv:                         # le rythme de quelques mots liés, aux graisses de la police
+        mots = sys.argv[sys.argv.index('--rythme')+1].split()
+        for w in N.graisses:
+            for mot in mots:
+                r = rythme(N, mot, w)
+                v = [x[4] for x in r if x[1] == 'entre']; e = [x[0] for x in r if x[1] == 'entre']
+                d = [x[0] for x in r if x[1] == 'dans']
+                print(f"  {w} {mot:16s} blanc vu entre les lettres : {' '.join(f'{b:.0f}' if b is not None else '–' for b in v)}"
+                      f"   | de flanc à flanc : {' '.join(f'{b:.0f}' for b in e)}   | dans les lettres : {' '.join(f'{b:.0f}' for b in d)}")
+        sys.exit(0)
 
     def dit(ok, quoi, detail=''):
         print(f"  {'ok ' if ok else 'NON'} {quoi}" + (f" — {detail}" if detail else ''))

@@ -341,14 +341,13 @@ def run(P, verbose=True):
     # ---------------- BLANCS JUMEAUX (M, W, m, w : deux contre-formes sœurs gardent la même largeur ; jambes du M stables)
     import analyse as A_
     twins = {'M': 0.14, 'W': 0.86, 'm': 0.30, 'w': 0.86}        # hauteur de la mesure, en part de la hauteur de la lettre
-    # Écriture attachée (les recettes déclarent LIEES) : m et w y portent leur entrée et leurs pointes là où se font ces
-    # mesures ; leurs arches sont égales par construction (tests.py). Les capitales sont mesurées, pente de dessin déduite.
-    attachee = hasattr(B.recipes(P), 'LIEES'); incl = P.get('inclinaison', 0.0)
+    # Une pente de dessin (« inclinaison ») est déduite de l'inclinaison des jambes du M.
+    incl = P.get('inclinaison', 0.0)
     lean = {}
     for w, s in samples:
         if s != 0: continue
         for n, frac in twins.items():
-            if n not in names or attachee and n in ('m', 'w'): continue
+            if n not in names: continue
             polys = [flat(c_, 10) for c_ in at(w, s, n)]
             Hh = P['cap'] if n.isupper() else P['xh']
             rr = A_.runs(polys, frac*Hh, 1)
@@ -580,7 +579,6 @@ def run(P, verbose=True):
     for w, s in samples:
         wst = B.stroke_at(P, w)
         for n in ('o', 'O', 'zero'):
-            if attachee and n == 'o': continue                # le o d'une écriture attachée porte son entrée et sa sortie
             outs, holes = union(at(w, s, n), 24)
             if len(outs) == 1 and len(holes) == 1:
                 th = [min(seg_d(p, a, b) for a, b in zip(holes[0], holes[0][1:]+holes[0][:1])) for p in outs[0][::2]]
@@ -597,7 +595,6 @@ def run(P, verbose=True):
                     alerts.append(('ÉPAISSEUR', n, f'{w}/{-s:g}', f'trait de {min(th):.1f} à {max(th):.1f} u (attendu {ww:.1f})'))
         if s == 0:
             for n in ('zero', 'six', 'eight', 'nine', 'O', 'o'):
-                if attachee and n == 'o': continue
                 pts = [p for c in at(w, 0, n) for p in flat(c, 12)]
                 ys = [p[1] for p in pts]; xs = [p[0] for p in pts]
                 xt = sum(p[0] for p in pts if p[1] > max(ys)-3)/sum(1 for p in pts if p[1] > max(ys)-3)

@@ -212,7 +212,14 @@ def spacing(P, C, gl, topo):
                     pr = float(np.where(zo, np.maximum(np.nan_to_num(mx, nan=xr)-xr, 0.0), 0.0).sum())*6.0/H
                     lsb += min(overhang*pl, 0.6*T); rsb += min(overhang*pr, 0.6*T)
         dx = lsb-(lref if lref is not None else xl)
-        sp[n] = dict(dx=dx, width=round(xr+dx+rsb), ax=(g.ax if g.ax is not None else (x0+x1)/2)+dx)
+        wd = xr+dx+rsb
+        # ÉCRITURE ATTACHÉE : un côté peut être posé par la jonction d'un raccord. Une forme qui ENTRE commence à la
+        # frontière (bord_gauche, dans le dessin) ; une forme qui SORT finit sur sa jonction (bord_droit) : la chasse y
+        # tombe pile (dx arrondi en conséquence), là où la lettre suivante prend le raccord. L'autre côté reste optique.
+        bg, bd = getattr(g, 'bord_gauche', None), getattr(g, 'bord_droit', None)
+        if bg is not None: dx = -bg; wd = xr+dx+rsb
+        if bd is not None: wd = round(bd+dx); dx = wd-bd
+        sp[n] = dict(dx=dx, width=round(wd), ax=(g.ax if g.ax is not None else (x0+x1)/2)+dx)
     for n, g in gl.items():
         # UNE VARIANTE PEUT GARDER LA PLACE DE SA LETTRE : g.chasse_de = 'r' dans la recette de r.rond. Elle prend alors
         # l'approche gauche et la chasse de r, quoi que fasse son bout : la lettre qui suit reste où elle était, et c'est
@@ -435,6 +442,35 @@ def debut_de_mot(P, glyphes=None):
     return tuple(mot), regles
 
 
+def liaisons(P, glyphes=None):
+    """Les formes d'une ÉCRITURE ATTACHÉE selon leurs deux voisines, déclarées par les recettes au niveau du module :
+
+        LIAISONS = ({"sort": "n.s a.s …", "suivante": "a b c …"},            # des classes de glyphes, nommées
+                    [("sort", "n", "suivante", "n.ebs"),                     # n suit une forme qui sort ET précède une minuscule
+                     ("sort", "n", None, "n.eb"), (None, "n", "suivante", "n.s")])
+
+    Une règle (classe derrière, glyphe, classe devant, forme) pose la forme quand le glyphe suit un glyphe de la classe
+    « derrière » ET précède un glyphe de la classe « devant » (None : sans condition de ce côté). Écrites en tête de calt,
+    dans l'ordre : pour un glyphe, la première qui convient s'applique ; la lettre d'avant a déjà sa forme, celle d'après
+    pas encore. C'est ce qui donne à chaque minuscule sa forme isolée, de début, de milieu ou de fin de mot, ce que
+    CONTEXTUELLES (devant) et APRES (derrière) ne font pas seules. Rend ({nom: glyphes}, règles) ; vides sans déclaration.
+    Tuple ou fonction du style."""
+    R = recipes(P); v = getattr(R, 'LIAISONS', None)
+    if not v: return {}, []
+    classes, regles = v(P) if callable(v) else v
+    classes = {k: tuple(c.split()) for k, c in classes.items()}
+    regles = [tuple(r) for r in regles]
+    if glyphes is not None:
+        connus = set(glyphes) | {c[0] for c in getattr(R, 'COMPOSITES', [])}
+        manque = sorted({n for c in classes.values() for n in c if n not in connus}
+                        | {x for _, s_, _, d_ in regles for x in (s_, d_) if x not in connus})
+        inconnues = sorted({k for a_, _, b_, _ in regles for k in (a_, b_) if k and k not in classes})
+        if manque or inconnues:
+            sys.exit(f"LIAISONS : glyphe(s) déclaré(s) mais pas dessiné(s) : {' '.join(manque[:12])} ; classes inconnues : "
+                     f"{' '.join(inconnues)}. Dessine-les dans les recettes ou retire la règle.")
+    return classes, regles
+
+
 def fonctions(P, glyphes=None):
     """Les fonctions OpenType à la demande (que le logiciel active : chiffres elzéviriens, jeux de formes), déclarées par
     les recettes au niveau du module :
@@ -475,6 +511,8 @@ def cotes(P):
         out[dst] = out.get(src, (src, src))
     for src, dst in debut_de_mot(P)[1]:
         out[dst] = out.get(src, (src, src))
+    for _, src, _, dst in liaisons(P)[1]:
+        out[dst] = out.get(src, (src, src))
     for regles in fonctions(P).values():
         for src, dst in regles:
             out.setdefault(dst, out.get(src, (src, src)))
@@ -491,7 +529,8 @@ def features_fea(P, glyphes):
     UFO, comme avant, et l'ajoute à ce texte."""
     lig, ctx = substitutions(P, glyphes); ap = apres(P, glyphes); fx = fonctions(P, glyphes)
     mot, dm = debut_de_mot(P, glyphes)
-    if not lig and not ctx and not ap and not fx and not dm: return ''
+    cl, li = liaisons(P, glyphes)
+    if not lig and not ctx and not ap and not fx and not dm and not li: return ''
     L = ['# écrit par build.py depuis LIGATURES et CONTEXTUELLES des recettes — ne pas modifier à la main',
          'languagesystem DFLT dflt;', 'languagesystem latn dflt;', '']
     if lig:
@@ -499,13 +538,17 @@ def features_fea(P, glyphes):
         for comps, dst in sorted(lig, key=lambda x: -len(x[0])):          # la plus longue d'abord : f f i avant f f
             L.append(f"    sub {' '.join(comps)} by {dst};")
         L += ['} liga;', '']
-    if ctx or ap or dm:
+    if ctx or ap or dm or li:
+        for k, noms in cl.items():
+            L.append(f"@liaison_{k} = [{' '.join(noms)}];")
         for i, (src, dv, dst) in enumerate(ctx):
             L.append(f"@devant_{i+1} = [{' '.join(dv)}];")
         for i, (src, dr, dst) in enumerate(ap):
             L.append(f"@apres_{i+1} = [{' '.join(dr)}];")
         if dm: L.append(f"@mot = [{' '.join(mot)}];")
         L.append('feature calt {')
+        for avant, src, apres_, dst in li:                              # écriture attachée : les deux voisines
+            L.append(f"    sub {'@liaison_'+avant+' ' if avant else ''}{src}'{' @liaison_'+apres_ if apres_ else ''} by {dst};")
         for i, (src, dv, dst) in enumerate(ctx):
             L.append(f"    sub {src}' @devant_{i+1} by {dst};")
         for i, (src, dr, dst) in enumerate(ap):
@@ -641,12 +684,13 @@ def main(sp, out):
     f['maxp'].maxStackElements = max(2, getattr(f['maxp'], 'maxStackElements', 0))
     f.save(ttf); f.flavor = 'woff2'; f.save(ttf.replace('.ttf', '.woff2'))
     if fea:
-        lig, ctx = substitutions(P); ctx = ctx+apres(P); fx = fonctions(P); dm = debut_de_mot(P)[1]
-        arr = {d for _, d in lig} | {d for _, _, d in ctx} | {d for r in fx.values() for _, d in r} | {d for _, d in dm}
+        lig, ctx = substitutions(P); ctx = ctx+apres(P); fx = fonctions(P); dm = debut_de_mot(P)[1]; li = liaisons(P)[1]
+        arr = {d for _, d in lig} | {d for _, _, d in ctx} | {d for r in fx.values() for _, d in r} | {d for _, d in dm} | {d for *_, d in li}
         sans = sorted(n for n in first if not first[n]['uni'] and n in arr)
         print(f"substitutions : {len(lig)} ligature(s) (liga), {len(ctx)} variante(s) contextuelle(s) (calt)"
               + (f", {len(dm)} forme(s) de début de mot (calt)" if dm else '')
-              + ''.join(f", {tag} ({len(r)})" for tag, r in sorted(fx.items())) + f" | glyphes sans code Unicode : {' '.join(sans)}")
+              + (f", {len(li)} règle(s) de liaison (calt, {len({d for *_, d in li})} formes liées)" if li else '')
+              + ''.join(f", {tag} ({len(r)})" for tag, r in sorted(fx.items())) + f" | glyphes sans code Unicode : {' '.join(sans[:20])}" + (f" … ({len(sans)})" if len(sans) > 20 else ''))
     print('OK', ttf, '| paires de crénage', len(keys))
     return ttf
 

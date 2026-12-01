@@ -1,7 +1,7 @@
 {
  "family": "Liseron",
  "recipes": "attachee",
- "brief": "Base « attachée », temps 1 : une italique normale, monoligne, à la plume ronde (trait constant, bouts ronds), penchée de 12°, aux lettres DÉTACHÉES — validées seules et dans les mots avant qu'on cherche leurs raccords (temps 2). Arches et panses nées haut dans le fût (la branche de l'italique), a et g à un étage, f à jambage, u et y en arche retournée ; une seule sortie, un court crochet sur la ligne au pied des fûts qui finissent la lettre ; jambages en crochet miroir ; courbes ouvertes finies à 45° ; diagonales droites. Capitales romaines à la même plume. Titrage : mariage, pâtisserie, cosmétique, enseigne, signature. Axe : graisse.",
+ "brief": "Base « attachée » : une italique monoligne à la plume ronde (trait constant, bouts ronds), penchée de 12° par dessin, dont les minuscules se LIENT. Seule, chaque lettre est l'italique validée (a et g à un étage, f à jambage, arches nées haut dans le fût, une seule sortie : un crochet court) ; dans le mot, calt lui donne sa forme selon ses deux voisines. Quatre familles de sortie, jonctions droites et recouvrantes sur la frontière ; après o b p f r v w, la liaison descend un peu puis remonte vers le haut de la lettre suivante ; on entre dans une ronde par son extrême gauche ou par le haut, jamais dans son flanc ; lié, le s devient le s cursif. Espacement propre à l'écriture liée : un même blanc de flanc à flanc entre deux lettres. Capitales romaines à la même plume. Titrage : mariage, pâtisserie, cosmétique, enseigne, signature. Axe : graisse.",
  "usage": "titrage",
  "mots": [
   "bonjour",
@@ -29,6 +29,8 @@
  "default_wght": 400,
  "slant_max": 0,
  "inclinaison": 12,
+ "blanc_lie": 0.85,
+ "creux": 0.06,
  "spacing": 1.0,
  "dot": 1.25,
  "spacing_mode": "optique",

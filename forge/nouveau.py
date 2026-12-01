@@ -44,14 +44,15 @@ BASES = {
                    ecarts="l'angle du bec (nib_angle : 30° = humanistique, 45° = italique, 58° = calame) et son épaisseur (nib_flat) ; "
                           "les attaques et les sorties des fûts ; la longueur des liaisons sur la ligne ; la profondeur des cuvettes ; "
                           "la forme du point ; des capitales qui portent le même geste que les minuscules"),
-    'attachee': dict(style='liseron.json', outil="plume ronde à bouts ronds, penchée par dessin : une italique monoligne",
-                     pour="écriture penchée puis attachée (cursive) : mariage, pâtisserie, cosmétique, enseigne, signature ; "
-                          "titrage ; graisse 300-700. Temps 1 (aujourd'hui) : les lettres détachées, à valider ; temps 2 : "
-                          "leurs raccords, paire par paire",
+    'attachee': dict(style='liseron.json', outil="plume ronde à bouts ronds, penchée par dessin : une italique monoligne dont "
+                                                "les minuscules se lient (calt)",
+                     pour="écriture attachée (cursive) : mariage, pâtisserie, cosmétique, enseigne, signature ; titrage ; "
+                          "graisse 300-700. Seule, la lettre est l'italique validée ; dans le mot, calt lui donne sa forme "
+                          "selon ses deux voisines",
                      ecarts="la pente (inclinaison) ; la largeur (pas_n) ; la hauteur où naissent les arches et les panses "
-                            "(branche, branche_panse) ; la sortie (le crochet : plus long, plus haut, ou un bout rond) ; le "
-                            "e (barre montante ou droite) ; le f (à jambage ou court) ; des capitales cursives ; la forme du "
-                            "point. Garder : une seule sortie pour toutes les lettres, les mesures le long de la pente"),
+                            "(branche, branche_panse) ; le blanc de l'écriture liée (blanc_lie) et le creux des liaisons "
+                            "hautes (creux) ; la sortie (le crochet) ; des capitales cursives ; la forme du point. Garder : "
+                            "une seule sortie par famille, les jonctions sur la frontière, le blanc égal de flanc à flanc"),
 }
 A_RETIRER = ('reference', 'reference_ttf', 'reference_ecarts', 'brief')
 

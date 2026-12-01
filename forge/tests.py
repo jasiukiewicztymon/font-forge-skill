@@ -132,21 +132,114 @@ def test_fonctions_a_la_demande():
         del R.FONCTIONS
 
 
-# ------------------------------------------------------------------ ÉCRITURE ATTACHÉE (base « attachee », Liseron) — temps 1
-# La base se fait en deux temps : une italique aux lettres DÉTACHÉES, validée telle quelle ; puis leurs raccords.
+# ------------------------------------------------------------------ ÉCRITURE ATTACHÉE (base « attachee », Liseron)
+# La base se fait en deux temps : une italique aux lettres DÉTACHÉES, validée telle quelle ; puis leurs raccords (calt).
 ATTACHEE = 'liseron.json'
 
 
-def test_attachee_temps1_lettres_detachees():
-    """Temps 1 : aucune variante contextuelle de lettre (la seule règle calt est le trait d'union bas de casse, commune
-    à toutes les bases), aucune ligature, aucune chasse dessinée, rien de déclaré lié."""
-    P = charger(os.path.join(ICI, ATTACHEE)); R = B.recipes(P)
-    assert not hasattr(R, 'LIEES') and not getattr(R, 'DEBUT_DE_MOT', None), "temps 1 : LIEES ou DEBUT_DE_MOT déclaré avant la validation des lettres"
-    assert [s for s, _, _ in B.apres(P)] == ['hyphen'], f"temps 1 : des variantes contextuelles de lettres : {[d for _, _, d in B.apres(P)]}"
-    assert not B.substitutions(P)[0], "temps 1 : une ligature"
+def test_attachee_formes_et_regles():
+    """Chaque minuscule a ses dix formes (seule, début, et fin ou milieu de mot après chacune des quatre familles de
+    sortie) ; calt les pose selon les DEUX voisines (LIAISONS) ; LIEES dit quelles paires se touchent par dessin."""
+    import attachee as Att
+    P = charger(os.path.join(ICI, ATTACHEE))
     _, C, gl = master(ATTACHEE, 'defaut')
-    dessinees = [n for n, g in gl.items() if g.width is not None and n != 'space']
-    assert not dessinees, f"temps 1 : chasses dessinées (l'espacement est celui du moteur) : {dessinees}"
+    for n in Att.MINUSCULES:
+        manque = [n+s_ for s_ in Att.FORMES if n+s_ not in gl]
+        assert not manque, f"formes non dessinées : {manque}"
+    fea = B.features_fea(P, None)
+    for r in ("sub @liaison_sortie_b n' @liaison_suivante by n.ebs;", "sub @liaison_sortie_h u' by u.eh;",
+              "sub n' @liaison_suivante by n.s;", "sub @liaison_sortie_c eacute' @liaison_suivante by eacute.ecs;",
+              "hyphen' by hyphen.bdc;"):
+        assert r in fea, f"la règle « {r} » n'est plus écrite dans calt"
+    assert fea.index('@liaison_sortie_b n') < fea.index("hyphen' by hyphen.bdc;"), "les liaisons doivent passer en tête de calt"
+    oui = [('n.s', 'n.eb'), ('o.s', 'u.eh'), ('e.s', 'r.ec'), ('r.s', 'i.ek'), ('n.ebs', 'eacute.ebs')]
+    non = [('n', 'n'), ('n', 'A'), ('A', 'n'), ('n', 'period'), ('o', 'u')]
+    for a, b in oui: assert Att.LIEES(a, b), f"LIEES({a}, {b}) devrait être vrai"
+    for a, b in non: assert not Att.LIEES(a, b), f"LIEES({a}, {b}) devrait être faux"
+    assert Att.forme('ocircumflex.s') == (None, 'h') and Att.forme('e.ebs') == ('b', 'c'), "familles de sortie mal lues"
+
+
+def test_attachee_jonctions_sur_la_frontiere():
+    """Toute sortie finit tout droit sur la frontière droite (la chasse), toute entrée part tout droit de la frontière
+    gauche, à la hauteur et dans la direction de sa famille, et dépasse de e : les deux traits se recouvrent, la
+    jonction ne se voit pas."""
+    import attachee as Att
+    from pen import dist
+    for quoi in ('maigre', 'gras'):
+        P, C, gl = master(ATTACHEE, quoi)
+        sp = B.spacing(P, C, gl, {})[0]
+        J = {k: ((0.0, C.yJ), C.u) for k in 'bc'}
+        J.update({k: ((0.0, C.yc), (1.0, 0.0)) for k in 'hk'})
+        droits = lambda g: [s for s in g.skel if s[0] == 'L']
+        for n, g in gl.items():
+            ent, sor = Att.forme(n)
+            if sor:
+                (x_, y_), d = J[sor]
+                xd = (g.width if g.width is not None else g.bord_droit)
+                b = C.tf((xd+C.e*d[0], y_+C.e*d[1]))
+                assert any(dist(s[2], b) < 0.01 for s in droits(g)), f"{n} ({quoi}) : la sortie ne finit pas sur la frontière droite"
+            if ent:
+                (x_, y_), d = J[ent]
+                a = C.tf((-C.e*d[0], y_-C.e*d[1]))
+                assert any(dist(s[1], a) < 0.01 for s in droits(g)), f"{n} ({quoi}) : l'entrée ne part pas de la frontière gauche"
+
+
+def test_attachee_la_lettre_ne_change_pas():
+    """On ne rogne pas une lettre pour la lier : le corps de chaque forme liée est celui de la lettre seule (décalé), le
+    bras du r entier compris ; seules changent les fins que la sortie prolonge (bas du c e, jambe du k x, barre du z,
+    jambages, s cursif)."""
+    from pen import dist
+    for quoi in ('maigre', 'gras'):
+        P, C, gl = master(ATTACHEE, quoi)
+        for n in 'a b d h i l m n o p r t u v w dotlessi'.split():
+            ref = [s for s in gl[n].skel]
+            for s_ in ('.s', '.ebs', '.ehs', '.eks', '.ecs'):
+                g = gl[n+s_]; dx = g.dx
+                bouge = lambda s: tuple([s[0]]+[(p[0]+dx, p[1]) for p in s[1:]])
+                pareil = lambda s, t: s[0] == t[0] and all(dist(p, q) < 1e-6 for p, q in zip(s[1:], t[1:]))
+                garde = [s for s in ref if any(pareil(bouge(s), t) for t in g.skel)]
+                # tout est là, tel quel (la sortie s'ajoute au bout) ; seul le dernier bras de v w tourne à plat avant son bout
+                assert len(garde) >= len(ref)-(1 if n in "vw" else 0), f"{n+s_} ({quoi}) : {len(ref)-len(garde)} pièces de la lettre seule ont changé"
+
+
+def test_attachee_liaisons_police_construite():
+    """liaisons.py (appelé par joints.py), sur la police construite : deux n se lient sans trou ni marche ; une minuscule
+    suivie d'une capitale ne se lie pas (TROU) ; une seconde lettre décalée de 6 u fait une MARCHE ou un TROU. calt pose
+    les formes selon les deux voisines ; le trait d'union suit une fin de mot."""
+    import joints, liaisons as L
+    ttf = os.path.join(ICI, 'polices/alpha-test/Liseron[wght].ttf')
+    if not os.path.exists(ttf): return
+    N = joints.Police(ttf)
+    assert L.attachee(N), "Liseron : deux n ne se touchent plus"
+    J = L.jonctions(N, N.graisses[0])
+    assert L.mesurer(N, 'nn', N.graisses[0], J)[0] == 'ok', "« nn » ne se lie plus proprement"
+    assert L.mesurer(N, 'nA', N.graisses[0], J)[0] == 'trou', "une minuscule et une capitale ne devraient pas se lier"
+    forme = N.forme
+    N.forme = lambda t, w, f=None: (lambda r: (r[0], r[1], [r[2][0]+6]+r[2][1:]))(forme(t, w, f))
+    try: assert L.mesurer(N, 'nn', N.graisses[0], J)[0] in ('marche', 'trou'), "un décalage de 6 u à la jonction n'est plus vu"
+    finally: N.forme = forme
+    assert N.forme('bonjour', 400)[0] == ['b.s', 'o.ehs', 'n.ehs', 'j.ebs', 'o.ebs', 'u.ehs', 'r.eb'], "calt : « bonjour » mal mis en forme"
+    assert N.forme('a', 400)[0] == ['a'] and N.forme('Noé', 400)[0] == ['N', 'o.s', 'eacute.eh'], "calt : formes isolée et de début"
+    assert N.forme('peut-être', 400)[0][3:5] == ['t.eb', 'hyphen.bdc'], "le trait d'union ne suit plus une fin de mot"
+
+
+def test_attachee_rythme_regulier():
+    """L'espacement de l'écriture liée : entre deux lettres, le même blanc VU (sur la hauteur d'x, entre les corps des
+    lettres), quelle que soit la liaison — mesuré sur la police construite (liaisons.rythme). Les paires que la personne
+    a citées (« er » collé, « ie » et « ri » trop espacés) et les liaisons hautes (« bo », « pa », « ou ») restent près
+    du blanc de « nn »."""
+    import joints, liaisons as L
+    ttf = os.path.join(ICI, 'polices/alpha-test/Liseron[wght].ttf')
+    if not os.path.exists(ttf): return
+    N = joints.Police(ttf)
+    vu = lambda mot: [x[4] for x in L.rythme(N, mot, 400) if x[1] == 'entre']
+    for mot in ('minimum', 'bonjour', 'nanon'):
+        v = vu(mot)
+        assert v and max(v) <= 1.25*min(v), f"« {mot} » : blancs vus entre lettres de {min(v):.0f} à {max(v):.0f} u"
+    nn = vu('nn')[0]
+    for p in ('er', 'ie', 'ri', 'bo', 'pa', 'ou'):
+        v = vu(p)[0]
+        assert 0.8*nn <= v <= 1.3*nn, f"« {p} » : blanc vu {v:.0f} u, contre {nn:.0f} u pour « nn »"
 
 
 def test_attachee_une_seule_sortie():
@@ -201,20 +294,9 @@ def test_attachee_mesures_dans_la_pente():
     assert abs(B.spacing(P2, C, gl, {})[0]['p']['dx']-T) > 0.2*T, "mesuré penché, le fût du p reçoit l'approche voulue : le test ne voit plus rien"
 
 
-def test_attachee_temps1_aucune_liaison_dans_la_police():
-    """liaisons.py (appelé par joints.py) reconnaît une écriture attachée à deux n qui se touchent : l'italique du temps 1
-    n'en est pas une (ses lettres restent séparées), et rien n'est substitué dans un mot."""
-    import joints, liaisons as L
-    ttf = os.path.join(ICI, 'polices/alpha-test/Liseron[wght].ttf')
-    if not os.path.exists(ttf): return
-    N = joints.Police(ttf)
-    assert not L.attachee(N), "Liseron (temps 1) : deux n se touchent — les lettres ne sont plus détachées"
-    assert N.forme('bonjour', 400)[0] == list('bonjour'), "temps 1 : une substitution dans « bonjour »"
-
-
 def test_attachee_controles_adaptes_sans_affaiblir():
-    """Les contrôles adaptés à l'écriture penchée (ÉQUILIBRE et le M avec la pente de dessin) ou liée (o, m, w et les
-    lettres qui se touchent, quand une base déclare LIEES) ne changent rien pour une base qui ne déclare ni LIEES ni
+    """Les contrôles adaptés à l'écriture penchée (ÉQUILIBRE et le M avec la pente de dessin) ou liée (les paires qui se
+    touchent par dessin, quand une base déclare LIEES) ne changent rien pour une base qui ne déclare ni LIEES ni
     « inclinaison »."""
     for st in BASES:
         P = charger(os.path.join(ICI, st))
