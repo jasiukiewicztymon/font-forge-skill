@@ -150,6 +150,9 @@ REGLAGES = {
     'pression': ("plume à pression : la largeur du trait suit sa direction — plein dans la pente, délié loin d'elle (la montée "
                  "des liaisons, les horizontales) ; la part du fût que perd le délié", "0 (trait constant) ; 0.6-0.75 pour un script "
                  "(contraste 2,5 à 4, comme les scripts relevés par courbes.py)", 'attachee'),
+    'pression_douceur': ("plume à pression : la pression se LISSE le long du trait (écart-type d'une moyenne gaussienne, en "
+                         "part de x) — la largeur passe du plein au délié sans saut, même où le trait tourne vite (règle 65)",
+                         "absent (largeur par direction seule) ; 0.06-0.08 (Glycine 0.07)", 'attachee'),
     'pression_seuil': ("plume à pression : l'écart à la pente (degrés) au-delà duquel le trait est un pur délié — un cosinus "
                        "ÉCRÊTÉ : le plein monte largement vers la pente, le délié reste plat autour de l'horizontale (les "
                        "rondes tombent pile sur leurs repères)", "absent (cos^p) ; 60-65 pour un script (Glycine 62, avec "

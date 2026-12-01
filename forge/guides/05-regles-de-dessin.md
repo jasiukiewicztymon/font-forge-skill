@@ -417,6 +417,19 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     drapeau, le 2 et le 3 devant leur panse : « 74 », « 17 » étaient à 1,5 fois le blanc de n n. Un chiffre ouvert se
     crène contre un autre chiffre (`FIG_L`, `FIG_R`) ; des chiffres TABULAIRES jamais (ils gardent leur colonne).
     Ce qui reste (le T devant une hampe, le bras du 7 contre le 4) est la forme même : le contact borne le crénage.
+65. **Une largeur passe à une autre sans saut.** Une police peut avoir plusieurs largeurs (un plein, un délié), mais
+    on passe de l'une à l'autre de façon FLUIDE : le bord d'un trait ne fait jamais de marche. Retour de l'auteur sur
+    Glycine : « à la place d'avoir un trait gras puis, à un moment, ça s'adoucit, on a un saut ». Une largeur qui ne
+    dépend que de la direction saute là où le trait tourne vite (l'épaule d'un n, le pied d'un fût qui repart en
+    crochet, le haut d'une boucle) : la pression se LISSE le long du trait (`"pression_douceur"`, une moyenne gaussienne
+    sur la longueur, en part de x) ; la loi elle-même n'a pas de coude (un seuil franc fait une marche) ; les nœuds sont
+    serrés (une largeur par segment fait des facettes). Là où le trait pose la lettre sur un repère (tangente
+    horizontale, bout), le lissage s'efface en douceur et l'ENCRE est posée sur le repère, mesurée sur le trait entier.
+66. **Pas d'imperfection simulée.** À moins qu'elle soit voulue et dite (une DA « faite main », un pinceau sec), une
+    police ne simule pas les accidents de la main : renflements, bouts effilés qui gonflent, boules d'encre, petits
+    arrondis, tremblements. Ils n'ajoutent que du bruit (retour : « on aurait dit essayer de faire des imperfections un
+    peu humaines […] ça rajoute juste du tremblement, du bruit en plus pour rien »). Un essai d'effilage des bouts a
+    donné des fûts en bouteille ; un départ « appuyé » faisait une boule au sommet du s : les deux sont retirés.
 
 ## Ce que chaque outil impose
 

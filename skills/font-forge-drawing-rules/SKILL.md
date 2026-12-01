@@ -45,7 +45,7 @@ Lis cet index d'abord ; le détail et la raison de chaque règle suivent, sous l
 
 **Nouveaux outils et options du moteur** — 43. Un trait incisé ne s'évase que vers un bout libre. 44. Un outil change les bouts, pas l'étendue. 45. Un empattement se pose sur un bout libre, sur un repère. 46. Dans un pochoir, une règle unique place les ponts. 47. Dans une écriture liée, c'est la longueur de chaque liaison qui fixe l'espacement. 48. Une liaison reste hors des formes qu'elle joint. 49. On ne rogne pas une lettre pour la lier : c'est l'entrée de la suivante qui s'adapte. 50. D'abord les lettres détachées, validées ; ensuite les liaisons. 51. Une courbe tourne d'un seul sens ; une liaison entre par un arrondi.
 
-**Coins, alignements, signes et accents** — 52. Un signe, un accent prennent le trait des lettres. 53. Une barre et une diagonale font UN coin. 54. Ce qui est à plat s'aligne. 55. Un accent n'empiète jamais sur ses voisines. 56. Une goutte, une taille. 57. Une forme connue, pas une invention. 58. Le rythme se mesure côté par côté. 59. Une capitale qui finit en bas à droite se lie. 60. Une écriture semi-liée lie les gestes qui vont vers la suivante. 61. Une plume pointue appuie dans la pente. 62. Lire un script par ses tendances, pas par ses contours. 63. Un signe absent se compose de la police, ou se trace à son trait. 64. Des chiffres proportionnels se crènent entre eux.
+**Coins, alignements, signes et accents** — 52. Un signe, un accent prennent le trait des lettres. 53. Une barre et une diagonale font UN coin. 54. Ce qui est à plat s'aligne. 55. Un accent n'empiète jamais sur ses voisines. 56. Une goutte, une taille. 57. Une forme connue, pas une invention. 58. Le rythme se mesure côté par côté. 59. Une capitale qui finit en bas à droite se lie. 60. Une écriture semi-liée lie les gestes qui vont vers la suivante. 61. Une plume pointue appuie dans la pente. 62. Lire un script par ses tendances, pas par ses contours. 63. Un signe absent se compose de la police, ou se trace à son trait. 64. Des chiffres proportionnels se crènent entre eux. 65. Une largeur passe à une autre sans saut. 66. Pas d'imperfection simulée.
 
 ## Le trait
 
@@ -477,6 +477,19 @@ Nées des chantiers qui ont ajouté des bases et des options à la forge (leurs 
     drapeau, le 2 et le 3 devant leur panse : « 74 », « 17 » étaient à 1,5 fois le blanc de n n. Un chiffre ouvert se
     crène contre un autre chiffre (`FIG_L`, `FIG_R`) ; des chiffres TABULAIRES jamais (ils gardent leur colonne).
     Ce qui reste (le T devant une hampe, le bras du 7 contre le 4) est la forme même : le contact borne le crénage.
+65. **Une largeur passe à une autre sans saut.** Une police peut avoir plusieurs largeurs (un plein, un délié), mais
+    on passe de l'une à l'autre de façon FLUIDE : le bord d'un trait ne fait jamais de marche. Retour de l'auteur sur
+    Glycine : « à la place d'avoir un trait gras puis, à un moment, ça s'adoucit, on a un saut ». Une largeur qui ne
+    dépend que de la direction saute là où le trait tourne vite (l'épaule d'un n, le pied d'un fût qui repart en
+    crochet, le haut d'une boucle) : la pression se LISSE le long du trait (`"pression_douceur"`, une moyenne gaussienne
+    sur la longueur, en part de x) ; la loi elle-même n'a pas de coude (un seuil franc fait une marche) ; les nœuds sont
+    serrés (une largeur par segment fait des facettes). Là où le trait pose la lettre sur un repère (tangente
+    horizontale, bout), le lissage s'efface en douceur et l'ENCRE est posée sur le repère, mesurée sur le trait entier.
+66. **Pas d'imperfection simulée.** À moins qu'elle soit voulue et dite (une DA « faite main », un pinceau sec), une
+    police ne simule pas les accidents de la main : renflements, bouts effilés qui gonflent, boules d'encre, petits
+    arrondis, tremblements. Ils n'ajoutent que du bruit (retour : « on aurait dit essayer de faire des imperfections un
+    peu humaines […] ça rajoute juste du tremblement, du bruit en plus pour rien »). Un essai d'effilage des bouts a
+    donné des fûts en bouteille ; un départ « appuyé » faisait une boule au sommet du s : les deux sont retirés.
 
 ## Ce que chaque outil impose
 

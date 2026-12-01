@@ -236,8 +236,8 @@ def _appui(C, e):
     relevés (Telma : 0,75 du plein à 30° de la pente, 0,45 à 45°, presque rien à 60°)."""
     c = math.cos(math.radians(e)); s = C.P.get('pression_seuil')
     if s is None: return max(0.0, c)**C.pp
-    c0 = math.cos(math.radians(s))
-    return max(0.0, (c-c0)/(1.0-c0))**C.pp
+    c0 = math.cos(math.radians(s)); t = max(0.0, (c-c0)/(1.0-c0))**C.pp
+    return t*t*(3.0-2.0*t)                            # sans coude au seuil ni au plein (un coude de la loi : une marche)
 
 
 def largeur_plume(C, d, w, sens=False):
@@ -271,6 +271,52 @@ def _subdiviser(sk, k):
     sk.segs = segs; sk.meta = meta
 
 
+def _largeurs(C, ch, w):
+    """Les largeurs d'un geste à la plume à pression. La direction donne la largeur (largeur_plume), puis la PRESSION
+    SE LISSE LE LONG DU TRAIT ("pression_douceur", en part de x : l'écart-type d'une moyenne gaussienne sur la longueur
+    du trait) : la main n'appuie ni ne relâche d'un coup. Sans ce lissage, là où le trait tourne vite (l'épaule d'un n,
+    le pied d'un fût qui repart en crochet, le haut d'une boucle), la largeur sautait du délié au plein en quelques
+    unités : une marche sur le bord, des bosses (retour : « à la place d'avoir un trait gras puis, à un moment, ça
+    s'adoucit, on a un saut »). Les nœuds sont serrés (chaque courbe en six, chaque droite en quatre) pour que la
+    largeur varie sans facettes ; leur NOMBRE ne dépend pas de la graisse (les masters restent compatibles)."""
+    sk = ch.sk
+    k = 6 if C.P.get('pression_douceur') else 3
+    _subdiviser(sk, k)
+    if C.P.get('pression_douceur'): _couper_droites(sk, 4)
+    sens = not getattr(ch, 'sans_sens', False)        # un trait droit de ligne() n'a pas d'ordre : sans le sens
+    ws = [largeur_plume(C, d, w, sens) for d in _tangentes(sk.segs)]
+    if getattr(ch, 'appui_debut', False): ws[0] = w   # un départ appuyé : le plein au premier nœud
+    sig = C.P.get('pression_douceur', 0.0)*C.X
+    if sig > 0 and len(ws) > 2:
+        pts = [sk.segs[0][1]]+[sg[-1] for sg in sk.segs]
+        cum = [0.0]
+        for a, b in zip(pts, pts[1:]): cum.append(cum[-1]+dist(a, b))
+        dl = w*(1.0-C.pression); lis = []; tg = _tangentes(sk.segs); tot = cum[-1]
+        for i, si in enumerate(cum):
+            num = den = 0.0
+            for j, sj in enumerate(cum):
+                g_ = math.exp(-0.5*((si-sj)/sig)**2); num += g_*ws[j]; den += g_
+            # le lissage s'efface (en carré : sans coude) là où le trait POSE la lettre sur ses repères — une tangente
+            # horizontale (le haut d'une ronde, le bas d'un crochet) et les bouts — : la largeur y reste celle de la
+            # direction, sur laquelle ces repères sont calculés (lissée, elle les faisait déborder de 2 à 10 u)
+            ty = abs(tg[i][1])/(math.hypot(*tg[i]) or 1.0)
+            a = min(1.0, (ty/0.5)**2)*min(1.0, (si/sig)**2, ((tot-si)/sig)**2)
+            lis.append(max(dl, ws[i]+(num/den-ws[i])*a))
+        ws = lis
+    sk.ws = ws
+
+
+def _couper_droites(sk, n):
+    """Coupe chaque droite du squelette en n morceaux égaux (un nombre fixe : les masters restent compatibles)."""
+    segs, meta = [], []
+    for sg, m in zip(sk.segs, sk.meta if len(sk.meta) == len(sk.segs) else [None]*len(sk.segs)):
+        if sg[0] != 'L': segs.append(sg); meta.append(m); continue
+        for j in range(n):
+            segs.append(('L', add(sg[1], mul(sub(sg[2], sg[1]), j/n)), add(sg[1], mul(sub(sg[2], sg[1]), (j+1)/n))))
+            meta.append(m)
+    sk.segs, sk.meta = segs, meta
+
+
 def _tangentes(segs):
     """La tangente en chaque nœud d'un squelette (le départ, puis la fin de chaque segment)."""
     out = []
@@ -300,10 +346,7 @@ class Plume(G0.Glyph):
         """Épaissit un geste (Chemin) du trait de la plume ; ses bouts sont des demi-disques."""
         w = self.C.w if w is None else w
         if self.C.pression and getattr(ch.sk, 'ws', None) is None:          # la plume à pression : une largeur par nœud
-            _subdiviser(ch.sk, 3)                     # une courbe en trois : la largeur suit la direction de plus près, et
-            sens = not getattr(ch, 'sans_sens', False)   # un trait droit de ligne() n'a pas d'ordre : sans le sens
-            ch.sk.ws = [largeur_plume(self.C, d, w, sens) for d in _tangentes(ch.sk.segs)]   # le bord ne se tord pas
-            if getattr(ch, 'appui_debut', False): ch.sk.ws[0] = w   # un départ appuyé : le plein au premier nœud
+            _largeurs(self.C, ch, w)
         if getattr(ch, 'coupe_debut', False): bouts = bouts.replace('0', '')   # bout coupé sur une jonction haute
         if getattr(ch, 'coupe_fin', False): bouts = bouts.replace('1', '')
         try: st = Stroke(ch.sk, w)
@@ -348,7 +391,9 @@ def jambage(g, ch, x):
     """Le crochet d'un jambage (f g j y) : la sortie en miroir, plus grande, sous la ligne. Une courbe tendue : le fût
     commence à tourner tôt (sur 1,6 rayon de haut) et le crochet s'ouvre en douceur, sans brusque changement de courbure."""
     C = g.C; r = C.rd; yd = C.DSC-C.ov+C.hw/2
-    return ch.droite(x, yd+1.6*r).vers(x-1.05*r, yd, 180).vers(x-1.8*r, yd+0.5*r, 125)
+    fin_ = lambda c, y: c.droite(x, y+1.6*r).vers(x-1.05*r, y, 180).vers(x-1.8*r, y+0.5*r, 125)
+    yd = poser(C, lambda y: fin_(_copie(ch), y), yd, C.DSC-C.ov, bas=True)
+    return fin_(ch, yd)
 
 
 def hampe(g, x, haut, depart=None):
@@ -374,11 +419,35 @@ def hampe(g, x, haut, depart=None):
     return boucle_(ht)
 
 
+def _copie(ch):
+    """Une copie d'un Chemin (un essai qu'on prolonge sans toucher au trait réel)."""
+    c = Chemin.__new__(Chemin); c.g = ch.g; c.sk = Sk(ch.sk.tf)
+    c.sk.segs, c.sk.meta, c.sk.cur = list(ch.sk.segs), list(ch.sk.meta), ch.sk.cur
+    c.p, c.d = ch.p, ch.d
+    for a in ('coupe_debut', 'coupe_fin', 'sans_sens', 'appui_debut'):
+        if hasattr(ch, a): setattr(c, a, getattr(ch, a))
+    return c
+
+
+def poser(C, faire, y, cible, bas=False):
+    """Pose l'ENCRE d'un trait sur un repère : faire(y) rend le trait ENTIER (tel qu'il sera tracé) avec son extrême
+    du squelette en y ; on mesure l'encre (largeurs lissées comprises) et on corrige y, deux fois. Sans lissage de la
+    pression, rien ne change."""
+    if not (C.pression and C.P.get('pression_douceur')): return y
+    for _ in range(2):
+        try: y -= _encre_haut(C, faire(y), bas)-cible
+        except ValueError: break
+    return y
+
+
 def _encre_haut(C, ch, bas=False):
     """Le haut (ou le bas) de l'encre d'un Chemin tracé à la plume à pression (sans le tracer dans la lettre)."""
     sk = Sk(ch.sk.tf); sk.segs = list(ch.sk.segs); sk.meta = list(ch.sk.meta); sk.cur = ch.sk.cur
-    _subdiviser(sk, 3); sk.ws = [largeur_plume(C, d, C.w, True) for d in _tangentes(sk.segs)]
-    ys = [p[1] for c in Stroke(sk, C.w).contours for p in flat(c, 12)]
+    class _Ch: pass
+    c_ = _Ch(); c_.sk = sk; c_.sans_sens = getattr(ch, 'sans_sens', False)
+    _largeurs(C, c_, C.w)
+    bouts = ('' if getattr(ch, 'coupe_debut', False) else '0')+('' if getattr(ch, 'coupe_fin', False) else '1')
+    ys = [p[1] for p in flat(capsule(Stroke(sk, C.w), bouts), 12)]   # (bouts ronds compris : ils dépassent aussi)
     return min(ys) if bas else max(ys)
 
 
@@ -567,11 +636,19 @@ def boucle(ch, x, large=0.9):
     diagonale droite, dans l'axe de la liaison (C.al) : elle croise le fût sous la ligne et file jusqu'à la jonction,
     sans bosse ni vaguelette (« j'ai envie d'une ligne droite […] bien lisses »)."""
     C = ch.g.C; r = C.rd; yd = C.DSC-C.ov+C.hw/2
-    if C.pression and C.sens:                          # plume pointue : le délié s'épaissit juste avant le bas, on pose l'ENCRE
-        xB_ = x-large*r
-        for _ in range(2):
-            essai = ch.g.chemin(x, yd+1.2*r+20.0, -90.0).droite(x, yd+1.2*r).vers(xB_, yd, 180).vers(xB_-r, yd+r, 90)
-            yd -= _encre_haut(C, essai, bas=True)-(C.DSC-C.ov)
+    def tour(c, y):                                    # le demi-tour et la diagonale de sortie, pour un bas en y
+        xB_ = x-large*r; cxy_ = (xB_, y+r); phi_ = math.radians(C.al+90.0)
+        Q_ = (cxy_[0]+r*math.cos(phi_), cxy_[1]+r*math.sin(phi_))
+        E_ = (Q_[0]+(C.yE-Q_[1])/math.tan(math.radians(C.al)), C.yE)
+        return c.droite(x, y+1.2*r).vers(xB_, y, 180).vers(xB_-r, y+r, 90).vers(Q_[0], Q_[1], C.al).droite(*E_)
+    if C.pression and C.sens:                          # plume pointue : le délié s'épaissit juste avant le bas, on pose
+        if C.P.get('pression_douceur'):                # l'ENCRE (sur le trait entier : le lissage y voit le même trait)
+            yd = poser(C, lambda y: tour(_copie(ch), y), yd, C.DSC-C.ov, bas=True)
+        else:
+            xB_ = x-large*r
+            for _ in range(2):
+                essai = ch.g.chemin(x, yd+1.2*r+20.0, -90.0).droite(x, yd+1.2*r).vers(xB_, yd, 180).vers(xB_-r, yd+r, 90)
+                yd -= _encre_haut(C, essai, bas=True)-(C.DSC-C.ov)
     # le demi-tour est un ARC DE CERCLE (rayon r, centre au-dessus du bas) : le bas, l'extrême gauche, puis le point où
     # sa tangente est l'axe de la liaison ; de là, la diagonale droite, tangente à l'arc (ni coude ni bosse)
     xB = x-large*r; cxy = (xB, yd+r)                   # large : l'écart du demi-tour au jambage
@@ -970,10 +1047,12 @@ def minuscules(C, sfx=''):
         passe par son départ, fait le bas et finit comme le c — ou sort. Rend la jonction de sortie (ou None)."""
         # le côté droit de la boucle, assez haut pour que la languette monte d'un seul sens, avec 6° de marge sur sa
         # corde (en gras, la boucle s'élargit et la languette, partie à 30°, n'y montait presque plus)
-        yr = 0.5*(y0+top)+0.03*X
-        if a0 > 25.0: yr = max_doux(yr, y0+2*rxe*math.tan(math.radians(a0+6.0)), 6.0)   # (le e ; pas l'œ, à 20°)
-        ch = g.chemin(xl, y0, a0).vers(xl+2*rxe, yr, 90).vers(xl+rxe, top, 180).vers(xl, y0, -90)
-        ch.vers(xl+rxe, yb, 0)
+        def oeil_(t):
+            yr_ = 0.5*(y0+t)+0.03*X
+            if a0 > 25.0: yr_ = max_doux(yr_, y0+2*rxe*math.tan(math.radians(a0+6.0)), 6.0)   # (le e ; pas l'œ, à 20°)
+            return g.chemin(xl, y0, a0).vers(xl+2*rxe, yr_, 90).vers(xl+rxe, t, 180).vers(xl, y0, -90).vers(xl+rxe, yb, 0)
+        te = poser(C, oeil_, top, X+C.ov)              # (un virage serré en gras : son encre sur le repère)
+        ch = oeil_(te)
         if sor:
             jx = sortie_ronde(ch); g.trait(ch)
             return jx
@@ -1013,7 +1092,12 @@ def minuscules(C, sfx=''):
     # de la pointe, le trait descend vers la droite, se gonfle (le plus large à 0,40 x), tourne en bas sous la pointe
     # et remonte à gauche en crochet COURT (0,13 x), loin de la montée et de la liaison d'en haut : plus haut, il les
     # touchait dès la graisse 400 et fermait le s
-    corps = [(xp, yp, -45), (xp+0.50*X, 0.40*X, -90), (xp+0.14*X, yb, 180), (xp-0.02*X, yb+0.13*X, 110)]
+    corps_ = lambda y_: [(xp, y_, -45), (xp+0.50*X, 0.40*X, -90), (xp+0.14*X, yb, 180), (xp-0.02*X, yb+0.13*X, 110)]
+    if C.pression and C.P.get('pression_douceur'):  # sans départ appuyé (une boule à la pointe : du bruit), la pointe
+        essai = Plume(C, '.essai', None, 'lc', ('S', 'S'), None, None)   # pose son ENCRE sur le repère des rondes
+        yp = X+C.ov-0.5*w*(1.0-C.pression)             # (un départ en délié : la première estimation)
+        for _ in range(2): yp -= _encre_haut(C, trace(essai, corps_(yp)))-(X+C.ov)
+    corps = corps_(yp)
     gs = xp-0.10*X-w/2                                 # son flanc gauche : le crochet
     # d'en haut (après o b p, v w q, le r devant un s, la barre du f) : DROIT À LA POINTE, sans descendre d'abord ; le s
     # commence en haut et redescend (« tu fais pas la petite descente, puis tu commences le S directement en haut, et
@@ -1026,7 +1110,7 @@ def minuscules(C, sfx=''):
     if not ent:                                        # seul ou en début de mot : SA montée, une courbe couchée au départ,
         S = (xp-0.52*X, yb+0.03*X)                     # raide à la pointe (comme une liaison basse)
         g.trait(g.chemin(S[0], S[1], 15.0).vers(xp, yp, 72.0))
-    ch_s = trace(g, corps); ch_s.appui_debut = True      # plume à pression : la plume appuie à la pointe (son bout
+    ch_s = trace(g, corps); ch_s.appui_debut = not C.P.get('pression_douceur')   # (sans lissage : la plume appuie à la pointe, son bout
     g.trait(ch_s)                                      # rond, un plein, touche le repère quel que soit le trait qui y arrive)
     if sor:
         ch = g.chemin(xp+0.14*X, yb, 0)
@@ -1056,8 +1140,11 @@ def minuscules(C, sfx=''):
     g = G('f', 0x66, xf, xf-w/2, lambda g: {'b': cote(C, g, xf, tc-0.18*X), 'c': cf_,
                                              'H': ((xf-0.16*X, tc), 0.0), 'r': apres_r(g, xf, tc-0.32*X)},
           barre=xf-0.16*X-w/2, haut=xf-0.16*X-w/2, recul=lambda k: 0.28*X+w/2 if k == 'r' else None)
-    g.trait(g.chemin(xf+1.8*rf, yfa-0.5*rf, 125).vers(xf+1.05*rf, yfa, 180).vers(xf, yfa-1.6*rf, -90).droite(xf, yfd+1.6*rf)
-            .vers(xf-1.05*rf, yfd, 180).vers(xf-1.8*rf, yfd+0.5*rf, 125))
+    trait_f = lambda a_, d_: (g.chemin(xf+1.8*rf, a_-0.5*rf, 125).vers(xf+1.05*rf, a_, 180).vers(xf, a_-1.6*rf, -90)
+                              .droite(xf, d_+1.6*rf).vers(xf-1.05*rf, d_, 180).vers(xf-1.8*rf, d_+0.5*rf, 125))
+    yfa = poser(C, lambda y: trait_f(y, yfd), yfa, ASC+C.ov)          # (le crochet du haut, le jambage : leur encre
+    yfd = poser(C, lambda y: trait_f(yfa, y), yfd, DSC-C.ov, bas=True)  #  sur les repères)
+    g.trait(trait_f(yfa, yfd))
     if sor:
         # la barre file à sa hauteur jusqu'à la jonction (famille 'f', sans creux) : devant un fût, droit sur son haut
         jx = max(xf+0.26*X, xf+w/2-C.flanc['f'])
