@@ -5,6 +5,8 @@
 Retours de l'auteur sur toutes les polices de démonstration, corrigés dans le moteur quand ils valaient pour toutes,
 dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
 
+- **Liseron : les capitales se lient** (règle 59) : A H K M N R ont une forme liée (`.s`) qui sort du crochet des
+  minuscules ; calt la pose devant une minuscule (« Anne », « Henri », « Marie »). `attachee.CAP_LIEES`.
 - **Base gothique retirée du moteur**, pour l'instant (à la demande de l'auteur : trop spécifique, trop compliquée à
   répliquer, peu utilisée) : `gothique.py`, sa police Psautier, ses tests et ses réglages sont supprimés ; la forge a
   quatorze bases. Le code reste dans l'historique (commit `31e01d5`). L'effort va à l'écriture attachée.

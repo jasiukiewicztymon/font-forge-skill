@@ -1086,6 +1086,21 @@ def test_attachee_signes_et_trait_d_union():
     assert abs(cy('hyphen.bdc')-0.5*P['xh']) < 0.08*P['xh'], "hyphen.bdc n'est pas au milieu des minuscules"
 
 
+def test_attachee_capitales_liees():
+    """Règle 59 : les capitales qui finissent en bas à droite sur un trait qui descend (A H K M N R) ont une forme '.s'
+    qui sort du crochet des minuscules sur la jonction basse ('b') ; calt la pose devant une minuscule, et la minuscule
+    entre comme après un n. La lettre seule ne change pas."""
+    import attachee as A
+    P = charger(os.path.join(ICI, 'liseron.json'))
+    C, gl = B.raw_master(P, sorted(P['weights'].values())[0], 0.0)[:2]
+    classes, regles = A.LIAISONS
+    for n in A.CAP_LIEES:
+        assert n+'.s' in gl and getattr(gl[n+'.s'], 'bord_droit', None) is not None, f"{n}.s n'a pas de sortie sur la jonction"
+        assert A.forme(n+'.s') == (None, 'b') and A.LIEES(n+'.s', 'a.eb'), f"{n}.s ne sort pas de la famille 'b'"
+        assert (None, n, 'suivante', n+'.s') in regles and n+'.s' in classes['sortie_b'].split(), f"calt ne lie pas {n}"
+        assert A.forme(n) == (None, None), f"{n} seule a changé de forme"
+
+
 # ------------------------------------------------------------------ retours du 1er décembre 2026 (règles 52 à 58)
 def _bord_droit(cs, y):
     import check as K

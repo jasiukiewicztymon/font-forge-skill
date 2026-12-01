@@ -373,6 +373,13 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     mesure de rythme.py), sans descendre sous un plancher ; le reste (T, L, 1 devant une voisine) est l'affaire du
     crénage. Une écriture attachée, dont les approches sont posées à la main, s'en passe (`"sb_rythme": false`).
 
+59. **Une capitale qui finit en bas à droite se lie.** Dans une écriture attachée, A H K M N R finissent sur un trait
+    qui descend vers la ligne : leur forme liée (`.s`, posée par calt devant une minuscule) garde la lettre telle quelle
+    et fait seulement tourner ce dernier trait par le crochet des minuscules, jusqu'à la jonction basse — la minuscule
+    entre comme après un n (« Anne », « Henri », « Marie », « Rose »). La diagonale du N rejoint son fût au-dessus du
+    crochet, pas dans son coin. Les autres capitales (B C D E F G I J L O P Q S T U V W X Y Z) restent détachées : leur
+    dernier trait finit en haut, au milieu ou à plat, et une liaison les déformerait.
+
 ## Ce que chaque outil impose
 
 | Outil | Ce qui en découle |

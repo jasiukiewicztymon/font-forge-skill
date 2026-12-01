@@ -780,3 +780,22 @@ construction de la plume biaise (Lutrin), pas la forme dessinée.
 Liseron, Encre et Lutrin reconstruits : LIVRABLE tous les trois. Liseron : 2 500 paires liées sans trou ni marche sur
 2 500 à 300, 400 et 700, aucune vaguelette, aucune dent. Tests de la forge : 61 sur 61. Image :
 `images/attachee/tour10-espacement-avant-apres.png` (avant / après, à 400 et 700).
+
+## 17. Les capitales se lient (1er décembre 2026)
+
+Demande de l'auteur : « on va plutôt se concentrer sur le truc de lier ». En texte, Liseron liait toutes ses
+minuscules mais laissait chaque capitale détachée de la lettre qui la suit (« Anne », « Henri »).
+
+- **Lesquelles** : A H K M N R, celles qui finissent en bas à droite sur un trait qui descend vers la ligne
+  (`attachee.CAP_LIEES`). Les autres finissent en haut (N avant, U, V, W), au milieu (G, K sans jambe), à plat (E L Z) ou
+  sur une panse (B D O P Q S) : une liaison les déformerait. Elles restent détachées.
+- **Comment** : une forme `.s` par capitale, dessinée à côté de la lettre seule (rien n'est rogné, règle 49) : seul le
+  dernier trait change, il tourne sur la ligne par `crochet` (le fût de H M N) ou `pied_sortie` (la jambe de A K R) et
+  finit par `sortie_basse`, sur la jonction de la famille 'b' — la même que celle d'un n. `forme()` la déclare
+  `(None, 'b')` ; calt la pose devant une minuscule (`(None, X, 'suivante', X.s)`), et la classe `sortie_b` la
+  contient : la minuscule qui suit prend son entrée 'b', exactement comme après un n, et le blanc qui suit est celui du
+  texte. La diagonale du N rejoint le fût au-dessus du crochet : dans son coin, son bout rond faisait une bosse sous
+  l'arrondi.
+- **Preuves** : `faire.py liseron.json` LIVRABLE ; `joints.py` donne le même relevé avant et après (aucune jonction de
+  plus en défaut) ; `test_attachee_capitales_liees` ; épreuve « Anne Henri Marie Nicolas Rose Karine Hélène Mathis »
+  en 400 et 700.

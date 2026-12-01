@@ -45,7 +45,7 @@ Lis cet index d'abord ; le détail et la raison de chaque règle suivent, sous l
 
 **Nouveaux outils et options du moteur** — 43. Un trait incisé ne s'évase que vers un bout libre. 44. Un outil change les bouts, pas l'étendue. 45. Un empattement se pose sur un bout libre, sur un repère. 46. Dans un pochoir, une règle unique place les ponts. 47. Dans une écriture liée, c'est la longueur de chaque liaison qui fixe l'espacement. 48. Une liaison reste hors des formes qu'elle joint. 49. On ne rogne pas une lettre pour la lier : c'est l'entrée de la suivante qui s'adapte. 50. D'abord les lettres détachées, validées ; ensuite les liaisons. 51. Une courbe tourne d'un seul sens ; une liaison entre par un arrondi.
 
-**Coins, alignements, signes et accents** — 52. Un signe, un accent prennent le trait des lettres. 53. Une barre et une diagonale font UN coin. 54. Ce qui est à plat s'aligne. 55. Un accent n'empiète jamais sur ses voisines. 56. Une goutte, une taille. 57. Une forme connue, pas une invention. 58. Le rythme se mesure côté par côté.
+**Coins, alignements, signes et accents** — 52. Un signe, un accent prennent le trait des lettres. 53. Une barre et une diagonale font UN coin. 54. Ce qui est à plat s'aligne. 55. Un accent n'empiète jamais sur ses voisines. 56. Une goutte, une taille. 57. Une forme connue, pas une invention. 58. Le rythme se mesure côté par côté. 59. Une capitale qui finit en bas à droite se lie.
 
 ## Le trait
 
@@ -432,6 +432,13 @@ Nées des chantiers qui ont ajouté des bases et des options à la forge (leurs 
     que 1,12 fois le blanc n n (ou plus serré que 0,86) de 70 % de son écart (`"sb_rythme"`, build.rythme_des_cotes, la
     mesure de rythme.py), sans descendre sous un plancher ; le reste (T, L, 1 devant une voisine) est l'affaire du
     crénage. Une écriture attachée, dont les approches sont posées à la main, s'en passe (`"sb_rythme": false`).
+
+59. **Une capitale qui finit en bas à droite se lie.** Dans une écriture attachée, A H K M N R finissent sur un trait
+    qui descend vers la ligne : leur forme liée (`.s`, posée par calt devant une minuscule) garde la lettre telle quelle
+    et fait seulement tourner ce dernier trait par le crochet des minuscules, jusqu'à la jonction basse — la minuscule
+    entre comme après un n (« Anne », « Henri », « Marie », « Rose »). La diagonale du N rejoint son fût au-dessus du
+    crochet, pas dans son coin. Les autres capitales (B C D E F G I J L O P Q S T U V W X Y Z) restent détachées : leur
+    dernier trait finit en haut, au milieu ou à plat, et une liaison les déformerait.
 
 ## Ce que chaque outil impose
 

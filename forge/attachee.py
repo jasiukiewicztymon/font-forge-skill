@@ -1133,6 +1133,26 @@ def capitales(C):
     g.rond(rxo+w/2, cy, rxo, ry, sq); ligne(g, (xso, b), (xso, t))
     ligne(g, (xso, t), (xso+0.30*H, t)); ligne(g, (xso, ym), (xso+0.26*H, ym)); ligne(g, (xso, b), (xso+0.30*H, b))
 
+    # --- LES CAPITALES QUI SE LIENT (A H K M N R, CAP_LIEES) : celles qui finissent en bas à droite sur un trait qui
+    #     descend. Leur forme '.s' (posée par calt devant une minuscule) garde la lettre telle quelle ; seul ce dernier
+    #     trait tourne sur la ligne par le crochet des minuscules et finit sur la jonction basse ('b') : la minuscule
+    #     suivante entre comme après un n. (« on va plutôt se concentrer sur le truc de lier ») Le N : sa diagonale
+    #     rejoint le fût au-dessus du crochet, pas dans son coin (elle y ferait une bosse).
+    def L(nom, ax=None): return C.glyph(nom+'.s', None, 'uc', ax=ax)
+
+    def fut_sortie(g, x):
+        ch = crochet(g, g.chemin(x, t, -90), x); jx = sortie_basse(ch); g.trait(ch); g.bord_droit = jx
+
+    def jambe_sortie(g, p0, p1):
+        ch = g.chemin(p0[0], p0[1], angle(sub(p1, p0))); jx = pied_sortie(ch); g.trait(ch); g.bord_droit = jx
+    g = L('A', WA/2); ligne(g, (0, b), (WA/2, t)); jambe_sortie(g, (WA/2, t), (WA, b)); ligne(g, (f_*WA/2, yA), (WA-f_*WA/2, yA))
+    g = L('H', WH/2); ligne(g, (x0, b), (x0, t)); fut_sortie(g, WH-x0); ligne(g, (x0, ym), (WH-x0, ym))
+    g = L('K'); ligne(g, (x0, b), (x0, t)); ligne(g, (x0, 0.40*H), (WK, t))
+    jambe_sortie(g, (x0+0.36*(WK-x0), 0.40*H+0.36*(t-0.40*H)), (WK, b))
+    g = L('M', WM/2); ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WM/2, b)); ligne(g, (WM/2, b), (WM-x0, t)); fut_sortie(g, WM-x0)
+    g = L('N', WN/2); ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WN-x0, C.yb+C.rc)); fut_sortie(g, WN-x0)
+    g = L('R'); ligne(g, (x0, b), (x0, t)); panse_droite(g, t, yP, 0.24*H); jambe_sortie(g, (0.24*H, yP), (0.52*H+0.3*w, b))
+
 
 def chiffres(C):
     w, H = C.w, C.CAP
@@ -1296,6 +1316,7 @@ def build_glyphs(C):
 
 # ----------------------------------------------------------------------------- déclarations (build.py, check.py)
 MINUSCULES = 'a b c d e f g h i j k l m n o p q r s t u v w x y z dotlessi oe ae'.split()
+CAP_LIEES = 'A H K M N R'.split()                # les capitales qui finissent en bas à droite et se lient (forme '.s')
 SORTIES = {'h': 'b o p',                       # du sommet d'une ronde : le creux, puis la lettre suivante remonte
            'k': 'v w q',                       # du bout d'un bras (du haut du fût du q) : de même, flanc plus court
            'r': 'r',                           # du bras du r, qui continue sa descente
@@ -1319,6 +1340,7 @@ def forme(nom):
     lettre, _, s_ = b.partition('.')
     s_ = '.'+s_ if s_ else ''
     lettre = _BASE.get(lettre, lettre)
+    if lettre in CAP_LIEES and s_ == '.s': return None, 'b'                 # une capitale qui se lie : elle sort, du crochet
     if lettre not in MINUSCULES or (s_ not in FORMES and not (lettre == 'r' and s_ in FORMES_R)): return None, None
     ent, sor = FORMES[s_] if s_ in FORMES else FORMES_R[s_]
     return ent, (sor if isinstance(sor, str) else _sortie(lettre) if sor else None)
@@ -1340,6 +1362,7 @@ def _liaisons():
                                         for s_ in ['.s']+['.e'+e_+'s' for e_ in ENTREES])
     # le r devant un s : ses formes à sortie de bras sont dans la classe 'k', et posées avant les autres
     classes['sortie_k'] += ' '+' '.join(n+s_ for n in _SEULES if _BASE.get(n, n) == 'r' for s_ in FORMES_R)
+    classes['sortie_b'] += ' '+' '.join(n+'.s' for n in CAP_LIEES)              # les capitales qui se lient
     classes['suivante_s'] = ' '.join(n for n in _SEULES if _BASE.get(n, n) == 's')
     regles = []
     for n in _SEULES:
@@ -1349,6 +1372,7 @@ def _liaisons():
         regles += [('sortie_'+k, n, 'suivante', n+'.e'+k+'s') for k in ENTREES]   # milieu de mot
         regles += [('sortie_'+k, n, None, n+'.e'+k) for k in ENTREES]             # fin de mot
         regles.append((None, n, 'suivante', n+'.s'))                               # début de mot
+    regles += [(None, n, 'suivante', n+'.s') for n in CAP_LIEES]                   # une capitale devant une minuscule
     return classes, regles
 
 
