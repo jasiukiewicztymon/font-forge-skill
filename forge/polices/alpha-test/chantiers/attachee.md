@@ -578,4 +578,51 @@ formules venaient de mémoire, pas des sources lues ; elles ont été retirées 
 
 ### 13.4 Preuves
 
+Cette version n'a pas été livrée : le s fermé a été remplacé au tour suivant (§ 14), sur les références données par la personne.
+
+## 14. Les septième et huitième tours : apprendre d'une écriture scolaire
+
+### 14.1 Ce que la personne a donné et demandé (ses mots)
+
+Deux images (le spécimen d'une cursive scolaire, « NE FR Typo Libre Courant », et un texte composé dans une autre) et
+la police **Belle Allure** (Jean Boyault, JBFoundry ; archive `belleallurev32008-18.zip`). Sa licence, lue avant tout
+usage : « Utilisation gratuite pour les enseignants et leurs élèves. Pas de modification sans l'accord de l'auteur. »
+Elle a donc été **rendue et observée**, jamais copiée : aucun de ses contours n'entre dans Liseron, qui reste construite
+par ses recettes ; elle n'est pas versée au dépôt.
+
+> « Ok, on se rapproche de plus en plus, mais c'est pas encore ça. Là, je te donne une police d'écriture de référence
+> ainsi que quelques images de référence afin de optimiser tes courbes. C'est surtout les courbes maintenant qui me
+> dérangent, comment les polices sont jointes, etc. »
+
+Puis, sur le résultat :
+
+> « OK, là, tu deviens à commencer à être pas mal. Juste regarde les G, les J, les Y, leur courbe après pour se joindre,
+> elle est toute bizarre, elle est toute bossue. Moi, j'ai envie d'une ligne droite […] bien lisses. J'ai pas envie des
+> petites vaguelettes en plein milieu. […] les doubles jointures. Par exemple, le O et le S. […] utilise celle du haut,
+> mais […] qui descend un peu plus vers le bas. Pas plate, mais un peu plus pour joindre la courbe du S à peu près au
+> milieu. Puis merge ces deux courbes. […] le I et le E. Le I il commence à vagueler un peu. Ben, laisse et fais-le
+> rentrer dans le tracé du E […] Le R et le S aussi […] que le R descende un peu plus bas et que ça continue avec le S. »
+
+### 14.2 Ce que montre la référence (rendue à côté de Liseron, mêmes mots)
+
+- **Le s** est ouvert : la liaison monte en courbe — couchée au départ, raide à la fin — jusqu'à une pointe haute ; le
+  ventre descend à droite, tourne sous la pointe, et un crochet court remonte à gauche, loin de la montée. Il est plus
+  large que le o.
+- **Les liaisons basses** sont longues et douces : le pied de la lettre tourne en une seule courbe qui remonte.
+- **D'en haut** (après o), la liaison part du haut, descend jusqu'à mi-hauteur, puis remonte raide à la pointe du s :
+  cette remontée fait le côté gauche du s.
+- Les lettres sont plus espacées : les liaisons ont la place d'être douces.
+
+### 14.3 Ce qui a changé
+
+| retour ou observation | ce qui a changé |
+|---|---|
+| le s de la référence | un seul s, le s cursif OUVERT : la pointe sur le repère des rondes, le ventre le plus large à 0,40 x (0,50 x à droite de la pointe), le bas sous la pointe, un crochet court qui remonte à 0,24 x, loin de la montée. Seul ou en début de mot, sa propre montée (couchée au départ) ; lié d'en bas, l'entrée est sa montée. Le s fermé du § 13 est retiré |
+| les liaisons de la référence | les sorties basses finissent à 35° (`sortie`, au lieu de 50°), le crochet suit l'angle ; plus d'air entre les lettres liées (`blanc_lie` 1,0 au lieu de 0,85 : « nn » de 164 à environ 200 u) |
+| « les G, les J, les Y […] toute bossue » | la boucle de g j y : le demi-tour est un arc de cercle (le bas, l'extrême gauche, puis le point où sa tangente est l'axe de la liaison), puis UNE diagonale droite, tangente à l'arc, qui croise le fût sous la ligne et file jusqu'à la jonction. La bosse venait d'une courbe dont la corde était plus raide que ses deux tangentes |
+| « les doubles jointures […] le O et le S » ; « que le R descende un peu plus bas et que ça continue avec le S » | d'en haut, la liaison descend jusqu'au milieu du s (0,42 x) puis remonte à la pointe : une seule courbe, qui fait son côté gauche ; le s n'y garde plus sa propre montée (qui faisait la double jointure) |
+| « le I il commence à vagueler […] fais-le rentrer dans le tracé du E » | d'en bas, la liaison arrive DROITE dans la languette du e (dans la direction de sa corde), et le e est placé pour que cette droite tombe sur le départ de la languette |
+
+### 14.4 Preuves
+
 (La vérification de cette version est en cours ; ses résultats viennent ici.)

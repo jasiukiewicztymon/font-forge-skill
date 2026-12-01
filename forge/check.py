@@ -305,7 +305,7 @@ def run(P, verbose=True):
     # ---------------- MORCEAUX, CONTRE-FORME
     base = {}
     forme = __import__('opt_pochoir').formes(P, FORME) if P.get('pochoir') else FORME   # pochoir : plus aucune contre-forme fermée
-    if getattr(B.recipes(P), 'FORME_ATTENDUE', None):   # une base qui attend une autre forme (le s fermé de l'écriture attachée)
+    if getattr(B.recipes(P), 'FORME_ATTENDUE', None):   # une base qui attend une autre forme d'une lettre (recettes : FORME_ATTENDUE)
         forme = dict(forme); forme.update(B.recipes(P).FORME_ATTENDUE)
     hole_min = P.get('hole_min', 0.0); ap_min = P.get('aperture_min', 0.22)     # seuils propres au style
     OUV = getattr(B.recipes(P), 'OUVERTURES', OUVERTURES)                               # {lettre: côtés ouverts 'g' / 'd'}

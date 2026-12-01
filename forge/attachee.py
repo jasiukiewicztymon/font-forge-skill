@@ -400,10 +400,13 @@ def boucle(ch, x):
     diagonale droite, dans l'axe de la liaison (C.al) : elle croise le fût sous la ligne et file jusqu'à la jonction,
     sans bosse ni vaguelette (« j'ai envie d'une ligne droite […] bien lisses »)."""
     C = ch.g.C; r = C.rd; yd = C.DSC-C.ov+C.w/2
-    E = (x+1.8*C.rc, C.yE)                             # là où la sortie basse prend le relais
-    yQ = yd+0.75*r                                     # la diagonale part d'ici, au bout du demi-tour
-    xQ = E[0]-(E[1]-yQ)/math.tan(math.radians(C.al))
-    ch.droite(x, yd+1.2*r).vers(x-0.9*r, yd, 180).vers(xQ, yQ, C.al).droite(*E)
+    # le demi-tour est un ARC DE CERCLE (rayon r, centre au-dessus du bas) : le bas, l'extrême gauche, puis le point où
+    # sa tangente est l'axe de la liaison ; de là, la diagonale droite, tangente à l'arc (ni coude ni bosse)
+    xB = x-0.9*r; cxy = (xB, yd+r)
+    phi = math.radians(C.al+90.0)
+    Q = (cxy[0]+r*math.cos(phi), cxy[1]+r*math.sin(phi))
+    E = (Q[0]+(C.yE-Q[1])/math.tan(math.radians(C.al)), C.yE)
+    ch.droite(x, yd+1.2*r).vers(xB, yd, 180).vers(xB-r, yd+r, 90).vers(Q[0], Q[1], C.al).droite(*E)
     return sortie_basse(ch)
 
 

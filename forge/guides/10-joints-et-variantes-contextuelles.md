@@ -260,9 +260,11 @@ faite ainsi ; son journal raconte les deux temps (`polices/alpha-test/chantiers/
 - **On ne rogne pas** (règle 49) : la lettre de gauche garde toute sa forme, c'est l'entrée de la suivante qui
   s'adapte — la barre du f file droit sur le haut d'un fût ; la sortie d'une ronde par le bas (c e œ æ s) prolonge son
   arrondi, large et bas, et un fût se rejoint de côté, en bas ; d'en bas, la liaison file dans la languette du e, dans
-  sa direction. Un seul s, seul ou lié : le s cursif FERMÉ (une montée droite jusqu'à la pointe, le ventre qui revient
-  fermer sur elle, la sortie qui repart du bas) ; lié d'en bas, l'entrée est sa montée ; d'en haut, la liaison arrive
-  à la pointe et le s garde sa montée.
+  sa direction. Un seul s, seul ou lié : le s cursif OUVERT des écritures scolaires (une montée en courbe jusqu'à la
+  pointe, le ventre à droite, un crochet court à gauche) ; d'en haut, la liaison descend jusqu'au milieu du s puis
+  remonte à la pointe, une seule courbe. Les liaisons basses finissent à 35° (`sortie`) et l'air entre les lettres
+  est plus large (`blanc_lie` 1,0) : des liaisons longues et douces. La boucle de g j y remonte en une diagonale
+  droite, tangente à son demi-tour.
 - **L'espacement est celui de l'écriture liée** (règle 47) : le même blanc de flanc à flanc entre deux lettres
   (`blanc_lie`), tenu par la place de chaque jonction ; l'approche optique des lettres détachées ne sert plus, le
   crénage ne joue pas entre deux lettres liées (`LIEES`). Guide 07, « L'écriture liée ».
