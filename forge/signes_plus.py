@@ -275,6 +275,9 @@ def completer(C, gl):
 
     if manque('ellipsis'):
         x0, _, x1, _ = _boite(gl['period']); p_ = 2.2*(x1-x0)
+        if C.P.get('chasse_fixe'):                    # police de code : les trois points tiennent dans la cellule
+            import opt_chasse_fixe as CF
+            p_ = min(p_, 0.5*(0.86*CF.cellule(C.P)-(x1-x0)))
         g = None
         for i in range(3):
             if g is None: g = copie('ellipsis', 'period', lambda p, i=i: (p[0]+i*p_, p[1]))

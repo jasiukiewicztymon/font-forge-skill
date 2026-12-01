@@ -525,7 +525,7 @@ def run(P, verbose=True):
             if not pp: continue
             dp_ = max(pp[2]-pp[0], pp[3]-pp[1]); plein = pp[4]/max((pp[2]-pp[0])*(pp[3]-pp[1]), 1.0)
             for n in names:
-                if n in ('i', 'j') or len(n) > 1 and n not in FORME: continue
+                if n in ('i', 'j', 'ellipsis', 'exclamdown', 'questiondown') or len(n) > 1 and n not in FORME: continue   # des points voulus
                 if n not in FORME or 2 in FORME[n][0] and n not in ('zero',): continue        # lettres et chiffres d'un seul morceau
                 cs_ = [flat(c_, 10) for c_ in at(w, s, n)]
                 if len(cs_) < 2: continue
@@ -712,6 +712,9 @@ def reference(P, verbose=True):
                 voulus.setdefault(lettre, f'variante {forme}')
                 for cn, cu, base, _ in getattr(B.recipes(P), 'COMPOSITES', []):
                     if base == lettre: voulus.setdefault(chr(cu), f'variante {forme}')
+        import signes_plus as SP                     # les signes ajoutés par le moteur ont SON dessin (règle 63), pas celui
+        for n_ in SP.SIGNES:                          # de la référence ; une recette qui les dessine les fait comparer
+            if n_ not in getattr(B.recipes(P), 'DESSINE', ()): voulus.setdefault(chr(SP.UNI[n_]), 'signe du moteur (signes_plus.py)')
         rows, al = A.structure_report(A.ref_polys(ref_path), ours, nm, assumes=voulus)
         for t_, p_, n, ch, det in al:
             alerts.append(('RÉFÉRENCE', n, '', f'structure différente de la référence ({t_} lignes, décalage {p_:.1f} %) ' + '; '.join(det[:2])))
