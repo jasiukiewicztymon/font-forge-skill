@@ -33,7 +33,7 @@ UNI = dict(bar=0x7C, bracketleft=0x5B, bracketright=0x5D, braceleft=0x7B, bracer
 # check.py : (morceaux, contre-formes fermées) de chacun
 FORMES = {n: ({1}, {0}) for n in TRACES+['backslash', 'dollar']}
 FORMES.update(section=({1}, {1}), ellipsis=({3}, {0}), exclamdown=({2}, {0}), questiondown=({2}, {0}),
-              dollar=({1}, {0, 1, 2}))   # la tige traverse le S : elle ferme ses panses, ou non, selon le S
+              dollar=({1}, {0, 1, 2}))   # la tige traversante ferme les panses du S, ou non, selon le S
 
 
 # ----------------------------------------------------------------------------- outils
@@ -323,10 +323,18 @@ def completer(C, gl):
         copie('backslash', 'slash', lambda p: pe((2*xm-dr(p)[0], p[1])), miroir=True)
     if manque('dollar') and 'S' in gl:
         S = gl['S']
-        bx0, _, bx1, _ = _boite_droite(S, O.droit); xm = 0.5*(bx0+bx1)
         g = copie('dollar', 'S', lambda p: p, sb=('R', 'R'))
-        # une tige qui TRAVERSE le S : deux tiges cachées dans son haut et son bas sortaient de l'encre dès que ce haut
-        # était un délié fin (garalde) ou une courbe penchée (script) — la tige traversante tient partout
         ws = 0.4*(wh+wv); e = 0.12*H
-        g.seg((xm, -e), (xm, H+e), ws, 'h', 'h')
+        if not C.P.get('hole_min'):
+            # une tige qui TRAVERSE le S (la tenue la plus sûre : un délié fin ou un S penché laissaient sortir de
+            # l'encre le bout de deux tiges cachées)
+            bx0, _, bx1, _ = _boite_droite(S, O.droit); xm = 0.5*(bx0+bx1)
+            g.seg((xm, -e), (xm, H+e), ws, 'h', 'h')
+        else:
+            # un style aux contre-formes strictes ("hole_min") : la tige traversante y fermait, en gras, de trop petites
+            # contre-formes — deux tiges sur l'axe du S, cachées au milieu de son trait (comme dans la police de code)
+            polys = _union(_contours(S)); xm = S.ax if S.ax is not None else 0.5*sum(_boite_droite(S, O.droit)[::2])
+            ys = _traversees(polys, xm+0.37, O.droit)
+            g.seg((xm, ys[-1]-0.5*(ys[-1]-ys[-2])), (xm, H+e), ws, 'h', 'h', '0')
+            g.seg((xm, -e), (xm, ys[0]+0.5*(ys[1]-ys[0])), ws, 'h', 'h', '1')
     return gl
