@@ -76,7 +76,12 @@ REGLAGES = {
     'hole_min': ("épaisseur minimale d'un trou, en traits (contrôle CONTRE-FORME)", "0.3-0.45", '*'),
     'aperture_min': ("ouverture minimale (c, e, a, s...), en traits", "0.22-0.40", '*'),
     'jeu_absent': ("caractères du jeu commun que la police n'a volontairement pas (une chaîne : \"°·\")", "à éviter : une police livrée a le jeu complet", '*'),
-    'formes_voulues': ("lettres dont la forme sort volontairement de l'ordinaire : {glyphe: raison} (pochoir, barre interrompue, o ouvert)",
+    'signes_trait': ("plein minimal des tirets, + = − /, guillemets, degré et accents, en parts du fût (contrôle SIGNES, règle 52)",
+                     "0.6 (défaut) ; plus bas seulement si la plume de la police fait ses signes plus légers (calame, pinceau)", '*'),
+    'sb_rythme': ("rythme des côtés : [lo, hi, k] — un côté plus lâche que hi × n n (ou plus serré que lo) est ramené de la part "
+                  "k de son écart, mesuré comme rythme.py (build.rythme_des_cotes)", "[0.86, 1.12, 0.7] (défaut) ; false : approches posées à la main (écriture attachée)", '*'),
+    'accent_blanc': ("blanc minimal entre un accent et la lettre voisine, en parts du fût (build.degager_accents)", "0.5 (défaut)", '*'),
+    'formes_voulues': ("lettres dont la forme sort volontairement de l'ordinaire : {glyphe: raison} (barre interrompue, o ouvert)",
                        "déclarer chaque lettre, avec sa raison ; le contrôle FORME ne les juge plus", '*'),
     'reference_ttf': ("police de référence dont on garde la CHARPENTE (contrôle RÉFÉRENCE)", "chemin relatif ; seulement si le brief nomme une police", '*'),
     'reference_ecarts': ("écarts voulus à la référence : {caractère: raison}", "déclarer chaque écart voulu, par caractère (\"=\", \"%\")", '*'),
@@ -184,13 +189,6 @@ REGLAGES = {
                            "seulement dans les angles droits ou obtus", "0 (angle vif, défaut) ; 0.4-0.6 = congé léger", 'glyphs course'),
     'chasse_fixe': ("police à chasse fixe (code, terminal, tableaux) : toutes les chasses égales, aucun crénage, formes "
                     "de code pour les lettres étroites, signes | [ ] { } < > \\ _ ~ ^ * $", "true ou absent ; bases sans, course, course-titre", '*'),
-    'pochoir': ("des ponts coupés dans les traits (opt_pochoir.py) : true, ou {\"largeur\": \"constante\" | \"variable\", "
-                "\"jour\": [a, b], \"paliers\": [...], \"garder\": {glyphe: raison}}",
-                "la structure d'abord (pointes et croisements entiers, lecture vérifiée à 24 px) ; coupes droites, verticales "
-                "ou horizontales ; avant chaque intersection droite et aux méplats des courbes (le haut et le bas d'un O, d'un "
-                "S) ; deux ponts à 0,75 x au moins ; aucun morceau plus petit qu'un point et demi ; un signe : une coupure au "
-                "plus. Largeur constante (géométrique) ou variable (pleins et déliés) ; jour 0.45 × trait + 22 par défaut ; "
-                "python3 opt_pochoir.py <style>.json dit ce qui reste entier et pourquoi, --planche montre la famille", '*'),
 }
 
 
@@ -436,10 +434,7 @@ Commandes :
                                            libre, réponses à copier (skill generate-font ; exemple : questionnaire-exemple.json) ;
                                            --artefact : prête à publier comme artefact
   python3 nouveau.py                       les quinze bases, puis : python3 nouveau.py <base> "Nom" (le choix : guide 03 § 1 ;
-                                           les options du moteur — chasse fixe, bouts ronds, empattements, pochoir — : guide 03 § 3)
-  python3 opt_pochoir.py <style.json> [--planche out_<nom>/pochoir.png]
-                                           un pochoir ("pochoir" dans le style) : les ponts lettre par lettre, les intersections
-                                           laissées entières et pourquoi ; --planche montre toute la famille en 400 et 700
+                                           les options du moteur — chasse fixe, bouts ronds, empattements — : guide 03 § 3)
   python3 faire.py <style.json> [--comparer]   style + contrôles + identité + construction + épreuves + page d'essai
                                            (--comparer : la page d'essai montre aussi les polices de la forge)
   python3 check.py <style.json>            les contrôles seuls

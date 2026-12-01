@@ -46,7 +46,7 @@ Chaque test répond à une erreur réellement rencontrée en dessinant cette fam
   ESPACE       le blanc visible entre deux mots (sorties et bras compris) vaut plus de 2,1 fois le blanc entre deux fûts.
   CONFUSION    (styles qui déclarent "usage": "texte") l, I et 1 ont trois dessins distincts, 0 et O aussi.
   SIGNES       & @ % # ont le plein des lettres (au moins 0,8 fût de capitale) : un signe ne s'allège pas pour tenir en gras,
-               il s'élargit.
+               il s'élargit. Tirets, + = − /, guillemets, degré et accents : au moins "signes_trait" (0,6) fût (règle 52).
   CHIFFRES     (styles qui déclarent "tabular_figures": true) les dix chiffres ont la même chasse et ne sont pas crénés.
 """
 import os, sys
@@ -304,7 +304,7 @@ def run(P, verbose=True):
 
     # ---------------- MORCEAUX, CONTRE-FORME
     base = {}
-    forme = __import__('opt_pochoir').formes(P, FORME) if P.get('pochoir') else FORME   # pochoir : plus aucune contre-forme fermée
+    forme = FORME
     if getattr(B.recipes(P), 'FORME_ATTENDUE', None):   # une base qui attend une autre forme d'une lettre (recettes : FORME_ATTENDUE)
         forme = dict(forme); forme.update(B.recipes(P).FORME_ATTENDUE)
     hole_min = P.get('hole_min', 0.0); ap_min = P.get('aperture_min', 0.22)     # seuils propres au style
@@ -318,7 +318,7 @@ def run(P, verbose=True):
             if s == 0 and n in forme and n not in P.get('formes_voulues', {}) and (key[0] not in forme[n][0] or key[1] not in forme[n][1]):
                 dit = lambda e: ' ou '.join(str(v) for v in sorted(e))
                 alerts.append(('FORME', n, f'{w}', f'{key[0]} morceau(x) d\'encre et {key[1]} contre-forme(s) fermée(s) ; on attend '
-                               f'{dit(forme[n][0])} morceau(x) et {dit(forme[n][1])} contre-forme(s) : un trou bouché, un trait décollé ou un signe cassé (si c\'est voulu — pochoir, barre interrompue — déclare-le dans le style : "formes_voulues": {{"' + n + '": "la raison"}})'))
+                               f'{dit(forme[n][0])} morceau(x) et {dit(forme[n][1])} contre-forme(s) : un trou bouché, un trait décollé ou un signe cassé (si c\'est voulu — barre interrompue, o ouvert — déclare-le dans le style : "formes_voulues": {{"' + n + '": "la raison"}})'))
             if n not in base: base[n] = (key, w, s)
             elif key != base[n][0]:
                 alerts.append(('MORCEAUX', n, f'{w}/{-s:g}', f'{key[0]} morceaux, {key[1]} trous (au lieu de {base[n][0][0]}, {base[n][0][1]})'))
@@ -365,7 +365,7 @@ def run(P, verbose=True):
         if s != 0: continue
         for n, frac in twins.items():
             if n not in names: continue
-            polys = [flat(c_, 10) for c_ in (getattr(direct[(w, s)][1][n], 'sans_ponts', None) or at(w, s, n))]   # pochoir : sans les ponts
+            polys = [flat(c_, 10) for c_ in at(w, s, n)]
             Hh = P['cap'] if n.isupper() else P['xh']
             rr = A_.runs(polys, frac*Hh, 1)
             if len(rr) >= 3:
@@ -472,6 +472,14 @@ def run(P, verbose=True):
     # Chasse fixe : un signe ne peut plus s'élargir, il s'allège (polices de code de référence, en gras : % 0,72 du fût
     # de H, # 0,70, @ 0,85 dans JetBrains Mono ; % 0,63, @ 0,70 dans DejaVu Sans Mono) — seuil 0,70 (opt_chasse_fixe.py).
     seuil_signes = 0.70 if P.get('chasse_fixe') else 0.80
+    # Les autres signes et les accents (règle 52, retour d'usage : « les symboles spéciaux et les accents ont parfois des
+    # épaisseurs disproportionnées par rapport aux épaisseurs utilisées dans la police ») : leur plein ne tombe pas sous
+    # "signes_trait" (0,6 par défaut) fois le fût de leur casse — un guillemet de 0,3 fût, un circonflexe de 0,4 en gras
+    # disparaissaient à côté des lettres. Une police dont la plume fait des signes plus légers le déclare (Encre : ses
+    # horizontales valent 0,6 fût ; Psautier : l'aigu est un délié du bec).
+    seuil_autres = P.get('signes_trait', 0.6)
+    autres = ('hyphen plus equal minus slash guillemotleft guillemotright degree acute grave circumflex dieresis cedilla '
+              'acute.case grave.case circumflex.case dieresis.case').split()
     for w, s in samples:
         if s != 0 or 'H' not in names: continue
         ref_ = _plein(w, s, 'H', 50)
@@ -481,6 +489,14 @@ def run(P, verbose=True):
                 if 0 < t_ < seuil_signes*ref_:
                     alerts.append(('SIGNES', n, f'{w}', f'plein de {t_:.0f} u pour un fût de capitale de {ref_:.0f} u : un signe a le trait des '
                                    'lettres ; en gras, c\'est sa largeur et ses blancs qui s\'adaptent, pas son épaisseur'))
+        ref_n = _plein(w, s, 'n', 50) if 'n' in names else ref_
+        for n in autres:
+            if n not in names or not seuil_autres: continue
+            r_ = ref_ if n.endswith('.case') else ref_n
+            t_ = _plein(w, s, n)
+            if 0 < t_ < seuil_autres*r_:
+                alerts.append(('SIGNES', n, f'{w}', f'plein de {t_:.0f} u pour un fût de {r_:.0f} u ({t_/r_:.2f}) : un signe, un accent '
+                               'prend le trait des lettres — un plein ou un délié de la police, pas un trait à part (règle 52)'))
 
     # ---------------- FAUX POINT (une boule au pied droit d'une lettre se lit comme un point final)
     # Retour : des « ronds » au bout du t, du c, du e, du s, pris pour un défaut de rendu. C'était une signature (une
@@ -592,7 +608,7 @@ def run(P, verbose=True):
         gm = guides+list(getattr(raw[m['name']][0], 'reperes', ()))   # repères que les recettes déclarent (chiffres elzéviriens)
         for n, g in raw[m['name']][1].items():
             if g.case not in ('lc', 'uc', 'fig') or n in ('.notdef',): continue
-            cs = getattr(g, 'sans_ponts', None) or rawcs[m['name']][n]                   # pochoir : la lettre, sans ses ponts
+            cs = rawcs[m['name']][n]
             ys = [p[1] for c in cs for p in flat(c, 12)]
             for v, lab in ((max(ys), 'haut'), (min(ys), 'bas')):
                 if lab == 'haut' and getattr(g, 'free', '') == 'top': continue
@@ -618,9 +634,8 @@ def run(P, verbose=True):
                 elif max(abs(max(th)-ww), abs(min(th)-ww)) > max(0.035*ww, 1.3):
                     alerts.append(('ÉPAISSEUR', n, f'{w}/{-s:g}', f'trait de {min(th):.1f} à {max(th):.1f} u (attendu {ww:.1f})'))
         if s == 0:
-            gl_ = B.raw_master({k: v for k, v in P.items() if k != 'pochoir'}, wst, 0.0)[1] if P.get('pochoir') else None   # pochoir : l'aplomb se juge sans les ponts
             for n in ('zero', 'six', 'eight', 'nine', 'O', 'o'):
-                pts = [p for c in (B.contours_of(gl_[n], {}) if gl_ else at(w, 0, n)) for p in flat(c, 12)]
+                pts = [p for c in at(w, 0, n) for p in flat(c, 12)]
                 pts = [p for p in pts if all(dist(p, c_) > r_+1.0 for c_, r_ in getattr(direct[(w, 0)][1][n], 'bouts_libres', []))]   # sans le bout rond d'un bras
                 ys = [p[1] for p in pts]; xs = [p[0] for p in pts]
                 xt = sum(p[0] for p in pts if p[1] > max(ys)-3)/sum(1 for p in pts if p[1] > max(ys)-3)
@@ -671,7 +686,7 @@ def reference(P, verbose=True):
     ref_path = P.get('reference_ttf')
     if ref_path and os.path.exists(ref_path):
         import analyse as A
-        ours, nm = A.our_polys({k: v for k, v in P.items() if k != 'pochoir'}, B.stroke_at(P, P['default_wght']))   # sans les ponts
+        ours, nm = A.our_polys(P, B.stroke_at(P, P['default_wght']))
         # Écarts voulus : ceux que le style déclare, et les lettres dont il a CHOISI une autre forme que celle des
         # recettes ("variantes") — c'est une décision de dessin, pas une dérive ; leurs lettres accentuées suivent.
         voulus = dict(P.get('reference_ecarts', {}))
@@ -700,7 +715,7 @@ def cede(P, w):
         return f'tracé impossible ({type(e).__name__} : {e})'
     hole_min = P.get('hole_min', 0.0); ap_min = P.get('aperture_min', 0.22)
     OUV = getattr(B.recipes(P), 'OUVERTURES', OUVERTURES)
-    forme = __import__('opt_pochoir').formes(P, FORME) if P.get('pochoir') else FORME
+    forme = FORME
     import analyse as A
     for n, g in gl.items():
         cs = B.contours_of(g, {})

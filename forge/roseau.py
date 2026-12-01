@@ -268,7 +268,7 @@ def build_glyphs(C):
         g.nib(cuvette(g.sk().move(xr, X-vy), xr, 0.40*Wn))
     Wz = 420
     g = G('z', 0x7A, sb=(0.6, 0.6)); barre(g, 0.04*Wz+hx, Wz-hx, X); barre(g, hx, Wz-0.02*Wz, 2*hy)
-    g.nib(g.sk().move(Wz-hx-0.02*Wz, X-hy).line(hx+0.04*Wz, hy))
+    g.nib(g.sk().move(Wz-hx, X-hy).line(hx, hy))           # la diagonale part des BOUTS des barres : un coin, pas de marche
     Wk = 430
     g = G('k', 0x6B); fut(g, vx, 0, ASC)
     p0 = (vx, 0.36*X); p1 = libre(p0, Wk-0.07*Wk, X); trait(g, p0, p1)       # bras : un délié qui sort du fût
@@ -366,7 +366,7 @@ def build_glyphs(C):
     trait(g, Pc, (xc, vy)); g.pose(Pc)
     Wz_c = 560
     g = G('Z', 0x5A, 'uc', sb=(0.6, 0.6)); barre(g, 0.04*Wz_c+hx, Wz_c-hx, H); barre(g, hx, Wz_c, 2*hy)
-    g.nib(g.sk().move(Wz_c-hx-0.02*Wz_c, H-hy).line(hx+0.04*Wz_c, hy))
+    g.nib(g.sk().move(Wz_c-hx, H-hy).line(hx, hy))
     Ws_c = 510
     g = G('S', 0x53, 'uc', sb=(0.7, 0.7)); yt, yb = H+ovc-hy, hy-ovc
     g.pl([((0.90*Ws_c, 0.79*H), (-0.50, 1.0)), ((0.52*Ws_c, yt), (-1, 0)), ((vx+0.02*Ws_c, 0.745*H), (0, -1)),

@@ -1,5 +1,34 @@
 # Journal des versions
 
+## En cours — 2026-12-01 : coins, alignements, signes, accents, rythme
+
+Retours de l'auteur sur toutes les polices de démonstration, corrigés dans le moteur quand ils valaient pour toutes,
+dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
+
+- **Option pochoir retirée du moteur**, pour l'instant (à la demande de l'auteur) : `opt_pochoir.py`, ses polices
+  Ajour et Persienne, ses tests et ses entrées d'aide sont supprimés ; le code reste dans l'historique (commit
+  `1a3a39d`). Un pochoir se dessine dans les recettes (règles 35 et 46).
+- **Coins Z z 7** (règle 53) : la barre finit sur le bord de la diagonale (`Glyph.coin`, qui suit le vrai bord d'un
+  trait creusé) dans les bases sans, grotesque, humaniste, incise et calame. Encre (l'élan du pinceau) et Madrier (le
+  débord y fait l'empattement) gardent le leur : exceptions voulues par leur DA. Le haut du fût du 5 est caché sous sa
+  barre (Madrier recevait là l'empattement d'un fût de E).
+- **Plats alignés** (règle 54) : dans la base course, les lettres à bras plats (C G S 2 3 5 6 9, c e s a) ne
+  dépassent plus — « ST » s'aligne sur la barre du T ; la taille du 3 et la barre du G sont posées sur la barre du E
+  (bases sans, course, garalde, gothique).
+- **Accents** (règle 55) : une lettre accentuée s'élargit quand son accent déborde de sa chasse, et un accent garde au
+  moins un demi-fût de blanc devant toute voisine, crénage compris (`build.degager_accents`, clé `"accent_blanc"`).
+- **Signes et accents au trait des lettres** (règle 52) : accents 0,8 fût en gras (0,6 avant) dans les bases sans,
+  sans réduire leur trait sur les capitales ; guillemets plus pleins et plus ouverts partout ; dans Lutrin et Faste,
+  chevrons et circonflexe écrits en plein et délié, tirets, + = −, barre oblique et degré près du plein. Le contrôle
+  SIGNES mesure désormais aussi tirets, opérateurs, guillemets, degré et accents (`"signes_trait"`, 0,6 par défaut).
+- **Rythme des côtés** (règle 58) : `build.rythme_des_cotes` ramène les côtés trop lâches (z, chiffres) ou trop serrés
+  (rondes de Roseau) vers le blanc n n, mesurés comme `rythme.py` (clé `"sb_rythme"`, désactivée pour Liseron).
+- **Lutrin** : une seule taille de goutte (règle 56) ; le lien du g refait à la manière des garaldes, le fût du G né du
+  bout de sa panse (règle 57). **Psautier** : T au toit large qui ne tombe pas en flèche, k plus ouvert.
+- **Skills** : un index d'une ligne par règle en tête de font-forge-drawing-rules, une « revue express » en huit
+  points dans font-forge-qa ; font-forge dit de dessiner avec le modèle de la session (Opus suffit), la revue écrite
+  remplaçant le regard d'un modèle plus grand.
+
 ## v0.3-alpha — 2026-11-30
 
 Deux projets menés de bout en bout avec la personne et trois modèles (Maison Vérel, puis les Thermes de Valmont), et

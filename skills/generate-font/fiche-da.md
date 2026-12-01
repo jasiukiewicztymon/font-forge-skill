@@ -21,8 +21,7 @@ FICHE DA — <projet> — <nom de la police>
                      <sans | sans-humaniste | sans-grotesque | sans-ronde | mecane | serif | serif-texte | course |
                      course-titre | pinceau | calame | gothique | incise | modulaire | attachee> ; charpente (base
                      sans) <géométrique | humaniste | grotesque> : un choix de DA, montré sur les mots du projet ;
-                     options <aucune | bouts ronds | empattements égyptiens | pochoir (minimal, à dessiner, ou
-                     classique, l'option) | chasse fixe> ; je m'en écarte par <…>
+                     options <aucune | bouts ronds | empattements égyptiens | chasse fixe> ; je m'en écarte par <…>
 8. Signatures      : 1) <règle de dessin> — <lettres touchées>
                      2) <…> — <…>
                      3) <…> — <…>   (3 à 5 ; une signature sans liste de lettres n'est pas décidée)

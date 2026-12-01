@@ -422,7 +422,7 @@ def build_glyphs(C):
     D_c = contre_forme((Wc/2, cy, Wc/2, ry, k), th, S, H)
     g = G('c', 0x63, sb=('R', 0.45), ax=Wc/2)
     st = g.ronde(D_c, 62.0, 326.0, hide='0')
-    r_c = 0.30*S+22; cb_ = g.ball(st, 0, 'R', r_c)
+    r_c = br; cb_ = g.ball(st, 0, 'R', r_c)
     C.apertures['bouche du c'] = (cb_[1]-r_c)-max(st.ends[1][0][1], st.ends[1][1][1])
 
     We = 0.89*Wo; ybar = 0.585*X+0.10*dS
@@ -528,7 +528,7 @@ def build_glyphs(C):
         bowl_l(g)
         sk = g.sk().move(Wb-S/2, top, S).line(Wb-S/2, cy_g, S).arc(Wb-S/2-rx_g, cy_g, rx_g, ry_g, 0, -152, k, Q(r=S), p)
         st = g.stroke(sk, None, 'h', None, hide='1')
-        g.ball(st, 1, 'L', 0.92*br)
+        g.ball(st, 1, 'L', br)
     else:
         Wg = 0.98*Wo
         y_eb = 0.30*X+0.10*dS                                      # bas de l'œil : la gorge reste ouverte en gras
@@ -542,20 +542,20 @@ def build_glyphs(C):
         g.panse(D_eye); g.panse(D_loop)
         # l'oreille : un délié qui part de l'axe de l'œil vers 1 h, culmine sur la hauteur d'x et finit en goutte
         P_or = milieu(D_eye, 52.0)
-        rx_or = 20+0.50*S; r_or = 0.20*S+14
+        rx_or = 20+0.50*S; r_or = 0.66*br
         st = g.stroke(g.sk().arc(P_or[0]+rx_or, P_or[1], rx_or, tops-P_or[1], 180, 36, k, Q(), p), hide='01')
         c_or = g.ball(st, 1, 'L', r_or)
         C.apertures['oreille du g'] = min(dist(c_or, D_eye.O(a_)) for a_ in range(0, 91, 3))-r_or
         # le lien : de l'axe de l'œil, sous lui, il descend vers la gauche et entre TANGENT dans le délié du haut de la
         # boucle, vers 10 h, là où elle tourne elle aussi vers la gauche : le lien et la boucle font un seul geste.
-        P_ln = milieu(D_eye, 228.0); E_ln = milieu(D_loop, 146.0)
-        _, dE = ov_pt(ov_loop, 146.0)
-        # son départ, d'après sa CORDE : entre la corde et l'arrivée dans la boucle, la courbe tourne d'un seul sens
-        # (parti à une pente fixe, plus couchée que sa corde au plus maigre, le lien ondulait : vagues.py)
-        a_ch = math.degrees(math.atan2(E_ln[1]-P_ln[1], E_ln[0]-P_ln[0])); a_E = math.degrees(math.atan2(dE[1], dE[0]))
-        a0 = a_ch+0.4*(a_ch-a_E)
-        d0 = (math.cos(math.radians(a0)), math.sin(math.radians(a0))); Lc = dist(P_ln, E_ln)
-        sk = g.sk().move(P_ln[0], P_ln[1], 0.80*H).curve(add(P_ln, mul(d0, 0.35*Lc)), sub(E_ln, mul(dE, 0.35*Lc)), E_ln, 0.80*H)
+        # Retour d'usage : arrivé à 10 h dans la boucle, le lien faisait « une petite virgule vue nulle part ailleurs ».
+        # Le lien des garaldes : il quitte l'œil en bas (7 h), descend vers la gauche, TOURNE d'un seul sens et entre à
+        # plat dans le haut de la boucle, vers midi, en allant vers la droite — le haut de la boucle continue son geste.
+        a_E = 100.0
+        P_ln = milieu(D_eye, 238.0); E_ln = milieu(D_loop, a_E)
+        _, dE = ov_pt(ov_loop, a_E); dE = (-dE[0], -dE[1])           # sens du geste : vers la droite, comme la boucle
+        d0 = (math.cos(math.radians(236.0)), math.sin(math.radians(236.0))); Lc = dist(P_ln, E_ln)
+        sk = g.sk().move(P_ln[0], P_ln[1], H).curve(add(P_ln, mul(d0, 0.55*Lc)), sub(E_ln, mul(dE, 0.75*Lc)), E_ln, 1.10*H)
         g.stroke(sk, hide='01')
         C.apertures['gorge du g'] = y_eb-y_lt
 
@@ -572,7 +572,7 @@ def build_glyphs(C):
         D_h = contre_forme((cx_h, cy_h, Rx_h, ry_h, k), th, appuis=[(0.0, Rx_h-S), (90.0, ry_h-1.05*H)])
         g = G('a', 0x61, sb=('R', 'S'))
         st = g.ronde(D_h, 152.0, 0.0, None, D_h.b_appui(0.0), 5, None, ('h', 0.0))
-        r_a = 0.40*S+17; ca = g.ball(st, 0, 'L', r_a)
+        r_a = 1.10*br; ca = g.ball(st, 0, 'L', r_a)    # le bout du a est plus plein : sa goutte un peu plus
         g.serif(Wa-S, Wa, 0, 'r', L=0.85*sl)
         ybt = 0.60*X-0.60*dS                                       # haut de la petite panse : descend un peu en gras
         panse_fut(g, 0.04*Wa, Wa, bot, ybt, 'd', 0.95*S)
@@ -589,11 +589,11 @@ def build_glyphs(C):
         st = g.stroke(sk, hide='01' if ball else '')
         if ball: g.ball(st, 0, 'R', ball); g.ball(st, 1, 'L', ball)
         return cxs
-    g = G('s', 0x73, sb=(0.55, 0.55)); g.ax = s_shape(g, tops, bots, 278+0.70*S, 0.98*S, H, k, 36.0, 22.0, ball=0.25*S+16)
+    g = G('s', 0x73, sb=(0.55, 0.55)); g.ax = s_shape(g, tops, bots, 278+0.70*S, 0.98*S, H, k, 36.0, 22.0, ball=br)
 
     # --- f t j : fût + crochet d'un seul geste (plein dans le fût, délié dans le crochet, goutte au bout).
     rx_f = 70+0.30*S; ry_f = 0.20*X; cy_f = ASC+ov/2-H/2-ry_f
-    r_f = 0.26*S+20
+    r_f = br
     g = G('f', 0x66, sb=(0.45, 0.10))
     sk = g.sk().move(S/2, 0, S).line(S/2, cy_f, S).arc(S/2+rx_f, cy_f, rx_f, ry_f, 180, 36, k, Q(l=S), p)
     st = g.stroke(sk, None, 'h', None, hide='1')
@@ -619,7 +619,7 @@ def build_glyphs(C):
     cut = g.tete(0.0, S, top)
     sk = g.sk().move(S/2, top+40, S).line(S/2, cy_j, S).arc(S/2-rx_j, cy_j, rx_j, ry_j, 0, -146, k, Q(r=S), p)
     st = g.stroke(sk, None, cut, None, hide='1')
-    g.ball(st, 1, 'L', 0.92*br); g.dot(S/2, yd, rd, KC); g.free = 'top'
+    g.ball(st, 1, 'L', br); g.dot(S/2, yd, rd, KC); g.free = 'top'
 
     # --- k : fût ; bras en délié jusqu'à la hauteur d'x ; jambe en plein, née sur le bras.
     def k_like(g, top_stem, y_top, Ss, Hs, c_k, L):
@@ -669,14 +669,14 @@ def build_glyphs(C):
         sk = (g.sk().move(x_axe(X), X, H).line(x_axe(T_q[1]), T_q[1], H)
               .arc(x_axe(T_q[1])-T_q[0], cy_j, rx_j, ry_j, a_q, -146, k, Q(), p))
         st = g.stroke(sk, None, 'h', None, hide='1')
-        g.ball(st, 1, 'L', 0.92*br)
+        g.ball(st, 1, 'L', br)
         thick = g.diag((xl0, yv), 'l', (0, X), 'l', Sd, cb=(g.f((xr0, yv)), dthin))
         # l'empattement du délié part de son bord, biais compris (règle 39) : on le pose sur un tronçon droit du délié,
         # un peu plus mince que lui et caché dedans, qui porte la coupe sur la hauteur d'x
         haut = g.seg((x_axe(0.55*X), 0.55*X), (x_axe(X), X), 0.97*H, 'perp', ('h', X), hide='0')
         g.dserif(thick, 1, L=0.8*sl); g.dserif(haut, 1, L=0.8*sl)
     else:
-        r_y = 0.88*br
+        r_y = br
         y_tail = DSC+r_y*(1-dthin[0])
         e0 = (xr0+(y_tail-yv)*dthin[0]/dthin[1], y_tail)
         thin = g.band(e0, (Wy, X), H, 'L', 'perp', ('h', X))
@@ -721,9 +721,19 @@ def build_glyphs(C):
     WG = 0.94*WO
     ov_G = (WG/2, cyc, WG/2, ryc, kc); D_G = contre_forme(ov_G, th, SC, HC)
     g = G('G', 0x47, 'uc', ('R', 0.75), ax=WG/2)
-    g.ronde(D_G, 48.0, 336.0, hide='1')
-    xGr = WG/2+0.985*WG/2; yG = 0.46*CAP
-    g.vstem(xGr-SC, 0.12*CAP, yG, SC, '', 'lr')
+    # Retour d'usage : « le G majuscule a une malformation bizarre » — le fût était posé à droite du bout de la panse et
+    # descendait sous elle (un éperon qui flotte). Le fût naît du BOUT de la panse : son bord droit prolonge le dehors
+    # de la courbe à cet endroit, son pied est caché dans la courbe ; rien ne dépasse dessous.
+    a_G = 324.0; g.ronde(D_G, 48.0, a_G, hide='1')
+    OG = D_G.O(a_G); IG = D_G.I(D_G.b_normale(a_G)); yG = 0.52*CAP-HC/2   # sous la barre du E
+    wG = max(SC, OG[0]-IG[0]+2.0)                              # le fût couvre toute la coupe du bout de la panse
+    yb_G = min(OG[1], IG[1])-1.0; xl_G = OG[0]-wG
+    g.vstem(xl_G, yb_G, yG, wG, '', 'lr')
+    # le coin gauche du pied du fût tombe dans la contre-forme (le dedans de la courbe descend vers la gauche) : on
+    # remplit le coin entre le fût et la courbe, sinon un cran (la « malformation »)
+    bG = D_G.b_normale(a_G)
+    yin = min((D_G.I(bG-u) for u in range(0, 70)), key=lambda q: abs(q[0]-xl_G))[1]
+    if yin < yb_G: g.poly([g.f((xl_G, yb_G+1.0)), g.f((xl_G, yin-1.0)), g.f(OG)])
 
     # H I : fûts, barre en délié.
     c_H = ccap(392); WH = c_H+2*SC
@@ -801,7 +811,7 @@ def build_glyphs(C):
     sk = (g.sk().move(0, CAP, SC).line(0, yJ+HC/2+ry_J, SC)
           .arc(-rx_J, yJ+HC/2+ry_J, rx_J, ry_J, 0, -150, kc, QC(r=SC), p))
     st = g.stroke(sk, None, 'h', None, hide='1')
-    g.ball(st, 1, 'L', 0.98*br*1.05); g.serif(-SC/2, SC/2, CAP, 'lr', up=False)
+    g.ball(st, 1, 'L', br); g.serif(-SC/2, SC/2, CAP, 'lr', up=False)
 
     g = G('K', 0x4B, 'uc', ('S', 0.3)); k_like(g, CAP, CAP, SC, HC, ccap(390, -0.20), 0.8*slc)
 
@@ -920,7 +930,7 @@ def build_glyphs(C):
         wq2 = QF(r=Sx, b=0.55*Sx)
         sk = g.sk().arc(cx2, cy2, rx2_, ry2_, 152, a_t, kc, wq2, p).line(E[0], E[1], 1.5*HF)
         st = g.stroke(sk, None, None, 'h', hide='0')
-        g.ball(st, 0, 'L', 0.92*br)
+        g.ball(st, 0, 'L', br)
         west = (st.R[-1][1], unit(sub(st.R[-1][2], st.R[-1][1])))
         xb2 = 1.05*W2
         g.seg((E[0]-60, HF/2), (xb2, HF/2), HF, west, 'v')
@@ -928,7 +938,7 @@ def build_glyphs(C):
 
         # 3 : deux panses ouvertes à gauche qui reviennent vers une barre de taille (un délié) ; gouttes aux deux bouts.
         y0, Hf, ovf, tf, bf, cyf, ryf = cadre('three'); tfs, bfs = tf-HF/2, bf+HF/2
-        W3 = 328+0.78*SF; yw = 0.54*Hf
+        W3 = 328+0.78*SF; yw = 0.52*Hf                       # la taille du 3 sur la barre du E (0,52 capitale) : alignées
         rxt = (0.90*W3-0.9*SF)/2; cxt = 0.04*W3+rxt+0.2*SF; ryt = (tfs-yw)/2
         rxb = (W3-SF)/2; cxb3 = SF/2+rxb; ryb = (yw-bfs)/2
         rq3 = 0.16*W3+0.35*SF; xj3 = cxt+rxt-rq3; rq3b = cxb3+rxb-xj3
@@ -936,10 +946,10 @@ def build_glyphs(C):
         g = fig('three')
         sk = (g.sk().arc(cxt, tfs-ryt, rxt, ryt, 150, 0, kc, QF(r=0.9*SF), p)
               .arc(xj3, tfs-ryt, rq3, ryt, 0, -90, kc, QF(r=0.9*SF), p).line(xj3-0.5*(xj3-xs3), yw, HF))
-        st = g.stroke(sk, hide='01'); g.ball(st, 0, 'L', 0.88*br)
+        st = g.stroke(sk, hide='01'); g.ball(st, 0, 'L', br)
         sk = (g.sk().move(xs3, yw, HF).line(xj3, yw, HF).arc(xj3, bfs+ryb, rq3b, ryb, 90, 0, kc, QF(r=SF), p)
               .arc(cxb3, bfs+ryb, rxb, ryb, 0, -150, kc, QF(r=SF), p))
-        st = g.stroke(sk, hide='1'); g.ball(st, 1, 'L', 0.92*br)
+        st = g.stroke(sk, hide='1'); g.ball(st, 1, 'L', br)
 
         # 4 : diagonale et barre en délié, fût en plein dont le haut suit la diagonale ; empattement au pied.
         y0, Hf, ovf, tf, bf, cyf, ryf = cadre('four')
@@ -967,7 +977,7 @@ def build_glyphs(C):
         sk = (g.sk().move(L5[0], L5[1], HF).line(P5[0][0], P5[0][1], HF).arc(cx5, cy5, rx5, ry5t, a5, 0, kc, QF(r=SF), p)
               .arc(cx5, cy5, rx5, ry5b, 0, -147, kc, QF(r=SF), p))
         st = g.stroke(sk, None, ('v', J5[0]-HF/2), None, hide='1')
-        g.ball(st, 1, 'L', 0.92*br)
+        g.ball(st, 1, 'L', br)
         under = (st.R[0][1], unit(sub(st.R[0][2], st.R[0][1])))
         g.seg((J5[0], Hf), (J5[0], J5[1]), HF, 'h', under)
         g.bar(J5[0]-HF/2, 0.95*W5, Hf-HF/2, HF); g.abeak(0.95*W5, Hf, -1, 0.17*Hf+0.03*CAP, 'r')
@@ -982,7 +992,7 @@ def build_glyphs(C):
             sk = (g.sk().move(W9-SF/2, cy9, SF).line(W9-SF/2, bfs+ryh, SF)
                   .arc(W9-SF/2-rxh, bfs+ryh, rxh, ryh, 0, -148, kc, QF(r=SF), p))
             st = g.stroke(sk, None, 'h', None, hide='1')
-            g.ball(st, 1, 'L', 0.92*br)
+            g.ball(st, 1, 'L', br)
         nine('nine'); nine('six', rot=True)
 
         # 7 : barre en délié + bec ; diagonale qui grossit en descendant.
@@ -1055,10 +1065,10 @@ def build_glyphs(C):
     g = pun('question', 0x3F, (0.7, 0.7), ax=cxq-rx2q)
     sk = (g.sk().arc(cxq, cyq, rxq, ryq, 150, -90, k, QC(r=0.92*SC), p)
           .arc(cxq, cyq-ryq-ry2q, rx2q, ry2q, 90, 180, k, QC(), p).line(cxq-rx2q, 0.27*CAP, HC))
-    st = g.stroke(sk, None, None, 'h', hide='0'); g.ball(st, 0, 'L', 0.88*br)
+    st = g.stroke(sk, None, None, 'h', hide='0'); g.ball(st, 0, 'L', br)
     g.dot(cxq-rx2q, rp-4, rp, KC)
 
-    th_ = 0.50*S+8                                             # le trait des signes : celui du trait d'union
+    th_ = 0.66*S+6                                             # le trait des signes, près du plein (règle 52)
     axe = 0.44*CAP                                             # l'axe des signes mathématiques
     yh = 0.53*X                                                # la hauteur des tirets
     g = pun('hyphen', 0x2D, (0.7, 0.7)); g.bar(0, 0.52*X, yh, th_)
@@ -1066,9 +1076,9 @@ def build_glyphs(C):
     g = pun('emdash', 0x2014, (0.3, 0.3)); g.bar(0, 920, yh, th_)
 
     g = pun('periodcentered', 0xB7); g.dot(rp, yh, rp, KC)
-    rdg = 0.105*CAP+0.10*S; wdg = 1.6*H
+    rdg = 0.10*CAP+0.46*S; wdg = 0.64*S
     g = pun('degree', 0xB0, (0.6, 0.9)); g.ring(rdg+wdg/2, CAP-rdg-wdg/2, rdg, rdg, wdg, k)
-    g = pun('slash', 0x2F, (0.3, 0.3)); g.diag((0, 0.40*DSC), 'l', (0.42*X+0.3*S, ASC), 'r', 0.36*S+8, ('h', 0.40*DSC), ('h', ASC))
+    g = pun('slash', 0x2F, (0.3, 0.3)); g.diag((0, 0.40*DSC), 'l', (0.42*X+0.3*S, ASC), 'r', 0.70*S, ('h', 0.40*DSC), ('h', ASC))
     lp = 0.74*X; tp = th_
     g = pun('minus', 0x2212, (0.7, 0.7)); g.bar(0, lp, axe, tp)
     g = pun('plus', 0x2B, (0.7, 0.7)); g.bar(0, lp, axe, tp); g.stem(lp/2-tp/2, axe-lp/2, axe+lp/2, tp, at='l')
@@ -1128,25 +1138,32 @@ def build_glyphs(C):
     g = pun('parenleft', 0x28, (0.7, 0.4)); g.stroke(g.sk().arc(rxp+S*0.4, cyp, rxp, ryp, 116, 244, k, Q(l=0.8*S), p))
     g = pun('parenright', 0x29, (0.4, 0.7)); g.stroke(g.sk().arc(-S*0.4, cyp, rxp, ryp, 64, -64, k, Q(r=0.8*S), p))
 
-    wg = 0.22*S+10; hg = 0.46*X; dep = 0.26*X; ymg = 0.52*X; stepg = 0.26*X+0.6*wg
+    wg, wgf = 0.74*S, max(1.4*H, 0.28*S); hg = 0.50*X; dep = 0.26*X+0.2*S; ymg = 0.52*X; stepg = 0.26*X+0.75*wg
     vd = (0.0, 1.0)
 
     def chevron(g, xtip, xopen):
-        g.zigw([(xopen, ymg+hg/2), (xtip, ymg), (xopen, ymg-hg/2)], [wg, wg], 'c', 'c', vd)
+        # deux traits de plume coupés droit : « \\ » en plein, « / » en délié. La pointe est la coupe du plein ; le délié
+        # y arrive par son coin, bord extérieur contre bord extérieur (sinon un cran à la pointe).
+        d = 0.5*(wg-wgf)*math.hypot(dep, hg/2)/dep
+        if xtip < xopen:
+            g.seg((xopen, ymg+hg/2), (xtip, ymg+d), wgf, 'v', 'v'); g.seg((xtip, ymg), (xopen, ymg-hg/2), wg, 'v', 'v')
+        else:
+            g.seg((xopen, ymg+hg/2), (xtip, ymg), wg, 'v', 'v'); g.seg((xtip, ymg-d), (xopen, ymg-hg/2), wgf, 'v', 'v')
     g = pun('guillemotleft', 0xAB, (0.6, 0.6)); chevron(g, 0, dep); chevron(g, stepg, stepg+dep)
     g = pun('guillemotright', 0xBB, (0.6, 0.6)); chevron(g, dep, 0); chevron(g, stepg+dep, stepg)
     g = pun('space', [0x20, 0xA0], None); g.width = 210+0.25*S
 
     # ======================================================================== ACCENTS
     def marks(sfx, base_y, sc, ok):
-        ha = 0.25*X*sc; y0 = base_y+0.12*X; wt, wn = (0.52*S+10)*sc, 1.25*H
+        ha = 0.25*X*sc+0.15*S;   # plus long en gras : un coin, pas une pointe de flèche
+        y0 = base_y+0.12*X; wt, wn = 0.75*(SC if sfx else S), 1.25*H   # règle 52 : un plein des lettres qu'il coiffe
         dxa = 0.62*ha
         g = G('acute'+sfx, 0xB4 if ok else None, 'mark'); g.taper((0, y0), (dxa, y0+ha), wn, wt)
         g = G('grave'+sfx, 0x60 if ok else None, 'mark'); g.taper((dxa, y0), (0, y0+ha), wn, wt)
-        wc = (0.30*S+10)*sc; Wc_ = (0.40*X+1.2*wc)*sc
+        wc, wf = 0.76*(SC if sfx else S), max(1.4*H, 0.28*S); Wc_ = 0.40*X*sc+1.2*wc   # la plume : « / » en délié, « \\ » en plein
         g = G('circumflex'+sfx, 0x2C6 if ok else None, 'mark', ax=Wc_/2)
-        g.zigw([(0, y0), (Wc_/2, y0+0.9*ha), (Wc_, y0)], [wc, wc])
-        rdi = (0.30*S+17)*sc; gap = 0.20*X*sc+0.5*rdi
+        g.zigw([(0, y0), (Wc_/2, y0+0.9*ha), (Wc_, y0)], [wf, wc])
+        rdi = 0.30*S+17; gap = 0.20*X*sc+0.5*rdi
         g = G('dieresis'+sfx, 0xA8 if ok else None, 'mark', ax=rdi+gap/2)
         g.dot(rdi, y0+rdi+0.03*X, rdi, KC); g.dot(rdi+gap+rdi, y0+rdi+0.03*X, rdi, KC)
         g.ax = rdi+(gap+rdi)/2
@@ -1154,7 +1171,7 @@ def build_glyphs(C):
     g = G('cedilla', 0xB8, 'mark', ax=0.0)
     rxc, ryc_ = 0.11*X+0.2*S, 0.085*X
     g.seg((0, 6), (0, -0.05*X), H, 'h', 'h')
-    g.stroke(g.sk().arc(-0.02*X, -0.05*X-ryc_+H/2, rxc, ryc_, 100, -125, k, Q(r=0.5*S+4), p))
+    g.stroke(g.sk().arc(-0.02*X, -0.05*X-ryc_+H/2, rxc, ryc_, 100, -125, k, Q(r=0.80*S), p))
 
     g = G('.notdef', None, 'uc'); g.stem(0, 0, CAP, 420, at='l')
 

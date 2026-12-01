@@ -43,8 +43,6 @@ POLICES = [
     ('alpha-test/Linteau[wght].woff2', 'linteau'),
     ('alpha-test/Trame[wght].woff2', 'trame'),
     ('alpha-test/Réglette[wght].woff2', 'reglette'),
-    ('alpha-test/Ajour[slnt,wght].woff2', 'ajour'),
-    ('alpha-test/Persienne[wght].woff2', 'persienne'),
     ('alpha-test/Liseron[wght].woff2', 'liseron'),
 ] + [(f'v0.1-alpha/claude-{m}-5-5/{n}.woff2', f'v01-{m}-{n.split("[")[0].lower().replace("è", "e")}')
      for m, noms in (('haiku', 'Criniere[slnt,wght] Ornière[wght] Cadrant[wght] Terreau[wght] Brumell[wght] Kaiten[wght] Fondation[slnt,wght]'),

@@ -27,7 +27,7 @@ BASES = {'sans': 'sans.json', 'serif': 'faste.json', 'course': 'sillage-texte.js
          'attachee': 'liseron.json',
          'sans-humaniste': 'lisiere.json', 'sans-grotesque': 'socle.json', 'sans-ronde': 'galet.json', 'mecane': 'madrier.json'}
 # Les clés qui ne sont pas des réglages de recettes mais des choix du style : la charpente de la base sans
-# ("squelette=humaniste"), les options du moteur ("bouts=ronds", "empattements=egyptiens", "pochoir=true",
+# ("squelette=humaniste"), les options du moteur ("bouts=ronds", "empattements=egyptiens",
 # "chasse_fixe=true"). Elles s'écrivent comme les autres : nom=base:clé=valeur.
 
 # univers : [(direction, ce que l'esquisse montre, base, réglages et variantes, ce qui se dessinera ensuite)]
@@ -49,9 +49,9 @@ UNIVERS = {
     'moto': ("sport mécanique, moto-cross, course, garage", [
         ('plaque', "très large, coupes obliques, penché", 'course-titre', {'width': 1.45, 'cut_angle': 18, 'pente': -12},
          "chiffres de plaque larges, coupes à 45°, points carrés"),
-        ('pochoir', "étroit, ronds carrés, coupes droites, pochoir classique : le marquage d'atelier", 'course',
-         {'width': 0.9, 'cut_angle': 0, 'xh': 530, 'pochoir': True},
-         "la largeur des ponts ; ou le pochoir minimal (un pont par contre-forme, désaxé), à dessiner"),
+        ('atelier', "étroit, ronds carrés, coupes droites : le marquage d'atelier", 'course',
+         {'width': 0.9, 'cut_angle': 0, 'xh': 530},
+         "chiffres de caisse, coupes droites, points carrés"),
         ('carree', "rondes presque rectangulaires, grande hauteur d'x", 'sans', {'squareness': 0.86, 'squareness_uc': 0.84, 'xh': 545},
          "coins à pan coupé, contre-formes rectangulaires, bouts coupés droit"),
         ('terre', "pinceau large, barres qui montent fort", 'pinceau', {'rise': 12, 'head': 32},

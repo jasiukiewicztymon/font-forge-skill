@@ -35,5 +35,6 @@
  "sb_depth": 0.20,
  "kern_strength": 0.7,
  "sb_overhang": 1.0,
- "sb_depth_fig": 0.55
+ "sb_depth_fig": 0.55,
+ "signes_trait": 0.5
 }

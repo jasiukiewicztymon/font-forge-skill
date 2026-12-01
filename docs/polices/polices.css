@@ -151,19 +151,6 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "F-ajour";
-  src: url("ajour.woff2") format("woff2");
-  font-weight: 100 700;
-  font-style: oblique 0deg 12deg;
-  font-display: swap;
-}
-@font-face {
-  font-family: "F-persienne";
-  src: url("persienne.woff2") format("woff2");
-  font-weight: 300 800;
-  font-display: swap;
-}
-@font-face {
   font-family: "F-liseron";
   src: url("liseron.woff2") format("woff2");
   font-weight: 300 700;

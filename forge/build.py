@@ -60,14 +60,12 @@ def stroke_at(P, wght):
 def raw_master(P, w, slant):
     R = recipes(P)
     if P.get('chasse_fixe'):                          # option chasse fixe (police de code) : opt_chasse_fixe.py
-        if any(_T.options(P)) or P.get('pochoir'):
-            raise SystemExit('chasse fixe et "bouts" / "empattements" / "pochoir" ensemble : pas encore pris en charge '
+        if any(_T.options(P)):
+            raise SystemExit('chasse fixe et "bouts" / "empattements" ensemble : pas encore pris en charge '
                              '(opt_chasse_fixe.py trace ses lettres lui-même) ; choisis l\'une ou l\'autre.')
         import opt_chasse_fixe; return opt_chasse_fixe.master(P, R, w, slant)
     C = R.Ctx(P, w, slant); _T.preparer(C)       # options "bouts" et "empattements" (opt_terminaisons.py)
     gl = _T.finir(C, R.build_glyphs(C))
-    if P.get('pochoir'):                              # option : ponts de pochoir coupés dans les traits (opt_pochoir.py)
-        import opt_pochoir; opt_pochoir.appliquer(P, C, gl)
     return C, gl
 
 
@@ -132,6 +130,47 @@ def redresse(cs, t, pivot):
     return [(f(s), [tuple([x[0]]+[f(q) for q in x[1:]]) for x in g]) for s, g in cs]
 
 
+def rythme_des_cotes(P, sp, bande, sb_min=None):
+    """RYTHME DES CÔTÉS (retour d'usage : « il y a toujours un souci d'espacement un peu dans toutes les polices », « le z
+    après une lettre est trop loin », le 1 et le 7 loin de leurs voisins). L'approche optique ne compte le blanc d'un côté
+    ouvert que jusqu'à `sb_depth` (0,14 x) : sous la barre d'un T, dans le triangle d'un z, sous le drapeau d'un 1, l'œil
+    en compte bien plus — ces côtés restaient 20 à 45 % plus lâches que n n (mesure de rythme.py). On mesure donc chaque
+    côté comme rythme.py, face au fût de référence (n en bas de casse, H en capitale et en chiffre) : blanc moyen dans la
+    bande, chaque hauteur plafonnée à 1,5 fois le blanc n n (H H). Un côté plus lâche que `hi` fois la référence est
+    resserré, plus serré que `lo` desserré, de la part `k` de son écart ; jamais sous le plancher (sb_min, ou 0,2 fût).
+    Clé du style : "sb_rythme": [lo, hi, k] (défaut [0.86, 1.12, 0.7]) ; false pour s'en passer (une écriture attachée
+    dont les approches sont posées à la main)."""
+    reg = P.get('sb_rythme', [0.86, 1.12, 0.7])
+    if not reg or 'n' not in bande or 'H' not in bande: return
+    lo, hi, k = reg
+    import numpy as np
+    def ref(R):
+        b = bande[R]; return b, float(np.nanmean(b['rsb']+b['orr']+b['lsb']+b['ol']))
+    refs = {'lc': ref('n'), 'uc': ref('H')}
+    def moyenne(cote_voisin, ouvert, sb, plafond):
+        g_ = cote_voisin+sb+ouvert
+        return float(np.where(np.isnan(g_), plafond, np.minimum(g_, plafond)).mean())
+    for n, b in bande.items():
+        if n in ('n', 'H') or b['case'] not in ('lc', 'uc', 'fig'): continue
+        R, r = refs['lc' if b['case'] == 'lc' else 'uc']
+        if len(R['ol']) != len(b['ol']): continue
+        plafond = 1.5*r; plancher = max((sb_min or 0.0)*b['T'], 0.2*b['T'])
+        nouveau = {}
+        for cote, voisin, ouvert in (('lsb', R['rsb']+R['orr'], b['ol']), ('rsb', R['lsb']+R['ol'], b['orr'])):
+            sb = b[cote]; m0 = moyenne(voisin, ouvert, sb, plafond)
+            cible = hi*r if m0 > hi*r else lo*r if m0 < lo*r else None
+            if cible is None: nouveau[cote] = sb; continue
+            cible = m0+k*(cible-m0)
+            for _ in range(6):                        # le plafond rend la moyenne non linéaire : quelques pas suffisent
+                m = moyenne(voisin, ouvert, sb, plafond)
+                part = max(float(np.mean(~np.isnan(voisin+ouvert) & (voisin+ouvert+sb < plafond))), 0.3)
+                sb -= (m-cible)/part
+            nouveau[cote] = max(sb, min(plancher, b[cote]))
+        dl, dr = nouveau['lsb']-b['lsb'], nouveau['rsb']-b['rsb']
+        if abs(dl) < 0.5 and abs(dr) < 0.5: continue
+        s_ = sp[n]; s_['dx'] += dl; s_['ax'] += dl; s_['width'] = round(b['wd']+dl+dr)
+
+
 def spacing(P, C, gl, topo):
     """Blancs latéraux, mesurés sur le master DROIT de cette graisse (les penchés reprennent les mêmes). Une écriture
     PENCHÉE PAR DESSIN (« inclinaison » : une italique) se mesure le long de sa pente, dans l'espace droit du dessin,
@@ -159,7 +198,7 @@ def spacing(P, C, gl, topo):
     at_stem = P.get('stem_spacing', False)            # l'approche d'un fût se mesure AU FÛT, dans la bande de la lettre
     optique = P.get('spacing_mode') == 'optique'; depth = P.get('sb_depth', 0.14)*C.X
     overhang = P.get('sb_overhang', 0.0); fig_depth = P.get('sb_depth_fig', 1.0); sb_min = P.get('sb_min'); sb_flanc = P.get('sb_flanc', 0.0)
-    sp = {}
+    sp = {}; bande = {}                               # bande : le profil de chaque lettre dans sa bande (rythme_des_cotes)
     for n, g in gl.items():
         if g.width is not None:                       # chasse dessinée par la recette (espace ; écriture attachée)
             sp[n] = dict(dx=0.0, width=round(g.width), ax=g.ax); continue
@@ -223,15 +262,18 @@ def spacing(P, C, gl, topo):
                     pl = float(np.where(zo, np.maximum(xl-np.nan_to_num(mn, nan=xl), 0.0), 0.0).sum())*6.0/H
                     pr = float(np.where(zo, np.maximum(np.nan_to_num(mx, nan=xr)-xr, 0.0), 0.0).sum())*6.0/H
                     lsb += min(overhang*pl, 0.6*T); rsb += min(overhang*pr, 0.6*T)
+                bande[n] = dict(ol=mn[z]-xl, orr=xr-mx[z], lsb=lsb, rsb=rsb, T=T, case=g.case)
         dx = lsb-(lref if lref is not None else xl)
         wd = xr+dx+rsb
         # ÉCRITURE ATTACHÉE : un côté peut être posé par la jonction d'un raccord. Une forme qui ENTRE commence à la
         # frontière (bord_gauche, dans le dessin) ; une forme qui SORT finit sur sa jonction (bord_droit) : la chasse y
         # tombe pile (dx arrondi en conséquence), là où la lettre suivante prend le raccord. L'autre côté reste optique.
         bg, bd = getattr(g, 'bord_gauche', None), getattr(g, 'bord_droit', None)
-        if bg is not None: dx = -bg; wd = xr+dx+rsb
-        if bd is not None: wd = round(bd+dx); dx = wd-bd
+        if bg is not None: dx = -bg; wd = xr+dx+rsb; bande.pop(n, None)
+        if bd is not None: wd = round(bd+dx); dx = wd-bd; bande.pop(n, None)
         sp[n] = dict(dx=dx, width=round(wd), ax=(g.ax if g.ax is not None else (x0+x1)/2)+dx)
+        if n in bande: bande[n]['wd'] = wd
+    rythme_des_cotes(P, sp, bande, sb_min)
     for n, g in gl.items():
         # UNE VARIANTE PEUT GARDER LA PLACE DE SA LETTRE : g.chasse_de = 'r' dans la recette de r.rond. Elle prend alors
         # l'approche gauche et la chasse de r, quoi que fasse son bout : la lettre qui suit reste où elle était, et c'est
@@ -254,16 +296,46 @@ def spacing(P, C, gl, topo):
     return sp, U
 
 
-def assemble(gl, topo, sp, COMPOSITES=_R.COMPOSITES):
-    """Glyphes finis d'un master : contours décalés de l'approche + accents composés."""
+def assemble(gl, topo, sp, COMPOSITES=_R.COMPOSITES, elargir=True):
+    """Glyphes finis d'un master : contours décalés de l'approche + accents composés.
+
+    UN ACCENT N'EMPIÈTE PAS (retour d'usage : « fais en sorte que les accents n'empiètent jamais sur les autres
+    lettres ») : un accent plus large que sa lettre (le circonflexe du ı, le tréma du I) débordait de la chasse, au-dessus
+    de la voisine. La lettre accentuée s'élargit alors de ce qui déborde, de chaque côté (elargir=False : chasse fixe,
+    écriture attachée, où la chasse est posée par la grille ou par la liaison)."""
     fin = {}
     for n, g in gl.items():
         fin[n] = dict(cs=mv(contours_of(g, topo), sp[n]['dx']), width=sp[n]['width'], uni=g.uni, case=g.case, ax=sp[n]['ax'])
     for name, uni, base, acc in COMPOSITES:
         b, a = fin[base], fin[acc]
-        fin[name] = dict(cs=b['cs']+mv(a['cs'], b['ax']-a['ax']), width=b['width'], uni=[uni] if uni else [], case=b['case'],
-                         ax=b['ax'], base=base)               # uni None : une lettre accentuée posée par substitution
+        acs = mv(a['cs'], b['ax']-a['ax']); cs, width, ax = b['cs']+acs, b['width'], b['ax']
+        if elargir and acs:
+            xs = [p[0] for c in acs for p in flat(c, 8)]
+            gauche, droite = max(0.0, -min(xs)), max(0.0, max(xs)-width)
+            if gauche > 0.5 or droite > 0.5:
+                gauche = math.ceil(gauche); cs = mv(cs, gauche); ax += gauche; width = int(round(width+gauche+math.ceil(droite)))
+        fin[name] = dict(cs=cs, width=width, uni=[uni] if uni else [], case=b['case'], ax=ax, base=base, n_base=len(b['cs']))
+        # uni None : une lettre accentuée posée par substitution ; n_base : ses premiers contours sont ceux de la lettre
     return fin
+
+
+def degager_accents(fin, kern, C, part=0.5, lie=None):
+    """UN ACCENT GARDE SON BLANC : entre l'accent d'une lettre et l'encre de sa voisine, au moins `part` fût, crénage
+    compris (le crénage, qui juge la paire comme celle de la lettre sans accent, rapprochait « fî », « Tê » jusqu'à un
+    quart de fût). La paire s'ouvre de ce qui manque, par pas de 5 u. lie(L, R) : paires qui se lient (jamais crénées)."""
+    w = part*C.w
+    prof = {n: profile(d['cs']) for n, d in fin.items() if d['cs'] and d['case'] not in ('mark',)}
+    accs = {n: profile(d['cs'][d['n_base']:]) for n, d in fin.items() if d.get('n_base') is not None and d['cs'][d['n_base']:]}
+    for n, (mnA, mxA) in accs.items():
+        for v, (mnV, mxV) in prof.items():
+            for L, R, g in ((v, n, lambda k: fin[v]['width']+k+mnA-mxV), (n, v, lambda k: fin[n]['width']+k+mnV-mxA)):
+                if fin[L]['case'] == 'lc' and fin[R]['case'] == 'uc': continue
+                if lie and lie(L, R): continue
+                k = kern.get((L, R), 0); gap = g(k)
+                if not (~np.isnan(gap)).any(): continue
+                m = float(np.nanmin(gap))
+                if m < w: kern[(L, R)] = int(k+math.ceil((w-m)/5.0)*5)
+    return kern
 
 
 def profile(cs):
@@ -622,7 +694,7 @@ def family(P):
         Cu, glu = raw[upright[m['wght']]['name']]
         sp, U = spacing(P, Cu, glu, topo)
         C, gl = raw[m['name']]
-        fins[m['name']] = assemble(gl, topo, sp, recipes(P).COMPOSITES)
+        fins[m['name']] = assemble(gl, topo, sp, recipes(P).COMPOSITES, elargir=not (P.get('chasse_fixe') or getattr(recipes(P), 'LIEES', None) or getattr(recipes(P), 'crenage', None)))
         for n, (cg, cd) in cotes(P).items():          # variantes et ligatures : crénées comme la lettre dont elles ont le côté
             if n in fins[m['name']]: fins[m['name']][n].update(cote_g=fins[m['name']].get(cg, {}).get('base', cg),
                                                                cote_d=fins[m['name']].get(cd, {}).get('base', cd))
@@ -635,6 +707,8 @@ def family(P):
                         P.get('kern_tip', 1.0), P.get('kern_ouvert_droit', '').split(), P.get('kern_ouvert_gauche', '').split())
             lie = getattr(recipes(P), 'LIEES', None)  # écriture attachée : deux lettres qui se lient ne se crénent pas (la
             if lie: kerns[m['wght']] = {k: v for k, v in kerns[m['wght']].items() if not lie(*k)}   # liaison bougerait)
+            if not getattr(recipes(P), 'crenage', None):
+                degager_accents(fins[m['name']], kerns[m['wght']], C, P.get('accent_blanc', 0.5), lie)
             for src, dv, dst in substitutions(P)[1]:
                 # UNE VARIANTE QUI GARDE LA PLACE DE SA LETTRE (g.chasse_de) garde aussi son crénage devant les lettres pour
                 # lesquelles elle est dessinée : la voisine reste exactement où elle était, la longueur des mots ne change

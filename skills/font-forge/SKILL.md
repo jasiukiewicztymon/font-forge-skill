@@ -12,7 +12,7 @@ la graisse de la famille n'est que la largeur de cet outil. Aucun générateur d
 (`.ttf`, `.woff2`), une épreuve et une page d'essai.
 
 Ce skill marche avec n'importe quel modèle parce que le travail est découpé en étapes vérifiables : on ne part jamais
-d'une page blanche (quinze bases complètes qui passent tous les contrôles, et quatre options du moteur), une seule
+d'une page blanche (quinze bases complètes qui passent tous les contrôles, et trois options du moteur), une seule
 commande dit si la police est livrable, et chaque alerte nomme la lettre, la graisse et le défaut. Il a été essayé sur
 cinq briefs fictifs avec trois tailles de modèle ; ce qui a gêné dans ces essais est corrigé dans les guides.
 
@@ -70,14 +70,13 @@ nouveau.py` en liste quinze :
 | signalétique, écran, jeu, tech, affiche en cases ; lettres sur une grille | `modulaire` |
 | écriture attachée (cursive) : mariage, pâtisserie, cosmétique, enseigne, signature | `attachee` |
 
-Quatre OPTIONS du moteur se posent sur une base, sans réécrire ses recettes (guide 03, § 3) :
+Trois OPTIONS du moteur se posent sur une base, sans réécrire ses recettes (guide 03, § 3) :
 
 | Brief | Option |
 |---|---|
 | police de code, terminal, tableaux de chiffres | `"chasse_fixe": true` sur `sans`, `course` ou `course-titre` (guide 07) |
 | bouts ronds, pointe de stylo technique | `"bouts": "ronds"` sur `sans`, `course`, `course-titre` (c'est la base `sans-ronde`) |
 | empattements plats et épais (égyptienne) | `"empattements": "egyptiens"` sur `sans`, `course`, `course-titre` (c'est la base `mecane`) |
-| pochoir, marquage, caisse, affiche | `"pochoir": true` sur `sans`, `course`, `course-titre`, `serif` (règle 46) |
 
 La boucle des étapes 5 et 6 : **une modification, un regard.**
 
@@ -110,7 +109,7 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 | changer la CHARPENTE de la base sans sur le même outil : géométrique, humaniste, grotesque | clé `"squelette"` ; `python3 nouveau.py sans-humaniste "Nom"` / `sans-grotesque` ; guide 03 § 1 |
 | une police de code ou de terminal (chasse fixe, `"chasse_fixe": true`, `"cellule"`) | `guides/07-graisses-et-approche.md`, « La chasse fixe » ; `opt_chasse_fixe.py` |
 | des bouts ronds (pointe ronde de stylo technique) ou des empattements égyptiens sur toute la famille | clés `"bouts": "ronds"`, `"empattements": "egyptiens"` du style (bases sans, course, course-titre) ; `guides/04-modifier-une-recette.md`, « Les options de terminaison » |
-| un pochoir (des ponts dans les traits), sur une base à traits | clé `"pochoir"` ; `python3 opt_pochoir.py <nom>.json` (les ponts) et `--planche` (la famille) ; règles 35 et 46 (les deux pochoirs, et lequel choisir) |
+| un pochoir (des ponts dans les traits), sur une base à traits | il se dessine dans les recettes (l'option du moteur est retirée pour l'instant) ; règles 35 et 46 (les deux pochoirs, et lequel choisir) |
 | lire ou modifier une recette en cases (modulaire), un trait incisé (incise), un geste brisé (gothique), une écriture liée (attachee) | `guides/04-modifier-une-recette.md`, « Une recette en cases », « Le trait incisé », « Bec carré », « Une écriture liée » |
 | une écriture attachée : d'abord l'italique aux lettres détachées, validée ; puis les liaisons, paire par paire | base `attachee` ; `guides/10-joints-et-variantes-contextuelles.md`, « Une écriture attachée » ; `python3 joints.py police.ttf` ; `python3 liaisons.py police.ttf --rythme "mots"` ; `python3 vagues.py <nom>.json` ; règles 47 à 51 |
 | comment une base ou une option a été faite (essais écartés, preuves, limites) | les journaux des chantiers : `polices/alpha-test/chantiers/` |
@@ -153,23 +152,26 @@ Lis le guide de l'étape où tu es, pas tous les guides d'avance.
   l'alphabet, et attends son choix.
 - **Les polices de la forge sont aussi les bases** : Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau, et
   les polices de démonstration des nouvelles bases et des options (Trame, Lisière, Socle, Linteau, Galet, Madrier,
-  Lutrin, Psautier, Liseron, Réglette, Ajour, Persienne). Les retoucher change la base : seulement sur demande
+  Lutrin, Psautier, Liseron, Réglette). Les retoucher change la base : seulement sur demande
   explicite de leur auteur, et en suivant le § 6.
 - **Une base trop proche du brief.** Si le brief recoupe la raison d'être d'une base (« calligraphie arabe » sur
   `calame`, « course automobile » sur `course`, « gothique » sur `gothique`, « écriture attachée » sur `attachee`), ses
   signatures évidentes existent déjà : la police doit s'en distinguer par autre chose (pour la gothique : les
   capitales, l'angle du bec, des ogives arrondies de rotunda, une fraktur… ; pour l'écriture attachée : des capitales
   cursives, une autre pente, une autre sortie — retouchées dans la lettre seule, avant les liaisons). `nouveau.py`
-  liste, pour chaque base, où une police peut s'écarter. Une option (bouts ronds, empattements, pochoir, chasse fixe)
+  liste, pour chaque base, où une police peut s'écarter. Une option (bouts ronds, empattements, chasse fixe)
   ou une charpente est un réglage : elle ne compte pas parmi les lettres redessinées, il faut toujours des signatures.
 
 ## 4. Sans personne pour répondre, ou avec un petit modèle
 
-**Pour une police destinée à un usage réel, confie le dessin au modèle le plus capable.** Sur un même cahier des
-charges (Thermes de Valmont, `forge/polices/v0.3-alpha/thermes-valmont/`), trois modèles ont rendu trois polices
-LIVRABLE ; la personne n'en a retenu qu'une pour un usage sérieux, celle du plus grand modèle. Un petit modèle cadre
-bien (fiche, charte, tensions) et passe les contrôles ; son dessin ne tient pas la comparaison. LIVRABLE dit qu'une
-police est propre, pas qu'elle est bonne : regarde-la en grand et en usage avant de la proposer.
+**Dessine toi-même, avec le modèle de la session : Opus suffit, sans recours à un modèle plus grand.** Sur un même
+cahier des charges (Thermes de Valmont, `forge/polices/v0.3-alpha/thermes-valmont/`), trois modèles ont rendu trois
+polices LIVRABLE ; la personne n'en a retenu qu'une pour un usage sérieux. Ce qui les séparait n'était pas les
+contrôles (tous passés) mais le regard : une police regardée en grand, lettre par lettre et en mots, contre les
+règles. Ce regard est écrit : la revue express du skill font-forge-qa (§ « Revue express ») et l'index des règles de
+font-forge-drawing-rules, à passer AVANT de dire qu'une police est prête. Un petit modèle cadre bien (fiche, charte,
+tensions) et passe les contrôles ; il doit suivre cette revue point par point. LIVRABLE dit qu'une police est propre,
+pas qu'elle est bonne : regarde-la en grand et en usage avant de la proposer.
 
 - Écris d'abord la fiche DA de chaque police (skill generate-font, § 10) : la DA choisie et celles écartées, la base,
   3 à 5 signatures AVEC les lettres qu'elles touchent. Une signature sans liste de lettres n'est pas décidée. Mets les
@@ -218,7 +220,7 @@ changer un contrôle, le travail n'est plus « une police » mais « l'outil de 
 1. **Empreinte avant.** `python3 empreinte.py --ecrire /tmp/avant.json sans.json arpent.json faste.json
    sillage-texte.json sillage-titre.json roseau.json encre.json`, plus les styles des bases que ton changement peut
    toucher (`lutrin.json`, `trame.json`, `linteau.json`, `psautier.json`, `liseron.json`, `lisiere.json`, `socle.json`,
-   `galet.json`, `madrier.json`, `reglette.json`, `ajour.json`, `persienne.json`). À la fin, `--comparer` doit ne
+   `galet.json`, `madrier.json`, `reglette.json`). À la fin, `--comparer` doit ne
    citer que les glyphes que tu voulais changer. Changer l'ORDRE des traits d'une lettre change aussi l'empreinte :
    garde l'ordre.
 2. **Lis la recette de chaque base avant d'écrire** (`grep -n "G('R'" serif.py`, puis les lignes autour) : les cinq
@@ -247,9 +249,9 @@ glyphs.py (il l'importe) et les mêmes lettres et noms de variantes ; sans la cl
 (empreinte). Il se montre sur `sans.json` + la seule clé (`essai-sans-<squelette>.json`) et dans sa police de
 démonstration (Lisière, Socle), et `tests.py squelette` garde ce que chaque charpente promet.
 
-**Ajouter une option du moteur** (un traitement qui touche toute la famille : bouts, empattements, pochoir, chasse
-fixe) : un module à part (`opt_<nom>.py`), un crochet dans `build.raw_master`, aucune recette réécrite ; sans la clé,
-l'empreinte des styles est IDENTIQUE ; les décisions (quel bout, quel côté, quel pont) se prennent une fois par style,
+**Ajouter une option du moteur** (un traitement qui touche toute la famille : bouts, empattements, chasse fixe) : un
+module à part (`opt_<nom>.py`), un crochet dans `build.raw_master`, aucune recette réécrite ; sans la clé,
+l'empreinte des styles est IDENTIQUE ; les décisions (quel bout, quel côté) se prennent une fois par style,
 sur un master de référence, et valent pour tous (même structure partout) ; un test qui fabrique l'option et un qui
 vérifie que rien ne bouge sans elle. Une NOUVELLE BASE (un autre outil) : ses recettes, son style, sa police de
 démonstration dans `polices/alpha-test/`, une entrée dans `nouveau.py`, et le journal du chantier dans

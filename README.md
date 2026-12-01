@@ -11,7 +11,7 @@ Ce dépôt contient deux choses :
 
 | Dossier | Contenu |
 |---|---|
-| `forge/` | la boîte à outils Python : le moteur, quinze bases complètes qui passent tous les contrôles et quatre options du moteur, les contrôles automatiques, les guides (`forge/guides/`), les polices d'essai et de démonstration des bases (`forge/polices/alpha-test/`) |
+| `forge/` | la boîte à outils Python : le moteur, quinze bases complètes qui passent tous les contrôles et trois options du moteur, les contrôles automatiques, les guides (`forge/guides/`), les polices d'essai et de démonstration des bases (`forge/polices/alpha-test/`) |
 | `skills/` | cinq skills pour Claude : `generate-font` (cadrer la direction artistique avec la personne : questions, fiche DA, directions montrées), `font-forge` (la démarche de construction), `font-forge-drawing-rules` (règles de dessin), `font-forge-signs` (la hauteur des signes et de la ponctuation : les pratiques admises, et la question à poser quand il y en a plusieurs), `font-forge-qa` (contrôle et corrections) |
 
 ## Démarrer
@@ -49,8 +49,8 @@ Une police part toujours d'une base : un outil d'écriture et un alphabet comple
 - le module posé sur une grille, `modulaire` ;
 - l'écriture attachée, une italique monoligne à la plume ronde dont les minuscules se lient, `attachee`.
 
-Et **quatre options du moteur**, qui se posent sur une base sans réécrire ses recettes : la chasse fixe (une police de
-code), les bouts ronds, les empattements égyptiens, le pochoir. Chacune a sa police de démonstration dans
+Et **trois options du moteur**, qui se posent sur une base sans réécrire ses recettes : la chasse fixe (une police de
+code), les bouts ronds, les empattements égyptiens. Chacune a sa police de démonstration dans
 `forge/polices/alpha-test/`, et chaque chantier son journal de fabrication dans `forge/polices/alpha-test/chantiers/`.
 
 ## Essais
@@ -73,7 +73,7 @@ plusieurs modèles (règles dans `forge/polices/README.md`).
 
 | Dossier | Polices |
 |---|---|
-| `alpha-test/` | Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau : les essais faits pendant le développement, par plusieurs modèles ; puis les polices de démonstration des nouvelles bases et des options — Trame, Lisière, Socle, Linteau, Galet, Madrier, Lutrin, Psautier, Liseron, Réglette, Ajour, Persienne —, avec le journal de chaque chantier (`chantiers/`). Elles servent de bases et de repères, pas de polices finies |
+| `alpha-test/` | Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau : les essais faits pendant le développement, par plusieurs modèles ; puis les polices de démonstration des nouvelles bases et des options — Trame, Lisière, Socle, Linteau, Galet, Madrier, Lutrin, Psautier, Liseron, Réglette —, avec le journal de chaque chantier (`chantiers/`). Elles servent de bases et de repères, pas de polices finies |
 | `v0.1-alpha/claude-haiku-5-5/`, `claude-sonnet-5-5/`, `claude-opus-5-5/` | un même prompt de sept briefs confié aux trois modèles : 21 polices, leurs sources et le compte rendu de chaque modèle ; `v0.1-alpha/JOURNAL.md` raconte comment elles ont été faites, `v0.1-alpha/comparaison.png` les montre brief par brief |
 | `v0.3-alpha/maison-verel/claude-haiku-5-5/`, `claude-sonnet-5-5/`, `claude-opus-5-5/` | Maison Vérel, parfumerie de luxe parisienne : le processus complet (trois tours de questions, dessin, retours) mené avec les trois modèles — Burin, Arcade Texte et Titre, Intaille Texte et Titre ; la version 2 au premier niveau, la version 1 dans `version-1/` ; `JOURNAL.md` et `processus/` racontent tout, questions et réponses comprises |
 | `v0.3-alpha/thermes-valmont/` | Thermes de Valmont : un cahier des charges complet confié aux trois modèles — Lapide, Entaille, Bisse ; le verdict de la personne : seule Bisse (Opus) convient à un usage sérieux |

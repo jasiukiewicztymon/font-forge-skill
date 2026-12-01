@@ -23,7 +23,7 @@ surface :
 | signalétique, écrans, jeux, tech, affiches ; une grille visible | `modulaire` | un module (carré, rond ou arrondi) par case pleine ; la graisse est la taille du module : modules séparés en 300, traits pleins en 700 |
 | écriture attachée (cursive) : mariage, pâtisserie, cosmétique, enseigne, signature | `attachee` | italique monoligne à la plume ronde, penchée par dessin, dont les minuscules se lient (calt) ; titrage, 300-700 |
 | code, terminal, tableaux de chiffres | `sans`, `course` ou `course-titre`, avec l'option `"chasse_fixe": true` | une cellule de même largeur pour chaque caractère, formes de code (§ 3, point 4 ter ; guide 07) |
-| pochoir, marquage, caisse, affiche | une base à traits (`sans`, `course`, `course-titre`, `serif`), avec l'option `"pochoir": true` | des ponts avant chaque intersection droite (§ 3, point 4 ter ; guide 05, règle 46) |
+| pochoir, marquage, caisse, affiche | une base à traits (`sans`, `course`, `course-titre`, `serif`) ; les ponts se dessinent dans les recettes (l'option du moteur est retirée pour l'instant) | un pont par contre-forme (le minimal) ou avant chaque intersection droite (le classique) : guide 05, règles 35 et 46 |
 
 `nouveau.py` affiche, à la création, ce que la base est DÉJÀ (la police de la forge faite avec elle) et les points où
 une nouvelle police peut s'en écarter. Lis ces lignes. Si ton brief recoupe la raison d'être de la base (un brief
@@ -43,8 +43,8 @@ SES recettes. Sur un style de la base `sans` qui n'a pas encore été copié, la
 le même squelette, il ne compte pas parmi les lettres redessinées.
 
 **Une option du moteur se pose sur une base** (§ 3, point 4 ter) : la chasse fixe, les bouts ronds, les empattements
-égyptiens, le pochoir. `sans-ronde` et `mecane` sont la base `sans` avec une option déjà posée ; la même option vaut
-sur `course` et `course-titre` (et le pochoir aussi sur `serif`).
+égyptiens. `sans-ronde` et `mecane` sont la base `sans` avec une option déjà posée ; la même option vaut sur `course`
+et `course-titre`.
 
 **Une écriture attachée** (base `attachee`) se règle en deux temps, comme elle a été faite : d'abord la lettre seule
 (`inclinaison`, `pas_n`, `branche`, la sortie), regardée détachée, dans les mots, et validée ; ensuite seulement les
@@ -124,24 +124,14 @@ sont des conseils de lisibilité, pas des limites techniques : tu peux en sortir
      pointes tournent) et `"empattements": "egyptiens"` (une mécane : un empattement rectangulaire sur chaque fût et
      diagonale qui finit libre sur un repère), sur les bases `sans`, `course`, `course-titre`. Les bases `sans-ronde`
      (Galet) et `mecane` (Madrier) de `nouveau.py` les ont déjà. Guide 04, « Les options de terminaison ».
-   - `"pochoir": true` coupe des ponts dans les traits, sans toucher aux recettes, sur toutes les bases à traits (sans,
-     course, course-titre, serif). La structure d'abord : la lettre coupée se lit comme l'entière (pointes et
-     croisements entiers). Les coupes sont verticales ou horizontales, avant chaque intersection droite (le trait
-     continu reste entier, une panse se sépare de son fût) et aux méplats des courbes (le haut et le bas d'un O, d'un
-     S, d'un 3) ; jamais deux à moins de 0,75 hauteur d'x ; aucun morceau plus petit qu'un point et demi ; un signe
-     garde sa forme (une coupure au plus). `"largeur": "constante"` pour un pochoir géométrique (Ajour), `"variable"`
-     pour une base à contraste (Persienne). `python3 opt_pochoir.py <nom>.json` liste
-     les ponts et les intersections laissées entières ; `--planche out_<nom>/pochoir.png` montre la famille. Le pochoir
-     minimal (une ouverture par contre-forme) n'est pas une option : il se dessine (guide 05, règles 35 et 46).
    - `"chasse_fixe": true` et `"cellule": 600` (largeur de la cellule en unités) : une police de code, de terminal, de
      tableaux. Toutes les lettres, chiffres, signes et l'espace prennent la même chasse ; les lettres larges se
      resserrent sur leur squelette (les traits gardent leur épaisseur), m w M W @ œ Œ s'allègent, les lettres étroites
      prennent la forme du code (i à barre de pied, l à queue, 1 à pied, I à deux barres…), le zéro est pointé, et la
      police reçoit les signes du code `| [ ] { } < > \ _ ~ ^ * $`. Bases : `sans`, `course`, `course-titre`. Guide 07,
      « La chasse fixe ».
-   Les bouts ronds et les empattements se combinent (des empattements tracés à la pointe ronde) ; le pochoir posé sur
-   l'une ou l'autre n'a pas encore été essayé : contrôle tout, et regarde. La chasse fixe ne se combine encore avec
-   aucune autre option : build.py refuse, avec un message, les bouts ronds, les empattements et le pochoir.
+   Les bouts ronds et les empattements se combinent (des empattements tracés à la pointe ronde). La chasse fixe ne se
+   combine encore avec aucune autre option : build.py refuse, avec un message, les bouts ronds et les empattements.
 5. **L'approche** : voir le guide 07. Ne la touche qu'après le dessin.
 
 Les réglages ne suffisent jamais à faire une police : ils déplacent la base, ils ne la changent pas. Le contrôle

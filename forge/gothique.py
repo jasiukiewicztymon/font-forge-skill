@@ -302,9 +302,9 @@ def build_glyphs(C):
     # k : fût, bras (un délié qui monte jusqu'à une pointe, puis un plein court), jambe pleine « \ »
     g = G('k', 0x6B); fut(g, x1, ASC+ov, yb)
     # la pointe du bras reste à distance du fût à toute graisse (sinon le bec posé y touche le fût en gras seulement)
-    Pk = (x1, 0.40*X); xk = x1+0.93*w+0.25*cn; fk = lambda J: (J[0]+0.30*cn+0.30*w, J[1]-(0.30*cn+0.30*w)*tp)
+    Pk = (x1, 0.40*X); xk = x1+0.93*w+0.48*cn; fk = lambda J: (J[0]+0.36*cn+0.30*w, J[1]-(0.36*cn+0.30*w)*tp)
     Tk = cale(Pk, xk, fk, yt, True); brisee(g, [Pk, Tk, fk(Tk)], hide='0')
-    brisee(g, vise([(x1, 0.40*X, None), (x2+0.06*cn, 0.0, 'b')]), hide='0')
+    brisee(g, vise([(x1, 0.40*X, None), (x2+0.30*cn, 0.0, 'b')]), hide='0')
 
     # v w y : le second fût s'arrête à mi-hauteur ; le délié remonte de la pointe jusqu'à lui (le u qui s'ouvre)
     yv = 0.46*X
@@ -356,7 +356,7 @@ def build_glyphs(C):
     P1c, Tc, P2c = oh(x1, xC2, Yt); b1c, Bc_, b2c = ob(x1, xC2, Yb)
     g = G('C', 0x43, 'uc'); brisee(g, [P2c, Tc, P1c, b1c, Bc_, b2c]); epine(g, x1, yep); g.ax = WC/2
     g = G('G', 0x47, 'uc'); g.ax = WC/2
-    brisee(g, [P2c, Tc, P1c, b1c, Bc_, b2c, (xC2, 0.48*H-hy), (xC2-0.30*ck, 0.48*H-hy)]); epine(g, x1, yep)
+    brisee(g, [P2c, Tc, P1c, b1c, Bc_, b2c, (xC2, 0.50*H-hy), (xC2-0.30*ck, 0.50*H-hy)]); epine(g, x1, yep)   # barre du G = barre du E
     WE = WC-0.08*ck; xE2 = WE-vx
     P1e, Te, P2e = oh(x1, xE2, Yt); b1e, Be, b2e = ob(x1, xE2, Yb)
     g = G('E', 0x45, 'uc'); brisee(g, [P2e, Te, P1e, b1e, Be, b2e]); epine(g, x1, yep); g.ax = WE/2
@@ -430,7 +430,9 @@ def build_glyphs(C):
     # S, T : le s, le toit d'ogive du T
     WS = WH-0.06*ck; xS2 = WS-vx; p1, Ts, p2 = oh(x1, xS2, Yt); q1, Bs, q2 = ob(x1, xS2, Yb)
     g = G('S', 0x53, 'uc'); brisee(g, [p2, Ts, p1, (x1, 0.66*H), (xS2, 0.34*H), q2, Bs, q1])
-    WT = WH+0.12*ck; xt_ = 0.5*WT; p1, Tt, p2 = oh(hx+0.25*S, WT-hx, Yt, xt_)
+    WT = WH+0.42*ck; xt_ = 0.5*WT; p1, Tt, p2 = oh(hx+0.25*S, WT-hx, Yt, xt_)
+    kT = 0.6*(0.5*(WH+0.12*ck)-hx)/(xt_-hx)                     # un T spacieux : le toit s'élargit sans tomber plus bas (il ne
+    p1, p2 = (p1[0], Tt[1]-(Tt[1]-p1[1])*kT), (p2[0], Tt[1]-(Tt[1]-p2[1])*kT)   # devient pas une flèche)
     g = G('T', 0x54, 'uc'); brisee(g, [tete_libre(p1), p1, Tt, p2]); fut_t = [Tt]+pied(xt_, Yb)
     brisee(g, fut_t, hide='0'); epine(g, xt_, yep); g.ax = xt_
 

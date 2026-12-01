@@ -37,11 +37,11 @@ contrôles, avec la police de la forge faite avec lui.
 | `modulaire` | un module par case d'une grille | `trame.py` (`modulaire.py`) | Trame |
 | `attachee` | plume ronde penchée par dessin : une italique dont les minuscules se lient (calt) | `attachee.py` | Liseron |
 
-Et **quatre options du moteur**, qui se posent sur une base sans réécrire ses recettes (un crochet dans
+Et **trois options du moteur**, qui se posent sur une base sans réécrire ses recettes (un crochet dans
 `build.raw_master`) : la chasse fixe (`"chasse_fixe": true`, `opt_chasse_fixe.py` ; police de démonstration Réglette),
 les bouts ronds (`"bouts": "ronds"`) et les empattements égyptiens (`"empattements": "egyptiens"`, `opt_terminaisons.py` ;
-Galet, Madrier), le pochoir (`"pochoir": true`, `opt_pochoir.py` ; Ajour, Persienne). Une option, comme une charpente
-ou une variante, est un réglage : elle ne compte pas parmi les lettres redessinées. Le choix : guide 03.
+Galet, Madrier). Une option, comme une charpente ou une variante, est un réglage : elle ne compte pas parmi les lettres
+redessinées. Le choix : guide 03.
 
 ---
 
@@ -135,8 +135,7 @@ graisse (la bouche du e s'ouvre, l'épaule du a s'enroule moins), on le dit par 
 - `modulaire.py`, `trame.py`, `trame.json` : l'outil de la base `modulaire` (grille, module, approche et crénage en
   cases, contrôles refaits sur la grille), ses recettes en cases et Trame.
 - `opt_chasse_fixe.py`, `reglette.json` : l'option chasse fixe et Réglette ; `opt_terminaisons.py`, `galet.json`,
-  `madrier.json` : les options bouts ronds et empattements égyptiens, Galet et Madrier ; `opt_pochoir.py`, `ajour.json`,
-  `persienne.json` : l'option pochoir, Ajour et Persienne.
+  `madrier.json` : les options bouts ronds et empattements égyptiens, Galet et Madrier.
 
 ## Détails techniques qui comptent
 
@@ -974,20 +973,13 @@ losange était le u retourné (15 % d'écart d'encre à 24 px) ; le fût qui por
 `check.py` mesure un anneau fait de côtés droits au milieu de ses côtés (`points_de_mesure`), la sortie des autres
 styles est inchangée. Une base de titrage : 18 px et plus ; pas encore de variantes de lettres.
 
-### Le pochoir, option du moteur (`opt_pochoir.py`, Ajour, Persienne)
+### Le pochoir : une option retirée du moteur
 
-`"pochoir"` dans le style coupe des ponts dans les traits de n'importe quelle base à traits, sans toucher aux recettes :
-le crochet est dans `build.raw_master`. Trois retours de la personne ont fait la règle. Sur le premier jet, un pont
-« à 1 h » dans chaque contre-forme : « les placement des ouverture dans pochoir ne sont pas réflechis ils sont trop
-aléatoire ». Devant la photo d'un pochoir du commerce : « tu dois choisir une règle par exemple ici c'est avant toute
-intersections ». Puis : on ne coupe pas les courbes, et « un hashtag doit ressembler à un hashtag » (le texte entier
-est dans la règle 46). D'où une règle unique : un pont avant chaque intersection droite, le long du trait continu ;
-jamais dans une courbe ; aucun morceau plus petit qu'un point et demi ; un signe, une coupure au plus. Les ponts sont
-décidés une fois par style sur un master de référence, retenus comme des ancres sur les contours, et coupés sur chaque
-master le long des deux bords d'une bande ; chaque coupe garde sa fenêtre de segments, la police s'interpole. FORME
-attend les morceaux que donnent les ponts ; REPÈRE, BLANCS, ÉQUILIBRE et RÉFÉRENCE mesurent la lettre sans eux. Le
-placement « à l'horloge » a disparu du code ; le pochoir minimal de Crampon reste une pratique, à dessiner (règle 35).
-Point à dire : o O 0 Q ° 8 % @ & e gardent leurs contre-formes fermées, la police ne se découpe pas telle quelle.
+Un des neuf chantiers avait fait du pochoir une option du moteur, qui coupait des ponts dans les traits de n'importe
+quelle base à traits. Elle est retirée pour l'instant (1er décembre 2026, à la demande de l'auteur) : son code reste
+dans l'historique Git (commit `1a3a39d`), son journal dans `polices/alpha-test/chantiers/pochoir.md`. Les retours de
+la personne sur ce chantier restent des règles de dessin (règle 46 : une règle unique place les ponts ; règle 35 : le
+pochoir minimal) ; un pochoir, minimal ou classique, se dessine dans les recettes.
 
 ### L'écriture attachée : la base `attachee` (`attachee.py`, Liseron)
 
@@ -1077,6 +1069,26 @@ liaisons. Une base de titrage, 300 à 700.
   contrôle n'a pas bougé (test : sans l'écart, il voit encore le =).
 - **faire.py annonçait `out_lisière/`** au lieu de `out_lisiere/` : la variable du dossier était réutilisée pour le nom
   de famille. Le dossier se calcule une fois, depuis le nom du fichier de style (test).
+
+## Retours du 1er décembre 2026 : coins, alignements, signes, accents, rythme
+
+Relus sur toutes les polices de démonstration ; ce qui valait pour toutes est passé dans le moteur.
+
+- **Un coin, pas un débord** (règle 53). `Glyph.coin(diagonale, coin)` rend la coupe d'une barre le long du bord de la
+  diagonale ; pour un trait creusé (profil.py), il suit son vrai bord (les rails du tracé). Z, z, 7 des bases sans,
+  grotesque, humaniste et incise ; le calame (Roseau) part du bout des barres. Encre et Madrier gardent leur débord.
+- **Les plats s'alignent** (règle 54). Base course : `topb/botb` et `toq/boq`, sans dépassement, pour les lettres à
+  bras plats ; la taille du 3 et la barre du G sur la barre du E ailleurs.
+- **Les accents ne débordent pas** (règle 55). `build.assemble` élargit une lettre accentuée dont l'accent sort de la
+  chasse (pas en chasse fixe, ni en écriture attachée, ni sur la grille) ; `build.degager_accents` ouvre toute paire où
+  un accent s'approche à moins de `"accent_blanc"` (0,5) fût de la voisine. Les lettres finies portent `n_base` : leurs
+  premiers contours sont ceux de la lettre, les suivants ceux de l'accent.
+- **Le trait des signes** (règle 52). SIGNES mesure les tirets, + = − /, guillemets, degré et accents (plein ≥
+  `"signes_trait"` × fût, 0,6 par défaut ; Encre 0,55 et Psautier, Roseau 0,45 : leur plume fait ces traits plus
+  légers ; Faste et Lutrin 0,5 : un accent en coin mesure moins que son plein). La mesure est celle des signes & @ % # : le plein, 85e centile des cordes d'encre.
+- **Le rythme des côtés** (règle 58). `build.rythme_des_cotes` : après l'approche optique, chaque côté est mesuré face
+  au fût de référence comme le fait `rythme.py` (blanc moyen dans la bande, plafonné à 1,5 fois n n) et ramené de 70 %
+  de son écart quand il sort de [0,86 ; 1,12] (`"sb_rythme"`). Le reste (T, L, 1) est l'affaire du crénage.
 
 ## Sources lues
 

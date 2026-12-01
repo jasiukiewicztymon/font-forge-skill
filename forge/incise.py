@@ -256,8 +256,9 @@ def build_glyphs(C):
     #     est tenue à ses deux bouts (une liaison : elle ne s'évase pas).
     Wz = 268+0.92*w
     g = G('z', 0x7A, sb=(0.5, 0.5))
-    g.bar(0.03*Wz, 0.97*Wz, X-w/2, libre='0', plat='haut'); g.bar(0, Wz, w/2, libre='1', plat='bas')
-    g.diag((0, 0), 'l', (0.97*Wz, X), 'r', w, libre='')
+    dz = g.diag((0, 0), 'l', (0.97*Wz, X), 'r', w, libre='')
+    g.bar(0.03*Wz, 0.97*Wz, X-w/2, c1=g.coin(dz, (0.97*Wz, X)), libre='0', plat='haut')
+    g.bar(0, Wz, w/2, c0=g.coin(dz, (0, 0)), libre='1', plat='bas')
 
     # --- œ : le o et le e partagent leur trait commun.
     g = G('oe', 0x153, sb=('R', 0.62))
@@ -390,8 +391,9 @@ def build_glyphs(C):
     bras(jr, tr, (jl, sub(tl, jl)), ('h', CAP), '1')
     WZ = 0.57*CAP+0.7*W
     g = G('Z', 0x5A, 'uc', (0.45, 0.45))
-    g.bar(0.03*WZ, 0.97*WZ, CAP-W/2, W, libre='0', plat='haut'); g.bar(0, WZ, W/2, W, libre='1', plat='bas')
-    g.diag((0, 0), 'l', (0.97*WZ, CAP), 'r', W, libre='')
+    dZ = g.diag((0, 0), 'l', (0.97*WZ, CAP), 'r', W, libre='')
+    g.bar(0.03*WZ, 0.97*WZ, CAP-W/2, W, c1=g.coin(dZ, (0.97*WZ, CAP)), libre='0', plat='haut')
+    g.bar(0, WZ, W/2, W, c0=g.coin(dZ, (0, 0)), libre='1', plat='bas')
     g = G('K', 0x4B, 'uc', ('S', 'D')); k_like(g, W, CAP, 0.55*CAP+0.9*W, 0.20*CAP, 0.50*CAP, CAP)
 
     # --- Œ : le O et le E partagent le fût (tenu à ses deux bouts par les bras, et à gauche par l'anneau).
@@ -447,7 +449,7 @@ def build_glyphs(C):
     # 3 : deux panses ; celle du haut finit cachée dans la barre de taille de celle du bas, qui part libre.
     W3 = 0.46*CAP+1.1*W
     tot = (CAP+2*ovc-W)/2
-    ryl, ryu = 0.54*tot, 0.46*tot
+    ryl = 0.5*(bar_uc-(-ovc+W/2)); ryu = tot-ryl            # la taille du 3 sur la ligne des barres (E, H) : alignées
     rxl = (W3-W)/2; rxu = 0.88*rxl
     cxl = W3/2+0.03*W3; y_w = botC+2*ryl
     g = fig('three', 0x33, (0.5, 'R'))
@@ -487,7 +489,8 @@ def build_glyphs(C):
     # 7 : la barre (posée sur la capitale) libre à gauche, tenue à droite ; la diagonale libre au pied.
     W7 = 0.48*CAP+0.9*W
     g = fig('seven', 0x37, (0.5, 0.3))
-    g.bar(0, W7, CAP-W/2, W, libre='0', plat='haut'); g.diag((0.2*W7, 0), 'l', (W7, CAP), 'r', W, libre='0')
+    d7 = g.diag((0.2*W7, 0), 'l', (W7, CAP), 'r', W, libre='0')
+    g.bar(0, W7, CAP-W/2, W, c1=g.coin(d7, (W7, CAP)), libre='0', plat='haut')
     if var('7') == 'barre':
         l7 = 0.19*CAP+0.5*W; x7 = 0.576*W7+0.04*W
         g.bar(x7-l7, x7+l7, 0.47*CAP, W)
@@ -588,17 +591,17 @@ def build_glyphs(C):
     g.stroke(g.sk().move(*pied_e).arc(*boucle_e, t1e, t2e, KC).arc(*panse_e, b1e, 328.0, KC)
              .line(pb_[0]+(0.24*He+0.22*w)*tb_[0], pb_[1]+(0.24*He+0.22*w)*tb_[1]), w, c0='h')
     # guillemets : deux chevrons ; chaque bras est libre à son bout ouvert (évasé, coupé en creux), la pointe est tenue.
-    hgt = 0.50*X+0.5*w; dep = 150+0.6*w; wg = 0.5*w+12; ym = X*0.5
+    hgt = 0.56*X+0.5*w; dep = 150+0.9*w; wg = 0.68*w+8; ym = X*0.5   # guillemets : le trait des lettres (0,75 fût en gras), plus ouverts
 
     def chevron(g, x_apex, x_open):
         g.zig([(x_open, ym-hgt/2), (x_apex, ym), (x_open, ym+hgt/2)], wg, u=vd)
-    step = 0.72*dep+0.6*w
+    step = 0.72*dep+0.9*w
     g = pun('guillemotleft', 0xAB, (0.5, 0.5)); chevron(g, 0, dep); chevron(g, step, step+dep)
     g = pun('guillemotright', 0xBB, (0.5, 0.5)); chevron(g, dep, 0); chevron(g, step+dep, step)
     g = pun('space', [0x20, 0xA0], None); g.width = 220+0.2*w
 
     # ======================================================================== ACCENTS
-    wa = 9.3+0.53*w
+    wa = 6+0.75*w                                         # les accents suivent la graisse : 1 fût en maigre, 0,8 en gras (règle 52)
 
     def marks(sfx, base_y, scale, ok):
         ha = (0.25*X+0.22*w)*scale; y0 = base_y+46+0.2*w
@@ -613,7 +616,7 @@ def build_glyphs(C):
         g.point(hm/2, y0+hm/2, dm); g.point(hm/2+gap, y0+hm/2, dm)
     marks('', X, 1.0, True); marks('.case', CAP, 0.78, False)
     # cédille : petite descente oblique puis boucle — un seul geste, le haut caché dans la lettre, le bout libre.
-    rc = 30+0.22*w; a0 = math.radians(20)
+    rc = 30+0.32*w; a0 = math.radians(20)                 # le crochet s'ouvre avec le trait de l'accent (règle 52)
     Pt_y = -30-0.05*w; L = (8-Pt_y)/math.cos(a0)
     Ptc = (L*math.sin(a0), Pt_y)
     g = G('cedilla', 0xB8, 'mark', ax=0.0)

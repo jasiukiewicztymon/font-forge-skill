@@ -148,6 +148,21 @@ class Glyph:
         ln = self.seg(F(cB), F(cT), w, cb if cb is not None else (B, u), ct if ct is not None else (T, u), hide)
         return ln
 
+    def coin(self, ln, p):
+        """La coupe qui fait d'une barre et d'une diagonale UN coin : le long du bord de la diagonale `ln`, par son coin
+        `p` (espace droit). Coupée droite au droit du coin, la barre dépassait du bord de la diagonale (Z, z, 7).
+        Un trait dont la largeur varie (profil.py : creusé au milieu) donne ses VRAIS coins (ln.corners) : la coupe suit
+        son vrai bord, sinon la barre déborde de l'écart entre le trait nominal et le trait creusé.
+        Exceptions voulues (retour de l'auteur) : une police à empattements (Madrier) garde le débord, qui y fait
+        l'empattement ; Encre (encre.py) garde le sien, qui fait l'effet du pinceau — elles ne passent pas par ici."""
+        if self.C.P.get('empattements', 'aucun') not in ('aucun', None, False): return 'v'   # Madrier : le débord fait l'empattement (sa DA)
+        q, d = self.f(p), unit(sub(ln.b, ln.a))
+        tr = getattr(ln, 'trace', None)
+        if tr is not None:                    # le bout de rail le plus proche du coin, et la tangente du bord en ce bout
+            bouts = [(r[0][1], sub(r[0][2], r[0][1])) for r in (tr.R, tr.L)]+[(r[-1][-1], sub(r[-1][-1], r[-1][-2])) for r in (tr.R, tr.L)]
+            q, d = min(bouts, key=lambda b: dist(b[0], q)); d = unit(d)
+        return (q, d)
+
     def zig(self, pts, w, first='l', last='r', u=(1.0, 0.0)):
         """Suite de diagonales qui PARTAGENT leurs pointes (V, A, W, M, chevron...). pts = axes des pointes.
         Chaque pointe est un plat : sa largeur est celle du plus large des deux traits qui s'y rejoignent ;
@@ -455,8 +470,8 @@ def build_glyphs(C):
         g.diag((Wv/2, 0), 'c', (0, X), 'l', w, cb=long_.cline, hide='0')
     Wz = 268+0.92*w
     g = G('z', 0x7A, sb=(0.5, 0.5))
-    g.bar(0.03*Wz, 0.97*Wz, X-w/2); g.bar(0, Wz, w/2)
-    g.diag((0, 0), 'l', (0.97*Wz, X), 'r', w)
+    dz = g.diag((0, 0), 'l', (0.97*Wz, X), 'r', w)
+    g.bar(0.03*Wz, 0.97*Wz, X-w/2, c1=g.coin(dz, (0.97*Wz, X))); g.bar(0, Wz, w/2, c0=g.coin(dz, (0, 0)))
 
     # --- œ : le o et le e partagent leur trait commun.
     g = G('oe', 0x153, sb=('R', 0.62))
@@ -582,8 +597,8 @@ def build_glyphs(C):
     g.band(F(jr), F(tr), W, 'L', (jl, sub(tl, jl)), ('h', CAP))
     WZ = 0.57*CAP+0.7*W
     g = G('Z', 0x5A, 'uc', (0.45, 0.45))
-    g.bar(0.03*WZ, 0.97*WZ, CAP-W/2, W); g.bar(0, WZ, W/2, W)
-    g.diag((0, 0), 'l', (0.97*WZ, CAP), 'r', W)
+    dZ = g.diag((0, 0), 'l', (0.97*WZ, CAP), 'r', W)
+    g.bar(0.03*WZ, 0.97*WZ, CAP-W/2, W, c1=g.coin(dZ, (0.97*WZ, CAP))); g.bar(0, WZ, W/2, W, c0=g.coin(dZ, (0, 0)))
     g = G('K', 0x4B, 'uc', ('S', 'D')); k_like(g, W, CAP, 0.55*CAP+0.9*W, 0.20*CAP, 0.50*CAP, CAP)
 
     # --- Œ : le O et le E partagent le fût.
@@ -645,7 +660,7 @@ def build_glyphs(C):
     # 3 : deux panses ; celle du haut finit cachée dans la barre de taille de celle du bas.
     W3 = 0.46*CAP+1.1*W
     tot = (CAP+2*ovc-W)/2
-    ryl, ryu = 0.54*tot, 0.46*tot
+    ryl = 0.5*(bar_uc-(-ovc+W/2)); ryu = tot-ryl            # la taille du 3 sur la ligne des barres (E, H) : alignées
     rxl = (W3-W)/2; rxu = 0.88*rxl
     cxl = W3/2+0.03*W3; y_w = botC+2*ryl
     g = fig('three', 0x33, (0.5, 'R'))
@@ -672,8 +687,10 @@ def build_glyphs(C):
     # se posait sur la panse. Le blanc du cou vaut maintenant 108 u au plus gras, 255 en maigre.
     cx5 = 0.47*W5; rx5 = W5-W/2-cx5; ry5 = 0.2964*(CAP-W/2-botC); cy5 = botC+ry5; y_bt = cy5+ry5
     g = fig('five', 0x35, (0.55, 'R'))
-    st = g.stem(xs5, y_bt-W/2, CAP, W)
-    g.bar(xs5, 0.90*W5, CAP-W/2, W)
+    # le coin haut gauche est UN coin : le haut du fût est caché sous la barre, qui part de son bord gauche (avec l'option
+    # empattements, un bout libre là recevait l'empattement d'un fût de E, qui dépassait à gauche : retour sur Madrier)
+    st = g.stem(xs5, y_bt-W/2, CAP-W/2, W, hide='1')         # le haut du fût s'arrête DANS la barre
+    g.bar(xs5-W/2-1.0, 0.90*W5, CAP-W/2, W)                 # 1 u à gauche du fût : son coin est DANS la barre
     g.stroke(g.sk().moveF((st.xat(y_bt, 'e')-OVH, y_bt)).line(cx5, y_bt).arc(cx5, cy5, rx5, ry5, 90, -150, sqc), W, c0='v', hide='0')
 
     # 9 : UN geste — boucle, descente droite, crochet (les primitives du j et du g). 6 = le 9 retourné.
@@ -690,7 +707,7 @@ def build_glyphs(C):
 
     W7 = 0.48*CAP+0.9*W
     g = fig('seven', 0x37, (0.5, 0.3))
-    g.bar(0, W7, CAP-W/2, W); g.diag((0.2*W7, 0), 'l', (W7, CAP), 'r', W)
+    d7 = g.diag((0.2*W7, 0), 'l', (W7, CAP), 'r', W); g.bar(0, W7, CAP-W/2, W, c1=g.coin(d7, (W7, CAP)))
     if var('7') == 'barre':                                  # "variantes": {"7": "barre"} : une courte barre, centrée sur la diagonale
         l7 = 0.19*CAP+0.5*W; x7 = 0.576*W7+0.04*W            # l'axe de la diagonale à cette hauteur (elle va de 0,2 W7 à W7)
         g.bar(x7-l7, x7+l7, 0.47*CAP, W)
@@ -808,17 +825,17 @@ def build_glyphs(C):
     g.stroke(g.sk().move(*pied_e).arc(*boucle_e, t1e, t2e, KC).arc(*panse_e, b1e, 328.0, KC)
              .line(pb_[0]+(0.24*He+0.22*w)*tb_[0], pb_[1]+(0.24*He+0.22*w)*tb_[1]), w, c0='h')
     # guillemets : deux chevrons ; chaque chevron = deux traits qui partagent leur pointe.
-    hgt = 0.50*X+0.5*w; dep = 150+0.6*w; wg = 0.5*w+12; ym = X*0.5
+    hgt = 0.56*X+0.5*w; dep = 150+0.9*w; wg = 0.68*w+8; ym = X*0.5   # guillemets : le trait des lettres (0,75 fût en gras), plus ouverts
 
     def chevron(g, x_apex, x_open):
         g.zig([(x_open, ym-hgt/2), (x_apex, ym), (x_open, ym+hgt/2)], wg, u=vd)
-    step = 0.72*dep+0.6*w
+    step = 0.72*dep+0.9*w
     g = pun('guillemotleft', 0xAB, (0.5, 0.5)); chevron(g, 0, dep); chevron(g, step, step+dep)
     g = pun('guillemotright', 0xBB, (0.5, 0.5)); chevron(g, dep, 0); chevron(g, step+dep, step)
     g = pun('space', [0x20, 0xA0], None); g.width = 220+0.2*w
 
     # ======================================================================== ACCENTS
-    wa = 9.3+0.53*w                                       # les accents suivent la graisse, un peu plus fins en gras
+    wa = 6+0.75*w                                         # les accents suivent la graisse : 1 fût en maigre, 0,8 en gras (règle 52)
     def marks(sfx, base_y, scale, ok):
         ha = (0.25*X+0.22*w)*scale; y0 = base_y+46+0.2*w
         dxa = 0.78*ha
@@ -832,7 +849,7 @@ def build_glyphs(C):
         g.dot(dm/2, y0+dm/2, dm/2); g.dot(dm/2+gap, y0+dm/2, dm/2)
     marks('', X, 1.0, True); marks('.case', CAP, 0.78, False)
     # cédille : petite descente oblique puis boucle — un seul geste, le haut caché dans la lettre.
-    rc = 30+0.22*w; a0 = math.radians(20)
+    rc = 30+0.32*w; a0 = math.radians(20)                 # le crochet s'ouvre avec le trait de l'accent (règle 52)
     Pt_y = -30-0.05*w; L = (8-Pt_y)/math.cos(a0)
     Ptc = (L*math.sin(a0), Pt_y)
     g = G('cedilla', 0xB8, 'mark', ax=0.0)

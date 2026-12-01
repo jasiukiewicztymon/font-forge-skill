@@ -39,5 +39,6 @@
  "diag_appui": true,
  "kern_tip": 0.5,
  "kern_ouvert_droit": "t z c e E C Z",
- "sb_flanc": 0.25
+ "sb_flanc": 0.25,
+ "signes_trait": 0.55
 }

@@ -50,5 +50,6 @@
  "kern_floor": 0.5,
  "kern_strength": 0.7,
  "kern_tip": 0.5,
- "sb_flanc": 0.0
+ "sb_flanc": 0.0,
+ "sb_rythme": false
 }

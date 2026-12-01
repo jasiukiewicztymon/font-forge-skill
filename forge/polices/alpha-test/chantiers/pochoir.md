@@ -1,5 +1,8 @@
 # Le pochoir, option du moteur — notes pour la fusion
 
+> **Option retirée du moteur le 1er décembre 2026, à la demande de l'auteur**, avec ses polices de démonstration (Ajour,
+> Persienne) : son code est dans l'historique Git (commit `1a3a39d`, `forge/opt_pochoir.py`).
+
 > Journal du chantier, tel qu'il a été rendu à la fusion (le fichier s'appelait `NOTES-pochoir.md`, à la racine du
 > dépôt). Son texte prêt à intégrer est maintenant dans les guides, les skills, `aide.py`, le README de la forge et le
 > CHANGELOG (v0.3-alpha). Les principales images de preuve sont gardées dans `images/pochoir/` : `ajour-famille.png`, `lecture-MNWVAXK-ajour.png`, `lecture-MNWVAXK-persienne.png`, `lettres-S0O237-ajour.png`, `lettres-S0O237-persienne.png`, `persienne-famille.png`, `saloon-2048-ajour.png`, `saloon-2048-persienne.png`, `signes-avant-apres.png`.

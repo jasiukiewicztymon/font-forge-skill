@@ -50,10 +50,6 @@ FORGE = [
          desc="Un module par case d'une grille : des modules séparés en maigre, des traits pleins en gras."),
     dict(name='Réglette', woff2=f'{DOSSIER}/Réglette[wght].woff2', group='Bases et options',
          desc="L'option chasse fixe sur la base course : une police de code."),
-    dict(name='Ajour', woff2=f'{DOSSIER}/Ajour[slnt,wght].woff2', group='Bases et options',
-         desc="L'option pochoir sur la base sans : un pont avant chaque intersection droite."),
-    dict(name='Persienne', woff2=f'{DOSSIER}/Persienne[wght].woff2', group='Bases et options',
-         desc="L'option pochoir sur la base serif : le plein reste entier, le délié s'arrête."),
 ]
 
 

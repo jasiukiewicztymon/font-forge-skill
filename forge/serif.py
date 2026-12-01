@@ -860,7 +860,7 @@ def build_glyphs(C):
     st = g.stroke(sk, None, None, 'h', hide='0'); g.ball(st, 0, 'L', 0.92*br)
     g.dot(cxq-rx2q, rp-4, rp, KC)
 
-    th = 0.40*S+8
+    th = 0.64*S+6                                              # règle 52 : le trait d'un signe, près du plein
     # AXE DES CHIFFRES : le milieu de leur hauteur. Tirets, moins, + = × s'y centrent, comme # et % ; hyphen.bdc (APRES) est
     # le trait d'union collé à une minuscule, au milieu des minuscules.
     axe = 0.5*CAP
@@ -870,9 +870,9 @@ def build_glyphs(C):
     g = pun('emdash', 0x2014, (0.3, 0.3)); g.bar(0, 900, axe, th)
 
     g = pun('periodcentered', 0xB7); g.dot(rp, 0.44*X, rp, KC)
-    rdg = 0.105*CAP+0.10*S; wdg = 1.6*H                           # degré : un anneau fin (le trait du + et du tiret)
+    rdg = 0.10*CAP+0.46*S; wdg = 0.64*S                           # degré : un anneau au trait des signes (règle 52)
     g = pun('degree', 0xB0, (0.6, 0.9)); g.ring(rdg+wdg/2, CAP-rdg-wdg/2, rdg, rdg, wdg, k)
-    g = pun('slash', 0x2F, (0.3, 0.3)); g.diag((0, 0.4*DSC), 'l', (0.42*X+0.3*S, ASC), 'r', 0.30*S+8, ('h', 0.4*DSC), ('h', ASC))
+    g = pun('slash', 0x2F, (0.3, 0.3)); g.diag((0, 0.4*DSC), 'l', (0.42*X+0.3*S, ASC), 'r', 0.70*S, ('h', 0.4*DSC), ('h', ASC))
     # Le trait des signes : celui du trait d'union (0,4 plein + 8), pour les tirets, + = × et les barres du #. Ils
     # étaient dessinés avec un délié (1,6 à 1,7 délié : 35 u au plus gras, pour des pleins de 186) et disparaissaient à
     # côté des lettres grasses. Un signe fait d'horizontales n'a pas de plein à lui : il lui faut un trait qui grossit
@@ -941,24 +941,31 @@ def build_glyphs(C):
     g = pun('parenleft', 0x28, (0.7, 0.4)); g.stroke(g.sk().arc(rxp+S*0.4, cyp, rxp, ryp, 116, 244, k, Q(l=0.8*S), p))
     g = pun('parenright', 0x29, (0.4, 0.7)); g.stroke(g.sk().arc(-S*0.4, cyp, rxp, ryp, 64, -64, k, Q(r=0.8*S), p))
 
-    wg = 0.22*S+10; hg = 0.46*X; dep = 0.26*X; ymg = 0.47*X; stepg = 0.26*X+0.6*wg
+    wg, wgf = 0.74*S, max(1.4*H, 0.28*S); hg = 0.50*X; dep = 0.26*X+0.2*S; ymg = 0.47*X; stepg = 0.26*X+0.75*wg
     vd = (0.0, 1.0)
     def chevron(g, xtip, xopen):
-        g.zigw([(xopen, ymg+hg/2), (xtip, ymg), (xopen, ymg-hg/2)], [wg, wg], 'c', 'c', vd)
+        # deux traits de plume coupés droit : « \\ » en plein, « / » en délié. La pointe est la coupe du plein ; le délié
+        # y arrive par son coin, bord extérieur contre bord extérieur (sinon un cran à la pointe).
+        d = 0.5*(wg-wgf)*math.hypot(dep, hg/2)/dep
+        if xtip < xopen:
+            g.seg((xopen, ymg+hg/2), (xtip, ymg+d), wgf, 'v', 'v'); g.seg((xtip, ymg), (xopen, ymg-hg/2), wg, 'v', 'v')
+        else:
+            g.seg((xopen, ymg+hg/2), (xtip, ymg), wg, 'v', 'v'); g.seg((xtip, ymg-d), (xopen, ymg-hg/2), wgf, 'v', 'v')
     g = pun('guillemotleft', 0xAB, (0.6, 0.6)); chevron(g, 0, dep); chevron(g, stepg, stepg+dep)
     g = pun('guillemotright', 0xBB, (0.6, 0.6)); chevron(g, dep, 0); chevron(g, stepg+dep, stepg)
     g = pun('space', [0x20, 0xA0], None); g.width = 200+0.25*S
 
     # ======================================================================== ACCENTS
     def marks(sfx, base_y, sc, ok):
-        ha = 0.25*X*sc; y0 = base_y+0.115*X; wt, wn = (0.52*S+10)*sc, 1.25*H
+        ha = 0.25*X*sc+0.15*S;   # plus long en gras : un coin, pas une pointe de flèche
+        y0 = base_y+0.115*X; wt, wn = 0.75*(SC if sfx else S), 1.25*H   # règle 52 : un plein des lettres qu'il coiffe
         dxa = 0.62*ha
         g = G('acute'+sfx, 0xB4 if ok else None, 'mark'); g.taper((0, y0), (dxa, y0+ha), wn, wt)
         g = G('grave'+sfx, 0x60 if ok else None, 'mark'); g.taper((dxa, y0), (0, y0+ha), wn, wt)
-        wc = (0.30*S+10)*sc; Wc = (0.40*X+1.2*wc)*sc
+        wc, wf = 0.76*(SC if sfx else S), max(1.4*H, 0.28*S); Wc = 0.40*X*sc+1.2*wc   # la plume : « / » en délié, « \\ » en plein
         g = G('circumflex'+sfx, 0x2C6 if ok else None, 'mark', ax=Wc/2)
-        g.zigw([(0, y0), (Wc/2, y0+0.9*ha), (Wc, y0)], [wc, wc])
-        rdi = (0.30*S+17)*sc; gap = 0.20*X*sc+0.5*rdi
+        g.zigw([(0, y0), (Wc/2, y0+0.9*ha), (Wc, y0)], [wf, wc])
+        rdi = 0.30*S+17; gap = 0.20*X*sc+0.5*rdi
         g = G('dieresis'+sfx, 0xA8 if ok else None, 'mark', ax=rdi+gap/2+rdi*0)
         g.dot(rdi, y0+rdi+0.03*X, rdi, KC); g.dot(rdi+gap+rdi, y0+rdi+0.03*X, rdi, KC)
         g.ax = rdi+(gap+rdi)/2
@@ -966,7 +973,7 @@ def build_glyphs(C):
     g = G('cedilla', 0xB8, 'mark', ax=0.0)
     rxc, ryc_ = 0.11*X+0.2*S, 0.085*X
     g.seg((0, 6), (0, -0.05*X), H, 'h', 'h')
-    g.stroke(g.sk().arc(-0.02*X, -0.05*X-ryc_+H/2, rxc, ryc_, 100, -125, k, Q(r=0.5*S+4), p))
+    g.stroke(g.sk().arc(-0.02*X, -0.05*X-ryc_+H/2, rxc, ryc_, 100, -125, k, Q(r=0.80*S), p))
 
     g = G('.notdef', None, 'uc'); g.stem(0, 0, CAP, 420, at='l')
     return C.glyphs

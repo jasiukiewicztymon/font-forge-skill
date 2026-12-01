@@ -133,7 +133,8 @@ Si la personne ne sait pas répondre à une question, propose deux ou trois imag
      les trois sur SES mots, côte à côte (`nuancier.py … "geo=sans" "huma=sans:squelette=humaniste"
      "grot=sans:squelette=grotesque"`) : c'est la question qui sépare « une linéale » en trois directions ;
    - une **option du moteur**, quand le brief l'appelle : bouts ronds ou coupés (`"rond=sans:bouts=ronds"`),
-     empattements égyptiens ou aucun, pochoir minimal ou classique (lexique, « le pochoir »), police de code ;
+     empattements égyptiens ou aucun, police de code ; un pochoir, minimal ou classique, n'en est pas une : il se
+     dessine (lexique, « le pochoir ») ;
    - la largeur et le rythme des capitales (toutes égales, ou à l'ancienne : O large, E étroit), l'espacement ;
    - les formes à variantes, sur la planche des lettres (`nuancier.py variantes`) : a, g, y ; l, I, 1, 0 (obligatoire
      pour du texte) ; t, R, 4, 7. Une forme voulue hors planche (un 1 sans drapeau, un V qui descend sous la ligne)
@@ -189,7 +190,7 @@ Quand la DA est choisie et la base créée, on peut aller plus loin : 2 à 4 esq
 quelques lettres (`n a e g R k` et un mot, skill font-forge, guide 03 § 2), et le choix de la personne.
 
 **Quelle base, quelle charpente, quelle option proposer.** La forge a quinze bases, trois charpentes pour la plume
-ronde et quatre options du moteur ; le tableau « Les bases, les charpentes et les options » du `lexique.md` dit quand
+ronde et trois options du moteur ; le tableau « Les bases, les charpentes et les options » du `lexique.md` dit quand
 proposer chacune. Les cas qui reviennent :
 
 - **`serif-texte`** dès que la police doit se LIRE longtemps avec des empattements : un livre, un journal, le texte
@@ -219,9 +220,10 @@ proposer chacune. Les cas qui reviennent :
 - **La charpente de `sans`** est un choix de DA, pas un réglage de fin : humaniste (chaleureux, lisible, texte
   courant), grotesque (neutre, institutionnel, interface), géométrique (net, construit). Elle se montre (§ 5, tour 2).
 - **Les options** : la pointe ronde (`sans-ronde` : doux, enfance, signalétique amicale), les empattements égyptiens
-  (`mecane` : presse, affiche, western, solide), le pochoir (minimal pour un clin d'œil en texte court, classique
-  quand le pochoir est le sujet), la chasse fixe (code, terminal, tableaux). Une option est un réglage : la police a
-  toujours besoin de ses signatures.
+  (`mecane` : presse, affiche, western, solide), la chasse fixe (code, terminal, tableaux). Une option est un réglage :
+  la police a toujours besoin de ses signatures. Le pochoir reste une direction (minimal pour un clin d'œil en texte
+  court, classique quand le pochoir est le sujet), mais pas une option du moteur : ses ponts se dessinent dans les
+  recettes (l'option est retirée pour l'instant).
 
 ## 7. Plusieurs DA possibles : demander
 
@@ -303,7 +305,7 @@ Fiche validée : suis le skill **font-forge** (ou `skills/font-forge/SKILL.md`),
 | Fiche | Style (`<nom>.json`) |
 |---|---|
 | outil, base, charpente | `python3 nouveau.py <base> "<Nom>"` — base `sans`, `sans-humaniste` ou `sans-grotesque` pour la plume ronde |
-| options du moteur (bouts ronds, empattements égyptiens, pochoir, chasse fixe) | `"bouts": "ronds"`, `"empattements": "egyptiens"`, `"pochoir": true`, `"chasse_fixe": true` (guide 03 § 3) ; ou les bases `sans-ronde`, `mecane` |
+| options du moteur (bouts ronds, empattements égyptiens, chasse fixe) | `"bouts": "ronds"`, `"empattements": "egyptiens"`, `"chasse_fixe": true` (guide 03 § 3) ; ou les bases `sans-ronde`, `mecane` |
 | module carré, rond ou arrondi ; grille | `"module"`, `"cellule"` (base modulaire) |
 | usage | `"usage": "texte"` ou `"titrage"` |
 | mots | `"mots"` |

@@ -89,8 +89,8 @@ Six règles venues des retours sur les signes et les variantes ; elles prolongen
 
 1 ter. **Dans une police à contraste, un signe mathématique a le trait du trait d'union**, pas le délié : `+ − = ×`
    et les barres du `#` dessinés au délié disparaissent à côté de lettres grasses (le délié ne grossit presque pas,
-   le trait d'union si). Restent plus légers, exprès, les signes minuscules dont l'intérieur se boucherait au plein
-   trait : l'anneau du `°` (son œil deviendrait un point noir) et les chevrons `« »` (deux pleins collés font un pavé).
+   le trait d'union si). Les signes minuscules dont l'intérieur se boucherait au plein
+   trait (l'anneau du `°`, les chevrons `« »`) ne s'allègent pas pour autant : ils s'ouvrent (règle 52).
 
 27. **Les signes des chiffres ont un seul axe : le milieu de la hauteur des chiffres.** `+ − = ×`, les tirets `– —`
     et le trait d'union seul, entre chiffres ou entre capitales s'y centrent, comme `#` et `%`. Un tiret aligné sur
@@ -130,7 +130,7 @@ Six règles venues des retours sur les signes et les variantes ; elles prolongen
     le fût continue pour b d p q n h m r u. Une lettre sans contre-forme fermée (E F H L T k) reste entière ou prend un
     seul pont. Le pont est un blanc franc, visible en petit, pas une rayure. Des ponts partout éparpillent la lettre
     et fabriquent des confusions (u lu « ıı », d lu « cl »). C'est l'un des deux pochoirs (celui de Crampon) ; l'autre,
-    le pochoir classique de l'option `"pochoir"`, et quand prendre l'un ou l'autre : règle 46.
+    le pochoir classique, et quand prendre l'un ou l'autre : règle 46.
 36. **Un geste d'écriture appuyé se dose : ce n'est pas une forme par défaut.** Une sortie balayée (le harai du
     pinceau japonais, un paraphe, une queue qui ondule) posée au bout de toutes les jambes qui finissent en bas à
     droite (A K k R X x) fait une vaguelette répétée qui se lit comme un défaut, pas comme un geste. Par défaut, ces
@@ -218,11 +218,11 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     où c'est un peu plat. Par exemple, en haut d'un S et en bas d'un S, ou bien en haut d'un 0 et en bas d'un 0 […] »
     et : « il faut qu'on garde quand même la structure des lettres ». (Les citations entières sont dans le journal du
     chantier, `forge/polices/alpha-test/chantiers/pochoir.md`.)
-    Le pochoir classique, celui de l'option `"pochoir"`, applique donc, dans cet ordre :
+    Le pochoir classique applique donc, dans cet ordre :
     1. **La structure d'abord.** La lettre coupée se lit comme l'entière : on ne sépare jamais deux traits en biais
        (la pointe du M, du V, du W, le sommet du A, le croisement du X, le bras et la jambe du K) — « si tu coupes tout
        le bas du M … on peut s'imaginer que c'est un 1 retourné ». Une coupe qui rapproche la lettre d'une autre à 24 px
-       (contrôle LECTURE de `opt_pochoir.py`) n'est pas faite. La lecture passe avant le nombre de ponts.
+       n'est pas faite. La lecture passe avant le nombre de ponts.
     2. **Des coupes droites** : verticales ou horizontales, jamais en biais. Contre un fût ou une barre, la coupe le
        longe ; contre une diagonale, elle prend l'axe le plus proche de la perpendiculaire au trait coupé.
     3. **Une courbe ne se coupe qu'à un MÉPLAT** : en haut ou en bas (coupe verticale), à gauche ou à droite (coupe
@@ -234,20 +234,20 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
        la plus structurante.
     6. **Aucun morceau qui ne tient à rien** (pas de pièce plus petite qu'un point et demi), et **un signe garde sa
        forme** (# + × ÷ = ± * % @ & < > €) : une coupure au plus, ou aucune.
-    **La largeur des coupes** est un réglage : `"constante"` pour un pochoir géométrique (une linéale : Ajour), `"variable"`
-    pour une base à contraste (pleine dans un plein, réduite dans un délié, deux ou trois paliers : Persienne).
-    Toutes les lettres ne sont pas coupées : on cherche une jonction droite ou un méplat ; celles où rien ne tient
-    restent entières (`python3 opt_pochoir.py <style>.json` les liste, avec la raison). Les empattements, les becs, les
-    points, les virgules, les guillemets et les accents restent entiers.
+    **La largeur des coupes** se choisit : constante pour un pochoir géométrique (une linéale), variable pour une base à
+    contraste (pleine dans un plein, réduite dans un délié, deux ou trois paliers). Toutes les lettres ne sont pas
+    coupées : on cherche une jonction droite ou un méplat ; celles où rien ne tient restent entières. Les empattements,
+    les becs, les points, les virgules, les guillemets et les accents restent entiers.
     **Deux pochoirs, et quand prendre l'un ou l'autre.** Le pochoir *minimal* (règle 35, celui de Crampon) : une
     ouverture par contre-forme, désaxée, un pont au plus par lettre ; les lettres sans contre-forme restent entières et
     la lettre garde presque son dessin. À prendre quand la police doit rester une linéale lisible en texte court, avec
     un clin d'œil « pochoir » discret (signalétique douce, marque) ; il se dessine dans les recettes. Le pochoir
     *classique*, « avant chaque intersection » (le pochoir des plaques de caisse) : la coupe devient un motif, toutes
     les jonctions droites sont ouvertes, au même endroit d'une lettre à l'autre. À prendre pour le titrage, le marquage,
-    l'affiche, quand le pochoir est le sujet ; c'est l'option `"pochoir"`. Quelques contre-formes restent fermées là où
-    ni jonction droite ni méplat ne tiennent (e, a en linéale) : la police se lit comme un pochoir, mais ne se découpe
-    pas toujours telle quelle — à dire à la personne.
+    l'affiche, quand le pochoir est le sujet. Quelques contre-formes restent fermées là où ni jonction droite ni méplat
+    ne tiennent (e, a en linéale) : la police se lit comme un pochoir, mais ne se découpe pas toujours telle quelle — à
+    dire à la personne. Un pochoir, minimal ou classique, se dessine dans les recettes : l'option du moteur qui coupait
+    le classique est retirée pour l'instant.
 47. **Dans une écriture liée, c'est la longueur de chaque liaison qui fixe l'espacement.** Entre le dernier flanc
     d'une lettre et le premier de la suivante, à mi-hauteur d'x, le même blanc, quelle que soit la liaison qui les joint
     (`blanc_lie` : 0,85 fois le blanc intérieur du n dans Liseron). Chaque sortie finit à une distance connue de son
@@ -330,6 +330,50 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     la barre du haut, plus longue que celle du bas pour laisser de la place à la liaison. Le q se lie par le haut,
     comme le r. Contrôle : `vagues.py` (lobes et coudes de chaque trait, sur le squelette).
 
+## Coins, alignements, signes et accents (retours du 1er décembre 2026)
+
+52. **Un signe, un accent prennent le trait des lettres.** Chaque trait d'un signe ou d'un accent est un trait de la
+    police : un plein, ou un délié là où la plume en ferait un — jamais un troisième trait à part. Un guillemet de
+    0,3 fût, un circonflexe de 0,4, un degré au délié disparaissaient à côté des lettres grasses ; un trait d'union à
+    mi-chemin du plein et du délié se remarquait autant (« des épaisseurs disproportionnées par rapport aux épaisseurs
+    utilisées dans la police »). Dans une police à contraste, les chevrons et le circonflexe s'écrivent comme la plume :
+    « \\ » en plein, « / » en délié, coupés droit à la pointe, le délié arrivant par son coin contre le bord du plein ;
+    l'aigu va du délié au plein. Le trait d'un accent ne rétrécit pas avec lui sur une capitale (on réduit sa taille,
+    pas sa graisse). Une police dont la plume fait ses signes plus légers le déclare (`"signes_trait"`) : Encre 0,55
+    (ses horizontales valent 0,6 fût) ; Faste et Lutrin 0,5 (un accent en coin, du délié au plein, mesure moins que
+    son plein) ; Psautier et Roseau 0,45 (l'aigu y est un délié du bec). Contrôle : SIGNES.
+53. **Une barre et une diagonale font UN coin.** Au coin d'un Z, d'un z, d'un 7, la barre finit sur le bord de la
+    diagonale (`Glyph.coin` : la coupe suit le vrai bord du trait, creusé compris). Coupée droite au droit du coin, la
+    barre dépassait de la jonction, en haut à droite et en bas à gauche (« les deux bases horizontales dépassent sur les
+    côtés »). Exceptions voulues, qui viennent de la DA : un pinceau (Encre, l'élan du geste) et une mécane (Madrier,
+    le débord y fait l'empattement). Le même principe vaut pour tout coin de deux traits : le haut du fût du 5 est caché
+    sous sa barre, qui part de son bord — sinon, avec l'option empattements, ce bout « libre » reçoit l'empattement d'un
+    fût de E qui dépasse à gauche.
+54. **Ce qui est à plat s'aligne.** Un bras à plat, une coupe horizontale, une barre se posent sur les mêmes hauteurs
+    que les barres des autres lettres : le haut et le bas d'un S, d'un C, d'un G, d'un 2, d'un 3, d'un 5 qui finissent
+    PLATS ne dépassent pas (le dépassement d'une ronde se voit, sur un plat, comme un décalage : « ST » doit
+    s'aligner sur la barre du T) ; seuls les anneaux (O Q 0 8) gardent leur dépassement. La taille du 3, la barre du G,
+    l'éperon du G d'une garalde se posent sur la barre du E et du H. Un écart de 3 à 20 u entre deux horizontales
+    voisines ne se voit pas comme un choix mais comme une erreur. Contrôle à l'œil : « ST SE 3E GE st sz » ; mesure :
+    les bords horizontaux de chaque lettre comparés à ceux de T, E, L, Z et z.
+55. **Un accent n'empiète jamais sur ses voisines.** Il reste dans la chasse de sa lettre (le moteur élargit une
+    lettre dont l'accent déborde : le circonflexe du ı, le tréma du I) et garde au moins un demi-fût de blanc devant
+    l'encre de toute voisine, crénage compris (`"accent_blanc"`, build.degager_accents) — le crénage juge « fî », « Té »
+    comme « fı », « Te ».
+56. **Une goutte, une taille.** Toutes les gouttes d'une police ont le même rayon (celui du style : c a f r j y s 2
+    3 5 9 ?, l'oreille du g à peine moins). Des gouttes de 30 à 50 u pour un même fût se voient d'une lettre à l'autre
+    (« les ronds en fin de tracé ne sont pas pareils sur toutes les lettres »).
+57. **Une forme connue, pas une invention.** Le lien d'un g à deux étages quitte l'œil en bas, descend, tourne d'un seul
+    sens et entre à plat dans le haut de la boucle ; arrivé à 10 h, il faisait « une petite virgule vue nulle part
+    ailleurs ». Le fût d'un G naît du bout de sa panse (son bord droit prolonge le dehors de la courbe, son pied est
+    caché dedans) : posé à côté et descendant dessous, il faisait « une malformation bizarre ». Le T et le k d'une
+    gothique gardent de l'air : un toit large qui ne tombe pas en flèche, un bras et une jambe qui s'ouvrent.
+58. **Le rythme se mesure côté par côté.** Un côté ouvert (le triangle d'un z, le dessous de la barre d'un T, le
+    drapeau d'un 1) porte plus de blanc que l'approche optique n'en compte : le moteur ramène tout côté plus lâche
+    que 1,12 fois le blanc n n (ou plus serré que 0,86) de 70 % de son écart (`"sb_rythme"`, build.rythme_des_cotes, la
+    mesure de rythme.py), sans descendre sous un plancher ; le reste (T, L, 1 devant une voisine) est l'affaire du
+    crénage. Une écriture attachée, dont les approches sont posées à la main, s'en passe (`"sb_rythme": false`).
+
 ## Ce que chaque outil impose
 
 | Outil | Ce qui en découle |
@@ -346,5 +390,5 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
 | trait incisé (gravé, glyphique) | un trait droit est plus fin au milieu et s'évase vers ses bouts libres, coupés net en léger creux ; un bout tenu garde la taille ; un fût qui porte une barre s'évase vers l'extérieur du coin seulement ; un bord posé sur un repère reste droit ; une courbe garde le trait, ses bouts libres s'évasent moins vers l'intérieur du virage ; les anneaux fermés n'ont pas de bout ; le point est un bout de trait sans longueur, la virgule en part ; les deux bords ne se croisent jamais (règles 37, 43) |
 | module sur une grille (modulaire) | un seul module partout, signes, point et accents compris ; les ronds sont un anneau à biseau d'une case ; les diagonales sont des escaliers à 45° (une case par rang), et ce qui est plus raide se fait droit puis à 45° — jamais de marches inégales ; une courbe ouverte finit à plat, au bout du plat de l'anneau ; deux cases qui se touchent par un coin font un trait, deux traits voulus séparés gardent une case vide ; une case vide entre deux lettres ; la graisse est la taille du module, la grille ne bouge pas |
 | chasse fixe (police de code, option `"chasse_fixe": true`) | chaque caractère dans une cellule de même largeur, aucun crénage ; une lettre trop large se resserre sur son squelette (les traits gardent leur épaisseur), jamais en écrasant l'image ; les lettres larges (m w M W @ œ Œ) et les signes s'allègent au lieu de s'élargir (règle 1) ; les étroites (i j l f r t I J 1) se remplissent avec les formes du code ; le zéro est pointé ; 0 O, l 1 I \|, rn m se vérifient dans un vrai bout de code |
-| pochoir (option `"pochoir"`) | un pont avant chaque intersection droite, le long du trait continu (le plein, puis le fût) ; jamais dans une courbe ; aucun morceau plus petit qu'un point et demi ; un signe garde sa forme (une coupure au plus) ; empattements, becs, points et accents entiers (règle 46) ; le pochoir minimal, lui, se dessine (règle 35) |
+| pochoir classique (à dessiner dans les recettes) | un pont avant chaque intersection droite, le long du trait continu (le plein, puis le fût) ; jamais dans une courbe ; aucun morceau plus petit qu'un point et demi ; un signe garde sa forme (une coupure au plus) ; empattements, becs, points et accents entiers (règle 46) ; le pochoir minimal : règle 35 |
 | plume ronde penchée (italique, écriture attachée) | trait constant, bouts ronds ; pente de dessin appliquée au squelette, mesures le long de la pente ; arches et panses nées haut dans le fût, en biais ; une seule sortie par famille ; jambages en crochet miroir, en courbe tendue ; les lettres se valident détachées avant d'être liées (règle 50) ; jonctions droites et recouvrantes sur la frontière ; une liaison reste hors des formes qu'elle joint — une petite boucle ouverte après un fût, de l'épaule d'une ronde à l'épaule de la suivante (règle 48) ; la lettre de gauche n'est jamais rognée (règle 49) ; le même blanc de flanc à flanc, quelle que soit la liaison (règle 47) |

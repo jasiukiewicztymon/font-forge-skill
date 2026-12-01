@@ -943,82 +943,6 @@ def test_gothique_points_compatibles():
             assert c == ref[n], f"{GOTHIQUE} : {n} a {c} points par contour à {m['name']}, {ref[n]} à {ms[0]['name']} : la police ne se construira pas"
 
 
-# ------------------------------------------------------------------ POCHOIR (option du moteur, règle 35) : une ouverture par contre-forme
-def test_pochoir_ponts():
-    """L'option "pochoir" (opt_pochoir.py). Sans la clé, raw_master rend les contours des recettes, au point près. Avec
-    elle, FORME attend les morceaux et les contre-formes que donnent les ponts, et les lettres les ont en maigre comme en
-    gras, avec les mêmes points. Le o est coupé à ses deux MÉPLATS (en haut et en bas) par deux jours verticaux, larges de
-    0,45 × trait + 22 en largeur constante. Le réglage "largeur" n'accepte que "constante" ou "variable"."""
-    import check as K, opt_pochoir as O
-    P = charger(os.path.join(ICI, 'sans.json'))
-    R = B.recipes(P); brut = R.build_glyphs(R.Ctx(P, 72.0, 0.0)); _, gl = B.raw_master(P, 72.0, 0.0)
-    assert all(B.contours_of(gl[n], {}) == B.contours_of(brut[n], {}) for n in gl), "sans la clé \"pochoir\", raw_master a changé des contours"
-    try: O.reglages(dict(P, pochoir={'largeur': 'moyenne'})); assert False, "pochoir : une largeur inconnue doit être refusée"
-    except ValueError: pass
-    Q = dict(P, pochoir={'largeur': 'constante', 'jour': [0.45, 22]})
-    dec = O.decider(Q); forme = O.formes(Q, K.FORME); ws = sorted(Q['weights'].values()); vus = {}
-    assert sorted(p['cote'] for p in dec['o'] if p['mode'] == 'meplat') == ['bas', 'haut'], "pochoir : le o se coupe en haut et en bas"
-    for w in (ws[0], ws[-1]):
-        _, gp = B.raw_master(Q, w, 0.0); vus[w] = gp
-        for n, (m, h) in forme.items():
-            if n not in gp: continue
-            outs, holes = K.union(B.contours_of(gp[n], {}))
-            assert len(outs) in m and len(holes) in h, f"pochoir, trait {w:g} : {n} a {len(outs)} morceau(x) et {len(holes)} contre-forme(s) fermée(s)"
-        outs, _ = K.union(B.contours_of(gp['o'], {}))
-        assert len(outs) == 2, f"pochoir, trait {w:g} : le o coupé en haut et en bas doit faire deux moitiés"
-        y1 = max(p[1] for c in outs for p in c)
-        g_, d_ = sorted(outs, key=lambda c: min(p[0] for p in c))
-        gap = min(p[0] for p in d_ if p[1] > y1-0.4*w)-max(p[0] for p in g_ if p[1] > y1-0.4*w); att = 0.45*w+22
-        assert abs(gap-att) < 1.0, f"pochoir, trait {w:g} : le jour du haut du o fait {gap:.1f} u, attendu {att:.1f} (0,45 × trait + 22)"
-    sig = lambda g: [[x[0] for x in c[1]] for c in B.contours_of(g, {})]
-    for n in dec:
-        assert sig(vus[ws[0]][n]) == sig(vus[ws[-1]][n]), f"pochoir : {n} n'a pas les mêmes points en maigre et en gras"
-
-
-def test_pochoir_avant_chaque_intersection_droite():
-    """La règle du pochoir, sur une base à trait constant (sans, largeur constante) et une base à contraste (faste,
-    largeur variable). Les mots de la personne : « avant toute intersections » ; « on ne coupe pas les courbes » ; « un
-    hashtag doit ressembler à un hashtag » ; « les coupures … ne peuvent pas être trop proches » ; « privilégie des
-    coupures soit sur l'axe X, soit sur l'axe Y » ; « il faut qu'on garde quand même la structure des lettres ».
-    Chaque coupe est verticale ou horizontale ; un pont d'intersection est à une jonction que la règle laisse couper, et
-    jamais entre deux traits en biais (la pointe du M, du V, du W, le sommet du A, le croisement du X restent entiers) ;
-    une courbe n'est coupée qu'à un méplat (sa tangente y est horizontale ou verticale) ; deux ponts d'une lettre sont à
-    au moins 0,75 hauteur d'x ; un signe a une coupure au plus ; à 24 px, la lettre coupée se lit comme l'entière ; en
-    maigre et en gras, aucun morceau qui ne tient à rien."""
-    import opt_pochoir as O
-    from pen import unit
-    for style, largeur in (('sans.json', 'constante'), ('faste.json', 'variable')):
-        P = charger(os.path.join(ICI, style)); Q = dict(P, pochoir={'largeur': largeur}); r = O.reglages(Q); dec = O.decider(Q)
-        masters = O._masters_de_test(Q); C, gl = masters[0]
-        assert dec, f"{style} : le pochoir ne pose aucun pont"
-        for n in ('V', 'W', 'X', 'v', 'w', 'x'):
-            assert n not in dec, f"{style} : {n} n'a que des traits en biais, il ne se coupe pas"
-        for n, ponts in dec.items():
-            if O._signe(n): assert len(ponts) <= 1, f"{style} : le signe {n} a {len(ponts)} coupures (une au plus)"
-            g = gl[n]; pieces = O._pieces(g); ww = O._ww(C, g); axes = [O._axe(pc) for pc in pieces]
-            gap = O.largeur(Q, C, g); centres = []
-            for p in ponts:
-                Bd = O._bande_du_pont(pieces, p, gap, ww); centres.append(Bd['centre'])
-                assert min(abs(Bd['nv'][0]), abs(Bd['nv'][1])) < 1e-6, f"{style} : un pont de {n} n'est ni vertical ni horizontal"
-                if p['mode'] == 'meplat':
-                    j, t, E = O._point_meplat(pieces[p['k']][1][p['ci']], [p['j']], p['cote'], 0.0, p.get('decal', 0.0))
-                    tg = unit(O._der(pieces[p['k']][1][p['ci']][j], t))
-                    assert abs(tg[1] if p['cote'] in ('haut', 'bas') else tg[0]) < 0.40, f"{style} : la coupe {p['cote']} de {n} n'est pas à un méplat"
-                    continue
-                inters = {i[:2] for i in O._intersections(pieces, axes, r['contraste'], O._ornements(g, pieces))}
-                assert (p['arrete'], p['continu']) in inters, f"{style} : le pont {p['arrete']}→{p['continu']} de {n} n'est pas à une intersection droite"
-            for i, a in enumerate(centres):
-                for b in centres[i+1:]:
-                    assert O.dist(a, b) >= O.DISTANCE*Q['xh']-1e-6, f"{style} : deux ponts de {n} sont trop proches ({O.dist(a, b):.0f} u)"
-            assert O._lecture(Q, masters, n, ponts) is None, f"{style} : à 24 px, {n} coupé ne se lit plus comme {n}"
-        for C2, gl2 in masters[1:3]:
-            _, gp = B.raw_master(Q, C2.w, 0.0)
-            for n in dec:
-                outs = O._union([flat(c, 12) for c in B.contours_of(gp[n], {})])[0]
-                mi = O._miettes(outs, O._pieces(gl2[n]), gl2, O._ww(C2, gl2[n]))
-                assert not mi, f"{style}, trait {C2.w:g} : {n} a un morceau qui ne tient à rien ({mi[0][0]:.0f} u²)"
-
-
 # ------------------------------------------------------------------ défauts relevés pendant les chantiers des bases et des options
 def test_stress_n_est_pas_un_axe():
     """La clé "stress" de la base serif est l'EXPOSANT de la loi de largeur des épines (pen.width_law : 1 doux, 2 classique,
@@ -1293,6 +1217,77 @@ def test_attachee_signes_et_trait_d_union():
     for n in ('minus', 'equal', 'multiply', 'hyphen', 'endash', 'emdash', 'numbersign'):
         assert abs(cy(n)-axe) < 0.03*cap, f"{n} est centré à {cy(n):.0f}, le + à {axe:.0f}"
     assert abs(cy('hyphen.bdc')-0.5*P['xh']) < 0.08*P['xh'], "hyphen.bdc n'est pas au milieu des minuscules"
+
+
+# ------------------------------------------------------------------ retours du 1er décembre 2026 (règles 52 à 58)
+def _bord_droit(cs, y):
+    import check as K
+    outs, _ = K.union(cs, 16)
+    xs = []
+    for q in outs:
+        for i in range(len(q)):
+            (x1, y1), (x2, y2) = q[i], q[(i+1) % len(q)]
+            if (y1-y)*(y2-y) < 0: xs.append(x1+(y-y1)*(x2-x1)/(y2-y1))
+    return max(xs)
+
+
+def test_coin_barre_diagonale():
+    """Règle 53 : au coin d'un Z, d'un z, d'un 7, la barre finit sur le bord de la diagonale — juste au-dessus et juste
+    au-dessous du bas de la barre, le bord droit de l'encre est au même endroit (à 3 u près), en maigre et en gras, dans
+    la base sans (glyphs.py) et la base incise (le trait creusé). Madrier (empattements) garde son débord, voulu."""
+    for style in ('sans.json', 'linteau.json'):
+        P = charger(os.path.join(ICI, style))
+        for w in sorted(P['weights'].values())[::len(P['weights'])-1]:
+            C, gl = B.raw_master(P, w, 0.0)[:2]
+            for n, H in (('Z', C.CAP), ('z', C.X), ('seven', C.CAP)):
+                cs = B.contours_of(gl[n], {}); yb = H-C.W if n != 'z' else H-C.w
+                d = _bord_droit(cs, yb+2)-_bord_droit(cs, yb-2)
+                assert d < 3.0, f"{style}, trait {w:g} : la barre du haut de {n} dépasse la diagonale de {d:.0f} u"
+
+
+def test_accents_dans_leur_chasse_et_degages():
+    """Règle 55 : un accent ne déborde pas de la chasse de sa lettre (le moteur l'élargit) et garde au moins un
+    demi-fût de blanc devant l'encre de toute voisine, crénage compris (build.degager_accents)."""
+    import numpy as np, rythme as R
+    P = charger(os.path.join(ICI, 'sans.json'))
+    fin, kern, w = R.upright(P, max(int(k) for k in P['weights']))
+    st = B.stroke_at(P, w)
+    for n, d in fin.items():
+        if d.get('n_base') is None or not d['cs'][d['n_base']:]: continue
+        xs = [p[0] for c in d['cs'][d['n_base']:] for p in flat(c, 8)]
+        assert min(xs) > -1 and max(xs) < d['width']+1, f"l'accent de {n} déborde de sa chasse"
+        mnA, mxA = B.profile(d['cs'][d['n_base']:])
+        for v in ('f', 'l', 'i', 'T', 'V'):
+            if v not in fin or (fin[v]['case'] == 'lc' and d['case'] == 'uc'): continue
+            mnV, mxV = B.profile(fin[v]['cs'])
+            g = fin[v]['width']+kern.get((v, n), 0)+mnA-mxV
+            if (~np.isnan(g)).any():
+                assert float(np.nanmin(g)) >= 0.5*st-5.5, f"{v}{n} : l'accent est à {float(np.nanmin(g)):.0f} u de la voisine"
+
+
+def test_plats_alignes_course():
+    """Règle 54 : dans la base course, le haut et le bas des lettres à bras plats (S C G 2 3 5) ne dépassent pas : ils
+    sont sur la ligne de capitale et la ligne de base, comme la barre du T ; la taille du 3 et la barre du G sont sur la
+    barre du H."""
+    import check as K
+    P = charger(os.path.join(ICI, 'sillage-texte.json'))
+    C, gl = B.raw_master(P, B.stroke_at(P, P.get('default_wght', 400)), 0.0)[:2]
+    def ys(n):
+        outs, _ = K.union(B.contours_of(gl[n], {}), 16); pts = [p for q in outs for p in q]
+        return min(p[1] for p in pts), max(p[1] for p in pts)
+    for n in ('S', 'C', 'G', 'two', 'five'):
+        y0, y1 = ys(n)
+        assert abs(y1-C.CAP) < 1.0, f"le haut de {n} est à {y1:.1f} u, la capitale à {C.CAP:g}"
+        assert n in ('two',) or abs(y0) < 1.0, f"le bas de {n} est à {y0:.1f} u"
+
+
+def test_signes_au_trait_des_lettres():
+    """Règle 52 : dans les deux bases à contraste (garalde, serif), guillemets, circonflexe, trait d'union, barre
+    oblique et degré ont un plein d'au moins 0,6 fût, en maigre et en gras (ils tombaient à 0,3)."""
+    import check as K
+    for style in ('lutrin.json', 'faste.json'):
+        al = [a for a in K.run(charger(os.path.join(ICI, style)), verbose=False)[0] if a[0] == 'SIGNES']
+        assert not al, f"{style} : {al[:3]}"
 
 
 if __name__ == '__main__':

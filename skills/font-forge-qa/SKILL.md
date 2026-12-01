@@ -40,7 +40,7 @@ Corrige dans cet ordre : ce qui plante → STRUCTURE et FIDÉLITÉ → le dessin
 | POINTE | le bord d'une courbe se replie | virage plus serré que la plume en gras | rayon qui grandit avec la graisse |
 | MORCEAUX | un morceau se décolle, un trou apparaît ou se bouche selon la graisse | recouvrement trop court en maigre, contre-forme trop petite en gras | allonger le recouvrement ; faire bouger la géométrie avec la graisse |
 | JEU | un caractère du jeu commun manque : il s'affichera comme un pavé noir | glyphe supprimé ou renommé | le redessiner (la recette d'une base sert de modèle) |
-| FORME | une lettre n'a pas le nombre de morceaux ou de trous que sa forme exige (o : 1 et 1 ; i : 2 et 0) | un trait qui déborde et bouche tout, ouverture refermée, point soudé ; avec des empattements égyptiens, deux empattements qui se touchent | regarder la lettre ; rouvrir, raccourcir ou décoller le trait fautif ; forme voulue (pochoir dessiné à la main) : la déclarer dans `"formes_voulues"` ; avec l'option `"pochoir"`, FORME attend les morceaux que donnent les ponts (`python3 opt_pochoir.py <nom>.json`) ; avec des empattements, réduire `empattements_debord` |
+| FORME | une lettre n'a pas le nombre de morceaux ou de trous que sa forme exige (o : 1 et 1 ; i : 2 et 0) | un trait qui déborde et bouche tout, ouverture refermée, point soudé ; avec des empattements égyptiens, deux empattements qui se touchent | regarder la lettre ; rouvrir, raccourcir ou décoller le trait fautif ; forme voulue (pochoir dessiné à la main) : la déclarer dans `"formes_voulues"` ; avec des empattements, réduire `empattements_debord` |
 | GRILLE | (base modulaire) un contour n'est pas un module de la graisse, n'est pas centré dans sa case, ou deux modules sont dans la même case | un module posé à la main dans une recette | ne poser des modules que par le dessin en cases ; FORME, MORCEAUX, CONTRE-FORME et REPÈRE s'y mesurent sur la grille (`modulaire.REMPLACES`) |
 | CHASSE | (police à chasse fixe) une chasse n'est pas la cellule, une paire est crénée, une encre sort de sa cellule | un glyphe ajouté ou retouché sans passer par la cellule | le poser dans la cellule (`g.cf_cellule = True`) ; ne jamais créner une police à chasse fixe |
 | erreur fontmake « differing number of points » | deux sommets d'un contour se confondent à l'arrondi dans un master (lettre faite de traits droits, base gothique) | une pente de trait qui suit la graisse, deux sommets presque confondus | des pentes fixes ; `python3 tests.py points_compatibles` nomme la lettre |
@@ -56,7 +56,7 @@ Corrige dans cet ordre : ce qui plante → STRUCTURE et FIDÉLITÉ → le dessin
 | POINT | le point final est plus fin que le fût | point réduit comme un accent | au moins 0,9 × le fût |
 | DENT | une petite dent au bout d'un trait (trois coins serrés, dont un demi-tour), surtout en gras | trait coupé dans un repli de son bord : trait de bec fini juste après son délié, ou parti juste avant | finir AU délié ou franchement après, partir juste après ; `python3 dents.py <nom>.json "e"` dit quels angles sont propres à toutes les graisses |
 | CONFUSION | (usage « texte ») l et I, ou 1 et l / I, même silhouette ; 0 et O aussi | fûts nus ; zéro large comme le O | réglage : `"variantes": {"l": "pied"}`, `{"I": "empattements"}`, `{"0": "barre"}` ; ou dessin : pied ou tête au l, empattements au I, drapeau net au 1, zéro étroit, barré ou pointé |
-| SIGNES | `&`, `@`, `%` ou `#` a un plein plus fin que 0,8 fût de capitale (0,70 en chasse fixe, où un signe ne peut plus s'élargir) | signe allégé pour tenir en gras (un facteur 0,7 ou 0,8 sur le trait) | le trait des lettres ; élargir le signe, écrire ses blancs un par un |
+| SIGNES | `&`, `@`, `%` ou `#` a un plein plus fin que 0,8 fût de capitale (0,70 en chasse fixe, où un signe ne peut plus s'élargir) ; un tiret, `+ = − /`, un guillemet, le degré ou un accent sous `"signes_trait"` (0,6) fût | signe allégé pour tenir en gras (un facteur 0,7 ou 0,8 sur le trait) ; un trait de signe ou d'accent fixé au délié, ou réduit avec la taille de l'accent capitale | le trait des lettres, plein ou délié selon la plume (règle 52) ; élargir le signe, écrire ses blancs un par un ; ouvrir les chevrons plutôt que les alléger |
 | CHIFFRES | (`"tabular_figures": true`) chasses inégales ou chiffres crénés | retouche d'approche sur un chiffre | retirer la retouche |
 | SERRÉ | plus de 5 % des paires de minuscules ont moins d'un tiers de fût entre deux flancs : de loin, elles bavent | en gras, l'approche rétrécit plus vite que le blanc des rondes | boîtes de contact : `"kern_floor": 0.5`, `"kern_tip": 0.5`, `"sb_flanc": 0.25` (guide 07) |
 | ESPACE | le blanc visible entre deux mots est sous 2,1 fois le blanc entre deux fûts | sorties ou bras qui entrent dans l'espace | élargir l'espace dans les recettes |
@@ -76,6 +76,25 @@ reviens à la recette de la base pour cette lettre, puis applique la signature a
 déclare dans le compte rendu.
 
 ## 3. La revue à l'œil (obligatoire avant de livrer)
+
+### Revue express (dix minutes, dans cet ordre — ce que les contrôles ne voient pas et qu'on a dû signaler)
+
+Compose ces lignes en grand (`epreuve.py police.ttf out.png 120 "400|…" "700|…"`) et regarde chaque point :
+
+1. **Coins** — `Z z 7 ZAZ 1789` : la barre finit sur le bord de la diagonale, rien ne dépasse de la jonction (règle 53).
+2. **Plats alignés** — `ST SE 3E GE st sz` : un bras ou un haut plat est sur la barre du T, la taille du 3 et la barre
+   du G sur celle du E ; aucun écart de quelques unités (règle 54).
+3. **Accents** — `Té Tê fî lîl ïl Wê rê Kê` : aucun accent ne touche ni ne surplombe une voisine (règle 55).
+4. **Épaisseurs** — `H-n + = / « » ° ’ é è ê ë ç Ê` à côté de `Hn`, en maigre ET en gras : chaque signe et chaque
+   accent a un trait de la police (plein ou délié), rien d'entre-deux ni de famélique (règle 52, contrôle SIGNES).
+5. **Gouttes et fins** — `a c f r j y s 2 3 5 9 ?` : une seule taille de goutte, une seule fin (règle 56).
+6. **Formes connues** — `g G k T Q R & 5` : aucune forme « vue nulle part ailleurs » (un lien de g en virgule, un fût de
+   G qui flotte, un empattement de E sur un chiffre) ; en cas de doute, la forme des modèles du genre (règle 57).
+7. **Rythme** — `minimum zazou kayak lyre 1789 2024 Tryptique` : aucune lettre plus loin que les autres (le z, le 1,
+   le 7…) ; `rythme.py` chiffre les côtés (règle 58).
+8. **Courbes** — `vagues.py --tout` : AUCUNE VAGUELETTE (règle 51).
+
+Puis la revue complète :
 
 Ouvre `out_<nom>/epreuve.png` (grand corps, et les lignes penchées si la police a une pente) et
 `out_<nom>/epreuve-petit.png` (un paragraphe à 14, 18 et 24 px : indispensable pour un usage « texte »). Regarde-les en
@@ -118,9 +137,9 @@ entier, puis quelques lettres en grand aux graisses extrêmes :
   rn m`) aux graisses extrêmes, la grille des cellules visible : 0 O, l I 1 |, rn m, ; : , . et l'accent grave,
   l'apostrophe, le guillemet droit (`` ` ' " ``) doivent rester distincts, et aucune lettre ne doit laisser un trou
   dans la ligne (j, J, r).
-- **Un pochoir** (`"pochoir"`) : `python3 opt_pochoir.py <nom>.json --planche out_<nom>/pochoir.png` ; les ponts sont-ils
-  tous au même endroit d'une lettre à l'autre (avant l'intersection, le long du trait continu) ? aucune courbe coupée,
-  aucun point qui ne tient à rien, # + × encore lisibles ? Dis à la personne que o O 0 8 e restent fermés.
+- **Un pochoir** (dessiné dans les recettes) : les ponts sont-ils tous au même endroit d'une lettre à l'autre (avant
+  l'intersection, le long du trait continu) ? aucune courbe coupée, aucun point qui ne tient à rien, # + × encore
+  lisibles ? Dis à la personne quelles contre-formes restent fermées.
 - **Une lettre brisée** (base gothique) : n-u, m-w, i-l, c-e, r-t à 18 px et à 24 px ; sous 18 px, seuls les gras tiennent.
 - **Une écriture attachée** (base attachee) : lis des mots liés sur la police CONSTRUITE, calt actif, en grand et en
   petit (`epreuve.py police.ttf out.png 160 "400|bonjour mariage pâtisserie" "700|nos vers assis"`, puis `--petit`) :
@@ -165,21 +184,21 @@ Retours déjà reçus, et où était la cause (règles du skill font-forge-drawi
   aucun pont décoratif en plus (règle 35, le pochoir minimal) ; regarde u, d, a, e en petit : un pont mal placé y crée
   une confusion ;
 - « les placement des ouverture dans pochoir ne sont pas réflechis ils sont trop aléatoire » → une ouverture posée « à
-  l'horloge » dans chaque contre-forme ; les ponts suivent maintenant une règle unique, la même pour toutes les
-  lettres : avant chaque intersection droite, le long du trait continu (règle 46, option `"pochoir"`) ;
+  l'horloge » dans chaque contre-forme ; les ponts suivent une règle unique, la même pour toutes les lettres :
+  avant chaque intersection droite, le long du trait continu (règle 46) ;
 - « regarde cette photo tu dois choisir une règle par exemple ici c'est avant toute intersections » → la règle du
   pochoir classique, prise sur la photo d'un pochoir du commerce (règle 46) ;
 - « on ne met pas de trucs dans les courbes, du coup on ne coupe pas les courbes. Parfois, ça nous fait apparaître des
   points qui ne sont connectés à rien » et « un hashtag doit ressembler à un hashtag […] un plus, on ne le croit non
-  plus » → pas de pont dans une courbe, aucun morceau plus petit qu'un point et demi (MIETTE dans `opt_pochoir.py`),
-  un signe : une coupure au plus, ou aucune (règle 46) ; `python3 opt_pochoir.py <nom>.json` liste ce qui reste entier
-  et pourquoi ;
+  plus » → pas de pont dans une courbe, aucun morceau plus petit qu'un point et demi, un signe : une coupure au
+  plus, ou aucune (règle 46) ;
 - « qu'elles peuvent pas être trop proches […] coupe plutôt soit en vertical, soit en horizontal […] à la jointure de
   des deux courbes où c'est un peu plat » → coupes droites seulement, deux ponts à 0,75 x au moins, une courbe coupée
   seulement à un méplat (le haut et le bas d'un O, d'un S, d'un 3), largeur constante ou variable (règle 46) ;
 - « il faut qu'on garde quand même la structure des lettres » (un M coupé au milieu qui se lit 1) → jamais de pont
-  entre deux traits en biais ; contrôle LECTURE à 24 px dans `opt_pochoir.py` (règle 46). À dire en livrant : quelques
-  contre-formes restent fermées là où rien ne tient (e, a), la police ne se découpe pas toujours telle quelle ;
+  entre deux traits en biais ; une coupe qui rapproche la lettre d'une autre à 24 px n'est pas faite (règle 46). À
+  dire en livrant : quelques contre-formes restent fermées là où rien ne tient (e, a), la police ne se découpe pas
+  toujours telle quelle ;
 - « une vaguelette moche en bas à droite » (A k R) → un geste de sortie appuyé appliqué à toutes les jambes par défaut
   (règle 36) : finis ces jambes comme les autres traits, garde le geste pour une variante ;
 - « ça se croise, c'est très très fin à un moment » au bout d'une courbe → les deux bords du trait se croisent (règle

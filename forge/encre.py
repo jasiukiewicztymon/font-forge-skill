@@ -706,15 +706,15 @@ def build_glyphs(C):
     for nm, un, L_, y_ in (('hyphen', 0x2D, 0.50*X, axe), ('hyphen.bdc', None, 0.50*X, 0.50*X), ('endash', 0x2013, X, axe), ('emdash', 0x2014, 1.7*X, axe)):
         g = pun(nm, un, (0.5, 0.5)); heng(g, 0, L_, y_, 1.0, flat=True)
     g = pun('periodcentered', 0xB7); point(g, 0, 0.50*X-PH()/2)
-    g = pun('degree', 0xB0, (0.5, 0.5)); rg = 0.115*H
-    g.stroke(g.sk().arc(rg+0.25*W, H-rg-0.02*H, rg, rg, 0, 360, KC).close(), 0.46*W)
+    g = pun('degree', 0xB0, (0.5, 0.5)); rg = 0.115*H+0.12*W                    # au trait léger des lettres (règle 52)
+    g.stroke(g.sk().arc(rg+0.30*W, H-rg-0.02*H, rg, rg, 0, 360, KC).close(), 0.60*W)
     g = pun('slash', 0x2F, (0.3, 0.3)); leger(g, (0.50*X, ASC), (0.04*X, DSC*0.45), c0=plat(ASC), c1=plat(DSC*0.45))
     Wpl = 0.84*X; ypl = axe
     g = pun('minus', 0x2212, (0.6, 0.6)); heng(g, 0, Wpl, ypl, 1.0, flat=True, c0=False, c1=False)
     g = pun('plus', 0x2B, (0.6, 0.6)); heng(g, 0, Wpl, ypl, 1.0, flat=True, c0=False, c1=False)
     droit(g, (Wpl/2, ypl+Wpl/2), (Wpl/2, ypl-Wpl/2), W)       # le fût du + est un plein, sa barre est légère : comme dans les lettres
     g = pun('equal', 0x3D, (0.6, 0.6))
-    for y_ in (ypl-0.115*H, ypl+0.115*H): heng(g, 0, Wpl, y_, 0.86, flat=True, c0=False, c1=False)
+    for y_ in (ypl-0.12*H, ypl+0.12*H): heng(g, 0, Wpl, y_, 1.0, flat=True, c0=False, c1=False)
     # --- × # % @ & : les signes des noms et des prix, au pinceau — pleins sur les flancs et sur ce qui descend, légers en
     # haut, en bas et sur ce qui monte. Les cinq signes ont les pleins et les légers des lettres : quand la graisse
     # monte, ce sont leurs largeurs qui s'adaptent. Rien ne dépasse la largeur du pinceau, rien ne finit en pointe.
@@ -771,9 +771,11 @@ def build_glyphs(C):
     g.flow([((0, yp1), (0.62, -1.0), 0.50*W), ((rxp-0.30*W, (yp0+yp1)/2), (0, -1), 0.66*W), ((0, yp0), (-0.62, -1.0), 0.50*W)])
     hg = 0.30*X; dxg = 0.33*X; yg = 0.50*X
 
-    def chevron(g, x_apex, x_open):                           # deux petits traits de graisse constante
-        droit(g, (x_open, yg+hg), (x_apex, yg), 0.46*W); droit(g, (x_apex, yg), (x_open, yg-hg), 0.46*W)
-    step = 0.40*X
+    def chevron(g, x_apex, x_open):                           # deux petits traits au trait léger des lettres (LEG)
+        v = lambda p: g_cut(p, 90.0)                           # coupés droit : la pointe est une arête, pas deux bouts qui se chevauchent
+        droit(g, (x_open, yg+hg), (x_apex, yg), LEG, v((x_open, yg+hg)), v((x_apex, yg)))
+        droit(g, (x_apex, yg), (x_open, yg-hg), LEG, v((x_apex, yg)), v((x_open, yg-hg)))
+    step = 0.40*X+0.15*W
     g = pun('guillemotleft', 0xAB, (0.5, 0.5)); chevron(g, 0, dxg); chevron(g, step, step+dxg)
     g = pun('guillemotright', 0xBB, (0.5, 0.5)); chevron(g, dxg, 0); chevron(g, step+dxg, step)
     g = pun('space', [0x20, 0xA0], None); g.width = 215+0.2*W

@@ -37,5 +37,6 @@
  "kern_floor": 0.5,
  "kern_strength": 0.7,
  "kern_tip": 0.5,
- "sb_flanc": 0.25
+ "sb_flanc": 0.25,
+ "signes_trait": 0.45
 }
