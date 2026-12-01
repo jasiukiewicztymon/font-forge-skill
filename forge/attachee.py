@@ -26,8 +26,9 @@ LA CHARTE (une décision par point, tenue sur toutes les lettres — règles 42 
     remonte à 50° — le même partout ; le pied d'un fût suivi d'une arche (h m n p r, le premier fût) : un bout rond ;
   - les jambages (f g j y) : le même crochet, en miroir, plus grand, en courbe tendue ; ceux de p et q : un bout rond ;
   - les courbes ouvertes (c e s, le haut du f, le bras du r) finissent sur un bout rond, la tangente à ~45° ;
-  - les diagonales (k v w x z) : droites, bouts ronds ; deux diagonales partagent leur pointe (angle net dedans, rond
-    dehors) ;
+  - les diagonales (k v w) : droites, bouts ronds ; deux diagonales partagent leur pointe (angle net dedans, rond
+    dehors) ; le x et le z sont ceux des écritures scolaires : deux arrondis dos à dos (« ɔc ») ; une arche, la
+    diagonale, et un jambage ;
   - les rondes : le o est un anneau ; c e et les panses en dérivent (mêmes hauteurs, même dépassement) ;
   - le point : un disque un peu plus large que le trait (`dot`) ; virgule, guillemets, accents : la même plume ;
   - les capitales : des romaines écrites à la même plume, penchées de même.
@@ -304,6 +305,12 @@ def tangente_arc(cx, cy, rx, ry, k, a0, cible, sens):
     direction est la plus proche de `cible`."""
     a1 = min((a0+sens*0.5*i for i in range(2, 179)), key=lambda a: _ecart(sur_arc(cx, cy, rx, ry, k, a0, a)[1], cible))
     return sur_arc(cx, cy, rx, ry, k, a0, a1)
+
+
+def angle_tangente(cx, cy, rx, ry, k, a0, cible, sens):
+    """L'angle de l'arc d'ovale parcouru depuis a0 (sens -1 : horaire, +1 : antihoraire) où sa direction est la plus
+    proche de `cible` (comme tangente_arc, mais rend l'angle, pour y faire commencer l'arc)."""
+    return min((a0+sens*0.5*i for i in range(2, 179)), key=lambda a: _ecart(sur_arc(cx, cy, rx, ry, k, a0, a)[1], cible))
 
 
 def sur_droite(A, B, y):
@@ -714,9 +721,12 @@ def minuscules(C, sfx=''):
 
     rxe = rxc
 
-    # lié d'en bas, la languette part dans la direction où la liaison arrive (elle la PROLONGE, comme quand on écrit un e
-    # attaché) : la liaison monte en arc de la sortie d'avant, sans onduler, et le e se rapproche (« ie », « se »)
-    a_lie = 52.0
+    # LE E EST UNE BOUCLE D'ÉCRITURE : la languette part du croisement, bas (yk), presque à plat (a_lie), file loin à
+    # droite, monte, fait la boucle et redescend à gauche en recoupant son départ, puis le bas. Lié d'en bas, la liaison
+    # arrive au croisement dans la direction de la languette : c'est UNE ligne, qui traverse le côté gauche du e (« partir
+    # plus en horizontal, faire la boucle et revenir en bas » ; « il faut vraiment s'imaginer une ligne continue »)
+    a_lie = 24.0
+    yk = 0.26*X+0.60*w
 
     def oeil(g, xl, y0, a0=20.0):
         """L'œil du e, d'un seul geste : de la gauche, la barre monte vers la droite (a0) et tourne dans la panse, qui
@@ -735,14 +745,14 @@ def minuscules(C, sfx=''):
         # d'en bas (après un fût, après c e s), la liaison FILE DANS LA LANGUETTE, dans sa direction : elle la prolonge vers
         # la gauche, comme quand on écrit un e attaché (« ça se touche mais ça se joint pas » : une entrée qui arrivait
         # de biais dans le flanc touchait le e sans s'y fondre)
-        # elle arrive en ARC (de la direction de la sortie d'avant à celle de la languette), et le e est placé pour que la
-        # corde de cet arc tombe sur le départ de la languette : une courbe d'un seul sens, sans vaguelette
+        # elle arrive en ARC (de la direction de la sortie d'avant à celle de la languette, plus couchée), et le e est placé
+        # pour que la corde de cet arc tombe sur le croisement : une courbe d'un seul sens, sans vaguelette
         return lambda g: {'b': ((xl, y0), a_lie), 'c': ((xl, y0), a_lie), 'H': tangente(n2, n3, C.ep, envers=True)}
-    ye = 0.42*X+0.30*w                                                   # la barre part assez haut pour garder l'œil ouvert en gras
-    pente_e = lambda k: (ye-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(0.5*((C.alc if k == 'c' else C.al)+a_lie)))
-    g = G('e', 0x65, x0+rxe, x0-w/2, cibles_e(x0, ye), droite=x0+2*rxe+w/2,
+    ye = 0.42*X+0.30*w                                                   # la barre de l'œ part assez haut pour garder l'œil ouvert en gras
+    pente_e = lambda k: (yk-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(0.5*((C.alc if k == 'c' else C.al)+a_lie)))
+    g = G('e', 0x65, x0+rxe, x0-w/2, cibles_e(x0, yk), droite=x0+2*rxe+w/2,
           recul=lambda k: pente_e(k) if k in ('b', 'c') else None)
-    fin(g, oeil(g, x0, ye, a_lie if grp in ('b', 'c') else 20.0))
+    fin(g, oeil(g, x0, yk, a_lie))
     g = G('oe', 0x153, cxo, cxo-rxo-w/2, ronde((cxo-rxo, cy), cxo, rxo))
     g.rond(cxo, cy, rxo, ry)
     fin(g, oeil(g, cxo+rxo, ye))
@@ -841,27 +851,45 @@ def minuscules(C, sfx=''):
     ligne(g, pts[0], pts[1]); ligne(g, pts[1], pts[2]); ligne(g, pts[2], pts[3])
     if sor: fin(g, bras_sortie(g, pts[3], pts[4]))
     else: ligne(g, pts[3], pts[4])
-    Xx = 0.86*q
-    D0, D1, R0, R1 = (x0, tc), (x0+Xx, w/2), (x0, w/2), (x0+Xx, tc)
-    # d'en bas, la liaison monte au coin du haut en passant À GAUCHE du pied du second bras (plus près, elle le touchait et
-    # fermait un petit triangle) : la lettre recule d'autant
-    g = G('x', 0x78, x0+0.5*Xx, x0-w/2, lambda g: {k: (D0, None) for k in 'bcH'}, haut=x0-w/2,
-          recul=lambda k: 0.16*X if k == 'b' else None)
-    ch = g.chemin(D0[0], D0[1], angle(sub(D1, D0)))
-    if sor: jx = pied_sortie(ch)
-    else: ch.droite(*D1); jx = None
-    g.trait(ch); ligne(g, R0, R1); fin(g, jx)
-
-    # --- z : la barre du haut, la diagonale, la barre du bas (qui sort). Venue d'en bas, l'entrée monte en pointe au coin
-    #     du haut ; venue d'un creux (après r, v, o…), elle remonte en diagonale et file dans la barre du haut.
-    Z = 0.80*q
-    g = G('z', 0x7A, x0+0.5*Z, x0-w/2, lambda g: {'b': ((x0, tc), None), 'c': ((x0, tc), None),
-                                                          'H': ((x0+0.12*Z, tc), 0.0)}, haut=x0-w/2,
-          recul=lambda k: 0.16*X if k == 'b' else None)       # (comme le x : la liaison passe à gauche du coin du bas)
-    ligne(g, (x0, tc), (x0+Z, tc)); ligne(g, (x0+Z, tc), (x0, w/2))
+    # --- x : DEUX ARRONDIS DOS À DOS, « ɔc », comme dans les écritures scolaires (observé sur Belle Allure, aucun
+    #     contour) : un c retourné, puis un c qui le touche à la taille. Chaque arrondi est un seul geste : d'en bas, la
+    #     liaison monte et ENTRE dans le premier à sa tangente ; d'en haut, elle l'épouse à l'épaule, comme une ronde ; la
+    #     sortie part du bas du second, comme celle du c. (Les deux diagonales droites cassaient la lettre à la liaison :
+    #     « ça casse la structure de la lettre ».)
+    rx_ = 0.62*rxc
+    x1 = x0+0.87*rx_; x2 = x1+2*rx_+0.25*w             # les centres : le premier finit à gauche sur x0, le second le touche
+    phi_b = 150.0                                      # d'en bas : la liaison entre là, à la tangente
+    Pxb, dxb = sur_arc(x1, cy, rx_, ry, KC, 180.0, phi_b)
+    phi_h = angle_tangente(x1, cy, rx_, ry, KC, 180.0, C.ep, -1)   # d'en haut : à l'épaule
+    PxH, dxH = sur_arc(x1, cy, rx_, ry, KC, 180.0, phi_h)
+    phi_x = {None: 134.0, 'b': phi_b, 'c': phi_b}.get(grp, phi_h)
+    pente_x = lambda k: (Pxb[1]-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(0.5*((C.alc if k == 'c' else C.al)+dxb)))
+    g = G('x', 0x78, x1+rx_, x0-w/2, lambda g: {'b': (Pxb, dxb), 'c': (Pxb, dxb), 'H': (PxH, dxH)}, haut=x0-w/2,
+          droite=x2+rx_+w/2, recul=lambda k: pente_x(k) if k in ('b', 'c') else None)
+    g.trait(arc_trait(g, x1, cy, rx_, ry, phi_x, -115.0, KC))
     if sor:
-        ch = g.chemin(x0, w/2, 0).droite(x0+Z, w/2); jx = vers_sortie(ch); g.trait(ch); fin(g, jx)
-    else: ligne(g, (x0, w/2), (x0+Z, w/2))
+        ch = arc_trait(g, x2, cy, rx_, ry, 46, 270, KC)
+        jx = sortie_ronde(ch, x2+rx_+w/2-C.flanc['c']-C.Lj*C.uc[0]); g.trait(ch); fin(g, jx)
+    else: g.trait(arc_trait(g, x2, cy, rx_, ry, 46, 314, KC))
+
+    # --- z : ses deux angles vifs (en haut à droite, en bas à gauche) font le z ; c'est l'ATTAQUE qui s'arrondit : un
+    #     crochet qui monte et file dans la barre du haut. D'en bas, la liaison arrive dans ce crochet, à sa tangente : une
+    #     seule ligne, jusqu'au bout de la barre ; d'en haut, elle file droit dans la barre ; la barre du bas file dans la
+    #     sortie. (Les trois traits droits, la liaison plantée dans le coin, cassaient la lettre ; une arche à la place de
+    #     la barre du haut en faisait un 2 ; un jambage, à boucle ou ouvert, nouait ou se lisait mal.)
+    Zw = 0.80*q
+    T0 = (x0, tc-0.20*X, 72.0)                         # le départ du crochet
+    B0 = (x0+0.24*Zw, tc, 0.0)                         # il file dans la barre du haut
+    TR, D = (x0+Zw, tc), (x0, w/2)                     # les deux angles
+    pente_z = lambda k: (T0[1]-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(0.5*((C.alc if k == 'c' else C.al)+T0[2])))
+    g = G('z', 0x7A, x0+0.5*Zw, x0-w/2, lambda g: {'b': ((T0[0], T0[1]), T0[2]), 'c': ((T0[0], T0[1]), T0[2]),
+                                                    'H': ((B0[0], B0[1]), 0.0)}, haut=x0-w/2,
+          recul=lambda k: pente_z(k) if k in ('b', 'c') else None)
+    ch = g.chemin(*T0).vers(*B0) if grp not in ('H', 'F') else g.chemin(*B0)
+    g.trait(ch.droite(*TR)); ligne(g, TR, D)
+    ch = g.chemin(D[0], D[1], 0.0).droite(x0+Zw, w/2)
+    jx = vers_sortie(ch) if sor else None
+    g.trait(ch); fin(g, jx)
     if not sfx: optique(C)                             # les lettres seules sont là : ce qu'elles creusent de chaque côté
 
 
@@ -1118,7 +1146,7 @@ MINUSCULES = 'a b c d e f g h i j k l m n o p q r s t u v w x y z dotlessi oe ae
 SORTIES = {'h': 'b o p',                       # du sommet d'une ronde : le creux, puis la lettre suivante remonte
            'k': 'r v w',                       # du bout d'un bras : de même, flanc plus court
            'f': 'f',                           # de la barre du f, à sa hauteur : devant un fût, droit sur son haut
-           'c': 'c e oe ae s'}                 # du bas d'une ronde ; toutes les autres : du crochet d'un fût ('b')
+           'c': 'c e oe ae s x'}               # du bas d'une ronde ; toutes les autres : du crochet d'un fût ('b')
 _COMPO = [c for c in G0.COMPOSITES if c[2] in MINUSCULES]            # à á â ä ç é è ê ë ì í î ï ó ô ö ù ú û ü ÿ
 COMPOSITES = list(G0.COMPOSITES)+[(n+sfx, None, b+sfx, a) for n, u, b, a in _COMPO for sfx in FORMES if sfx]
 _BASE = {n: b for n, u, b, a in COMPOSITES}

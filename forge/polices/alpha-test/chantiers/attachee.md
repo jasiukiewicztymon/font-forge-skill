@@ -653,3 +653,38 @@ Résultat (police construite, `faire.py liseron.json` puis `liaisons.py`, `tests
 
 Images : `images/attachee/epreuve-finale.png` (refaite sur cette version) et `images/attachee/tour8-verification.png`
 (« ie se rs vers assis ax az os » à 400 et 700, les paires que la vérification visait).
+
+## 15. Le neuvième tour : une ligne continue (essai)
+
+### 15.1 Ce que la personne a demandé (ses mots)
+
+> « il y a surtout les soucis avec les X, les Z. En gros, ça casse la structure de la lettre. Alors, soit tu utilises des
+> formes arrondies qu'est droites pour le Z et le X, pour les utiliser afin de faire les jointures. Le E aussi, la
+> boucle, elle devrait être plus après, genre partir plus en horizontal, faire la boucle et revenir en bas. […] à
+> l'intersection, la ligne […] en diagonale, elle est coupée en deux, genre elle est pas fluide. Il faut vraiment
+> s'imaginer une ligne continue. Une ligne continue qui trace les lettres. Peut-être essayer d'abord faire un test, puis
+> après essayer de lisser d'un seul trait le tout et trouver des moyennes pour le lissage de chaque intersection, chaque
+> combinaison de lettres. Par exemple le V et le R, et tu trouves un moyen par itération de lier les lettres. »
+
+Plan convenu : (1) un essai du x, du z et du e, montré avant de toucher au reste ; (2) une mesure de la continuité de
+chaque paire liée (coudes, vaguelettes, croisements qui coupent un trait) et l'itération des réglages de chaque famille
+de liaison, une forme propre là où la moyenne ne suffit pas ; (3) la vérification complète.
+
+### 15.2 L'essai (étape 1)
+
+| lettre | avant | essai |
+|---|---|---|
+| x | deux diagonales droites ; la liaison plantée au coin du haut | deux arrondis dos à dos, « ɔc » (écritures scolaires) : d'en bas, la liaison entre dans le premier à sa tangente ; d'en haut, elle l'épouse à l'épaule, comme une ronde ; la sortie part du bas du second, comme celle du c (famille 'c') |
+| z | trois traits droits ; la liaison plantée au coin du haut | les deux angles vifs gardés (ils font le z) ; l'attaque devient un crochet qui monte et file dans la barre du haut : d'en bas, la liaison arrive dans ce crochet à sa tangente, une seule ligne jusqu'au bout de la barre ; la barre du bas file dans la sortie |
+| e | le croisement (départ de la languette) à 0,42 x, la languette à 20° (seul) ou 52° (lié) | une boucle d'écriture : le croisement descend (0,26 x + 0,6 trait), la languette part à 24°, presque à plat, file loin à droite, monte, fait la boucle et redescend en recoupant son départ ; liée, la liaison arrive au croisement dans la direction de la languette : une seule ligne, qui traverse le côté gauche du e |
+
+Essayés et écartés pour le z : le jambage à boucle de g j y (sa boucle recoupait le pied du z sur la ligne : un nœud
+en gras) ; un jambage à queue ouverte, comme le q (« ze » se lisait « ʋe ») ; une arche à la place de la barre du haut
+(le z devenait un 2 : « ze » se lisait « 2e »).
+
+Contrôles de l'essai (police d'essai à trois masters) : 2 500 paires liées sans trou ni marche à 300, 400 et 700 ;
+aucune contre-forme fermée ni changement de topologie de 300 à 700 dans x, z, e ; les tests des formes passent. Blanc
+vu à 400 : « nn » 201, « oe » 207, « oz » 204, « ie » 241 ; plus ouverts, à régler à l'étape 2 : « ze » 262, « xi »
+269, « xe » 274, « ex » 276, « ax » 297, « az » 298, « zz » 297.
+
+Image : `images/attachee/tour9-essai-avant-apres.png` (avant / après, à 400 et 700).
