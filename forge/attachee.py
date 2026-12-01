@@ -715,10 +715,11 @@ def minuscules(C, sfx=''):
 
     def cibles_e(xl, y0):
         n2, n3 = (xl+rxe, top, 180), (xl, y0, -90)
-        # après un fût, la liaison monte dans le flanc gauche du e SOUS la languette, tangente : la languette reste
-        # entière (« il n'y a pas cette déformation de la languette du E »)
-        B = tangente((xl, y0, -90), (xl+rxe, yb, 0), 105.0, envers=True)
-        return lambda g: {'b': B, 'c': sur(n2, n3, 0.45, envers=True), 'H': tangente(n2, n3, C.ep, envers=True)}
+        # d'en bas (après un fût, après c e s), la liaison FILE DANS LA LANGUETTE, dans sa direction : elle la prolonge vers
+        # la gauche, comme quand on écrit un e attaché (« ça se touche mais ça se joint pas » : une entrée qui arrivait
+        # de biais dans le flanc touchait le e sans s'y fondre)
+        L = ((xl, y0), 20.0)                       # le départ de la languette, dans sa direction
+        return lambda g: {'b': L, 'c': L, 'H': tangente(n2, n3, C.ep, envers=True)}
     ye = 0.42*X+0.30*w                                                   # la barre part assez haut pour garder l'œil ouvert en gras
     g = G('e', 0x65, x0+rxe, x0-w/2, cibles_e(x0, ye), droite=x0+2*rxe+w/2)
     fin(g, oeil(g, x0, ye))
@@ -730,27 +731,26 @@ def minuscules(C, sfx=''):
     g.trait(trace(g, nds))
     fin(g, oeil(g, xs, cy))
 
-    # --- s : UN SEUL s dans la police, le s validé (l'italique, symétrique par demi-tour), seul ou lié (« J'ai pas envie
-    #     d'avoir deux styles de S dans la même police »). Lié, il entre comme une ronde : après un fût, la petite boucle
-    #     ouverte par l'extrême gauche de sa panse du haut ; après c e s, la liaison épouse son haut ; après o b p r v w,
-    #     elle y entre à son épaule ; la barre du f file dans son haut. Il sort par le bas, en prolongeant l'arrondi de sa
-    #     panse du bas (sortie_ronde), comme le c et le e. (Le s cursif, essayé deux fois, se lisait mal venu d'en haut —
-    #     « noy », « nous » — et faisait deux s dans le même mot.)
+    # --- s : UN SEUL s dans la police, le s CURSIF, seul ou lié (« J'ai pas envie d'avoir deux styles de S dans la même
+    #     police » ; « l'autre il est beaucoup plus simple à utiliser »). Une montée jusqu'à la pointe ; de la pointe, un
+    #     seul arrondi descend en ventre à droite, à la largeur du s italique ; le bas tourne et revient vers la gauche en
+    #     crochet ouvert. Seul (ou en début de mot), il a sa propre montée ; lié,
+    #     l'entrée est sa montée. Il sort par le bas en prolongeant l'arrondi de son ventre (sortie_ronde), comme c et e.
     bw = 0.70*q; xl_ = x0; xr_ = x0+bw; xm = 0.5*(xl_+xr_)
-    nh, ng = (xm, top, 180), (xl_+0.02*bw, 0.5*(top+cy), -90)
-    noeuds = [(xr_-0.06*bw, top-0.15*X, 118), nh, ng, (xm, cy, -12), (xr_-0.02*bw, 0.5*(yb+cy), -90), (xm, yb, 180),
-              (xl_+0.06*bw, yb+0.15*X, 118)]
-    # d'en bas (après un fût, après c e s), la liaison entre dans la panse du haut à 60°, à gauche du sommet ; elle monte
-    # dans l'espace AVANT le s (0,25 x au moins avant le bord de sa panse) : sinon elle croise le crochet du bas
-    Pbas = tangente(nh, ng, 60.0, envers=True)
-    cib = {'b': Pbas, 'c': Pbas, 'H': tangente(nh, ng, C.ep, envers=True), 'F': ((xm, top), 0.0)}
-    # placé depuis son flanc à mi-hauteur (le rythme), mais le bord de sa panse du haut, plus à gauche, jamais à moins de
-    # 0,04 x de la fin de la partie droite d'une liaison haute : il l'avalerait
-    g = G('s', 0x73, xm, xl_-w/2 if not sfx else xl_+0.25*bw-w/2, lambda g: cib,
-          recul=lambda k: (0.04*X if k in ('H', 'F') else 0.25*X)+cib[k][0][0]-(xl_-w/2))
-    g.trait(trace(g, noeuds))
+    xp, yp = xl_+0.20*bw, top+0.04*X                  # la pointe, un peu au-dessus de la hauteur d'x
+    # un seul arrondi de la pointe au ventre (le dos en S faisait un coude sous la pointe), le bas, un crochet ouvert
+    corps = [(xp, yp, -80), (xr_-0.02*bw, 0.30*X, -90), (xm-0.04*bw, yb, 180), (xl_+0.10*bw, yb+0.12*X, 120)]
+    gs = xl_+0.20*bw-w/2                               # son flanc gauche à mi-hauteur : le dos, sous la pointe
+    g = G('s', 0x73, xm, gs, lambda g: {'b': ((xp, yp), None), 'c': ((xp, yp), None), 'H': ((xp, yp), None),
+                                        'F': ((xp, yp), None)})
+    if not ent:                                        # seul ou en début de mot : sa propre montée, comme une entrée basse
+        dxb = max(C.flanc['b']+C.blanc['b']-gs, C.S0[0]+0.06*X-xp, C.S0[0]+0.04*X-gs) if sfx else 0.0
+        S = (C.S0[0]-dxb, C.S0[1]) if sfx else (xl_-0.10*X, yb+0.10*X)
+        a = min(80.0, max(50.0, angle(sub((xp, yp), S))+14.0))
+        g.trait(g.chemin(S[0], S[1], C.al if sfx else 40.0).vers(xp, yp, a))
+    g.trait(trace(g, corps))
     if sor:
-        ch = g.chemin(xm, yb, 0)
+        ch = g.chemin(xm-0.04*bw, yb, 0)
         ouvert = C.blanc['b']-C.blanc['c']-C.optR.get('o', 0.0)
         jx = sortie_ronde(ch, xr_-0.02*bw+w/2-C.flanc['c']-C.Lj*C.uc[0]+ouvert); g.trait(ch); fin(g, jx)
 
