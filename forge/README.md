@@ -1013,13 +1013,13 @@ deux temps.
   après un fût, une petite boucle OUVERTE entre par son extrême gauche (fermée, son œil se boucherait en gras) ; d'une
   ronde à l'autre, de l'épaule à l'épaule. Le r garde tout son bras : c'est l'entrée de la suivante qui s'adapte (après
   le r, le i remonte en pointe, le z part en diagonale). La barre du f file droit sur le haut d'un fût (« fi », « fu »)
-  ou dans une barre (« ft »). Le e garde sa languette : après un fût, on entre sous elle ; après c e s, un fût se
-  rejoint de côté, en bas (« er »).
-- **Le s, seule lettre prise sous une autre forme.** Après une sortie basse (un fût, c e s) ou en début de mot, le s
-  cursif (« utilise des S liés ») ; après o b p f r v w, le s validé, dont la liaison épouse le haut comme celui d'une
-  ronde. Venu d'en haut, le s cursif se lisait « noɔ », « noy » ou « nous » : cinq essais, en images dans le journal.
-  Les deux s ont la même largeur, celle du s validé, et la même panse du bas ; le s cursif a un dos en S (il tombe
-  raide sous la pointe, puis s'ouvre en ventre) et un crochet court, qui ne referme pas sa panse en gras.
+  ou dans une barre (« ft »). Le e garde sa languette : après un fût, on entre sous elle ; la sortie d'une ronde par
+  le bas (c e œ æ s) prolonge son arrondi, large et bas (`sortie_ronde`, 30°), et un fût se rejoint de côté, en bas
+  (« er », « en ») : rien ne monte près de la languette.
+- **Un seul s.** Le s validé, seul ou lié, qui entre comme une ronde : à 60° dans sa panse du haut, en montant avant
+  lui, après une sortie basse ; à son épaule après o b p r v w ; la barre du f file dans son haut. Il sort par le bas en
+  prolongeant l'arrondi de sa panse, comme le c et le e. Un s cursif, essayé deux fois, se lisait mal venu d'en haut
+  (« noɔ », « noy », « nous » : les essais sont en images dans le journal) et faisait deux s dans le même mot.
 - **L'espacement de l'écriture liée** (règle 47) : « le E et le R, ils sont collés presque. Et le I et le E, ils sont
   trop espacés. » La longueur de chaque liaison fixe l'espacement : le même blanc de flanc à flanc entre deux lettres
   (`blanc_lie`, 0,85 fois le blanc intérieur du n), tenu par la place de chaque jonction ; l'approche optique des

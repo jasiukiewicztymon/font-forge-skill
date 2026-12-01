@@ -489,3 +489,30 @@ Deux contrôles ont aidé à finir : DENT sur b h k l après le f (la barre arri
 ### 10.3 Preuves
 
 (La vérification de la version finale est en cours ; ses résultats viennent ici.)
+
+## 11. Le quatrième tour : un seul s, l'arrondi du e prolongé
+
+### 11.1 Ce que la personne a demandé (ses mots)
+
+> « J'ai pas envie d'avoir deux styles de S dans la même police. […] Alors, décide-toi lequel tu veux. Et puis, le S,
+> la liée que t'as fait, les courbes, elles sont dégueulasses. […] Ensuite, le E, quand il se joint à une lettre qui a
+> une barre verticale, par exemple le N, le R, etc., sa courbe, elle est déformée. Moi, j'ai envie que ça joigne la
+> lettre naturellement sans déformer la courbe. C'est-à-dire, soit tu prolonges un peu l'arrondi en bas du E pour que
+> ça fasse pas un je viens en haut et après je m'aplatis. Mais ce que tu fais, tu allonges l'arrondi comme ça,
+> naturellement, il arrive facilement à là où il doit arriver. Ensuite, la même chose avec le S. Allonge, parce
+> qu'après, le souci c'est quoi ? Il est trop proche de la barre horizontale de son trou en haut là. […] si on
+> n'allonge pas assez, qu'on n'arrondit pas assez la courbe du bas du E, ils sont trop proches et c'est bizarre et
+> c'est moche. Alors, faut trouver une solution à ça, puis il faut que ça soit dans un mouvement naturel, lisse,
+> propre. Un humain, quand il écrit, il fait pas des trucs comme ça, tu vois. »
+
+### 11.2 Ce qui a changé (il passe devant le § 10 pour le s et la sortie du e)
+
+| retour | ce qui a changé | où |
+|---|---|---|
+| « deux styles de S » ; « décide-toi » ; « les courbes […] dégueulasses » | **un seul s : le s validé** (l'italique du temps 1), seul ou lié. Le s cursif est retiré : redessiné deux fois, il restait un second dessin dans la même police, et venu d'en haut il se lisait mal (« noɔ », « noy », « nous », § 3.5). Le s validé entre comme une ronde : après un fût et après c e s, la liaison monte AVANT lui (0,25 x au moins avant le bord de sa panse du haut) et y entre à 60°, à gauche du sommet — plus près, elle croisait son crochet du bas ; après o b p r v w, à son épaule ; la barre du f file dans son haut. Il sort par le bas, en prolongeant sa panse comme le c et le e. Aucune lettre ne change plus de forme pour se lier | `attachee.py`, le s ; règle 49 |
+| « le E […] sa courbe, elle est déformée » ; « tu allonges l'arrondi comme ça, naturellement » ; « trop proche de la barre horizontale de son trou en haut » | la sortie d'une ronde par le bas (c e œ æ s) a sa famille à elle : son arrondi se PROLONGE, large et bas (rayon 2,2 crochets, jusqu'à 30°, `sortie_ronde`), puis file sur sa jonction, plus basse et plus couchée que celle du crochet d'un fût. La liaison monte loin de la languette du e ; un fût se rejoint de côté, en bas (« en », « er ») ; le s, une ronde, de même par le haut | `sortie_ronde`, `C.yJc`, `C.S0c` ; règles 48 et 49 |
+| « un mouvement naturel, lisse, propre. Un humain, quand il écrit, il fait pas des trucs comme ça » | écrit dans la règle 48 : une liaison prolonge la courbe d'où elle part, sans coude ni aplat | règle 48 |
+
+### 11.3 Preuves
+
+(La vérification de cette version est en cours ; ses résultats viennent ici.)

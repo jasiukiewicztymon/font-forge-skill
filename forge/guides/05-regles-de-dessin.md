@@ -264,7 +264,10 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     flanc qui remonte (fermée, en monoligne gras, son œil se boucherait). D'une ronde à l'autre (après o b p), la
     liaison quitte la panse à son ÉPAULE, tangente, descend en arrondi et entre dans la ronde suivante à son épaule,
     tangente de même : elle reste dehors, et les deux rondes se rapprochent. Jamais un raccord droit dans un flanc,
-    jamais un départ du sommet qui, en descendant aussitôt, couperait l'épaule. Les mots de la personne : « Tu peux
+    jamais un départ du sommet qui, en descendant aussitôt, couperait l'épaule. Et toujours le mouvement d'une main qui
+    écrit : une liaison prolonge la courbe d'où elle part, sans coude ni aplat — la sortie d'une ronde par le bas (c e
+    s) continue son arrondi, large et bas, avant de monter (« Un humain, quand il écrit, il fait pas des trucs comme
+    ça »). Les mots de la personne : « Tu peux
     rajouter une petite boucle qui se boucle pour rentrer […] et se joint à l'extrême gauche de la nouvelle forme
     ronde » ; sur b→o, p→a, o→u : « ça peut être une ligne qui descend un tout petit peu, puis qui remonte vers le haut
     du U. Comme ça, on casse pas la structure » ; puis : « la liaison entre le B et le O, ou justement des formes
@@ -275,14 +278,14 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     part en diagonale. Le bas du c et du e est prolongé en crochet, pas coupé. La barre du f file à sa hauteur : devant
     un fût, droit sur son haut, qui perd son bout rond (« T'enlèves le petit arrondi en haut du I et tu colles
     directement le F »). Le e garde sa languette : après un fût, la liaison entre dans son flanc gauche SOUS la
-    languette ; après c e s, un fût se rejoint de côté, en bas, au lieu d'une montée qui longerait le e (« fait que le E
-    se voit en bas du R […], comme ça, il n'y a pas cette déformation de la languette du E »). « le R il pourrait faire
+    languette ; sa sortie prolonge l'arrondi du bas, large et bas, et un fût se rejoint de côté, en bas — rien ne monte
+    près de la languette (« fait que le E se voit en bas du R […], comme ça, il n'y a pas cette déformation de la
+    languette du E » ; « tu allonges l'arrondi comme ça, naturellement, il arrive facilement à là où il doit arriver »). « le R il pourrait faire
     son arrondi complet, puis après le Z il part un peu en diagonale par exemple, ou le I à la place de limiter la
-    courbe du R dans l'écriture attachée. » Une seule lettre change de forme pour se lier, et seulement là où il le
-    faut : le s (« utilise des S liés ») — le s cursif après une sortie basse (un fût, c e s) ou en début de mot ;
-    après o b p f r v w, le s validé, dont la liaison épouse le haut (venu d'en haut, le s cursif se lisait « noɔ »,
-    « noy » ou « nous »). Les deux s ont la même largeur, celle du s validé, et la même panse du bas : « Il faut que y
-    ait à peu près tout le temps la même largeur, que ce soit plutôt la largeur plus large que la moins large. »
+    courbe du R dans l'écriture attachée. » Aucune lettre ne change de forme pour se lier, pas même le
+    s : UN SEUL s dans une police, le s validé, seul ou lié, qui entre comme une ronde (« J'ai pas envie d'avoir deux
+    styles de S dans la même police »). Un s cursif, essayé deux fois, se lisait mal venu d'en haut (« noɔ », « noy »,
+    « nous ») et faisait deux s dans le même mot, de largeur et de courbes différentes.
 50. **D'abord les lettres détachées, validées ; ensuite les liaisons.** Une écriture attachée se construit en deux
     temps : une italique normale aux lettres détachées, regardée seule et dans les mots, validée par la personne ;
     puis, sans la redessiner, de petites formes d'entrée et de sortie pour chaque paire. Partir de la liaison (une

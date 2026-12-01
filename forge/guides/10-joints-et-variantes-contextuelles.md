@@ -258,11 +258,10 @@ faite ainsi ; son journal raconte les deux temps (`polices/alpha-test/chantiers/
   d'une ronde ; d'une ronde à l'autre, la liaison quitte la panse à son épaule, tangente, descend en arrondi et entre
   dans la suivante à son épaule — elle n'entre dans aucune des deux, et les rondes se rapprochent.
 - **On ne rogne pas** (règle 49) : la lettre de gauche garde toute sa forme, c'est l'entrée de la suivante qui
-  s'adapte — la barre du f file droit sur le haut d'un fût ; après c e s, un fût se rejoint de côté, en bas ; après un
-  fût, on entre dans le e sous sa languette. Une seule lettre change de forme pour se lier : le s, cursif après une
-  sortie basse (un fût, c e s) ou en début de mot ; après o b p f r v w, il reste le s validé, et la liaison épouse
-  son haut comme celui d'une ronde (venu d'en haut, le s cursif se lisait « noɔ », « noy » ou « nous »). Les deux s
-  ont la même largeur et la même panse du bas.
+  s'adapte — la barre du f file droit sur le haut d'un fût ; la sortie d'une ronde par le bas (c e œ æ s) prolonge son
+  arrondi, large et bas, et un fût se rejoint de côté, en bas ; après un fût, on entre dans le e sous sa languette.
+  Aucune lettre ne change de forme pour se lier : un seul s, le s validé, qui entre comme une ronde (un s cursif venu
+  d'en haut se lisait « noɔ », « noy » ou « nous », et faisait deux s dans le même mot).
 - **L'espacement est celui de l'écriture liée** (règle 47) : le même blanc de flanc à flanc entre deux lettres
   (`blanc_lie`), tenu par la place de chaque jonction ; l'approche optique des lettres détachées ne sert plus, le
   crénage ne joue pas entre deux lettres liées (`LIEES`). Guide 07, « L'écriture liée ».

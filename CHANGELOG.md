@@ -40,10 +40,10 @@ après ont été comparées glyphe par glyphe avec fontTools. `nouveau.py` propo
   reste hors des formes qu'elle joint : une petite boucle ouverte après un fût ; d'une ronde à l'autre, elle quitte la
   panse à son épaule et entre dans la suivante à son épaule, et les rondes se rapprochent. On ne rogne pas une lettre,
   c'est l'entrée de la suivante qui s'adapte : la barre du f file droit sur le haut d'un fût (« fi ») ; le e garde sa
-  languette (après c e s, un fût se rejoint en bas, « er » ; après un fût, on entre sous la languette, « ie »). Le s
-  lié est le s cursif après une sortie basse ou en début de mot ; après o b p f r v w, il reste le s validé, et la
-  liaison épouse son haut (venu d'en haut, le s cursif se lisait « noɔ », « noy » ou « nous » : cinq essais) ; les
-  deux s ont la même largeur et la même panse du bas. Les capitales ne se lient pas. Seule ou sans calt, la lettre
+  languette (la sortie d'une ronde par le bas prolonge son arrondi, large et bas, et un fût se rejoint en bas, « er » ;
+  après un fût, on entre sous la languette, « ie »). Un seul s : le s validé, seul ou lié, qui entre comme une ronde
+  (un s cursif, essayé deux fois, se lisait mal venu d'en haut — « noɔ », « noy », « nous » — et faisait deux s dans
+  le même mot). Les capitales ne se lient pas. Seule ou sans calt, la lettre
   est l'italique validée. 702 glyphes, 550 règles de liaison.
 - **L'espacement d'une écriture liée** : le même blanc de flanc à flanc entre deux lettres (`blanc_lie`), tenu par la
   place de chaque jonction ; mesuré par `liaisons.py --rythme`. La place d'une lettre liée, le plus grand de deux termes

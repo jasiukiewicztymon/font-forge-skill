@@ -12,7 +12,7 @@ seule ; ensuite les raccords entre ses lettres, avec de petites adaptations si n
      ronde ('c'), le sommet d'une ronde ('h'), le bout d'un bras ou d'une barre ('k'). Après une sortie haute, la
      liaison descend un peu (le creux) et remonte vers le HAUT de la lettre suivante : elle ne lui casse pas sa
      structure. On entre dans une ronde par son extrême gauche (après un fût) ou par le haut (de loin ou d'en haut),
-     jamais par un raccord droit dans son flanc. Lié, le s devient le s cursif (seul, ou après o b p f r v w, il reste le s validé).
+     jamais par un raccord droit dans son flanc. Un seul s, le s validé, seul ou lié : il entre comme une ronde.
      L'ESPACEMENT de l'écriture liée est le sien : un même blanc entre le dernier flanc d'une lettre et le premier de la
      suivante (`blanc_lie`), quelle que soit la liaison ; chaque sortie finit à une distance connue de son flanc.
 

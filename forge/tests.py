@@ -1154,7 +1154,7 @@ def test_attachee_la_lettre_ne_change_pas():
     from pen import dist
     for quoi in ('maigre', 'gras'):
         P, C, gl = master(ATTACHEE, quoi)
-        for n in 'a b d h i l m n o p r t u v w dotlessi'.split():
+        for n in 'a b d h i l m n o p r s t u v w dotlessi'.split():   # s : un seul s, le s validé, seul ou lié
             ref = [s for s in gl[n].skel]
             for s_ in ('.s', '.ebs', '.ehs', '.eks', '.ecs'):
                 g = gl[n+s_]; dx = g.dx

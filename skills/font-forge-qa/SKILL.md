@@ -216,15 +216,15 @@ Retours déjà reçus, et où était la cause (règles du skill font-forge-drawi
   remontée qui épouse son haut (règle 48) ;
 - « le R il pourrait faire son arrondi complet, puis après le Z il part un peu en diagonale » → on ne rogne pas une
   lettre pour la lier : le r garde son bras, c'est l'entrée de la suivante qui s'adapte (règle 49) ;
-- « utilise des S liés » → le s cursif après une sortie basse ou en début de mot ; après o b p f r v w, le s validé,
-  lié par le haut (le s cursif venu d'en haut se lisait « noɔ », « noy » ou « nous » : montre chaque essai dans un
-  mot, et lis-le) ; « parfois ils sont fins, parfois ils sont pas fins » → les deux s à la même largeur, la plus
-  large, avec la même panse du bas (règle 49) ;
+- « utilise des S liés », puis « J'ai pas envie d'avoir deux styles de S dans la même police » → un seul s, le s
+  validé, qui entre comme une ronde ; un s cursif venu d'en haut se lisait « noɔ », « noy » ou « nous » (montre
+  chaque essai dans un mot, et lis-le), et deux s dans un mot se voient (règle 49) ;
 - « fait qu'elle soit un arrondi mais qui rentre pas à l'intérieur de ces formes » → d'une ronde à l'autre, la liaison
   part de l'épaule et entre à l'épaule, tangente, dehors ; une sortie qui part du sommet et descend aussitôt coupe
   l'épaule de la ronde (règle 48) ;
-- « fait que le E se voit en bas du R » → après c e s, un fût se rejoint de côté, en bas ; après un fût, on entre dans
-  le e sous sa languette : rien ne longe ni ne déforme la languette (règle 49) ;
+- « fait que le E se voit en bas du R », « tu allonges l'arrondi […] naturellement » → la sortie d'une ronde par le bas
+  prolonge son arrondi, large et bas, et un fût se rejoint de côté, en bas ; après un fût, on entre dans le e sous sa
+  languette : rien ne monte près de la languette ni ne la déforme (règles 48 et 49) ;
 - « T'enlèves le petit arrondi en haut du I et tu colles directement le F » → la barre du f file à sa hauteur, droit
   sur le haut d'un fût : une famille de sortie à elle (règle 49) ;
 - « le E et le R, ils sont collés presque. Et le I et le E, ils sont trop espacés » → l'espacement d'une écriture

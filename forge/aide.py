@@ -134,6 +134,9 @@ REGLAGES = {
                   "0.75-1.0 ; plus petit = plus serré ; mesure : python3 liaisons.py <police>.ttf --rythme \"minimum mariage\"", 'attachee'),
     'creux_rond': ("écriture liée : la profondeur du fond de l'arrondi qui joint deux rondes (après o b p), sous la hauteur d'x, "
                    "en part de x ; la liaison quitte la panse à son épaule et y redescend", "0.10-0.20", 'attachee'),
+    'sortie_ronde': ("écriture liée : la direction (en degrés) où finit l'arrondi prolongé d'une ronde qui sort par le bas "
+                     "(c e œ æ s) ; plus petit = une sortie plus longue et plus basse, plus loin de la languette du e",
+                     "25-40", 'attachee'),
     'epaule': ("écriture liée : la tangente (en degrés sous l'horizontale) où la liaison quitte une ronde et entre dans la "
                "suivante ; plus grand = plus bas sur l'épaule", "35-55", 'attachee'),
     # 'creux' (la profondeur du creux d'une liaison haute, après r v w) : avec la base incise, plus bas — la même clé, un autre sens
