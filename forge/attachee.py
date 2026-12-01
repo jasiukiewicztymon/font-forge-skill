@@ -757,9 +757,10 @@ def minuscules(C, sfx=''):
         S = (C.Lh, C.haut[ent]) if k in ('H', 'F') else (C.S0c if k == 'c' else C.S0)
         if k in ('b', 'c'): return (yp-S[1])*cot       # la corde de l'entrée EST la montée
         if _mode == 'pied': return C.run(S[1]-yF)*0.8+(yp-yF)*cot
+        if _mode == 'complet': return max(0.7*(yp-S[1]), 0.6*w)+(yp-0.5*X)*cot*0.0
         return max(0.7*(yp-S[1]), 0.6*w)
     g = G('s', 0x73, xp, gs, lambda g: cib, recul=rec)
-    if not ent:                                        # seul ou en début de mot : sa propre montée, depuis la ligne
+    if not ent or (_mode == 'complet' and grp in ('H', 'F')):   # seul, en début de mot (ou d'en haut) : sa propre montée
         g.trait(g.chemin(xF, yF, th).droite(xp, yp))
     g.trait(trace(g, corps))
     if sor:
