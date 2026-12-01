@@ -1131,7 +1131,7 @@ def test_attachee_jonctions_sur_la_frontiere():
     for quoi in ('maigre', 'gras'):
         P, C, gl = master(ATTACHEE, quoi)
         sp = B.spacing(P, C, gl, {})[0]
-        J = {k: ((0.0, C.yJ), C.u) for k in 'bc'}
+        J = {'b': ((0.0, C.yJ), C.u), 'c': ((0.0, C.yJc), C.uc)}
         J.update({k: ((0.0, C.haut[k]), (1.0, 0.0)) for k in 'hkf'})
         droits = lambda g: [s for s in g.skel if s[0] == 'L']
         for n, g in gl.items():
