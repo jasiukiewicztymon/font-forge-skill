@@ -1,0 +1,62 @@
+# Chantier : une écriture semi-liée (option du moteur sur la base attachée) — Glycine
+
+Demande de l'auteur (1er décembre 2026) : remplacer la gothique par une police **semi-liée** — seules certaines lettres
+se lient —, en s'inspirant de Telma (Fontshare), et de trois écritures liées : Pencerio, Rosaline (Fontshare) et
+Dancing Script (Google Fonts, OFL). « Analyser vraiment comment on lit les lettres, quelles sont leurs courbes, leurs
+tendances de courbes, et réutiliser ces tendances pour créer ta fonte à toi. »
+
+Les quatre polices ont été téléchargées pour être MESURÉES seulement (hors du dépôt : la licence Fontshare n'est pas
+libre, la forge ne garde que des références OFL) ; aucun contour n'est repris, aucun nom n'est donné à la police.
+
+## 1. L'outil : `courbes.py`
+
+Pour chaque lettre : la vraie forme (pathops), l'AXE du trait (amincissement de Zhang-Suen), l'ÉPAISSEUR en chaque point
+de l'axe (distance au bord), la DIRECTION locale du trait. On en lit la pente, la plume (épaisseur selon la direction),
+le contraste, la panse du o (largeur/hauteur, ses tournants serrés), l'arche du n (où elle quitte le fût, où est son
+sommet), les boucles, et — en composant toutes les paires « n·ab·n » avec HarfBuzz, calt compris — quelles paires se
+touchent, à quelle hauteur, quelles lettres sortent vers la suivante et lesquelles reçoivent la précédente.
+
+## 2. Le relevé
+
+| | Telma | Pencerio | Rosaline | Dancing | Liseron (nous) |
+|---|---|---|---|---|---|
+| hauteur d'x (corps) | 0,50 | 0,49 | 0,37 | 0,33 | 0,46 |
+| chasse n / o (en x) | 1,16 / 1,02 | 1,11 / 0,93 | 1,62 / 1,35 | 1,40 / 1,10 | 1,00 / 0,74 |
+| pente | 16° | 27° | 20° | 18° | 10° |
+| pleins vers | 90–105° | (trait constant) | 60–75° | 75–90° | (trait constant) |
+| déliés vers | 30–45° | — | 15–30° | 45–60° | — |
+| contraste | 4,1 | 2,3 (filet) | 6,3 | 3,4 | 1,3 |
+| o : largeur/hauteur | 1,10 | 1,06 | 1,43 | 1,04 | 0,61 |
+| o : tournants serrés (rayon) | 0,02–0,08 x | 0,05 x | 0,04 x | 0,04–0,09 x | 0,11–0,13 x |
+| n : l'arche naît à | 0,20 x | 0,20 x | 0,21 x | 0,38 x | 0,77 x |
+| n : sommet (part de la largeur) | 0,66 | 0,71 | 0,70 | 0,55 | 0,55 |
+| boucles | h k b y | g y | h k l f j y d g | h k l f j y b | aucune |
+| paires qui se touchent | **60 % (semi-liée)** | 92 % | 100 % | 96 % | 100 % |
+| hauteur des jonctions (corps) | 0,13 | 0,24 | 0,18 | 0,15 | 0,06 |
+
+**Ce qui revient partout (les tendances)** :
+1. **La pente** : 16 à 20° (27° pour la cursive anglaise filée). Liseron, à 10°, est plus droite que toutes.
+2. **La plume** : les pleins sont les traits proches de la pente ; les déliés sont les traits qui montent vers la droite
+   à 15–45° (le sens même des liaisons) et les horizontales. Une plume « pointue » (ou un pinceau) dont la largeur ne
+   dépend que de la DIRECTION du trait : le geste qui descend appuie, celui qui remonte file.
+3. **L'arche naît BAS** : le n remonte le long de son fût et s'en détache vers 0,2 x (Dancing : 0,38) ; son sommet est
+   poussé à droite (0,55–0,71 de la largeur). Chez nous elle naît à 0,77 x : c'est l'italique, pas le script.
+4. **La panse est ronde et tourne en deux points** : un o presque aussi large que haut (1,0–1,4), qui tourne serré
+   (rayon 0,02–0,09 x) en deux points opposés et file entre eux — une goutte couchée dans l'axe de la pente plutôt
+   qu'un ovale régulier. Le nôtre est étroit (0,61) et régulier.
+5. **Les liaisons sont basses** (0,13–0,24 corps, environ un quart à la moitié de x).
+
+**Ce qui fait la semi-liée (Telma)** : 60 % des paires se touchent. Sortent vers la suivante : a c d e i l m n t u
+(toujours), b o v w (presque toujours, par le haut), j f (souvent). Ne sortent pas : **g p q y** (le geste finit sous la
+ligne), **k x z** (il finit en angle), **r s** (un trait à eux), **h** (le plus souvent). Toutes reçoivent la précédente
+quand elle sort (57–69 %), sauf x et z (38–42 %). La règle : *une lettre se lie quand son geste finit naturellement vers
+la suivante, à la ligne ou au sommet ; elle reste libre quand il finit sous la ligne, en angle, ou par un trait propre.*
+
+## 3. Le plan (ce que la forge en fait, avec ses outils)
+
+- **`"liaison": "semi"`** (option de la base attachée) : les lettres « libres » (`"libres"`, par défaut g j p q y k x z
+  r s) gardent leur entrée mais ne sortent pas ; la lettre suivante commence alors à neuf (calt).
+- **`"pression"`** (option de la base attachée) : la largeur du trait suit sa direction — plein dans la pente, délié vers
+  la direction des liaisons —, d'un geste à l'autre, comme une plume pointue ; le contraste se règle d'une clé.
+- **Réglages** : pente 17°, arche née à 0,25 x (`branche`), panse ronde (`ronde`), largeur (`pas_n`), hauteur d'x.
+- **Une police de démonstration** : Glycine (la glycine grimpe et ne s'enroule qu'à moitié).
