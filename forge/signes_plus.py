@@ -32,7 +32,8 @@ UNI = dict(bar=0x7C, bracketleft=0x5B, bracketright=0x5D, braceleft=0x7B, bracer
            sterling=0xA3, ellipsis=0x2026, exclamdown=0xA1, questiondown=0xBF, backslash=0x5C, dollar=0x24)
 # check.py : (morceaux, contre-formes fermées) de chacun
 FORMES = {n: ({1}, {0}) for n in TRACES+['backslash', 'dollar']}
-FORMES.update(section=({1}, {1}), ellipsis=({3}, {0}), exclamdown=({2}, {0}), questiondown=({2}, {0}))
+FORMES.update(section=({1}, {1}), ellipsis=({3}, {0}), exclamdown=({2}, {0}), questiondown=({2}, {0}),
+              dollar=({1}, {0, 1, 2}))   # la tige traverse le S : elle ferme ses panses, ou non, selon le S
 
 
 # ----------------------------------------------------------------------------- outils
@@ -204,8 +205,9 @@ def completer(C, gl):
         if not manque(nom): continue
         g = nouveau(nom, sb=(0.35, 0.9) if m else (0.9, 0.35))
         X_ = (lambda x: a-x) if m else (lambda x: x)
-        Os.droite(g, (X_(0.0), py0), (X_(0.0), py1), 'h', 'h', sv, hide='01')     # les bouts du fût, sous les bras
-        for y in (py1-sh/2, py0+sh/2): Os.droite(g, (X_(0.0), y), (X_(a), y), 'v', 'v', sh, hide='0')
+        Os.droite(g, (X_(0.0), py0), (X_(0.0), py1), 'h', 'h', sv)               # le fût fait les coins ; chaque bras
+        for y in (py1-sh/2, py0+sh/2): Os.droite(g, (X_(0.0), y), (X_(a), y), 'v', 'v', sh)   # part de l'axe du fût, comme
+        #   le bras d'un E (déclaré caché, son bout sortait du bout creusé d'un trait incisé)
     # { } : deux traits par accolade, du bout au nez ; quarts d'ovale tangents (le squelette reste lisse). Les rayons
     # suivent le trait : en gras, un rayon fixe devenait plus petit que le demi-trait (un bord qui se replie)
     ym = 0.5*(py0+py1); rn = 0.035*H+0.5*sv; rr = 0.05*H+0.5*sv
@@ -219,7 +221,7 @@ def completer(C, gl):
                      ('L', X_(xv), ym+rn), ('A', X_(xv-rn), ym+rn, rn, rn, A_(0), A_(-90)), ('L', X_(xn), ym)],
                     [('M', X_(xn), ym), ('L', X_(xv-rn), ym), ('A', X_(xv-rn), ym-rn, rn, rn, A_(90), A_(0)),
                      ('L', X_(xv), py0+sh/2+rr), ('A', X_(xv+rr), py0+sh/2+rr, rr, rr, A_(180), A_(270)), ('L', X_(xr), py0+sh/2)]):
-            Os.chemin(g, ops, '1' if ops[0][0] == 'M' and ops[-1][1] == X_(xn) else '0')   # le nez : caché
+            Os.chemin(g, ops)                        # le nez : deux bouts libres, l'un sur l'autre (un petit plat)
     # < > : deux bras qui partagent leur pointe, sur l'axe des signes
     L = 0.78*pw; hh = 0.50*L; wd = Os.largeur((L, hh))
     for nom, m in (('less', False), ('greater', True)):
@@ -268,16 +270,17 @@ def completer(C, gl):
         x1 = bw+wv/2-1.0; x2 = x1+0.11*H+wv; yp = -0.14*H
         g.poly([(x1, H)]+[(bw+bw*math.cos(math.radians(an)), yc+ryb*math.sin(math.radians(an)))   # la panse entre jusqu'à
                           for an in range(90, 271, 6)]+[(x1, yb_)])                             # l'axe du fût (trait creusé)
-        O.droite(g, (x1, yp), (x1, H), 'h', 'h', wv, hide='1'); O.droite(g, (x2, yp), (x2, H), 'h', 'h', wv, hide='1')
-        O.droite(g, (bw-1.0, H-wh/2), (x2, H-wh/2), 'v', 'v', wh, hide='01')
+        O.droite(g, (x1, yp), (x1, H), 'h', 'h', wv); O.droite(g, (x2, yp), (x2, H), 'h', 'h', wv)
+        O.droite(g, (bw-1.0, H-wh/2), (x2, H-wh/2), 'v', 'v', wh)   # la barre part de la panse, finit à l'axe du fût
     # £ : un crochet, une hampe qui tourne dans la barre du pied, une traverse
     if manque('sterling'):
         def livre(top, yb):
-            g = nouveau('sterling', 'fig', (0.5, 0.45)); r2 = 0.15*H; xs = 0.06*H+r2+wv/2
+            g = nouveau('sterling', 'fig', (0.5, 0.45)); r2 = 0.09*H+0.5*wv; xs = 0.06*H+r2+wv/2   # (le tournant du pied
+            #   suit le trait : fixe, il tournait plus serré que le demi-trait en gras et le bord se repliait)
             rh = 0.16*H+0.2*wv; ryh = 0.19*H
-            O.chemin(g, [('A', xs+rh, top-ryh, rh, ryh, 30.0, 180.0), ('L', xs, yb+r2), ('A', xs-r2, yb+r2, r2, r2, 0.0, -90.0)], '1')
+            O.chemin(g, [('A', xs+rh, top-ryh, rh, ryh, 30.0, 180.0), ('L', xs, yb+r2), ('A', xs-r2, yb+r2, r2, r2, 0.0, -90.0)])
             O.droite(g, (xs-r2-0.02*H, yb), (xs+0.36*H, yb), 'v', 'v', wh)
-            yt = 0.46*H; O.droite(g, (xs-0.13*H, yt), (xs+0.19*H, yt), 'v', 'v', wh)
+            yt = 0.46*H; O.droite(g, (xs-wv/2-0.08*H, yt), (xs+wv/2+0.11*H, yt), 'v', 'v', wh)   # dépasse de la hampe
             return g
         top, yb = H+C.ovc-wh/2, wh/2                 # le haut du crochet est une ronde : son ENCRE sur la capitale, avec
         for _ in range(2):                           # le débord ; la barre du pied, son encre sur la ligne (une plume
@@ -319,11 +322,11 @@ def completer(C, gl):
         x0, y0, x1, y1 = _boite_droite(gl['slash'], dr); xm = 0.5*(x0+x1)
         copie('backslash', 'slash', lambda p: pe((2*xm-dr(p)[0], p[1])), miroir=True)
     if manque('dollar') and 'S' in gl:
-        S = gl['S']; polys = _union(_contours(S))
+        S = gl['S']
         bx0, _, bx1, _ = _boite_droite(S, O.droit); xm = 0.5*(bx0+bx1)
-        ys = _traversees(polys, xm, O.droit)
         g = copie('dollar', 'S', lambda p: p, sb=('R', 'R'))
-        if len(ys) >= 2:
-            ws = 0.4*(wh+wv); e = 0.12*H
-            g.seg((xm, ys[-1]-0.4*ws), (xm, H+e), ws, 'h', 'h', '0'); g.seg((xm, -e), (xm, ys[0]+0.4*ws), ws, 'h', 'h', '1')
+        # une tige qui TRAVERSE le S : deux tiges cachées dans son haut et son bas sortaient de l'encre dès que ce haut
+        # était un délié fin (garalde) ou une courbe penchée (script) — la tige traversante tient partout
+        ws = 0.4*(wh+wv); e = 0.12*H
+        g.seg((xm, -e), (xm, H+e), ws, 'h', 'h')
     return gl
