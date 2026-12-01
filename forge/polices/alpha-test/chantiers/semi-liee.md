@@ -73,3 +73,31 @@ la suivante, à la ligne ou au sommet ; elle reste libre quand il finit sous la 
 - Défauts trouvés et corrigés en route : une classe de calt vide (la famille du r, toute libre) faisait échouer fontmake ;
   le haut et le bas des rondes, des déliés, n'atteignaient plus les repères ; l'arche née bas commençait par un bout rond
   qui sortait du fût ; une longue courbe du plein au délié tordait son bord (m en cinq morceaux) — coupée en trois.
+
+## 5. Deuxième tour : plume pointue, boucles, graisse plus pleine
+
+- **Plume pointue** (`"pression_sens"`) : seul le trait qui DESCEND dans la pente appuie ; le même trait qui remonte
+  reste en délié (le o a son plein à gauche, son délié à droite). Les traits droits (`ligne`) n'ont pas de sens.
+- **Boucles** (`"boucles"`) : b h k l montent en délié à droite du fût, tournent, redescendent en plein ; le h part de
+  l'arche (sinon, en gras, un petit trou entre le fût, l'arche et la boucle). check.py attend la contre-forme de la
+  boucle (`formes_du_style`).
+- **Graisses** 44 à 100 (au lieu de 36 à 84), neuf masters. En gras, le e s'étroitise sous sa panse large (sa boucle
+  passait au-dessus de x) ; les hauts des boucles et les bas des jambages se posent sur l'ENCRE (le délié s'épaissit
+  juste après l'extrême : on mesure, on corrige, deux fois).
+- Construite : **LIVRABLE, aucun contrôle en alerte**.
+
+Remesure (`courbes.py`, graisse 400) :
+
+| | premier tour | deuxième tour | scripts relevés |
+|---|---|---|---|
+| pente | 16,2° | 17,3° | 16–20° |
+| pleins / déliés | 60–75° / 0–15° | 60–75° / 0–15° | Rosaline 60–75° / 15–30° |
+| contraste | 3,0 | 3,5 | 3,4 (Dancing) – 4,1 (Telma) |
+| o : largeur/hauteur | 0,76 | 0,88 | 1,0–1,4 |
+| boucles | aucune | h k l b | Telma h k b y |
+| paires qui se touchent | 62 % | 62 % | Telma 60 % |
+| hauteur des jonctions | — | 0,07 corps | 0,13–0,24 |
+
+Écarts qui restent, pour un troisième tour : le o encore plus étroit que les scripts (ronde 0,68 → 0,75 ?), des
+liaisons plus basses (sortie plus montante ?), et l'arche qui, à la plume pointue, paraît naître à 0,50 x (le délié de
+la montée se fond dans le plein du fût : c'est la mesure, pas le dessin, qui la voit plus haut).
