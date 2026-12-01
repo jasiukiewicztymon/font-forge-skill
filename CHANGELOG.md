@@ -15,8 +15,11 @@ dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
   relevé de Telma, Pencerio, Rosaline et Dancing Script (`chantiers/semi-liee.md`), puis remesure de Glycine.
 - **Les signes absents, dans toutes les polices** (règle 63) : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿ manquaient partout
   sauf dans la police de code. `signes_plus.py` les compose de la police (… ¡ ¿ \\ $) ou les trace avec les outils
-  communs des bases, au trait des signes (parenthèse, trait d'union) ou des lettres (fût, délié du o) ; contraste,
-  plume plate et pente suivent la base. Une recette qui dessine un signe l'emporte ; la grille (Trame) attend ses outils.
+  communs des bases, au trait des signes (parenthèse, trait d'union) ou des lettres (fût, délié du o, ou celui de la
+  base à empattements) ; contraste, plume plate et pente suivent la base. Toutes leurs cotes sont linéaires en graisse
+  et centrées dans l'espace droit (FIDÉLITÉ : un max ou une boîte penchée cassait l'interpolation) ; un bout qui tombe
+  dans un autre trait est caché (pas d'évasement ni de bout rond) ; le ~ se raccorde en biais (en gras, à la verticale,
+  son bord se repliait). Une recette qui dessine un signe l'emporte ; la grille (Trame) attend ses outils.
   check.py connaît leur forme (FORME), tests.py vérifie forme, miroir et compatibilité des masters.
 - **Chiffres proportionnels crénés entre eux** (règle 64) : « 74 », « 24 », « 17 » étaient à 1,5 fois le blanc de n n ;
   un chiffre ouvert (7 4 2 devant ; 1 2 3 4 7 derrière) se crène contre un autre chiffre, jamais en tabulaires.
@@ -26,7 +29,8 @@ dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
 - **Glycine, dernières alertes** : le haut des boucles et le bas des jambages posés sur l'ENCRE (le délié s'épaissit
   juste après l'extrême), le h bouclé part de l'arche (un petit trou en gras), le e s'étroitise en gras sous une panse
   large (sa boucle passait au-dessus de x), v.s et w.s posent leur pointe sur le seul bras qui descend ; le x lié après
-  un r entre plus bas (une dent).
+  un r entre plus bas (une dent) ; après h f k, l'entrée du t rejoint sa barre à la hauteur du délié (décollée, puis
+  soudée en gras).
 - **Liseron : les capitales se lient** (règle 59) : A H K M N R ont une forme liée (`.s`) qui sort du crochet des
   minuscules ; calt la pose devant une minuscule (« Anne », « Henri », « Marie »). `attachee.CAP_LIEES`.
 - **Base gothique retirée du moteur**, pour l'instant (à la demande de l'auteur : trop spécifique, trop compliquée à
