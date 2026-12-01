@@ -383,4 +383,36 @@
       try { navigator.clipboard.writeText(pre.textContent).then(fait, repli); } catch (e) { repli(); }
     });
   }
+  // Les bases : une phrase d'exemple modifiable, la même dans toutes les cases (chacune dans sa police). Elle est
+  // retenue dans ce navigateur seulement ; vide, elle redevient la phrase d'origine.
+  {
+    const cases = [...document.querySelectorAll('.base .echantillon')];
+    const ORIGINE = cases.length ? cases[0].textContent : '';
+    const CLE = 'font-forge-phrase';
+    const garder = t => { try { if (t === ORIGINE) localStorage.removeItem(CLE); else localStorage.setItem(CLE, t); } catch (e) {} };
+    const poser = (t, sauf) => cases.forEach(c => { if (c !== sauf && c.textContent !== t) c.textContent = t; });
+    let memo = null;
+    try { memo = localStorage.getItem(CLE); } catch (e) {}
+    if (memo) poser(memo);
+    cases.forEach(c => {
+      try { c.contentEditable = 'plaintext-only'; } catch (e) { c.contentEditable = 'true'; }
+      if (c.contentEditable !== 'plaintext-only') c.contentEditable = 'true';
+      c.spellcheck = false;
+      c.setAttribute('role', 'textbox');
+      c.setAttribute('aria-label', "Phrase d'exemple, modifiable : elle s'applique à toutes les bases");
+      c.addEventListener('input', () => {
+        const t = c.textContent.replace(/\s*\n\s*/g, ' ');
+        poser(t, c); garder(t);
+      });
+      c.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); c.blur(); } });
+      c.addEventListener('paste', e => {
+        e.preventDefault();
+        const t = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\s+/g, ' ');
+        document.execCommand('insertText', false, t);
+      });
+      c.addEventListener('blur', () => { if (!c.textContent.trim()) { poser(ORIGINE); garder(ORIGINE); } });
+    });
+    const origine = $('phrase-origine');
+    if (origine) origine.addEventListener('click', () => { poser(ORIGINE); garder(ORIGINE); });
+  }
 })();

@@ -188,8 +188,14 @@ input[type="range"] { width: 100%; accent-color: var(--construction); }
 /* — les bases — */
 /* chaque case trace son propre filet : une dernière rangée incomplète ne laisse pas de case grise vide */
 .bases { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1px; padding: 1px; }
-.base { background: var(--papier); padding: 1rem 1.1rem 1.2rem; display: grid; gap: 0.35rem; min-width: 0; outline: 1px solid var(--repere); }
+.base { background: var(--papier); padding: 1rem 1.1rem 1.2rem; display: grid; gap: 0.35rem; align-content: start; min-width: 0; outline: 1px solid var(--repere); }
 .base .echantillon { font-size: 2.2rem; line-height: 1.15; overflow-wrap: anywhere; }
+.base .etiquette { color: var(--gris); }
+html.js .base .echantillon { cursor: text; border-radius: 2px; caret-color: var(--construction); }
+html.js .base .echantillon:hover { outline: 1px dashed var(--repere); outline-offset: 4px; }
+.base .echantillon:focus { outline: 1px dashed var(--construction); outline-offset: 4px; }
+.phrase-aide { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+html:not(.js) #phrase-origine { display: none; }
 #lettre > h3 { margin-top: 2.5rem; }
 
 /* — la démarche : les étapes arrivent au fil du défilement — */
