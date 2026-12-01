@@ -259,9 +259,9 @@ faite ainsi ; son journal raconte les deux temps (`polices/alpha-test/chantiers/
   dans la suivante à son épaule — elle n'entre dans aucune des deux, et les rondes se rapprochent.
 - **On ne rogne pas** (règle 49) : la lettre de gauche garde toute sa forme, c'est l'entrée de la suivante qui
   s'adapte — la barre du f file droit sur le haut d'un fût ; la sortie d'une ronde par le bas (c e œ æ s) prolonge son
-  arrondi, large et bas, et un fût se rejoint de côté, en bas ; après un fût, on entre dans le e sous sa languette.
-  Aucune lettre ne change de forme pour se lier : un seul s, le s validé, qui entre comme une ronde (un s cursif venu
-  d'en haut se lisait « noɔ », « noy » ou « nous », et faisait deux s dans le même mot).
+  arrondi, large et bas, et un fût se rejoint de côté, en bas ; d'en bas, la liaison file dans la languette du e, dans
+  sa direction. Un seul s, seul ou lié : le s cursif (une montée jusqu'à la pointe, un seul arrondi jusqu'au ventre),
+  le plus simple à lier ; le s italique demandait une montée qui croisait son crochet du bas.
 - **L'espacement est celui de l'écriture liée** (règle 47) : le même blanc de flanc à flanc entre deux lettres
   (`blanc_lie`), tenu par la place de chaque jonction ; l'approche optique des lettres détachées ne sert plus, le
   crénage ne joue pas entre deux lettres liées (`LIEES`). Guide 07, « L'écriture liée ».

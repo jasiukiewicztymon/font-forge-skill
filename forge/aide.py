@@ -137,6 +137,8 @@ REGLAGES = {
     'sortie_ronde': ("écriture liée : la direction (en degrés) où finit l'arrondi prolongé d'une ronde qui sort par le bas "
                      "(c e œ æ s) ; plus petit = une sortie plus longue et plus basse, plus loin de la languette du e",
                      "25-40", 'attachee'),
+    'marge_bras': ("écriture liée : après un bras (r v w), la marge entre la fin du raccord et le premier trait de la "
+                   "lettre suivante, en part de x ; plus petit = « ri », « ra » plus serrés", "0.02-0.08", 'attachee'),
     'epaule': ("écriture liée : la tangente (en degrés sous l'horizontale) où la liaison quitte une ronde et entre dans la "
                "suivante ; plus grand = plus bas sur l'épaule", "35-55", 'attachee'),
     # 'creux' (la profondeur du creux d'une liaison haute, après r v w) : avec la base incise, plus bas — la même clé, un autre sens

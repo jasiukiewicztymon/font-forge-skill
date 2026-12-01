@@ -277,15 +277,16 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     retombée comprise, et sa sortie part du bout du bras ; après lui, le i remonte en pointe au haut de son fût et le z
     part en diagonale. Le bas du c et du e est prolongé en crochet, pas coupé. La barre du f file à sa hauteur : devant
     un fût, droit sur son haut, qui perd son bout rond (« T'enlèves le petit arrondi en haut du I et tu colles
-    directement le F »). Le e garde sa languette : après un fût, la liaison entre dans son flanc gauche SOUS la
-    languette ; sa sortie prolonge l'arrondi du bas, large et bas, et un fût se rejoint de côté, en bas — rien ne monte
-    près de la languette (« fait que le E se voit en bas du R […], comme ça, il n'y a pas cette déformation de la
-    languette du E » ; « tu allonges l'arrondi comme ça, naturellement, il arrive facilement à là où il doit arriver »). « le R il pourrait faire
-    son arrondi complet, puis après le Z il part un peu en diagonale par exemple, ou le I à la place de limiter la
-    courbe du R dans l'écriture attachée. » Aucune lettre ne change de forme pour se lier, pas même le
-    s : UN SEUL s dans une police, le s validé, seul ou lié, qui entre comme une ronde (« J'ai pas envie d'avoir deux
-    styles de S dans la même police »). Un s cursif, essayé deux fois, se lisait mal venu d'en haut (« noɔ », « noy »,
-    « nous ») et faisait deux s dans le même mot, de largeur et de courbes différentes.
+    directement le F »). Le e garde sa languette : d'en bas, la liaison FILE DANS la languette, dans sa direction, et la
+    prolonge vers la gauche (« ça se touche mais ça se joint pas », d'une entrée qui arrivait de biais) ; sa sortie
+    prolonge l'arrondi du bas, large et bas, et un fût se rejoint de côté, en bas — rien ne monte près de la languette
+    (« fait que le E se voit en bas du R […], comme ça, il n'y a pas cette déformation de la languette du E » ; « tu
+    allonges l'arrondi comme ça, naturellement, il arrive facilement à là où il doit arriver »). « le R il pourrait
+    faire son arrondi complet, puis après le Z il part un peu en diagonale par exemple, ou le I à la place de limiter la
+    courbe du R dans l'écriture attachée. » UN SEUL s dans une police, seul ou lié (« J'ai pas envie d'avoir deux styles
+    de S dans la même police ») : dans une écriture attachée, le s cursif — une montée jusqu'à la pointe, un seul
+    arrondi de la pointe au ventre, un crochet ouvert —, le plus simple à lier (« l'autre il est beaucoup plus simple à
+    utiliser ») ; le s italique, essayé, demandait une montée qui croisait son crochet du bas.
 50. **D'abord les lettres détachées, validées ; ensuite les liaisons.** Une écriture attachée se construit en deux
     temps : une italique normale aux lettres détachées, regardée seule et dans les mots, validée par la personne ;
     puis, sans la redessiner, de petites formes d'entrée et de sortie pour chaque paire. Partir de la liaison (une

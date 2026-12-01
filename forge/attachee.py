@@ -183,7 +183,7 @@ class Ctx(G0.Ctx):
         self.blanc = {'b': W, 'c': W, 'h': W, 'k': W}
         # après un bras ou une barre (f r v w), la lettre suivante vient aussi près que le raccord le permet : son premier
         # trait à Lh + kroom de la jonction ; c'est la sortie qui s'allonge, si son flanc (à mi-hauteur) le demande.
-        self.kroom = 0.08*X
+        self.kroom = P.get('marge_bras', 0.03)*X     # (0,08 x laissait « ri », « ra » trop ouverts : 1,25 à 1,3 fois « nn »)
         self.flanc['k'] = self.Lh+self.kroom-0.5*w-W
         self.flanc['f'] = self.flanc['k']; self.blanc['f'] = W
         # ... et ce blanc est celui que l'ŒIL voit : une ronde, un côté ouvert (c e, x z) creusent le blanc au-dessus et
@@ -741,8 +741,11 @@ def minuscules(C, sfx=''):
     # un seul arrondi de la pointe au ventre (le dos en S faisait un coude sous la pointe), le bas, un crochet ouvert
     corps = [(xp, yp, -80), (xr_-0.02*bw, 0.30*X, -90), (xm-0.04*bw, yb, 180), (xl_+0.10*bw, yb+0.12*X, 120)]
     gs = xl_+0.20*bw-w/2                               # son flanc gauche à mi-hauteur : le dos, sous la pointe
+    # d'en haut (après o b p r v w f), la montée vers la pointe est raide, comme la montée du s : elle n'a pas besoin de
+    # la place d'une entrée qui remonte en pointe au haut d'un fût (« os » s'ouvrait à 1,3 fois « nn »)
     g = G('s', 0x73, xm, gs, lambda g: {'b': ((xp, yp), None), 'c': ((xp, yp), None), 'H': ((xp, yp), None),
-                                        'F': ((xp, yp), None)})
+                                        'F': ((xp, yp), None)},
+          recul=lambda k: max(0.7*(yp-C.haut[ent]), 0.6*w) if k in ('H', 'F') else None)
     if not ent:                                        # seul ou en début de mot : sa propre montée, comme une entrée basse
         dxb = max(C.flanc['b']+C.blanc['b']-gs, C.S0[0]+0.06*X-xp, C.S0[0]+0.04*X-gs) if sfx else 0.0
         S = (C.S0[0]-dxb, C.S0[1]) if sfx else (xl_-0.10*X, yb+0.10*X)
