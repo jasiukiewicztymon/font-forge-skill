@@ -341,7 +341,7 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     l'aigu va du délié au plein. Le trait d'un accent ne rétrécit pas avec lui sur une capitale (on réduit sa taille,
     pas sa graisse). Une police dont la plume fait ses signes plus légers le déclare (`"signes_trait"`) : Encre 0,55
     (ses horizontales valent 0,6 fût) ; Faste et Lutrin 0,5 (un accent en coin, du délié au plein, mesure moins que
-    son plein) ; Psautier et Roseau 0,45 (l'aigu y est un délié du bec). Contrôle : SIGNES.
+    son plein) ; Roseau 0,45 (l'aigu y est un délié du bec). Contrôle : SIGNES.
 53. **Une barre et une diagonale font UN coin.** Au coin d'un Z, d'un z, d'un 7, la barre finit sur le bord de la
     diagonale (`Glyph.coin` : la coupe suit le vrai bord du trait, creusé compris). Coupée droite au droit du coin, la
     barre dépassait de la jonction, en haut à droite et en bas à gauche (« les deux bases horizontales dépassent sur les
@@ -366,8 +366,7 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
 57. **Une forme connue, pas une invention.** Le lien d'un g à deux étages quitte l'œil en bas, descend, tourne d'un seul
     sens et entre à plat dans le haut de la boucle ; arrivé à 10 h, il faisait « une petite virgule vue nulle part
     ailleurs ». Le fût d'un G naît du bout de sa panse (son bord droit prolonge le dehors de la courbe, son pied est
-    caché dedans) : posé à côté et descendant dessous, il faisait « une malformation bizarre ». Le T et le k d'une
-    gothique gardent de l'air : un toit large qui ne tombe pas en flèche, un bras et une jambe qui s'ouvrent.
+    caché dedans) : posé à côté et descendant dessous, il faisait « une malformation bizarre ».
 58. **Le rythme se mesure côté par côté.** Un côté ouvert (le triangle d'un z, le dessous de la barre d'un T, le
     drapeau d'un 1) porte plus de blanc que l'approche optique n'en compte : le moteur ramène tout côté plus lâche
     que 1,12 fois le blanc n n (ou plus serré que 0,86) de 70 % de son écart (`"sb_rythme"`, build.rythme_des_cotes, la
@@ -386,7 +385,6 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
 | ronds carrés (technique) | toute courbe ouverte finit par un bras à plat ; jonctions pincées qui gardent le blanc en petit corps ; coupes en biais vers l'avant |
 | pinceau | fûts pleins à tête en biais, barres légères qui montent, courbes pleines sur les flancs ; rondes ouvertes qui suivent leur courbe, crochets qui tournent puis filent à plat ; aucune pointe ; une barre qui PORTE la lettre (base du 2, du Z) reste à plat sur la ligne ; un geste de sortie appuyé (harai) se dose, il ne finit pas toutes les jambes par défaut (règle 36) |
 | bec plat (calame) | le bec ne tourne jamais : pleins et déliés viennent tout seuls de l'angle ; bouts taillés dans l'angle du bec ; à un sommet, l'empreinte du bec fait la jonction ; un trait finit AU délié ou franchement après, il part juste après : coupé dans le repli qui suit le délié, il garde une petite dent (règle 34) ; après son délié, un trait qui continue reprend de la graisse et finit en pointe taillée |
-| bec plat aux coins vifs (gothique) | le bec du calame, mais rectangulaire : les brisures gardent leur angle net ; chaque courbe se brise en ogive (un délié dans l'angle du bec, un plein qui descend), la même partout ; chaque fût a un losange de tête et de pied, sauf celui qui porte une épaule (n m r : il se lirait u) ; à un coin, la plume fait un angle net entre ses deux pointes et un pan coupé le long d'un côté (haut du 5) — jamais un onglet ; le point est le carré du bec sur la pointe ; les pentes des traits sont fixes (une pente qui suivrait la graisse ferait varier le dessin du coin) ; n-u, m-w, i-l se vérifient en petit corps |
 | trait incisé (gravé, glyphique) | un trait droit est plus fin au milieu et s'évase vers ses bouts libres, coupés net en léger creux ; un bout tenu garde la taille ; un fût qui porte une barre s'évase vers l'extérieur du coin seulement ; un bord posé sur un repère reste droit ; une courbe garde le trait, ses bouts libres s'évasent moins vers l'intérieur du virage ; les anneaux fermés n'ont pas de bout ; le point est un bout de trait sans longueur, la virgule en part ; les deux bords ne se croisent jamais (règles 37, 43) |
 | module sur une grille (modulaire) | un seul module partout, signes, point et accents compris ; les ronds sont un anneau à biseau d'une case ; les diagonales sont des escaliers à 45° (une case par rang), et ce qui est plus raide se fait droit puis à 45° — jamais de marches inégales ; une courbe ouverte finit à plat, au bout du plat de l'anneau ; deux cases qui se touchent par un coin font un trait, deux traits voulus séparés gardent une case vide ; une case vide entre deux lettres ; la graisse est la taille du module, la grille ne bouge pas |
 | chasse fixe (police de code, option `"chasse_fixe": true`) | chaque caractère dans une cellule de même largeur, aucun crénage ; une lettre trop large se resserre sur son squelette (les traits gardent leur épaisseur), jamais en écrasant l'image ; les lettres larges (m w M W @ œ Œ) et les signes s'allègent au lieu de s'élargir (règle 1) ; les étroites (i j l f r t I J 1) se remplissent avec les formes du code ; le zéro est pointé ; 0 O, l 1 I \|, rn m se vérifient dans un vrai bout de code |

@@ -17,9 +17,9 @@ il faut SA copie : démarre la police avec `python3 nouveau.py sans-humaniste "N
 de glyphs.py à qui l'on ajoute la clé s'arrête avec un message : elle dessine le squelette géométrique, et changer de
 charpente en silence effacerait ses retouches.
 
-Quatre bases ne s'écrivent pas avec les traits ordinaires : `modulaire` (un dessin en cases), `incise` (des traits qui
-disent ce que sont leurs bouts), `gothique` (des lignes brisées) et `attachee` (des gestes à la plume ronde penchée, et
-douze formes liées par minuscule). Leurs sections sont plus bas.
+Trois bases ne s'écrivent pas avec les traits ordinaires : `modulaire` (un dessin en cases), `incise` (des traits qui
+disent ce que sont leurs bouts) et `attachee` (des gestes à la plume ronde penchée, et douze formes liées par
+minuscule). Leurs sections sont plus bas.
 
 Une ligne de recette se lit ainsi : `g = G('n', 0x6E)` crée le glyphe (nom, code Unicode), puis chaque appel pose UN
 trait : `g.stem(...)` un fût, `arch(g, ...)` une arche. Les noms courts sont des repères : `X` hauteur d'x, `CAP`,
@@ -40,11 +40,6 @@ Plume plate (calame) : le bec a une largeur et une épaisseur. `vx, vy` sont les
 finit à `± vy` de son nœud) ; `hx, hy` celles de l'empreinte du bec posé (`g.pose` : elle monte et descend de `hy`).
 Un nœud suivi d'une empreinte se place donc à `repère − hy`, pas à `repère − vy`.
 
-Bec carré (gothique) : un geste est une ligne brisée, pas une courbe ; il ne repasse pas sur lui-même (coupe-le en deux
-morceaux qui se recouvrent, au milieu d'un trait droit : `mi(p, q)`), et ses pentes ne dépendent pas de la graisse (une
-pente qui suivrait la graisse changerait le nombre de points du coin, et la police ne s'interpolerait plus). Une ogive
-se lit avec `oh(x1, x2, y)` (délié de x1 à la pointe, plein jusqu'à x2) et `ob(x1, x2, y)` (le bas).
-
 ## Le vocabulaire commun
 
 | Idée | Ce que c'est | Où |
@@ -59,7 +54,6 @@ se lit avec `oh(x1, x2, y)` (délié de x1 à la pointe, plein jusqu'à x2) et `
 | geste à la plume plate | `g.pl([(point, direction[, tension]), ...])` : le bec ne tourne pas, le contraste vient tout seul | calame |
 | caler | `g.cale(lambda dy: <tracé décalé de dy>, repère)` : tracer, mesurer, retracer pour tomber pile sur le repère | pinceau, calame |
 | ronde à la plume biaise | `g.panse(contre_forme(ovale, C.th, S, H))` ; un arc : `g.ronde(D, a0, a1)` ; une ronde qui entre dans un fût : `contre_forme(..., appuis=[(0, Rx-S), (90, Ry-H)])` | sérif de texte |
-| geste brisé | `brisee(g, [nœuds…])` : une ligne brisée de traits droits, le bec posé à chaque coin, UN polygone ; `tete(x, y)` / `pied(x, y)` : les losanges ; `oh` / `ob` : le haut / le bas d'une ogive ; `vise` : des nœuds dont le bord visible tombe sur un repère | gothique |
 | bouts d'un trait incisé | `libre='01'` (bouts qui s'évasent), `cote={bout: côté}`, `plat='haut'` ; `g.point(cx, cy, d)` | incise |
 | dessin en cases | `G('a', 0x61, """…""")` : un rang par ligne, « # » plein, « . » vide ; `bas`, `ancre`, `debord` | modulaire |
 | geste à la plume ronde penchée | `ch = g.chemin(x, y, a)` puis `ch.droite(x, y)`, `ch.vers(x, y, a)` (une courbe tangente) ; `g.trait(ch)` : bouts en demi-disque ; `crochet`, `jambage`, `arche` : les gestes communs ; `entrer`, `sortie_basse`, `sortie_creux` : les liaisons | attachee |
@@ -101,9 +95,9 @@ de choisir (section « Variantes de lettres », plus bas).
 **Changer le point, la ponctuation, les accents.** Ils forment UNE famille : point du i et du j, `.` `:` `;` `!` `?`,
 tréma, et la virgule qui part du point. Change la fonction du point une fois, pour toute la famille. Elle s'appelle
 `g.dot(cx, cy, rayon)` (sans, sérif, sérif de texte), `g.spot(cx, cy, largeur, hauteur)` (course), `point(g, x0, ybas)`
-(pinceau), `nuqta(g, cx, cy)` (calame), `point(g, cx, yhaut)` (gothique : le carré du bec sur la pointe), `g.point(cx,
-cy, d)` (incise : un bout de trait sans longueur) : `grep -n "dot(\|spot(\|point(\|nuqta(" <nom>_recettes.py` montre
-tous les appels. Dans la base modulaire, le point est une case pleine, comme le reste.
+(pinceau), `nuqta(g, cx, cy)` (calame), `g.point(cx, cy, d)` (incise : un bout de trait sans longueur) :
+`grep -n "dot(\|spot(\|point(\|nuqta(" <nom>_recettes.py` montre tous les appels. Dans la base modulaire, le point
+est une case pleine, comme le reste.
 Un accent a la graisse du texte : mesure son épaisseur EN TRAVERS du trait, pas à l'horizontale.
 
 ## Trois exemples écrits, vérifiés sur la base `sans` (à adapter aux noms de ta base)
@@ -151,7 +145,7 @@ graisse ; une cote calculée depuis la géométrie voisine marche à toutes.
 
 Une même lettre peut exister en plusieurs formes dans les recettes. Aujourd'hui : le **a** (à deux étages ou à un
 étage), le **g** (simple ou à deux étages) et le **y** (queue droite ou queue courbe), dans toutes les bases sauf
-`gothique` et `attachee` (qui n'ont pas encore de variantes) ; le **0** (plein, barré ou pointé) et le **7** (simple
+`attachee` (qui n'a pas encore de variantes) ; le **0** (plein, barré ou pointé) et le **7** (simple
 ou barré), dans les mêmes ; le **l** (droit ou à pied) et le **I** (bâton ou à empattements) dans les bases où ils se confondent
 (`sans` et ses charpentes, `course`, `pinceau`, `modulaire`, `incise`). Les bases tirées de `sans` (`sans-humaniste`,
 `sans-grotesque`, `sans-ronde`, `mecane`), `modulaire` et `incise` ont les mêmes lettres et les mêmes noms de variantes
@@ -207,8 +201,8 @@ l ≠ I ≠ 1, 0 ≠ O) ou qui servent un usage (code, tableaux, écriture à la
 |---|---|---|---|
 | `l` | `droit` : un fût nu | `pied` : le fût tourne sur la ligne et repart à droite — le pied du t de la base | `sans` et les bases qui en sont tirées, `course`, `pinceau`, `modulaire`, `incise` (le l de `serif` et de `serif-texte` a ses empattements, celui de `calame` se couche déjà sur la ligne) |
 | `I` | `baton` : un fût nu | `empattements` : le fût entre deux barres (des bras à coupe de vitesse en `course`, deux barres qui montent au `pinceau`) | les mêmes (`serif`, `serif-texte` et `calame` les ont déjà) |
-| `0` | `plein` | `barre` : une barre oblique dans l'œil, ses deux bouts cachés sur l'axe de l'anneau ; `pointe` : le point de la police au centre | toutes sauf `gothique` et `attachee` |
-| `7` | `simple` | `barre` : une courte barre à mi-hauteur, centrée sur la diagonale | toutes sauf `gothique` et `attachee` |
+| `0` | `plein` | `barre` : une barre oblique dans l'œil, ses deux bouts cachés sur l'axe de l'anneau ; `pointe` : le point de la police au centre | toutes sauf `attachee` |
+| `7` | `simple` | `barre` : une courte barre à mi-hauteur, centrée sur la diagonale | toutes sauf `attachee` |
 
 ```json
 "variantes": {"l": "pied", "I": "empattements", "0": "barre", "7": "barre"}

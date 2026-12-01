@@ -16,10 +16,10 @@ FICHE DA — <projet> — <nom de la police>
 5. Références      : <époque, lieu, culture, univers> ; aimé : <…> ; détesté : <…>
 6. DA retenue      : <le nom de la direction, une phrase> ; écartées : <les autres DA possibles et pourquoi>
                      idée forte : <l'idée qui touche toute la famille, et jusqu'où on la pousse>
-7. Outil / base    : <géométrique, plume ronde, pointe ronde, plume à contraste, plume biaise, pinceau, bec plat, bec aux
-                     coins vifs, trait incisé, module sur une grille, plume ronde penchée aux lettres liées…> → base
+7. Outil / base    : <géométrique, plume ronde, pointe ronde, plume à contraste, plume biaise, pinceau, bec plat,
+                     trait incisé, module sur une grille, plume ronde penchée aux lettres liées…> → base
                      <sans | sans-humaniste | sans-grotesque | sans-ronde | mecane | serif | serif-texte | course |
-                     course-titre | pinceau | calame | gothique | incise | modulaire | attachee> ; charpente (base
+                     course-titre | pinceau | calame | incise | modulaire | attachee> ; charpente (base
                      sans) <géométrique | humaniste | grotesque> : un choix de DA, montré sur les mots du projet ;
                      options <aucune | bouts ronds | empattements égyptiens | chasse fixe> ; je m'en écarte par <…>
 8. Signatures      : 1) <règle de dessin> — <lettres touchées>

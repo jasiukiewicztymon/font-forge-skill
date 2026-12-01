@@ -127,12 +127,6 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "F-psautier";
-  src: url("psautier.woff2") format("woff2");
-  font-weight: 300 700;
-  font-display: swap;
-}
-@font-face {
   font-family: "F-linteau";
   src: url("linteau.woff2") format("woff2");
   font-weight: 300 700;

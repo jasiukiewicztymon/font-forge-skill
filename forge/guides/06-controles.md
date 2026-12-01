@@ -47,9 +47,9 @@ Base `modulaire` : FORME, MORCEAUX, CONTRE-FORME, REPÈRE se mesurent sur la gri
 maigre), ÉPAISSEUR, FÛT et FAUX POINT sont remplacés par GRILLE (chaque contour est un module, le même partout, un par
 case). `check.py` le dit en tête de sa sortie ; la raison de chaque remplacement est dans `modulaire.REMPLACES`.
 
-Une lettre faite de traits droits (base `gothique`) : PLUME la mesure au milieu de ses côtés, pas à ses coins
+Une lettre faite de traits droits : PLUME la mesure au milieu de ses côtés, pas à ses coins
 (`check.points_de_mesure`). Si fontmake refuse la police (« differing number of points »), deux sommets d'un contour
-se confondent à l'arrondi dans un master : `python3 tests.py points_compatibles` nomme la lettre.
+se confondent à l'arrondi dans un master.
 
 Une base `attachee` (écriture attachée) : CONTACT et SERRÉ ne comptent pas deux minuscules liées (elles se touchent par
 construction, `LIEES`) ; tout le reste mesure la lettre seule, qui est la lettre validée. Les liaisons se vérifient sur

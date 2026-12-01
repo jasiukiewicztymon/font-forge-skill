@@ -114,18 +114,13 @@ REGLAGES = {
     'brush_max': ("largeur maximale du pinceau, en fûts", "laisser 1.0", 'encre'),
     'trait_rules': ("active les règles d'équilibre du trait (contrôle TRAIT)", "laisser true", 'encre'),
     'smooth_handles': ("poignées exactes pour les traits de largeur variable", "laisser true", 'encre'),
-    'nib_angle': ("angle du bec plat, en degrés", "calame 40-65 ; gothique 35-45 ; plus bas = verticales plus fines, horizontales plus épaisses", 'roseau gothique'),
-    'nib_flat': ("épaisseur du bec / sa largeur", "0.2-0.4 ; plus haut = moins de contraste ; gothique : sous 0.3, le délié passe sous 30 % de l'outil", 'roseau gothique'),
+    'nib_angle': ("angle du bec plat, en degrés", "calame 40-65 ; plus bas = verticales plus fines, horizontales plus épaisses", 'roseau'),
+    'nib_flat': ("épaisseur du bec / sa largeur", "0.2-0.4 ; plus haut = moins de contraste", 'roseau'),
     # ------------------------------------------------ base serif-texte (garalde.py) : la plume biaise
     'biais': ("angle de la plume : la contre-forme des rondes penche d'autant (plein vers 2 h et 8 h)", "0-14 ; 0 = axe droit, 11 = garalde, 14 = très penché", 'garalde'),
     'tete': ("pente de la tête en biais des fûts du bas de casse, en degrés", "15-30", 'garalde'),
     'serif_t': ("épaisseur d'un empattement, en part du délié", "0.8-1.2", 'garalde'),
     'conge': ("taille des congés qui raccordent les empattements aux traits", "0.6-1.4 ; 0 n'est pas prévu (prendre la base serif)", 'garalde'),
-    # ------------------------------------------------ base gothique (gothique.py) : le bec plat aux coins vifs
-    'nib_coins': ("forme du bec : 2 = l'ellipse du calame, 6 = un bec presque rectangulaire (coins nets)", "4-8 ; laisser 6", 'gothique'),
-    'brisure': ("pente du plein d'une ogive (le pan qui descend), en degrés", "30-45 ; plus haut = ogives plus pointues, épaules plus hautes", 'gothique'),
-    'losange': ("longueur du losange de tête et de pied, en largeurs de bec", "0.4-0.8 ; 1.0 = le carré entier de la textura", 'gothique'),
-    'point': ("longueur du point (i, j, ponctuation), en largeurs de bec", "0.7-1.0 ; laisser 0.9", 'gothique'),
     # ------------------------------------------------ base attachée (attachee.py) : l'écriture liée, à la plume ronde penchée
     'inclinaison': ("pente de DESSIN en degrés, appliquée au squelette (les traits gardent leur épaisseur) ; l'espacement et "
                     "les ouvertures se mesurent le long de cette pente", "8-14 pour une italique", 'attachee'),
@@ -433,7 +428,7 @@ Commandes :
   python3 questionnaire.py questions.json out.html   un tour de questions dans une page : images, choix cliquables, champ
                                            libre, réponses à copier (skill generate-font ; exemple : questionnaire-exemple.json) ;
                                            --artefact : prête à publier comme artefact
-  python3 nouveau.py                       les quinze bases, puis : python3 nouveau.py <base> "Nom" (le choix : guide 03 § 1 ;
+  python3 nouveau.py                       les quatorze bases, puis : python3 nouveau.py <base> "Nom" (le choix : guide 03 § 1 ;
                                            les options du moteur — chasse fixe, bouts ronds, empattements — : guide 03 § 3)
   python3 faire.py <style.json> [--comparer]   style + contrôles + identité + construction + épreuves + page d'essai
                                            (--comparer : la page d'essai montre aussi les polices de la forge)

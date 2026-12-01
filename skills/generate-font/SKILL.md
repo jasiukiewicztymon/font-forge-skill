@@ -189,7 +189,7 @@ python3 nuancier.py variantes out_<projet>/lettres.png bio:marche               
 Quand la DA est choisie et la base créée, on peut aller plus loin : 2 à 4 esquisses de la police elle-même sur
 quelques lettres (`n a e g R k` et un mot, skill font-forge, guide 03 § 2), et le choix de la personne.
 
-**Quelle base, quelle charpente, quelle option proposer.** La forge a quinze bases, trois charpentes pour la plume
+**Quelle base, quelle charpente, quelle option proposer.** La forge a quatorze bases, trois charpentes pour la plume
 ronde et trois options du moteur ; le tableau « Les bases, les charpentes et les options » du `lexique.md` dit quand
 proposer chacune. Les cas qui reviennent :
 
@@ -198,11 +198,11 @@ proposer chacune. Les cas qui reviennent :
   et l'axe oblique tiennent à 9–14 pt. Pour des titres de luxe à fort contraste, `serif` (didone) ; pour une écriture
   visible, `calame` ; pour du texte sans empattement, `course` ou `sans`. Si la personne hésite entre une garalde et
   une didone, montre les deux (`nuancier.py`, `luxe:garalde` et `luxe:didone`).
-- **`gothique`** quand le brief dit gothique, blackletter, médiéval, « old english », bière artisanale, brasserie,
-  métal, tatouage, enseigne de taverne, diplôme, faire-part ancien, en-tête de journal. C'est une base de TITRAGE :
-  elle tient en mots et en lignes courtes (18 px et plus ; 14 px en gras seulement), pas en paragraphe. Deux DA au
-  moins s'y cachent (§ 7). Signatures qui l'éloignent de Psautier : les capitales (Psautier les garde romaines
-  brisées, à épine), l'angle du bec, la pente des ogives, le losange.
+- **La lettre brisée** quand le brief dit gothique, blackletter, médiéval, « old english », bière artisanale,
+  brasserie, métal, tatouage, enseigne de taverne, diplôme, faire-part ancien, en-tête de journal. Elle reste une
+  direction, mais plus une base toute faite : elle se dessine dans les recettes, au bec plat de `calame` (la base
+  `gothique` est retirée pour l'instant). C'est une police de TITRAGE : elle tient en mots et en lignes courtes, pas
+  en paragraphe. Deux DA au moins s'y cachent (§ 7).
 - **`incise`** pour des lettres gravées, glyphiques, lapidaires : une inscription, une enseigne, une signalétique, une
   identité « taillée dans la pierre ». L'évasement se voit en grand et disparaît en petit : un titrage, ou un texte
   court en grand corps.
@@ -241,8 +241,9 @@ Un projet admet plusieurs DA quand :
 - **« écriture attachée », « script », « manuscrite »** : liée (les minuscules se tiennent : faire-part, signature —
   la base `attachee`) ou détachée (une italique, un pinceau, une plume plate) ; monoligne (la plume ronde de Liseron)
   ou à pleins et déliés (plume, pinceau) ; et les capitales : romaines, ou cursives à dessiner.
-- **« gothique »** : la textura (droite, dense, solennelle — la base `gothique` telle quelle) ou la rotunda / fraktur
-  (plus ronde, plus « allemande ») ; et l'époque : manuscrite (bec visible) ou gravée, imprimée (coins plus durs).
+- **« gothique »** : la textura (droite, dense, solennelle) ou la rotunda / fraktur (plus ronde, plus « allemande »),
+  toutes à dessiner (la base est retirée pour l'instant) ; et l'époque : manuscrite (bec visible) ou gravée, imprimée
+  (coins plus durs).
 - **deux usages** se cachent dans une seule police : logo + texte courant, affiche + petit corps.
 
 Alors **demande d'abord ce que la personne y met**, en question ouverte, avec les directions possibles comme

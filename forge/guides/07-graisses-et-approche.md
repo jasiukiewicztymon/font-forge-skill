@@ -80,7 +80,7 @@ tombe sous 2,1 fois le blanc entre deux fûts (les références sont entre 2,3 e
 les lettres finissent par une sortie qui entre dans l'espace, et il faut alors élargir l'espace lui-même.
 
 Plusieurs bases fixent elles-mêmes leurs unités d'approche dans leurs recettes, par une formule linéaire de
-l'épaisseur : pinceau, calame et gothique (`C.sb = dict(lc_S=…, lc_R=…, uc_S=…, uc_R=…)` au début de `build_glyphs`),
+l'épaisseur : pinceau et calame (`C.sb = dict(lc_S=…, lc_R=…, uc_S=…, uc_R=…)` au début de `build_glyphs`),
 sérif (`C.sb_n`), sérif de texte (`C.sb`, capitales et chiffres à 1,16 × le fût : une police de texte). Pour elles,
 `sb_stem` est sans effet : change la formule (cherche `C.sb` dans `<nom>_recettes.py`), ou règle `spacing`. La base
 modulaire a sa propre approche : une demi-case de chaque côté de la lettre, et un crénage en cases entières. La base
@@ -130,6 +130,6 @@ se touchent pas.
   niveau du moins (4.2 d), `*` centré comme un opérateur (4.7 b), `~` sur l'axe et `^` en haut (4.9 b).
 - **Contrôle CHASSE** : même chasse partout, aucune paire crénée, aucune encre hors de sa cellule. SIGNES y demande
   0,70 du fût de H au lieu de 0,80.
-- Ce qui ne marche pas encore : les bases `serif`, `serif-texte`, `pinceau`, `calame`, `gothique`, `incise`,
+- Ce qui ne marche pas encore : les bases `serif`, `serif-texte`, `pinceau`, `calame`, `incise`,
   `modulaire` et `attachee` (le style le dit dès `faire.py`) ; les autres options du moteur avec la chasse fixe ; des
   ligatures de code (`->`, `!=`, `<=`), une forme `case`, un deux-points relevé entre chiffres.

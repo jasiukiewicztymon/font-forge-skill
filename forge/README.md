@@ -16,7 +16,7 @@ Les polices d'essai et de démonstration des bases sont dans `polices/alpha-test
 
 ## Les bases et les options
 
-`python3 nouveau.py` propose **quinze bases** : un outil d'écriture et un alphabet complet qui passe tous les
+`python3 nouveau.py` propose **quatorze bases** : un outil d'écriture et un alphabet complet qui passe tous les
 contrôles, avec la police de la forge faite avec lui.
 
 | Base | Outil | Recettes | Police |
@@ -32,7 +32,6 @@ contrôles, avec la police de la forge faite avec lui.
 | `course-titre` | la même, plus large, avec une pente | `course.py` | Sillage Titre |
 | `pinceau` | pinceau à largeur maximale | `encre.py` | Encre |
 | `calame` | bec plat tenu à angle fixe | `roseau.py` | Roseau |
-| `gothique` | bec plat aux coins vifs : la lettre brisée | `gothique.py` | Psautier |
 | `incise` | trait incisé, à largeur variable le long du trait (`profil.py`) | `incise.py` | Linteau |
 | `modulaire` | un module par case d'une grille | `trame.py` (`modulaire.py`) | Trame |
 | `attachee` | plume ronde penchée par dessin : une italique dont les minuscules se lient (calt) | `attachee.py` | Liseron |
@@ -126,7 +125,6 @@ graisse (la bouche du e s'ouvre, l'épaule du a s'enroule moins), on le dit par 
 - `squelettes.py`, `sans_humaniste.py`, `sans_grotesque.py`, `lisiere.json`, `socle.json` : les trois charpentes de la
   base sans (clé `"squelette"`) et les polices de démonstration des deux nouvelles.
 - `garalde.py`, `lutrin.json` : la base `serif-texte` (la plume biaise) et Lutrin.
-- `gothique.py`, `psautier.json` : la base `gothique` (le bec aux coins vifs, `BecCarre`) et Psautier.
 - `attachee.py`, `liseron.json` : la base « écriture attachée » (police Liseron) : l'italique aux lettres détachées,
   et ses liaisons (quatorze formes par minuscule, posées par calt). `liaisons.py` : la vérification des liaisons sur la
   police construite (appelée par `joints.py`) et leur rythme (`--rythme`). `vagues.py` : les vaguelettes et les
@@ -953,25 +951,14 @@ rondes et l'attaque en biais. Ce qui a été appris en route :
 La hauteur des signes a été choisie sans personne pour répondre (skill font-forge-signs : axe des signes à 0,44 de la
 capitale, tirets à 0,53 x) ; elle se repose pour chaque police tirée de la base.
 
-### La lettre brisée : la base `gothique` (`gothique.py`, Psautier)
+### La lettre brisée : une base retirée du moteur
 
-Une textura modernisée et lisible, pas une fraktur : presque tout y est trait droit, elle se dessine avec l'outil du
-calame sans rien inventer, et c'est la gothique que tout le monde reconnaît ; une rotunda ou une fraktur s'en tirent
-ensuite. L'outil est le bec du calame aux coins vifs (`BecCarre`, un super-ovale : p = 2 redonne exactement l'ellipse
-du calame, p = 6 un bec presque rectangulaire). Les essais écartés, dans l'ordre :
-1. traits séparés et empreintes posées (comme Roseau) : les pieds en losange ont la forme et la taille du point final
-   (FAUX POINT sur presque toutes les lettres) ;
-2. un geste lisse aux coins arrondis d'un rayon minuscule : dans un virage serré, le point d'appui du bec court d'un
-   bout à l'autre, et le bord s'effondre (jusqu'à 29 u d'écart) ;
-3. des traits prolongés en onglet : justes quand le coin est fait par une pointe du bec, faux quand il l'est par un côté
-   (au haut du 5, la vraie plume laisse un pan coupé) ;
-4. un polygone d'empreinte à chaque coin : des sommets presque confondus, qui se confondent à l'arrondi dans un master
-   et pas dans l'autre — fontmake refuse la police.
-Retenu : le contour exact de la trace du bec le long de la ligne brisée, en UN polygone, avec deux contraintes écrites
-dans le code — un geste ne repasse pas sur lui-même, et les pentes des traits sont fixes. Lisibilité : le n à tête de
-losange était le u retourné (15 % d'écart d'encre à 24 px) ; le fût qui porte une épaule n'a plus de tête (37 %).
-`check.py` mesure un anneau fait de côtés droits au milieu de ses côtés (`points_de_mesure`), la sortie des autres
-styles est inchangée. Une base de titrage : 18 px et plus ; pas encore de variantes de lettres.
+Un des neuf chantiers avait fait de la lettre brisée une base, `gothique` : une textura modernisée, au bec du calame
+aux coins vifs, avec sa police de démonstration. Elle est retirée pour l'instant (1er décembre 2026, à la demande de
+l'auteur : trop spécifique, trop compliquée à répliquer) : son code reste dans l'historique Git (commit `31e01d5`), son
+journal (les essais écartés, les preuves) dans `polices/alpha-test/chantiers/gothique.md`. `check.py` garde la mesure
+d'un anneau fait de côtés droits, au milieu de ses côtés (`points_de_mesure`) ; une lettre brisée se dessine dans les
+recettes.
 
 ### Le pochoir : une option retirée du moteur
 
@@ -1029,7 +1016,7 @@ deux temps.
   z garde ses angles mais son attaque devient un crochet qui file dans une barre du haut plus longue ; le q se lie par
   le haut (famille du r). `vagues.py` le contrôle, et un test. Passé sur les dix-huit polices de démonstration :
   seize sans vaguelette ; le 2 d'Encre (sa diagonale, d'une seule courbe) et le lien du g de Lutrin (son départ
-  d'après sa corde) corrigés. Un trait fait seulement de droites n'est pas lu (la ligne brisée de la gothique, le
+  d'après sa corde) corrigés. Un trait fait seulement de droites n'est pas lu (une ligne brisée voulue, le
   squelette de construction de la plume biaise).
 - **Toutes les paires, une à une** : `liaisons.rythme` sur les 676 paires de minuscules, à 400. Ce qui s'écartait de
   « nn » avait une cause par lettre : avant le z, une attaque haute et loin à gauche (plus basse, presque droite ;
@@ -1084,7 +1071,7 @@ Relus sur toutes les polices de démonstration ; ce qui valait pour toutes est p
   un accent s'approche à moins de `"accent_blanc"` (0,5) fût de la voisine. Les lettres finies portent `n_base` : leurs
   premiers contours sont ceux de la lettre, les suivants ceux de l'accent.
 - **Le trait des signes** (règle 52). SIGNES mesure les tirets, + = − /, guillemets, degré et accents (plein ≥
-  `"signes_trait"` × fût, 0,6 par défaut ; Encre 0,55 et Psautier, Roseau 0,45 : leur plume fait ces traits plus
+  `"signes_trait"` × fût, 0,6 par défaut ; Encre 0,55 et Roseau 0,45 : leur plume fait ces traits plus
   légers ; Faste et Lutrin 0,5 : un accent en coin mesure moins que son plein). La mesure est celle des signes & @ % # : le plein, 85e centile des cordes d'encre.
 - **Le rythme des côtés** (règle 58). `build.rythme_des_cotes` : après l'approche optique, chaque côté est mesuré face
   au fût de référence comme le fait `rythme.py` (blanc moyen dans la bande, plafonné à 1,5 fois n n) et ramené de 70 %

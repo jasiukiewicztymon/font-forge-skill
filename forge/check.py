@@ -476,7 +476,7 @@ def run(P, verbose=True):
     # épaisseurs disproportionnées par rapport aux épaisseurs utilisées dans la police ») : leur plein ne tombe pas sous
     # "signes_trait" (0,6 par défaut) fois le fût de leur casse — un guillemet de 0,3 fût, un circonflexe de 0,4 en gras
     # disparaissaient à côté des lettres. Une police dont la plume fait des signes plus légers le déclare (Encre : ses
-    # horizontales valent 0,6 fût ; Psautier : l'aigu est un délié du bec).
+    # horizontales valent 0,6 fût ; Roseau : l'aigu est un délié du bec).
     seuil_autres = P.get('signes_trait', 0.6)
     autres = ('hyphen plus equal minus slash guillemotleft guillemotright degree acute grave circumflex dieresis cedilla '
               'acute.case grave.case circumflex.case dieresis.case').split()

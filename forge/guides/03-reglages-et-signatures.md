@@ -2,7 +2,7 @@
 
 ## 1. Choisir la base = choisir l'outil
 
-`python3 nouveau.py` liste les quinze bases. Choisis par l'OUTIL que le brief appelle, pas par ressemblance de
+`python3 nouveau.py` liste les quatorze bases. Choisis par l'OUTIL que le brief appelle, pas par ressemblance de
 surface :
 
 | Le brief demande… | Base | Pourquoi |
@@ -18,7 +18,7 @@ surface :
 | affiche, titre large et dynamique, penché | `course-titre` | la même, plus large, avec une pente |
 | chaleur, geste, artisanat, restauration, culture | `pinceau` | fûts pleins, barres légères, contraste doux |
 | calligraphie, identité forte, plume plate | `calame` | pleins et déliés donnés par l'angle du bec |
-| lettre brisée, gothique, blackletter : bière, métal, tatouage, menus, affiches | `gothique` | bec plat aux coins vifs à 40° : fûts à losanges, courbes brisées en ogive (textura modernisée) |
+| lettre brisée, gothique, blackletter : bière, métal, tatouage, menus, affiches | `calame` ; la lettre brisée se dessine dans les recettes (la base `gothique` est retirée pour l'instant) | le bec plat tenu à angle fixe ; fûts à losanges et courbes brisées en ogive sont à dessiner |
 | gravé, lapidaire, glyphique, signalétique, inscription | `incise` | trait incisé : fûts creusés au milieu, bouts libres évasés et coupés en creux ; l'évasement se règle (`evase`) et disparaît en petit |
 | signalétique, écrans, jeux, tech, affiches ; une grille visible | `modulaire` | un module (carré, rond ou arrondi) par case pleine ; la graisse est la taille du module : modules séparés en 300, traits pleins en 700 |
 | écriture attachée (cursive) : mariage, pâtisserie, cosmétique, enseigne, signature | `attachee` | italique monoligne à la plume ronde, penchée par dessin, dont les minuscules se lient (calt) ; titrage, 300-700 |
@@ -52,9 +52,9 @@ liaisons et leur espacement (`blanc_lie`, `creux` ; guide 10, « Une écriture a
 qui ignore calt, chaque lettre reste l'italique validée.
 
 Aucune base ne convient ? Prends la plus proche par l'outil et dis-le. Créer un outil nouveau est possible (voir
-`gestes.py` : `Nib`, `flow` ; `gothique.py` : `BecCarre` ; `profil.py` ; `modulaire.py` ; `attachee.py` : la plume
-ronde penchée et ses liaisons, et comment chacun a été fait dans `polices/alpha-test/chantiers/`) mais c'est un autre
-travail : ne le fais que si le brief l'exige.
+`gestes.py` : `Nib`, `flow` ; `profil.py` ; `modulaire.py` ; `attachee.py` : la plume ronde penchée et ses
+liaisons, et comment chacun a été fait dans `polices/alpha-test/chantiers/`) mais c'est un autre travail : ne le fais
+que si le brief l'exige.
 
 ## 2. Décider les signatures AVANT de dessiner
 

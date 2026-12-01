@@ -38,12 +38,13 @@ Les six ont le même jeu de 145 caractères (latin de base et français, signes 
 
 ### Les polices de démonstration des bases et des options
 
-Huit chantiers ont ajouté des bases et des options à la forge. Chacun a mis ici la police qui le montre — une base
+Sept chantiers ont ajouté des bases et des options à la forge. Chacun a mis ici la police qui le montre — une base
 telle qu'elle est livrée, ou une base avec une option, sans signature à elle : ce ne sont pas des polices à livrer — et
 son journal de fabrication, dans `chantiers/` : ce qui a été ajouté, les essais écartés, les preuves, les limites, les
-retours de la personne. Un neuvième, l'option pochoir, est retiré du moteur pour l'instant : seul son journal reste
-(`chantiers/pochoir.md`). Leurs styles (`trame.json`…) sont dans `forge/` ; ceux des bases sont ceux de `nouveau.py`.
-Axes et nombre de glyphes lus dans les fichiers avec fontTools.
+retours de la personne. Deux autres, l'option pochoir et la base `gothique` (la lettre brisée), sont retirés du moteur
+pour l'instant : seul leur journal reste (`chantiers/pochoir.md`, `chantiers/gothique.md`). Leurs styles (`trame.json`…)
+sont dans `forge/` ; ceux des bases sont ceux de `nouveau.py`. Axes et nombre de glyphes lus dans les fichiers avec
+fontTools.
 
 | Police | Style | Base ou option | Axes | Glyphes | Journal du chantier |
 |---|---|---|---|---|---|
@@ -55,7 +56,6 @@ Axes et nombre de glyphes lus dans les fichiers avec fontTools.
 | Galet | `galet.json` | option bouts ronds, sur `sans` (la base `sans-ronde`) | wght 100–700, slnt −12–0 | 150 | [`chantiers/terminaisons.md`](alpha-test/chantiers/terminaisons.md) |
 | Madrier | `madrier.json` | option empattements égyptiens, sur `sans` (la base `mecane`) | wght 100–700, slnt −12–0 | 150 | [`chantiers/terminaisons.md`](alpha-test/chantiers/terminaisons.md) |
 | Lutrin | `lutrin.json` | base `serif-texte` (plume biaise, une garalde) | wght 300–700 ; `onum` | 159 (145 caractères + 10 elzéviriens à la demande) | [`chantiers/serif-texte.md`](alpha-test/chantiers/serif-texte.md) |
-| Psautier | `psautier.json` | base `gothique` (bec plat aux coins vifs, lettre brisée) | wght 300–700 | 150 | [`chantiers/gothique.md`](alpha-test/chantiers/gothique.md) |
 | Liseron | `liseron.json` | base `attachee` (écriture attachée : italique monoligne à la plume ronde, minuscules liées par calt) | wght 300–700 | 809 (147 caractères, æ Æ en plus ; 657 formes liées, posées par calt) | [`chantiers/attachee.md`](alpha-test/chantiers/attachee.md) |
 
 Chacune a fini LIVRABLE (`python3 faire.py <style>.json`) dans son chantier ; `python3 tests.py` garde ce que chaque

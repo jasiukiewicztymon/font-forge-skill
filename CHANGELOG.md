@@ -5,6 +5,9 @@
 Retours de l'auteur sur toutes les polices de démonstration, corrigés dans le moteur quand ils valaient pour toutes,
 dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
 
+- **Base gothique retirée du moteur**, pour l'instant (à la demande de l'auteur : trop spécifique, trop compliquée à
+  répliquer, peu utilisée) : `gothique.py`, sa police Psautier, ses tests et ses réglages sont supprimés ; la forge a
+  quatorze bases. Le code reste dans l'historique (commit `31e01d5`). L'effort va à l'écriture attachée.
 - **Option pochoir retirée du moteur**, pour l'instant (à la demande de l'auteur) : `opt_pochoir.py`, ses polices
   Ajour et Persienne, ses tests et ses entrées d'aide sont supprimés ; le code reste dans l'historique (commit
   `1a3a39d`). Un pochoir se dessine dans les recettes (règles 35 et 46).
@@ -24,7 +27,7 @@ dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
 - **Rythme des côtés** (règle 58) : `build.rythme_des_cotes` ramène les côtés trop lâches (z, chiffres) ou trop serrés
   (rondes de Roseau) vers le blanc n n, mesurés comme `rythme.py` (clé `"sb_rythme"`, désactivée pour Liseron).
 - **Lutrin** : une seule taille de goutte (règle 56) ; le lien du g refait à la manière des garaldes, le fût du G né du
-  bout de sa panse (règle 57). **Psautier** : T au toit large qui ne tombe pas en flèche, k plus ouvert.
+  bout de sa panse (règle 57).
 - **Skills** : un index d'une ligne par règle en tête de font-forge-drawing-rules, une « revue express » en huit
   points dans font-forge-qa ; font-forge dit de dessiner avec le modèle de la session (Opus suffit), la revue écrite
   remplaçant le regard d'un modèle plus grand.

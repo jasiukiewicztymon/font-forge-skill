@@ -15,7 +15,7 @@ segments du squelette qui se touchent bout à bout), on y lit la direction pas �
           pas.
   COUDE   un saut de direction de 2 à 60° entre deux segments qui se suivent, dont l'un au moins est une courbe (au-delà
           de 60°, c'est une pointe voulue).
-Un trait fait seulement de droites n'est pas lu : c'est une ligne brisée voulue (le bec de la gothique) ou le squelette
+Un trait fait seulement de droites n'est pas lu : c'est une ligne brisée voulue (une pointe, un zigzag) ou le squelette
 de construction d'une base qui calcule ses contours à part (la plume biaise de serif-texte) — pas la forme dessinée.
 La cause habituelle : une courbe dont les deux tangentes ne sont pas symétriques autour de sa corde, tracée avec des
 poignées égales — elle part un peu à l'envers. Remède (attachee.py, Chemin.vers) : les poignées vont vers le sommet où se

@@ -1,5 +1,9 @@
 # Base « gothique » — la lettre brisée à la plume plate (Psautier)
 
+> **Base retirée du moteur le 1er décembre 2026, à la demande de l'auteur** (trop spécifique, trop compliquée à
+> répliquer), avec sa police de démonstration Psautier : son code est dans l'historique Git (commit `31e01d5`,
+> `forge/gothique.py`).
+
 > Journal du chantier, tel qu'il a été rendu à la fusion (le fichier s'appelait `NOTES-gothique.md`, à la racine du
 > dépôt). Son texte prêt à intégrer est maintenant dans les guides, les skills, `aide.py`, le README de la forge et le
 > CHANGELOG (v0.3-alpha). Les principales images de preuve sont gardées dans `images/gothique/` : `capitales.png`, `coherence.png`, `confusions-24.png`, `epreuve.png`, `minuscules.png`.

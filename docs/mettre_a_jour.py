@@ -39,7 +39,6 @@ POLICES = [
     ('alpha-test/Galet[slnt,wght].woff2', 'galet'),
     ('alpha-test/Madrier[slnt,wght].woff2', 'madrier'),
     ('alpha-test/Lutrin[wght].woff2', 'lutrin'),
-    ('alpha-test/Psautier[wght].woff2', 'psautier'),
     ('alpha-test/Linteau[wght].woff2', 'linteau'),
     ('alpha-test/Trame[wght].woff2', 'trame'),
     ('alpha-test/Réglette[wght].woff2', 'reglette'),

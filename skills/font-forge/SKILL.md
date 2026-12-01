@@ -7,12 +7,12 @@ description: Créer ou retoucher une police d'écriture (font, typeface, police 
 
 La forge est une boîte à outils Python qui dessine une police variable comme le ferait un dessinateur de caractères :
 une lettre est une liste de **traits**, un trait est un **squelette** épaissi par un **outil** (plume ronde, plume à
-contraste, plume biaise, pinceau, calame, bec plat aux coins vifs, trait incisé — ou un module posé sur une grille), et
-la graisse de la famille n'est que la largeur de cet outil. Aucun générateur d'images. Elle sort une police variable
+contraste, plume biaise, pinceau, calame, trait incisé — ou un module posé sur une grille), et la graisse de la
+famille n'est que la largeur de cet outil. Aucun générateur d'images. Elle sort une police variable
 (`.ttf`, `.woff2`), une épreuve et une page d'essai.
 
 Ce skill marche avec n'importe quel modèle parce que le travail est découpé en étapes vérifiables : on ne part jamais
-d'une page blanche (quinze bases complètes qui passent tous les contrôles, et trois options du moteur), une seule
+d'une page blanche (quatorze bases complètes qui passent tous les contrôles, et trois options du moteur), une seule
 commande dit si la police est livrable, et chaque alerte nomme la lettre, la graisse et le défaut. Il a été essayé sur
 cinq briefs fictifs avec trois tailles de modèle ; ce qui a gêné dans ces essais est corrigé dans les guides.
 
@@ -50,7 +50,7 @@ python3 aide.py                        # les guides et les commandes
 
 Les bases (étape 2) se choisissent par l'OUTIL que le brief appelle, et, pour la plume ronde de `sans`, par la
 CHARPENTE : géométrique (`sans`), humaniste (`sans-humaniste`) ou néo-grotesque (`sans-grotesque`). `python3
-nouveau.py` en liste quinze :
+nouveau.py` en liste quatorze :
 
 | Brief | Base |
 |---|---|
@@ -65,7 +65,7 @@ nouveau.py` en liste quinze :
 | titrage large, dynamique, penché | `course-titre` |
 | chaleur, geste, artisanat, culture | `pinceau` |
 | calligraphie, plume plate, identité forte | `calame` |
-| lettre brisée, gothique : bière, métal, tatouage, menus, affiches | `gothique` |
+| lettre brisée, gothique : bière, métal, tatouage, menus, affiches | `calame`, la lettre brisée à dessiner (la base `gothique` est retirée pour l'instant) |
 | gravé, lapidaire, glyphique, signalétique, inscription, « taillé dans la pierre » | `incise` |
 | signalétique, écran, jeu, tech, affiche en cases ; lettres sur une grille | `modulaire` |
 | écriture attachée (cursive) : mariage, pâtisserie, cosmétique, enseigne, signature | `attachee` |
@@ -110,7 +110,7 @@ qui la font. Une signature sur les fins de courbes ou sur les têtes de fûts to
 | une police de code ou de terminal (chasse fixe, `"chasse_fixe": true`, `"cellule"`) | `guides/07-graisses-et-approche.md`, « La chasse fixe » ; `opt_chasse_fixe.py` |
 | des bouts ronds (pointe ronde de stylo technique) ou des empattements égyptiens sur toute la famille | clés `"bouts": "ronds"`, `"empattements": "egyptiens"` du style (bases sans, course, course-titre) ; `guides/04-modifier-une-recette.md`, « Les options de terminaison » |
 | un pochoir (des ponts dans les traits), sur une base à traits | il se dessine dans les recettes (l'option du moteur est retirée pour l'instant) ; règles 35 et 46 (les deux pochoirs, et lequel choisir) |
-| lire ou modifier une recette en cases (modulaire), un trait incisé (incise), un geste brisé (gothique), une écriture liée (attachee) | `guides/04-modifier-une-recette.md`, « Une recette en cases », « Le trait incisé », « Bec carré », « Une écriture liée » |
+| lire ou modifier une recette en cases (modulaire), un trait incisé (incise), une écriture liée (attachee) | `guides/04-modifier-une-recette.md`, « Une recette en cases », « Le trait incisé », « Une écriture liée » |
 | une écriture attachée : d'abord l'italique aux lettres détachées, validée ; puis les liaisons, paire par paire | base `attachee` ; `guides/10-joints-et-variantes-contextuelles.md`, « Une écriture attachée » ; `python3 joints.py police.ttf` ; `python3 liaisons.py police.ttf --rythme "mots"` ; `python3 vagues.py <nom>.json` ; règles 47 à 51 |
 | comment une base ou une option a été faite (essais écartés, preuves, limites) | les journaux des chantiers : `polices/alpha-test/chantiers/` |
 | lire et modifier une recette (vocabulaire, règles, exemples) | `guides/04-modifier-une-recette.md` |
@@ -152,13 +152,12 @@ Lis le guide de l'étape où tu es, pas tous les guides d'avance.
   l'alphabet, et attends son choix.
 - **Les polices de la forge sont aussi les bases** : Arpent, Faste, Sillage Texte, Sillage Titre, Encre, Roseau, et
   les polices de démonstration des nouvelles bases et des options (Trame, Lisière, Socle, Linteau, Galet, Madrier,
-  Lutrin, Psautier, Liseron, Réglette). Les retoucher change la base : seulement sur demande
-  explicite de leur auteur, et en suivant le § 6.
+  Lutrin, Liseron, Réglette). Les retoucher change la base : seulement sur demande explicite de leur auteur, et en
+  suivant le § 6.
 - **Une base trop proche du brief.** Si le brief recoupe la raison d'être d'une base (« calligraphie arabe » sur
-  `calame`, « course automobile » sur `course`, « gothique » sur `gothique`, « écriture attachée » sur `attachee`), ses
-  signatures évidentes existent déjà : la police doit s'en distinguer par autre chose (pour la gothique : les
-  capitales, l'angle du bec, des ogives arrondies de rotunda, une fraktur… ; pour l'écriture attachée : des capitales
-  cursives, une autre pente, une autre sortie — retouchées dans la lettre seule, avant les liaisons). `nouveau.py`
+  `calame`, « course automobile » sur `course`, « écriture attachée » sur `attachee`), ses signatures évidentes
+  existent déjà : la police doit s'en distinguer par autre chose (pour l'écriture attachée : des capitales cursives,
+  une autre pente, une autre sortie — retouchées dans la lettre seule, avant les liaisons). `nouveau.py`
   liste, pour chaque base, où une police peut s'écarter. Une option (bouts ronds, empattements, chasse fixe)
   ou une charpente est un réglage : elle ne compte pas parmi les lettres redessinées, il faut toujours des signatures.
 
@@ -219,7 +218,7 @@ changer un contrôle, le travail n'est plus « une police » mais « l'outil de 
 
 1. **Empreinte avant.** `python3 empreinte.py --ecrire /tmp/avant.json sans.json arpent.json faste.json
    sillage-texte.json sillage-titre.json roseau.json encre.json`, plus les styles des bases que ton changement peut
-   toucher (`lutrin.json`, `trame.json`, `linteau.json`, `psautier.json`, `liseron.json`, `lisiere.json`, `socle.json`,
+   toucher (`lutrin.json`, `trame.json`, `linteau.json`, `liseron.json`, `lisiere.json`, `socle.json`,
    `galet.json`, `madrier.json`, `reglette.json`). À la fin, `--comparer` doit ne
    citer que les glyphes que tu voulais changer. Changer l'ORDRE des traits d'une lettre change aussi l'empreinte :
    garde l'ordre.

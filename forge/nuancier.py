@@ -23,7 +23,7 @@ from PIL import Image, ImageDraw, ImageFont
 ICI = os.path.dirname(os.path.abspath(__file__))
 BASES = {'sans': 'sans.json', 'serif': 'faste.json', 'course': 'sillage-texte.json', 'course-titre': 'sillage-titre.json',
          'pinceau': 'encre.json', 'calame': 'roseau.json',
-         'serif-texte': 'lutrin.json', 'modulaire': 'trame.json', 'incise': 'linteau.json', 'gothique': 'psautier.json',
+         'serif-texte': 'lutrin.json', 'modulaire': 'trame.json', 'incise': 'linteau.json',
          'attachee': 'liseron.json',
          'sans-humaniste': 'lisiere.json', 'sans-grotesque': 'socle.json', 'sans-ronde': 'galet.json', 'mecane': 'madrier.json'}
 # Les clés qui ne sont pas des réglages de recettes mais des choix du style : la charpente de la base sans
@@ -43,8 +43,6 @@ UNIVERS = {
          "coupes en biais plus vives, bouts des barres en flèche, chiffres larges"),
         ('glam', "contraste extrême, gouttes, petite hauteur d'x", 'serif', {'hair_k': 0.0, 'xh': 450, 'ball_k': 0.6},
          "empattements filiformes, gouttes en larme, capitales hautes"),
-        ('gothique', "lettre brisée au bec plat : la textura des pochettes de metal", 'gothique', {'brisure': 38},
-         "capitales plus ornées (épine, délié doublant le fût), losanges plus longs, ogives plus pointues"),
     ]),
     'moto': ("sport mécanique, moto-cross, course, garage", [
         ('plaque', "très large, coupes obliques, penché", 'course-titre', {'width': 1.45, 'cut_angle': 18, 'pente': -12},

@@ -772,8 +772,8 @@ lisent serrées.
 `vagues.py --tout` sur les dix-huit polices de démonstration du site : seize sans vaguelette. Corrigés : le 2 d'Encre
 (sa diagonale, d'une seule courbe du flanc à la base ; avec un nœud au milieu, les trois points tournaient à l'envers
 à certaines graisses) et le lien du g de Lutrin (son départ pris d'après sa corde). `vagues.py` ne lit plus un trait
-fait seulement de droites : c'est la ligne brisée voulue de la gothique (Psautier), ou le squelette de construction de
-la plume biaise (Lutrin), pas la forme dessinée.
+fait seulement de droites : c'est une ligne brisée voulue (celle de la gothique, retirée depuis), ou le squelette de
+construction de la plume biaise (Lutrin), pas la forme dessinée.
 
 ### 16.4 Preuves
 
