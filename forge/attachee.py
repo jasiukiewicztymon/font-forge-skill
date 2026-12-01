@@ -469,7 +469,7 @@ def cote(C, g, x, y_max=None, fam='b'):
     S = _f(g, *(C.S0c if fam == 'c' else C.S0))
     y = S[1]+(x-S[0])*math.tan(math.radians(57.0))
     haut = C.tc-0.30*C.X if y_max is None else y_max   # bornes ADOUCIES (FIDÉLITÉ : un min ou un max franc fait un coude)
-    return (x, -max_doux(-max_doux(y, S[1]+0.08*C.X), -haut)), 64.0
+    return (x, -max_doux(-max_doux(y, S[1]+0.08*C.X, 8.0), -haut, 8.0)), 64.0
 
 
 def bord_au_creux(C, g):
@@ -559,13 +559,14 @@ def minuscules(C, sfx=''):
             g.dx = max_doux(g.dx, max(S[0]+(r_ if r_ else 0.06*X if grp == 'b' else 0.10*X)-P[0],
                                       S[0]+(0.02*X if grp in 'HF' else 0.04*X)-gauche))
             # une barre à la hauteur d'x (t f), qui s'avance à gauche : loin de la barre du t d'avant, qui finit sur la
-            # jonction (« tf », « tt »)
-            if barre is not None and grp in 'bc': g.dx = max(g.dx, 0.06*X-barre)
+            # jonction (« tf », « tt ») — un max ADOUCI, lui aussi (un max franc faisait un coude dans « t » lié entre 300
+            # et 400 : FIDÉLITÉ)
+            if barre is not None and grp in 'bc': g.dx = max_doux(g.dx, 0.06*X-barre)
             # après c e s, une lettre dont l'entrée monte jusqu'en haut à gauche (une barre, le haut d'une diagonale :
             # t f v w x z) ne prend pas le blanc réduit de la famille (optique) : sa montée, plus raide, barrerait
             # l'œil du e ou l'ouverture du c (« ef », « et », « ct »)
             if haut is not None and grp == 'c':
-                g.dx = max(g.dx, C.flanc['c']+C.blanc['b']-gauche-C.optL.get(nom, 0.0))
+                g.dx = max_doux(g.dx, C.flanc['c']+C.blanc['b']-gauche-C.optL.get(nom, 0.0))
             g.bord_gauche = 0.0                                          # l'entrée part de la frontière gauche
             entrer(g, ent, cible)
         if ax is not None: g.ax = ax+g.dx
@@ -713,10 +714,14 @@ def minuscules(C, sfx=''):
 
     rxe = rxc
 
-    def oeil(g, xl, y0):
-        """L'œil du e, d'un seul geste : de la gauche, la barre monte vers la droite et tourne dans la panse, qui passe
-        par son départ, fait le bas et finit comme le c — ou sort. Rend la jonction de sortie (ou None)."""
-        ch = g.chemin(xl, y0, 20).vers(xl+2*rxe, 0.5*(y0+top)+0.03*X, 90).vers(xl+rxe, top, 180).vers(xl, y0, -90)
+    # lié d'en bas, la languette part dans la direction où la liaison arrive (elle la PROLONGE, comme quand on écrit un e
+    # attaché) : la liaison monte en arc de la sortie d'avant, sans onduler, et le e se rapproche (« ie », « se »)
+    a_lie = 52.0
+
+    def oeil(g, xl, y0, a0=20.0):
+        """L'œil du e, d'un seul geste : de la gauche, la barre monte vers la droite (a0) et tourne dans la panse, qui
+        passe par son départ, fait le bas et finit comme le c — ou sort. Rend la jonction de sortie (ou None)."""
+        ch = g.chemin(xl, y0, a0).vers(xl+2*rxe, 0.5*(y0+top)+0.03*X, 90).vers(xl+rxe, top, 180).vers(xl, y0, -90)
         ch.vers(xl+rxe, yb, 0)
         if sor:
             jx = sortie_ronde(ch); g.trait(ch)
@@ -730,13 +735,14 @@ def minuscules(C, sfx=''):
         # d'en bas (après un fût, après c e s), la liaison FILE DANS LA LANGUETTE, dans sa direction : elle la prolonge vers
         # la gauche, comme quand on écrit un e attaché (« ça se touche mais ça se joint pas » : une entrée qui arrivait
         # de biais dans le flanc touchait le e sans s'y fondre)
-        # elle arrive DROITE (sa corde), et le e est placé pour que cette droite tombe sur le départ de la languette
-        return lambda g: {'b': ((xl, y0), 'corde'), 'c': ((xl, y0), 'corde'), 'H': tangente(n2, n3, C.ep, envers=True)}
+        # elle arrive en ARC (de la direction de la sortie d'avant à celle de la languette), et le e est placé pour que la
+        # corde de cet arc tombe sur le départ de la languette : une courbe d'un seul sens, sans vaguelette
+        return lambda g: {'b': ((xl, y0), a_lie), 'c': ((xl, y0), a_lie), 'H': tangente(n2, n3, C.ep, envers=True)}
     ye = 0.42*X+0.30*w                                                   # la barre part assez haut pour garder l'œil ouvert en gras
-    pente_e = lambda k: (ye-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(C.alc if k == 'c' else C.al))
+    pente_e = lambda k: (ye-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(0.5*((C.alc if k == 'c' else C.al)+a_lie)))
     g = G('e', 0x65, x0+rxe, x0-w/2, cibles_e(x0, ye), droite=x0+2*rxe+w/2,
           recul=lambda k: pente_e(k) if k in ('b', 'c') else None)
-    fin(g, oeil(g, x0, ye))
+    fin(g, oeil(g, x0, ye, a_lie if grp in ('b', 'c') else 20.0))
     g = G('oe', 0x153, cxo, cxo-rxo-w/2, ronde((cxo-rxo, cy), cxo, rxo))
     g.rond(cxo, cy, rxo, ry)
     fin(g, oeil(g, cxo+rxo, ye))
@@ -752,8 +758,9 @@ def minuscules(C, sfx=''):
     #     bas, en prolongeant l'arrondi de son ventre. D'en haut, la liaison arrive à la pointe ; seul, il a sa montée.
     xp, yp = x0+0.34*X, top                            # la pointe, sur le repère des rondes
     # de la pointe, le trait descend vers la droite, se gonfle (le plus large à 0,40 x), tourne en bas sous la pointe
-    # et remonte à gauche en crochet COURT, loin de la montée (proche, il la touchait et fermait le s)
-    corps = [(xp, yp, -45), (xp+0.50*X, 0.40*X, -90), (xp+0.14*X, yb, 180), (xp-0.10*X, yb+0.24*X, 98)]
+    # et remonte à gauche en crochet COURT (0,13 x), loin de la montée et de la liaison d'en haut : plus haut, il les
+    # touchait dès la graisse 400 et fermait le s
+    corps = [(xp, yp, -45), (xp+0.50*X, 0.40*X, -90), (xp+0.14*X, yb, 180), (xp-0.02*X, yb+0.13*X, 110)]
     gs = xp-0.10*X-w/2                                 # son flanc gauche : le crochet
     # d'en haut (après o b p r v w f), la liaison descend en arrondi jusqu'à mi-hauteur, puis remonte raide à la pointe :
     # cette remontée est le côté gauche du s (sans elle, il se lit « ɔ » ; avec sa propre montée en plus, elle croisait
@@ -762,10 +769,10 @@ def minuscules(C, sfx=''):
     haut_ = {'H': ((xp, yp), 72.0, [(xv, yv, 0.0)]), 'F': ((xp, yp), 72.0, [(xv, yv, 0.0)])}
     cib = {'b': ((xp, yp), None), 'c': ((xp, yp), None), **haut_}
     g = G('s', 0x73, xp, gs, lambda g: cib,
-          recul=lambda k: 0.75*C.run(C.haut[ent]-yv)+(xp-xv)+0.02*X if k in ('H', 'F') else None)
+          recul=lambda k: 0.75*C.run(C.haut[ent]-yv)+(xp-xv)+0.02*X if k in ('H', 'F') else 0.30*X if k == 'b' else None)
     if not ent:                                        # seul ou en début de mot : SA montée, une courbe couchée au départ,
-        S = (xp-0.46*X, yb+0.03*X)                     # raide à la pointe (comme une liaison basse)
-        g.trait(g.chemin(S[0], S[1], 20.0).vers(xp, yp, 72.0))
+        S = (xp-0.52*X, yb+0.03*X)                     # raide à la pointe (comme une liaison basse)
+        g.trait(g.chemin(S[0], S[1], 15.0).vers(xp, yp, 72.0))
     g.trait(trace(g, corps))
     if sor:
         ch = g.chemin(xp+0.14*X, yb, 0)
@@ -836,7 +843,10 @@ def minuscules(C, sfx=''):
     else: ligne(g, pts[3], pts[4])
     Xx = 0.86*q
     D0, D1, R0, R1 = (x0, tc), (x0+Xx, w/2), (x0, w/2), (x0+Xx, tc)
-    g = G('x', 0x78, x0+0.5*Xx, x0-w/2, lambda g: {k: (D0, None) for k in 'bcH'}, haut=x0-w/2)
+    # d'en bas, la liaison monte au coin du haut en passant À GAUCHE du pied du second bras (plus près, elle le touchait et
+    # fermait un petit triangle) : la lettre recule d'autant
+    g = G('x', 0x78, x0+0.5*Xx, x0-w/2, lambda g: {k: (D0, None) for k in 'bcH'}, haut=x0-w/2,
+          recul=lambda k: 0.16*X if k == 'b' else None)
     ch = g.chemin(D0[0], D0[1], angle(sub(D1, D0)))
     if sor: jx = pied_sortie(ch)
     else: ch.droite(*D1); jx = None
@@ -846,7 +856,8 @@ def minuscules(C, sfx=''):
     #     du haut ; venue d'un creux (après r, v, o…), elle remonte en diagonale et file dans la barre du haut.
     Z = 0.80*q
     g = G('z', 0x7A, x0+0.5*Z, x0-w/2, lambda g: {'b': ((x0, tc), None), 'c': ((x0, tc), None),
-                                                          'H': ((x0+0.12*Z, tc), 0.0)}, haut=x0-w/2)
+                                                          'H': ((x0+0.12*Z, tc), 0.0)}, haut=x0-w/2,
+          recul=lambda k: 0.16*X if k == 'b' else None)       # (comme le x : la liaison passe à gauche du coin du bas)
     ligne(g, (x0, tc), (x0+Z, tc)); ligne(g, (x0+Z, tc), (x0, w/2))
     if sor:
         ch = g.chemin(x0, w/2, 0).droite(x0+Z, w/2); jx = vers_sortie(ch); g.trait(ch); fin(g, jx)

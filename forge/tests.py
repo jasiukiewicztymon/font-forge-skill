@@ -1150,7 +1150,7 @@ def test_attachee_jonctions_sur_la_frontiere():
 def test_attachee_la_lettre_ne_change_pas():
     """On ne rogne pas une lettre pour la lier : le corps de chaque forme liée est celui de la lettre seule (décalé), le
     bras du r entier compris ; seules changent les fins que la sortie prolonge (bas du c e, jambe du k x, barre du z,
-    jambages) ; le s, lié d'en bas, prend l'entrée pour montée (sa propre montée ne s'ajoute pas)."""
+    jambages) ; le s lié, d'en bas comme d'en haut, prend l'entrée pour montée (sa propre montée ne s'ajoute pas)."""
     from pen import dist
     for quoi in ('maigre', 'gras'):
         P, C, gl = master(ATTACHEE, quoi)
@@ -1162,7 +1162,7 @@ def test_attachee_la_lettre_ne_change_pas():
                 pareil = lambda s, t: s[0] == t[0] and all(dist(p, q) < 1e-6 for p, q in zip(s[1:], t[1:]))
                 garde = [s for s in ref if any(pareil(bouge(s), t) for t in g.skel)]
                 # tout est là, tel quel (la sortie s'ajoute au bout) ; seul le dernier bras de v w tourne à plat avant son bout
-                tol = 1 if n in "vw" or (n == 's' and s_ in ('.ebs', '.ecs')) else 0
+                tol = 1 if n in "vw" or (n == 's' and s_ != '.s') else 0
                 assert len(garde) >= len(ref)-tol, f"{n+s_} ({quoi}) : {len(ref)-len(garde)} pièces de la lettre seule ont changé"
 
 
@@ -1234,7 +1234,7 @@ def test_attachee_formes_italiques():
 
 
 def test_attachee_mesures_dans_la_pente():
-    """Une pente de DESSIN (« inclinaison ») se mesure le long de la pente : l'ouverture du c, du s, du C, du 2 est vue
+    """Une pente de DESSIN (« inclinaison ») se mesure le long de la pente : l'ouverture du c, du S, du C, du 2 est vue
     (penchée, une colonne verticale près du bord ne traverse plus le haut ET le bas de la lettre), et un fût reçoit
     l'approche voulue (mesuré penché, son pied avance et sa tête recule : il paraît porter du blanc, que la profondeur
     limite ne compte qu'en partie — l'approche obtenue n'est plus celle qu'on règle). Sans pente de dessin, rien ne
@@ -1245,7 +1245,7 @@ def test_attachee_mesures_dans_la_pente():
         P = charger(os.path.join(ICI, st))
         assert 'inclinaison' not in P and K.dans_la_pente(P, tri) is tri, f"{st} : les ouvertures ne se mesurent plus à la verticale"
     P, C, gl = master(ATTACHEE, 'defaut')
-    for n, cote in (('c', 0.88), ('s', 0.12), ('s', 0.88), ('C', 0.88), ('two', 0.12)):
+    for n, cote in (('c', 0.88), ('S', 0.12), ('S', 0.88), ('C', 0.88), ('two', 0.12)):   # (le s cursif n'a qu'une ouverture)
         polys = [flat(c, 10) for c in B.contours_of(gl[n], {})]
         vu = []
         for pp in (polys, K.dans_la_pente(P, polys)):

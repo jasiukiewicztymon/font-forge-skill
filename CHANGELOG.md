@@ -41,7 +41,7 @@ après ont été comparées glyphe par glyphe avec fontTools. `nouveau.py` propo
   panse à son épaule et entre dans la suivante à son épaule, et les rondes se rapprochent. On ne rogne pas une lettre,
   c'est l'entrée de la suivante qui s'adapte : la barre du f file droit sur le haut d'un fût (« fi ») ; le e garde sa
   languette (la sortie d'une ronde par le bas prolonge son arrondi, large et bas, et un fût se rejoint en bas, « er » ;
-  d'en bas, la liaison file dans la languette, « ie »). Un seul s, le s cursif OUVERT des écritures scolaires, seul ou
+  d'en bas, la liaison monte en arc dans la languette, qui la prolonge, « ie »). Un seul s, le s cursif OUVERT des écritures scolaires, seul ou
   lié (étudié sur Belle Allure : principes et proportions, aucun contour) ; d'en haut, la liaison descend au milieu du
   s puis remonte à sa pointe. Des liaisons longues et douces : sorties basses à 35° (`sortie`), plus d'air
   (`blanc_lie` 1,0), boucle de g j y en diagonale droite. Une base peut déclarer la forme qu'elle attend d'une lettre

@@ -2,7 +2,7 @@
 
 > Journal du chantier, tel qu'il a été rendu à la fusion (le fichier s'appelait `NOTES-attachee.md`, à la racine du
 > dépôt). Son texte prêt à intégrer est maintenant dans les guides, les skills, `aide.py`, le README de la forge et le
-> CHANGELOG (v0.3-alpha). Les images de preuve sont gardées dans `images/attachee/` : `epreuve-finale.png`, `s-0-avant-val-noy.png` à `s-5-retenu.png`, `temps1-alphabet.png`, `temps1-lettres-seules.png`, `temps1-mots.png`, `temps1-epreuve.png`, `temps1-epreuve-petit-corps.png`, `temps1-hauteurs.png`, `temps1-coherence.png`.
+> CHANGELOG (v0.3-alpha). Les images de preuve sont gardées dans `images/attachee/` : `epreuve-finale.png`, `tour8-verification.png`, `s-0-avant-val-noy.png` à `s-5-retenu.png`, `temps1-alphabet.png`, `temps1-lettres-seules.png`, `temps1-mots.png`, `temps1-epreuve.png`, `temps1-epreuve-petit-corps.png`, `temps1-hauteurs.png`, `temps1-coherence.png`.
 
 Chantier : une nouvelle BASE de la forge, l'écriture attachée, où les minuscules se lient dans le mot. Code dans un
 module nouveau (`forge/attachee.py`) ; crochets minimes dans les fichiers partagés ; README, CHANGELOG, skills et guides
@@ -307,6 +307,8 @@ Dans `images/attachee/` :
   texte, à 300, 400 et 700 (rendu par Chromium, calt actif) ;
 - `s-0-avant-val-noy.png` … `s-5-retenu.png` : le s après o b p f r v w, les cinq essais de la reprise (val : « noy » ;
   pointe : « noɔ » ; descente : « nous » ; s fermé : « noo » ; retenu : le s validé, lié par le haut) ;
+- `tour8-verification.png` : « ie se rs vers assis ax az os » à 400 et 700, après la vérification du huitième tour
+  (§ 14.4) ;
 - `temps1-*.png` : le temps 1 validé (l'alphabet, les lettres seules, les mots, les hauteurs, la cohérence, les épreuves).
 
 ## 7. Texte prêt pour les guides, aide.py, les skills
@@ -617,12 +619,37 @@ Puis, sur le résultat :
 
 | retour ou observation | ce qui a changé |
 |---|---|
-| le s de la référence | un seul s, le s cursif OUVERT : la pointe sur le repère des rondes, le ventre le plus large à 0,40 x (0,50 x à droite de la pointe), le bas sous la pointe, un crochet court qui remonte à 0,24 x, loin de la montée. Seul ou en début de mot, sa propre montée (couchée au départ) ; lié d'en bas, l'entrée est sa montée. Le s fermé du § 13 est retiré |
+| le s de la référence | un seul s, le s cursif OUVERT : la pointe sur le repère des rondes, le ventre le plus large à 0,40 x (0,50 x à droite de la pointe), le bas sous la pointe, un crochet court qui remonte à 0,13 x, loin de la montée (à 0,24 x, il la touchait : voir § 14.4). Seul ou en début de mot, sa propre montée (couchée au départ) ; lié d'en bas, l'entrée est sa montée. Le s fermé du § 13 est retiré |
 | les liaisons de la référence | les sorties basses finissent à 35° (`sortie`, au lieu de 50°), le crochet suit l'angle ; plus d'air entre les lettres liées (`blanc_lie` 1,0 au lieu de 0,85 : « nn » de 164 à environ 200 u) |
 | « les G, les J, les Y […] toute bossue » | la boucle de g j y : le demi-tour est un arc de cercle (le bas, l'extrême gauche, puis le point où sa tangente est l'axe de la liaison), puis UNE diagonale droite, tangente à l'arc, qui croise le fût sous la ligne et file jusqu'à la jonction. La bosse venait d'une courbe dont la corde était plus raide que ses deux tangentes |
 | « les doubles jointures […] le O et le S » ; « que le R descende un peu plus bas et que ça continue avec le S » | d'en haut, la liaison descend jusqu'au milieu du s (0,42 x) puis remonte à la pointe : une seule courbe, qui fait son côté gauche ; le s n'y garde plus sa propre montée (qui faisait la double jointure) |
-| « le I il commence à vagueler […] fais-le rentrer dans le tracé du E » | d'en bas, la liaison arrive DROITE dans la languette du e (dans la direction de sa corde), et le e est placé pour que cette droite tombe sur le départ de la languette |
+| « le I il commence à vagueler […] fais-le rentrer dans le tracé du E » | d'en bas, la liaison monte en ARC (de 35° à 52°, une courbe d'un seul sens) et la languette du e lié part à 52°, dans la direction où la liaison arrive : elle la prolonge, comme une boucle d'écriture ; le e est placé pour que la corde de l'arc tombe sur le départ de la languette. (Une première version arrivait droite à 35° : sans vague, mais « ie » s'écartait de moitié plus que « nn ».) |
 
-### 14.4 Preuves
+### 14.4 Ce que la vérification a fait changer, et les preuves
 
-(La vérification de cette version est en cours ; ses résultats viennent ici.)
+La première vérification de cette version n'était pas livrable. Ce qu'elle a trouvé, et ce qui a changé :
+
+| alerte | cause | correction |
+|---|---|---|
+| FORME / MORCEAUX : le s seul et lié ferme une contre-forme dès la graisse 400 (lié d'en haut, dès 660 ; d'en bas, à 700) | le crochet remontait à 0,24 x : il touchait la montée, la liaison d'en haut au creux de sa descente, ou l'entrée d'en bas | le crochet ne remonte plus qu'à 0,13 x, plus près de la pointe (finit à 110°) ; la montée du s seul part un peu plus à gauche et plus couchée (15°) ; d'en bas, le s recule (l'entrée passe à gauche du crochet). Mesuré au banc : plus aucun trou jusqu'à un trait de 90 u (le plus gras est à 84) |
+| CONTRE-FORME / MORCEAUX : « ax », « az » ferment un petit triangle | l'entrée d'en bas monte au coin du haut en passant sur le pied du second bras du x, sur le coin du bas du z ; l'approche optique (le x et le z sont ouverts à mi-hauteur) les rapprochait encore | d'en bas, x et z reculent (0,16 x de place pour monter) |
+| FIDÉLITÉ : « t » lié d'en bas, 2,8 u entre 300 et 400 | la place d'une lettre à barre (t, f) prenait un `max` franc : un coude entre deux masters | `max_doux`, comme les autres bornes de la place ; écart ramené à 1,0 u |
+| rythme : « ie » 298 u contre 201 pour « nn » | la liaison droite à 35° prenait trop de place pour monter à la languette | la liaison monte en arc (35° → 52°) et la languette du e lié part à 52° : « ie » 260 u |
+| deux tests | écrits pour l'ancien s (italique, deux ouvertures, montée propre) | le s lié ne garde jamais sa montée ; l'ouverture mesurée le long de la pente se lit sur le S capital |
+
+Résultat (police construite, `faire.py liseron.json` puis `liaisons.py`, `tests.py attachee`) :
+
+- **LIVRABLE** : aucun contrôle en alerte (FIDÉLITÉ, FORME, MORCEAUX, CONTRE-FORME, REPÈRE, DENT…).
+- **Liaisons** : 2 500 paires liées sans trou ni marche sur 2 500, à 300, 400 et 700 (trait à la jonction : 35,8 à
+  36,2 u, 48,0 à 48,3 u, 83,6 à 84,0 u).
+- **Tests** : 10 sur 10.
+- **Rythme** (blanc vu entre deux lettres, à 400, en unités) : « nn » 201 ; « minimum » 197 à 201 ; « bonjour » 197 à
+  208 ; « er » 200, « ie » 260, « ri » 191 ; « bo » 206, « pa » 207, « ou » 207 ; « as » 176, « is » 177, « ns » 180,
+  « se » 189, « os » 213, « ss » 141 ; plus ouverts : « rs » 257, « ax » 247, « az » 264.
+- **Comparée à la référence** (rendue à côté, mêmes mots : « bonjour ie vers », « assis rose mariage »,
+  « pâtisserie jardin ») : même s ouvert, même boucle de e, liaisons aussi longues ; Liseron reste plus serrée et
+  garde ses capitales romaines, ses jambages sans boucle (sauf g j y) et son z sans jambage. L'image de la comparaison
+  n'est pas versée au dépôt (elle montre la police de référence).
+
+Images : `images/attachee/epreuve-finale.png` (refaite sur cette version) et `images/attachee/tour8-verification.png`
+(« ie se rs vers assis ax az os » à 400 et 700, les paires que la vérification visait).

@@ -1013,7 +1013,7 @@ deux temps.
   après un fût, une petite boucle OUVERTE entre par son extrême gauche (fermée, son œil se boucherait en gras) ; d'une
   ronde à l'autre, de l'épaule à l'épaule. Le r garde tout son bras : c'est l'entrée de la suivante qui s'adapte (après
   le r, le i remonte en pointe, le z part en diagonale). La barre du f file droit sur le haut d'un fût (« fi », « fu »)
-  ou dans une barre (« ft »). Le e garde sa languette : d'en bas, la liaison file dedans, dans sa direction ; la sortie d'une ronde par
+  ou dans une barre (« ft »). Le e garde sa languette : d'en bas, la liaison monte en arc et file dedans, la languette partant dans la direction où elle arrive ; la sortie d'une ronde par
   le bas (c e œ æ s) prolonge son arrondi, large et bas (`sortie_ronde`, 30°), et un fût se rejoint de côté, en bas
   (« er », « en ») : rien ne monte près de la languette.
 - **Un seul s, le s cursif ouvert des écritures scolaires**, seul ou lié (« J'ai pas envie d'avoir deux styles de S
@@ -1023,7 +1023,7 @@ deux temps.
   licence permet l'usage, pas la modification.
 - **Des liaisons longues et douces** : les sorties basses finissent à 35° (`sortie`), l'air entre deux lettres liées
   est plus large (`blanc_lie` 1,0) ; la boucle de g j y remonte en une diagonale droite, tangente à son demi-tour ;
-  dans « ie », la liaison arrive droite dans la languette. `FORME_ATTENDUE` (une déclaration des recettes, lue par
+  dans « ie », la liaison monte en arc dans la languette, qui la prolonge. `FORME_ATTENDUE` (une déclaration des recettes, lue par
   `check.py`) permet à une base d'attendre une autre forme d'une lettre.
 - **L'espacement de l'écriture liée** (règle 47) : « le E et le R, ils sont collés presque. Et le I et le E, ils sont
   trop espacés. » La longueur de chaque liaison fixe l'espacement : le même blanc de flanc à flanc entre deux lettres

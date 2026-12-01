@@ -259,8 +259,8 @@ faite ainsi ; son journal raconte les deux temps (`polices/alpha-test/chantiers/
   dans la suivante à son épaule — elle n'entre dans aucune des deux, et les rondes se rapprochent.
 - **On ne rogne pas** (règle 49) : la lettre de gauche garde toute sa forme, c'est l'entrée de la suivante qui
   s'adapte — la barre du f file droit sur le haut d'un fût ; la sortie d'une ronde par le bas (c e œ æ s) prolonge son
-  arrondi, large et bas, et un fût se rejoint de côté, en bas ; d'en bas, la liaison file dans la languette du e, dans
-  sa direction. Un seul s, seul ou lié : le s cursif OUVERT des écritures scolaires (une montée en courbe jusqu'à la
+  arrondi, large et bas, et un fût se rejoint de côté, en bas ; d'en bas, la liaison monte en arc dans la languette du e,
+  qui part dans sa direction. Un seul s, seul ou lié : le s cursif OUVERT des écritures scolaires (une montée en courbe jusqu'à la
   pointe, le ventre à droite, un crochet court à gauche) ; d'en haut, la liaison descend jusqu'au milieu du s puis
   remonte à la pointe, une seule courbe. Les liaisons basses finissent à 35° (`sortie`) et l'air entre les lettres
   est plus large (`blanc_lie` 1,0) : des liaisons longues et douces. La boucle de g j y remonte en une diagonale

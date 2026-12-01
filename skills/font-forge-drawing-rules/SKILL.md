@@ -316,8 +316,9 @@ Nées des chantiers qui ont ajouté des bases et des options à la forge (leurs 
     retombée comprise, et sa sortie part du bout du bras ; après lui, le i remonte en pointe au haut de son fût et le z
     part en diagonale. Le bas du c et du e est prolongé en crochet, pas coupé. La barre du f file à sa hauteur : devant
     un fût, droit sur son haut, qui perd son bout rond (« T'enlèves le petit arrondi en haut du I et tu colles
-    directement le F »). Le e garde sa languette : d'en bas, la liaison FILE DANS la languette, dans sa direction, et la
-    prolonge vers la gauche (« ça se touche mais ça se joint pas », d'une entrée qui arrivait de biais) ; sa sortie
+    directement le F »). Le e garde sa languette : d'en bas, la liaison monte en arc et FILE DANS la languette, qui part dans la
+    direction où elle arrive — une boucle d'écriture, sans vaguelette (« ça se touche mais ça se joint pas », d'une
+    entrée qui arrivait de biais ; « fais-le rentrer dans le tracé du E ») ; sa sortie
     prolonge l'arrondi du bas, large et bas, et un fût se rejoint de côté, en bas — rien ne monte près de la languette
     (« fait que le E se voit en bas du R […], comme ça, il n'y a pas cette déformation de la languette du E » ; « tu
     allonges l'arrondi comme ça, naturellement, il arrive facilement à là où il doit arriver »). « le R il pourrait
@@ -326,7 +327,7 @@ Nées des chantiers qui ont ajouté des bases et des options à la forge (leurs 
     de S dans la même police ») : dans une écriture attachée, le s cursif OUVERT des écritures scolaires (étudié sur
     Belle Allure : principes et proportions, aucun contour) — la liaison monte en courbe, couchée au départ et raide à
     la fin, jusqu'à une pointe ; le ventre descend à droite, tourne sous la pointe et remonte à gauche en crochet court,
-    loin de la montée. D'en haut (après o b p r v w f), la liaison descend jusqu'au milieu du s puis remonte à la pointe
+    loin de la montée (trop haut, il la touche en gras et ferme le s). D'en haut (après o b p r v w f), la liaison descend jusqu'au milieu du s puis remonte à la pointe
     : une seule courbe, qui fait son côté gauche (« utilise celle du haut, mais […] qui descend un peu plus vers le bas
     […] Puis merge ces deux courbes ») ; seul ou en début de mot, il a sa propre montée. Essayés et écartés : le s
     italique (sa montée croisait son crochet), un s fermé (une goutte, qui fermait aussi la liaison), une montée propre
