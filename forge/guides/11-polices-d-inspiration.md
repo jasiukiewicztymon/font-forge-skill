@@ -47,6 +47,18 @@ qui reste à dessiner. Mécane et monospace n'ont pas de base à elles : écris 
 référence : `charm` peut en donner une charpente d'italique (pente, hampes), pas les liaisons. Deux références dans un
 genre : `python3 inspiration.py <genre>` dit laquelle prendre selon le brief.
 
+## Un script, une écriture liée : lire ses TENDANCES DE COURBES (`courbes.py`)
+
+Pour un script (cursive, écriture liée ou semi-liée), la structure d'`analyse.py` ne suffit pas : ce qui fait la main,
+ce sont les tendances du tracé. `python3 courbes.py police.ttf [autre.ttf …]` les mesure, police par police : la pente,
+la plume (largeur selon la direction : où sont les pleins, où sont les déliés), le contraste, la panse du o (largeur/
+hauteur, où elle tourne serré), où naît l'arche du n, les boucles des hampes et des jambages, et — en composant toutes les
+paires avec HarfBuzz, calt compris — quelles paires se touchent, à quelle hauteur, quelles lettres sortent vers la
+suivante. On reprend ces tendances avec les outils de la base `attachee` (pente, `branche`, `ronde`, `sortie`,
+`"pression"`, `"liaison": "semi"`), puis on REMESURE la police faite avec le même outil. Exemple complet, sur Telma,
+Pencerio, Rosaline et Dancing Script : `polices/alpha-test/chantiers/semi-liee.md` (Glycine). Une référence non libre
+(Fontshare…) se mesure sans être gardée : hors du dépôt, et rien n'en est copié.
+
 ## La démarche
 
 1. **Prendre.** `python3 -I inspiration.py --prendre <nom>` crée `ref/<nom>/` avec la police et sa licence, vérifie que la

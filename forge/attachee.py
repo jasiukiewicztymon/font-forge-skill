@@ -130,8 +130,15 @@ class Ctx(G0.Ctx):
     def __init__(self, P, w, slant=0.0):
         super().__init__(P, w, slant+P.get('inclinaison', 12.0))
         w = self.w; X = self.X
-        self.yb = -self.ov+w/2                         # squelette du bas d'une ronde, d'un crochet
-        self.top = X+self.ov-w/2                       # squelette du haut d'une ronde, d'une arche
+        # LA PLUME À PRESSION (option "pression", relevée sur les scripts : courbes.py, chantiers/semi-liee.md) : la largeur
+        # du trait suit sa DIRECTION — le plein dans la pente (le geste qui descend appuie), le délié loin d'elle (la montée
+        # des liaisons, les horizontales) ; largeur = délié + (plein − délié) × cos(écart à la pente)^p.
+        self.pression = float(P.get('pression', 0.0)); self.pp = float(P.get('pression_p', 4.0))
+        self.ap = 90.0-math.degrees(math.atan(self.t))  # la direction des pleins : la pente, dans l'espace final
+        hw = largeur_plume(self, (1.0, 0.0), w) if self.pression else w   # le haut et le bas d'une ronde : un délié
+        self.hw = hw
+        self.yb = -self.ov+hw/2                        # squelette du bas d'une ronde, d'un crochet (son BORD sur la ligne)
+        self.top = X+self.ov-hw/2                      # squelette du haut d'une ronde, d'une arche
         self.tc = X-w/2                                # squelette du haut d'un fût (le bout rond touche la hauteur d'x)
         self.pn = P.get('pas_n', 0.50)*X+0.55*w        # le pas des fûts du n, d'axe à axe
         self.ybr = P.get('branche', 0.56)*X            # où l'arche naît dans le fût
@@ -190,7 +197,7 @@ class Ctx(G0.Ctx):
         self.S0r = (self.Lr*self.ur[0], self.yJr+self.Lr*self.ur[1])
         self.ep = P.get('epaule', 45.0)                # la tangente où la liaison quitte une ronde, et où elle y entre
         self.rh = 0.55*w+8.0                           # rayon du coin où le dernier bras de v w tourne à plat
-        self.rxo = 0.47*self.pn; self.rxc = 0.92*self.rxo
+        self.rxo = P.get('ronde', 0.47)*self.pn; self.rxc = 0.92*self.rxo   # 'ronde' : la panse du o (0,47 : l'italique ; 0,6 : le script)
         # LE RYTHME DE L'ÉCRITURE LIÉE : entre le dernier flanc d'une lettre et le premier de la suivante, un même blanc
         # (`blanc_lie`, en part du blanc intérieur du n), quelle que soit la liaison qui les joint. Pour le tenir, chaque
         # sortie finit à une distance connue de son dernier flanc (`flanc`, depuis la jonction : négatif, le flanc est
@@ -221,6 +228,44 @@ class Ctx(G0.Ctx):
         self.glyphs[name] = g
         return g
 
+def largeur_plume(C, d, w):
+    """La plume à pression : la largeur du trait dans la direction d (espace final)."""
+    a = math.degrees(math.atan2(d[1], d[0])) % 180.0
+    e = math.radians(min(abs(a-C.ap), 180.0-abs(a-C.ap)))
+    delie = w*(1.0-C.pression)
+    return delie+(w-delie)*max(0.0, math.cos(e))**C.pp
+
+
+def _subdiviser(sk, k):
+    """Coupe chaque cubique du squelette en k morceaux (de Casteljau) : plus de nœuds pour la plume à pression."""
+    segs, meta = [], []
+    for sg, m in zip(sk.segs, sk.meta if len(sk.meta) == len(sk.segs) else [None]*len(sk.segs)):
+        if sg[0] != 'C': segs.append(sg); meta.append(m); continue
+        P = [sg[1], sg[2], sg[3], sg[4]]
+        for i in range(k, 1, -1):                       # on détache le premier 1/i du reste, k-1 fois
+            t = 1.0/i
+            a = add(P[0], mul(sub(P[1], P[0]), t)); b = add(P[1], mul(sub(P[2], P[1]), t)); c = add(P[2], mul(sub(P[3], P[2]), t))
+            ab = add(a, mul(sub(b, a), t)); bc = add(b, mul(sub(c, b), t)); m_ = add(ab, mul(sub(bc, ab), t))
+            segs.append(('C', P[0], a, ab, m_)); meta.append(m)
+            P = [m_, bc, c, P[3]]
+        segs.append(('C', P[0], P[1], P[2], P[3])); meta.append(m)
+    sk.segs = segs; sk.meta = meta
+
+
+def _tangentes(segs):
+    """La tangente en chaque nœud d'un squelette (le départ, puis la fin de chaque segment)."""
+    out = []
+    for i, sg in enumerate(segs):
+        if sg[0] == 'L': d0 = d1 = sub(sg[2], sg[1])
+        else:
+            p0, p1, p2, p3 = sg[1:]
+            d0 = sub(p1, p0) if dist(p1, p0) > 1e-6 else sub(p2, p0)
+            d1 = sub(p3, p2) if dist(p3, p2) > 1e-6 else sub(p3, p1)
+        if i == 0: out.append(d0)
+        out.append(d1)
+    return out
+
+
 class Plume(G0.Glyph):
     """Une lettre écrite à la plume ronde. `dx` décale tout le dessin (pour une forme contextuelle, au temps 2)."""
     dx = 0.0
@@ -235,6 +280,9 @@ class Plume(G0.Glyph):
     def trait(self, ch, bouts='01', w=None):
         """Épaissit un geste (Chemin) du trait de la plume ; ses bouts sont des demi-disques."""
         w = self.C.w if w is None else w
+        if self.C.pression and getattr(ch.sk, 'ws', None) is None:          # la plume à pression : une largeur par nœud
+            _subdiviser(ch.sk, 3)                     # une courbe en trois : la largeur suit la direction de plus près, et
+            ch.sk.ws = [largeur_plume(self.C, d, w) for d in _tangentes(ch.sk.segs)]   # le bord ne se tord pas
         if getattr(ch, 'coupe_debut', False): bouts = bouts.replace('0', '')   # bout coupé sur une jonction haute
         if getattr(ch, 'coupe_fin', False): bouts = bouts.replace('1', '')
         try: st = Stroke(ch.sk, w)
@@ -250,7 +298,14 @@ class Plume(G0.Glyph):
         return st
 
     def rond(self, cx, cy, rx, ry, k=None):
-        return self.ring(cx, cy, rx, ry, self.C.w, self.C.sq if k is None else k)
+        k = self.C.sq if k is None else k
+        if not self.C.pression: return self.ring(cx, cy, rx, ry, self.C.w, k)
+        t = self.C.t                                   # la plume à pression : la largeur suit la tangente de l'anneau
+
+        def wf(a):
+            r = math.radians(a); d = (-rx*math.sin(r), ry*math.cos(r))
+            return largeur_plume(self.C, (d[0]+d[1]*t, d[1]), self.C.w)
+        return self.stroke(self.sk().arc(cx, cy, rx, ry, 0, 360, k, wf=wf).close(), None)
 
     def point(self, cx, cy, d):
         c = oval_contour(self.f((cx, cy)), d/2, KC)
@@ -271,14 +326,16 @@ def crochet(g, ch, x):
 def jambage(g, ch, x):
     """Le crochet d'un jambage (f g j y) : la sortie en miroir, plus grande, sous la ligne. Une courbe tendue : le fût
     commence à tourner tôt (sur 1,6 rayon de haut) et le crochet s'ouvre en douceur, sans brusque changement de courbure."""
-    C = g.C; r = C.rd; yd = C.DSC-C.ov+C.w/2
+    C = g.C; r = C.rd; yd = C.DSC-C.ov+C.hw/2
     return ch.droite(x, yd+1.6*r).vers(x-1.05*r, yd, 180).vers(x-1.8*r, yd+0.5*r, 125)
 
 
 def arche(g, xa, xb):
     """Une arche qui naît DANS le fût en xa (à la branche ybr, en biais) et redescend en xb : le Chemin qui descend."""
     C = g.C; d = xb-xa
-    return g.chemin(xa, C.ybr, 72).vers(xa+0.50*d, C.top, 0).vers(xb, C.top-0.48*d, -90)
+    ch = g.chemin(xa, C.ybr, 72).vers(xa+0.50*d, C.top, 0).vers(xb, C.top-0.48*d, -90)
+    if C.pression: ch.coupe_debut = True               # plume à pression : le départ, caché dans le fût, sans bout rond
+    return ch                                          # (née bas, l'arche le faisait dépasser du fût)
 
 
 def cuvette(ch, xa, xb):
@@ -457,7 +514,7 @@ def boucle(ch, x, large=0.9):
     """La sortie d'un jambage (g j y) : le jambage descend, fait demi-tour en bas vers la gauche, et remonte en UNE
     diagonale droite, dans l'axe de la liaison (C.al) : elle croise le fût sous la ligne et file jusqu'à la jonction,
     sans bosse ni vaguelette (« j'ai envie d'une ligne droite […] bien lisses »)."""
-    C = ch.g.C; r = C.rd; yd = C.DSC-C.ov+C.w/2
+    C = ch.g.C; r = C.rd; yd = C.DSC-C.ov+C.hw/2
     # le demi-tour est un ARC DE CERCLE (rayon r, centre au-dessus du bas) : le bas, l'extrême gauche, puis le point où
     # sa tangente est l'axe de la liaison ; de là, la diagonale droite, tangente à l'arc (ni coude ni bosse)
     xB = x-large*r; cxy = (xB, yd+r)                   # large : l'écart du demi-tour au jambage
@@ -887,7 +944,7 @@ def minuscules(C, sfx=''):
     #     monte en courbe jusqu'à une pointe ; de la pointe, le trait descend vers la droite, se gonfle en ventre (le plus
     #     large vers 0,4 x), tourne en bas sous la pointe et remonte à gauche en crochet ouvert, vers 0,2 x. Il sort par le
     #     bas, en prolongeant l'arrondi de son ventre. D'en haut, la liaison arrive à la pointe ; seul, il a sa montée.
-    xp, yp = x0+0.34*X, top                            # la pointe, sur le repère des rondes
+    xp, yp = x0+0.34*X, X+C.ov-w/2                      # la pointe, sur le repère des rondes (un plein y arrive)
     # de la pointe, le trait descend vers la droite, se gonfle (le plus large à 0,40 x), tourne en bas sous la pointe
     # et remonte à gauche en crochet COURT (0,13 x), loin de la montée et de la liaison d'en haut : plus haut, il les
     # touchait dès la graisse 400 et fermait le s
@@ -924,7 +981,7 @@ def minuscules(C, sfx=''):
 
     # --- f : l'italique à jambage — le haut tourne à droite, le bas à gauche (courbes tendues) ; la barre, qui sort en
     #     haut : entière, puis le creux.
-    rf = C.rd; xf = x0+1.8*rf; yfa = ASC+C.ov-w/2; yfd = DSC-C.ov+w/2
+    rf = C.rd; xf = x0+1.8*rf; yfa = ASC+C.ov-C.hw/2; yfd = DSC-C.ov+C.hw/2
     g = G('f', 0x66, xf, xf-w/2, lambda g: {'b': cote(C, g, xf, tc-0.18*X), 'c': ((xf-0.14*X, tc), None),
                                              'H': ((xf-0.16*X, tc), 0.0), 'r': apres_r(g, xf, tc-0.32*X)},
           barre=xf-0.16*X-w/2, haut=xf-0.16*X-w/2, recul=lambda k: 0.28*X+w/2 if k == 'r' else None)
@@ -951,6 +1008,9 @@ def minuscules(C, sfx=''):
     #     sommet ; le dernier bras de v w tourne à plat en haut et sort par le creux.
     V = 0.92*q
     A, B_, T_ = (x0, tc), (x0+0.5*V, yb), (x0+V, tc)
+    if C.pression:                                     # les pointes du v : chaque bras touche ses repères de son bout rond
+        wl_, wr_ = _wd(C, A, B_), _wd(C, B_, T_)
+        A, B_, T_ = (x0, X-wl_/2), (x0+0.5*V, -C.ov+max(wl_, wr_)/2), (x0+V, X-wr_/2)
 
     def bras(A_, B__):
         def c_(g):
@@ -981,6 +1041,10 @@ def minuscules(C, sfx=''):
     else: ligne(g, B_, T_)
     Ww = 1.50*q; ym = 0.80*X-w/2
     pts = [(x0, tc), (x0+0.25*Ww, yb), (x0+0.5*Ww, ym), (x0+0.75*Ww, yb), (x0+Ww, tc)]
+    if C.pression:                                     # les pointes du w, comme celles du v
+        ws_ = [_wd(C, pts[i], pts[i+1]) for i in range(4)]
+        pts = [(pts[0][0], X-ws_[0]/2), (pts[1][0], -C.ov+max(ws_[0], ws_[1])/2), pts[2],
+               (pts[3][0], -C.ov+max(ws_[2], ws_[3])/2), (pts[4][0], X-ws_[3]/2)]
     g = G('w', 0x77, x0+0.5*Ww, sur_droite(pts[0], pts[1], cy)[0]-w/2, bras(pts[0], pts[1]), haut=x0-w/2, recul=recul_vw)
     ligne(g, pts[0], pts[1]); ligne(g, pts[1], pts[2]); ligne(g, pts[2], pts[3])
     if sor: fin(g, bras_sortie(g, pts[3], pts[4]))
@@ -1026,8 +1090,9 @@ def minuscules(C, sfx=''):
     #                                                    liaison y arrive plus tôt et le z vient plus près (« le z après
     #                                                    une lettre est trop loin ») ; plus loin à gauche, il poussait le
     #                                                    corps du z vers la droite
-    B0 = (x0+0.06*Zw, tc, 0.0)                         # il file dans la barre du haut
-    TR, D = (x0+Zw, tc), (x0+0.10*Zw, w/2)             # les deux angles (le coin du bas un peu à droite : la liaison,
+    tz, bz = X-C.hw/2, C.hw/2                          # les barres du z : des horizontales (un délié à pression)
+    B0 = (x0+0.06*Zw, tz, 0.0)                         # il file dans la barre du haut
+    TR, D = (x0+Zw, tz), (x0+0.10*Zw, bz)              # les deux angles (le coin du bas un peu à droite : la liaison,
     #                                                    qui monte à l'attaque, passe à sa gauche sans éloigner le z)
     pente_z = lambda k: (T0[1]-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(0.5*((C.alc if k == 'c' else C.al)+T0[2])))
     g = G('z', 0x7A, x0+0.5*Zw, x0-w/2, lambda g: {'b': ((T0[0], T0[1]), T0[2]), 'c': ((T0[0], T0[1]), T0[2]),
@@ -1035,8 +1100,12 @@ def minuscules(C, sfx=''):
           recul=lambda k: pente_z(k) if k in ('b', 'c') else
           max(0.10*X, (C.S0r[1]-T0[1])/math.tan(math.radians(14.0))) if k == 'r' else None)   # (« rz » : rare ; un virage doux)
     ch = g.chemin(*T0).vers(*B0) if grp not in ('H', 'K', 'F') else g.chemin(*B0)
-    g.trait(ch.droite(*TR)); ligne(g, TR, D)
-    ch = g.chemin(D[0], D[1], 0.0).droite(x0+Zw, w/2)
+    g.trait(ch.droite(*TR))
+    # la diagonale, plus pleine que ses barres (plume à pression) : ses bouts sont posés pour que son bout rond touche
+    # le repère, comme le bord des barres
+    wd = largeur_plume(C, sub(g.f(TR), g.f(D)), w) if C.pression else w
+    ligne(g, (TR[0], X-wd/2), (D[0], wd/2))
+    ch = g.chemin(D[0], D[1], 0.0).droite(x0+Zw, bz)
     jx = vers_sortie(ch) if sor else None
     g.trait(ch); fin(g, jx)
     if not sfx: optique(C)                             # les lettres seules sont là : ce qu'elles creusent de chaque côté
@@ -1046,8 +1115,22 @@ def minuscules(C, sfx=''):
 # Des romaines écrites à la même plume ronde, penchées comme les minuscules : mêmes bouts ronds, mêmes panses. Deux
 # traits qui se rejoignent en un point y font un angle net dedans et rond dehors : c'est ce que fait une plume ronde.
 def ligne(g, p0, p1):
-    """Un trait droit, bouts ronds."""
+    """Un trait droit, bouts ronds. Plume à pression : un bout posé sur un repère (à un demi-fût de lui, comme le veut le
+    trait constant) est posé à une demi-largeur de CE trait, pour que son bout rond touche le repère."""
+    C = g.C
+    if C.pression:
+        wd = _wd(C, p0, p1)
+        reps = [(y0-C.w/2, y0-wd/2) for y0 in (C.CAP, C.X, C.ASC)]+[(y0+C.w/2, y0+wd/2) for y0 in (0.0, C.DSC, C.DSC/2)]
+        def pose(p):
+            return next(((p[0], y1) for y0, y1 in reps if abs(p[1]-y0) < 0.5), p)
+        p0, p1 = pose(p0), pose(p1)
     g.trait(g.chemin(p0[0], p0[1], angle(sub(p1, p0))).droite(*p1))
+
+
+def _wd(C, p0, p1):
+    """La largeur d'un trait droit de p0 à p1 (espace droit) : celle de la plume à pression dans sa direction finale."""
+    d = sub(p1, p0)
+    return largeur_plume(C, (d[0]+d[1]*C.t, d[1]), C.w) if C.pression else C.w
 
 
 def arc_trait(g, cx, cy, rx, ry, a0, a1, k=None):
@@ -1060,7 +1143,7 @@ def arc_trait(g, cx, cy, rx, ry, a0, a1, k=None):
 def capitales(C):
     w, H = C.w, C.CAP
     t, b = H-w/2, w/2                                                    # squelette d'un haut et d'un bas plats
-    tO, bO = H+C.ovc-w/2, -C.ovc+w/2                                     # ... d'un haut et d'un bas ronds
+    tO, bO = H+C.ovc-C.hw/2, -C.ovc+C.hw/2                               # ... d'un haut et d'un bas ronds (un délié)
     cy = 0.5*(tO+bO); ry = 0.5*(tO-bO); ym = 0.52*H; x0 = w/2
     sq = C.sqc
 
@@ -1157,7 +1240,7 @@ def capitales(C):
 def chiffres(C):
     w, H = C.w, C.CAP
     t, b = H-w/2, w/2
-    tO, bO = H+C.ovc-w/2, -C.ovc+w/2
+    tO, bO = H+C.ovc-C.hw/2, -C.ovc+C.hw/2
     sq = C.sqc
 
     def G(nom, uni, ax=None): return C.glyph(nom, uni, 'fig', ax=ax)
@@ -1194,6 +1277,12 @@ def chiffres(C):
 
 
 def signes(C):
+    p_ = C.pression; C.pression = 0.0                 # règle 52 : les signes gardent le plein trait (ni délié ni pression)
+    try: _signes(C)
+    finally: C.pression = p_
+
+
+def _signes(C):
     w, X, H, DSC = C.w, C.X, C.CAP, C.DSC
     dd = C.P.get('dot', 1.25)*w; r = dd/2
     axe = 0.5*H                                                          # l'axe des signes des chiffres (règle 27)
@@ -1285,6 +1374,12 @@ def signes(C):
 
 
 def accents(C):
+    p_ = C.pression; C.pression = 0.0                 # les accents aussi : un trait plein, lisible au-dessus de la lettre
+    try: _accents(C)
+    finally: C.pression = p_
+
+
+def _accents(C):
     """Les accents : de petits traits de la même plume (la graisse du texte), posés au-dessus de la hauteur d'x ; « .case »,
     au-dessus des capitales, un peu plus bas sur elles. Centrés sur x = 0 (ax = 0) : build.py les pose sur l'axe de la lettre."""
     w = C.w; dd = C.P.get('dot', 1.25)*w
@@ -1354,18 +1449,24 @@ def LIEES(gauche, droite):
     return forme(gauche)[1] is not None or forme(droite)[0] is not None
 
 
-def _liaisons():
-    """Les règles de calt qui donnent à chaque minuscule sa forme selon ses deux voisines (build.py : LIAISONS)."""
+def _liaisons(libres=()):
+    """Les règles de calt qui donnent à chaque minuscule sa forme selon ses deux voisines (build.py : LIAISONS).
+    libres : les lettres qui ne SORTENT pas (écriture semi-liée) — elles reçoivent la précédente, mais la suivante
+    commence à neuf."""
+    libre = lambda n: _BASE.get(n, n) in libres
     classes = {'suivante': ' '.join(_SEULES)}
     for k in ENTREES:
-        classes['sortie_'+k] = ' '.join(n+s_ for n in _SEULES if _sortie(_BASE.get(n, n)) == k
+        classes['sortie_'+k] = ' '.join(n+s_ for n in _SEULES if _sortie(_BASE.get(n, n)) == k and not libre(n)
                                         for s_ in ['.s']+['.e'+e_+'s' for e_ in ENTREES])
     # le r devant un s : ses formes à sortie de bras sont dans la classe 'k', et posées avant les autres
-    classes['sortie_k'] += ' '+' '.join(n+s_ for n in _SEULES if _BASE.get(n, n) == 'r' for s_ in FORMES_R)
+    if 'r' not in libres: classes['sortie_k'] += ' '+' '.join(n+s_ for n in _SEULES if _BASE.get(n, n) == 'r' for s_ in FORMES_R)
     classes['sortie_b'] += ' '+' '.join(n+'.s' for n in CAP_LIEES)              # les capitales qui se lient
     classes['suivante_s'] = ' '.join(n for n in _SEULES if _BASE.get(n, n) == 's')
     regles = []
     for n in _SEULES:
+        if libre(n):                                                               # semi-liée : elle entre, ne sort pas
+            regles += [('sortie_'+k, n, None, n+'.e'+k) for k in ENTREES]
+            continue
         if _BASE.get(n, n) == 'r':
             regles += [('sortie_'+k, n, 'suivante_s', n+'.e'+k+'sk') for k in ENTREES]
             regles.append((None, n, 'suivante_s', n+'.sk'))
@@ -1373,10 +1474,21 @@ def _liaisons():
         regles += [('sortie_'+k, n, None, n+'.e'+k) for k in ENTREES]             # fin de mot
         regles.append((None, n, 'suivante', n+'.s'))                               # début de mot
     regles += [(None, n, 'suivante', n+'.s') for n in CAP_LIEES]                   # une capitale devant une minuscule
+    vides = {k for k, v in classes.items() if not v.split()}                       # semi-liée : une famille dont toutes
+    classes = {k: v for k, v in classes.items() if k not in vides}                 # les lettres sont libres ne sort plus
+    regles = [r for r in regles if r[0] not in vides and r[2] not in vides]
     return classes, regles
 
 
-LIAISONS = _liaisons()
+LIBRES = 'g j p q y k x z r s'.split()          # semi-liée : les lettres dont le geste finit sous la ligne (g j p q y), en
+#                                                angle (k x z), ou par un trait à elles (r s) — relevé sur Telma
+
+
+def LIAISONS(P):
+    """Les règles de calt du style : toutes les minuscules liées, ou, avec "liaison": "semi", toutes sauf les libres
+    ("libres", par défaut LIBRES)."""
+    lib = P.get('libres', LIBRES)
+    return _liaisons((lib.split() if isinstance(lib, str) else lib) if P.get('liaison') == 'semi' else ())
 # Les ouvertures que check.py mesure sur les côtés : celles de toutes les bases, sauf le s, qui est ici le s cursif
 # ouvert — une ouverture à gauche (entre le crochet et la montée) et au milieu ; à droite, un ventre rond, fermé (une
 # colonne près de son bord frôle son intérieur : ce n'est pas une fente).

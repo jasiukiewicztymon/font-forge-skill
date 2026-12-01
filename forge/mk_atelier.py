@@ -40,6 +40,8 @@ FORGE = [
          desc="L'option empattements égyptiens sur la base sans : une mécane."),
     dict(name='Lutrin', woff2=f'{DOSSIER}/Lutrin[wght].woff2', group='Bases et options',
          desc="Un sérif de texte, une garalde à la plume biaise : axe oblique, empattements en congé."),
+    dict(name='Glycine', woff2=f'{DOSSIER}/Glycine[wght].woff2', group='Bases et options',
+         desc="L'écriture semi-liée à la plume pointue : pleins dans la pente, seules se lient les lettres qui vont vers la suivante."),
     dict(name='Liseron', woff2=f'{DOSSIER}/Liseron[wght].woff2', group='Bases et options',
          desc="L'écriture attachée : une italique monoligne à la plume ronde, dont les minuscules se lient (calt)."),
     dict(name='Linteau', woff2=f'{DOSSIER}/Linteau[wght].woff2', group='Bases et options',

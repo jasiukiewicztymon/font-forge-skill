@@ -5,6 +5,12 @@
 Retours de l'auteur sur toutes les polices de démonstration, corrigés dans le moteur quand ils valaient pour toutes,
 dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
 
+- **Glycine, une écriture semi-liée** (règles 60 à 62), à la place de la gothique : deux options de la base attachée,
+  `"liaison": "semi"` (seules se lient les lettres dont le geste va vers la suivante ; g j p q y k x z r s restent
+  libres, comme dans Telma) et `"pression"` (plume pointue : la largeur suit la direction, plein dans la pente, délié
+  dans les montées et les horizontales ; le bord des déliés se pose sur les repères), et la panse réglable (`"ronde"`).
+  Les tendances viennent de `courbes.py`, un nouvel outil qui lit un script par son tracé (axe, épaisseur, direction) :
+  relevé de Telma, Pencerio, Rosaline et Dancing Script (`chantiers/semi-liee.md`), puis remesure de Glycine.
 - **Liseron : les capitales se lient** (règle 59) : A H K M N R ont une forme liée (`.s`) qui sort du crochet des
   minuscules ; calt la pose devant une minuscule (« Anne », « Henri », « Marie »). `attachee.CAP_LIEES`.
 - **Base gothique retirée du moteur**, pour l'instant (à la demande de l'auteur : trop spécifique, trop compliquée à

@@ -380,6 +380,24 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     crochet, pas dans son coin. Les autres capitales (B C D E F G I J L O P Q S T U V W X Y Z) restent détachées : leur
     dernier trait finit en haut, au milieu ou à plat, et une liaison les déformerait.
 
+60. **Une écriture semi-liée lie les gestes qui vont vers la suivante.** Relevé sur Telma (60 % des paires se
+    touchent) : se lient les lettres dont le geste finit à la ligne ou au sommet, en allant à droite (a c d e i l m n t
+    u, b o v w, f h) ; restent libres celles qui finissent sous la ligne (g j p q y), en angle (k x z) ou par un trait à
+    elles (r s). Une libre reçoit la précédente, mais la suivante recommence à neuf. Option `"liaison": "semi"` de la
+    base attachée (`"libres"` pour en changer la liste) ; police : Glycine.
+61. **Une plume pointue appuie dans la pente.** Les scripts relevés (Telma, Rosaline, Dancing Script) font leurs pleins
+    dans les traits proches de la pente et leurs déliés loin d'elle — la montée des liaisons, les horizontales —, avec un
+    contraste de 3 à 6. La largeur ne dépend que de la direction du trait : délié + (plein − délié) × cos(écart à la
+    pente)^4 (`"pression"`, `"pression_p"`). Ce qui se pose sur un repère y pose son BORD : le haut et le bas d'une ronde
+    sont des déliés (le squelette s'en rapproche), le bout d'une diagonale est posé à une demi-largeur de CE trait.
+    Les signes et les accents gardent le plein trait (règle 52). Une courbe longue qui passe du plein au délié se
+    coupe en trois avant de recevoir ses largeurs : sinon son bord se tord (une lettre en morceaux).
+62. **Lire un script par ses tendances, pas par ses contours.** `courbes.py` mesure la pente, la plume (largeur selon la
+    direction), le contraste, la panse du o (largeur/hauteur, tournants serrés), où naît l'arche du n, les boucles, et
+    quelles paires se touchent dans le texte. Ce sont ces tendances qu'on reprend, avec nos outils : un o presque aussi
+    large que haut (`"ronde"`), une arche née bas dans le fût (`"branche"` vers 0,25), une pente de 16 à 20°, des
+    liaisons qui montent (`"sortie"` vers 45°). On remesure la police faite avec le même outil, pour vérifier.
+
 ## Ce que chaque outil impose
 
 | Outil | Ce qui en découle |
@@ -397,3 +415,4 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
 | chasse fixe (police de code, option `"chasse_fixe": true`) | chaque caractère dans une cellule de même largeur, aucun crénage ; une lettre trop large se resserre sur son squelette (les traits gardent leur épaisseur), jamais en écrasant l'image ; les lettres larges (m w M W @ œ Œ) et les signes s'allègent au lieu de s'élargir (règle 1) ; les étroites (i j l f r t I J 1) se remplissent avec les formes du code ; le zéro est pointé ; 0 O, l 1 I \|, rn m se vérifient dans un vrai bout de code |
 | pochoir classique (à dessiner dans les recettes) | un pont avant chaque intersection droite, le long du trait continu (le plein, puis le fût) ; jamais dans une courbe ; aucun morceau plus petit qu'un point et demi ; un signe garde sa forme (une coupure au plus) ; empattements, becs, points et accents entiers (règle 46) ; le pochoir minimal : règle 35 |
 | plume ronde penchée (italique, écriture attachée) | trait constant, bouts ronds ; pente de dessin appliquée au squelette, mesures le long de la pente ; arches et panses nées haut dans le fût, en biais ; une seule sortie par famille ; jambages en crochet miroir, en courbe tendue ; les lettres se valident détachées avant d'être liées (règle 50) ; jonctions droites et recouvrantes sur la frontière ; une liaison reste hors des formes qu'elle joint — une petite boucle ouverte après un fût, de l'épaule d'une ronde à l'épaule de la suivante (règle 48) ; la lettre de gauche n'est jamais rognée (règle 49) ; le même blanc de flanc à flanc, quelle que soit la liaison (règle 47) |
+| plume pointue à pression (script, options `"pression"` et `"liaison": "semi"` de la base attachée) | la largeur ne dépend que de la direction : plein dans la pente, délié dans la montée des liaisons et les horizontales ; le bord du délié se pose sur les repères ; arches nées bas, panse ronde, pente de 16 à 20° ; seules se lient les lettres dont le geste va vers la suivante (règles 60 à 62) |

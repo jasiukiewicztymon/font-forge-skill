@@ -1077,6 +1077,28 @@ Relus sur toutes les polices de démonstration ; ce qui valait pour toutes est p
   au fût de référence comme le fait `rythme.py` (blanc moyen dans la bande, plafonné à 1,5 fois n n) et ramené de 70 %
   de son écart quand il sort de [0,86 ; 1,12] (`"sb_rythme"`). Le reste (T, L, 1) est l'affaire du crénage.
 
+## Glycine : une écriture semi-liée, d'après les tendances de quatre scripts (1er décembre 2026)
+
+À la place de la gothique, l'auteur a demandé une écriture **semi-liée**, en analysant « vraiment » les courbes de Telma,
+Pencerio, Rosaline et Dancing Script pour en reprendre les tendances, pas les contours.
+
+- **`courbes.py`** lit un script par son tracé : la forme réelle (pathops), l'axe du trait (amincissement de Zhang-Suen),
+  l'épaisseur en chaque point de l'axe (distance au bord), la direction locale. Il en tire la pente, la plume (largeur
+  par direction), le contraste, la panse du o, l'arche du n, les boucles, et, avec HarfBuzz, quelles paires se touchent.
+  Le relevé et ce qu'on en a gardé : `polices/alpha-test/chantiers/semi-liee.md`.
+- **`"liaison": "semi"`** (base attachée) : `attachee.LIAISONS(P)` ne donne plus de forme qui sort aux lettres libres
+  (`"libres"`, par défaut g j p q y k x z r s) ; elles reçoivent la précédente, la suivante recommence à neuf. Les classes
+  de calt vides (la famille du r) sont retirées (fontmake les refuse).
+- **`"pression"`** (base attachée) : `largeur_plume` donne la largeur d'un trait selon sa direction, délié + (plein −
+  délié) × cos(écart à la pente)^p ; `Plume.trait` coupe chaque courbe en trois puis pose une largeur par nœud
+  (`Sk.ws`) ; l'anneau du o suit la même loi (`Sk.arc(wf=…)`). Le haut et le bas des rondes posent le bord de leur délié
+  sur les repères (`C.hw`), les bouts des traits droits et les pointes du v et du w celui de leur propre largeur. Les
+  signes et les accents gardent le plein trait. Le contrôle d'anneau a sa branche (CONTRASTE : plein à 10 % du fût,
+  délié au plus fin).
+- **Glycine** (`glycine.json`) : pente 17°, `pression` 0,75, `ronde` 0,68, `branche` 0,25, `sortie` 45°, neuf masters
+  (la largeur dépend de la direction, qui bouge un peu avec la graisse : plus de masters, une interpolation fidèle).
+  Remesurée par `courbes.py` : 62 % de paires liées (Telma : 60 %), pente et contraste dans ceux des scripts relevés.
+
 ## Sources lues
 
 - Glyphs, *Creating a variable font* — https://glyphsapp.com/learn/creating-a-variable-font

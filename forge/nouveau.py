@@ -80,7 +80,7 @@ BASES = {
                      pour="écriture attachée (cursive) : mariage, pâtisserie, cosmétique, enseigne, signature ; titrage ; "
                           "graisse 300-700. Seule, la lettre est l'italique validée ; dans le mot, calt lui donne sa forme "
                           "selon ses deux voisines",
-                     ecarts="la pente (inclinaison) ; la largeur (pas_n) ; la hauteur où naissent les arches et les panses "
+                     ecarts="deux options : \"liaison\": \"semi\" (semi-liée : seules se lient les lettres qui vont vers la suivante) et \"pression\" (plume pointue : plein dans la pente ; police Glycine) ; la pente (inclinaison) ; la largeur (pas_n) ; la hauteur où naissent les arches et les panses "
                             "(branche, branche_panse) ; le blanc de l'écriture liée (blanc_lie) et le creux des liaisons "
                             "hautes (creux) ; la sortie (le crochet) ; des capitales cursives ; la forme du point. Garder : "
                             "une seule sortie par famille, les jonctions sur la frontière, le blanc égal de flanc à flanc"),

@@ -142,6 +142,18 @@ REGLAGES = {
     'epaule': ("écriture liée : la tangente (en degrés sous l'horizontale) où la liaison quitte une ronde et entre dans la "
                "suivante ; plus grand = plus bas sur l'épaule", "35-55", 'attachee'),
     # 'creux' (la profondeur du creux d'une liaison haute, après r v w) : avec la base incise, plus bas — la même clé, un autre sens
+    'liaison': ("écriture liée : \"semi\" = semi-liée — seules se lient les lettres dont le geste finit vers la suivante ; les "
+                "libres (\"libres\") reçoivent la précédente mais ne sortent pas (relevé sur Telma : chantiers/semi-liee.md)",
+                "absent (toutes liées) ou \"semi\" ; police de démonstration : Glycine", 'attachee'),
+    'libres': ("écriture semi-liée : les minuscules qui ne sortent pas vers la suivante", "\"g j p q y k x z r s\" (défaut : sous la "
+               "ligne, en angle, ou un trait à elles)", 'attachee'),
+    'pression': ("plume à pression : la largeur du trait suit sa direction — plein dans la pente, délié loin d'elle (la montée "
+                 "des liaisons, les horizontales) ; la part du fût que perd le délié", "0 (trait constant) ; 0.6-0.75 pour un script "
+                 "(contraste 2,5 à 4, comme les scripts relevés par courbes.py)", 'attachee'),
+    'pression_p': ("plume à pression : la vitesse à laquelle le trait s'amincit en s'écartant de la pente (exposant du cosinus)",
+                   "3-6 ; laisser 4", 'attachee'),
+    'ronde': ("la panse du o (et de c e), en part du pas du n", "0.47 (italique, Liseron) ; 0.55-0.62 (script : un o presque aussi "
+              "large que haut)", 'attachee'),
     'espace': ("chasse de l'espace entre deux mots, en unités (plus 0,2 trait)", "300-360 ; ESPACE (check.py) dit s'il faut l'élargir", 'attachee'),
     # ------------------------------------------------ base incise (incise.py, profil.py) : le trait incisé
     'evase': ("évasement du trait incisé : un trait droit plus fin au milieu, évasé vers ses bouts libres ; 0 = trait constant",

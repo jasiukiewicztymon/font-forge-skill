@@ -1095,12 +1095,43 @@ def test_attachee_capitales_liees():
     import attachee as A
     P = charger(os.path.join(ICI, 'liseron.json'))
     C, gl = B.raw_master(P, sorted(P['weights'].values())[0], 0.0)[:2]
-    classes, regles = A.LIAISONS
+    classes, regles = A.LIAISONS({})
     for n in A.CAP_LIEES:
         assert n+'.s' in gl and getattr(gl[n+'.s'], 'bord_droit', None) is not None, f"{n}.s n'a pas de sortie sur la jonction"
         assert A.forme(n+'.s') == (None, 'b') and A.LIEES(n+'.s', 'a.eb'), f"{n}.s ne sort pas de la famille 'b'"
         assert (None, n, 'suivante', n+'.s') in regles and n+'.s' in classes['sortie_b'].split(), f"calt ne lie pas {n}"
         assert A.forme(n) == (None, None), f"{n} seule a changé de forme"
+
+
+def test_semi_liee():
+    """"liaison": "semi" (Glycine) : les lettres libres reçoivent la précédente mais ne sortent jamais (aucune règle de calt
+    ne leur donne une forme qui sort), aucune classe de calt n'est vide (fontmake refuse une classe vide), et les autres
+    lettres se lient comme dans l'écriture liée."""
+    import attachee as A
+    classes, regles = A.LIAISONS({'liaison': 'semi'})
+    assert all(v.split() for v in classes.values()), "une classe de calt est vide"
+    sortantes = {d_ for _, _, _, d_ in regles if A.forme(d_)[1]}
+    for n in A.LIBRES:
+        assert not any(d_.split('.')[0] == n for d_ in sortantes), f"la libre {n} reçoit une forme qui sort"
+        assert any(s_ == n and d_.startswith(n+'.e') for _, s_, _, d_ in regles), f"la libre {n} n'entre plus"
+    assert (None, 'n', 'suivante', 'n.s') in regles and ('sortie_b', 'n', 'suivante', 'n.ebs') in regles
+    toutes = A.LIAISONS({})[1]
+    assert len(toutes) > len(regles), "sans l'option, toutes les minuscules ne sont plus liées"
+
+
+def test_plume_a_pression():
+    """"pression" : le trait vaut le fût dans la pente et le délié (1 − pression) loin d'elle ; les rondes posent le BORD
+    de leur délié sur leurs repères (le squelette se rapproche d'autant) ; sans la clé, rien ne change (Liseron)."""
+    import math, attachee as A
+    P = charger(os.path.join(ICI, 'glycine.json'))
+    for w in (min(P['weights'].values()), max(P['weights'].values())):
+        C, gl = B.raw_master(P, w, 0.0)[:2]
+        ap = math.radians(C.ap); d_ = (math.cos(ap), math.sin(ap))
+        assert abs(A.largeur_plume(C, d_, C.w)-C.w) < 1e-6, "le plein n'est pas le fût"
+        assert abs(A.largeur_plume(C, (-d_[1], d_[0]), C.w)-C.w*(1-P['pression'])) < 1e-6, "le délié n'est pas 1 − pression"
+        assert abs(C.top+C.hw/2-(C.X+C.ov)) < 1e-6 and abs(C.yb-C.hw/2+C.ov) < 1e-6, "les rondes ne posent pas leur bord sur le repère"
+    Q = charger(os.path.join(ICI, 'liseron.json')); C, _ = B.raw_master(Q, 48, 0.0)[:2]
+    assert C.pression == 0 and C.hw == C.w, "sans la clé, la plume de Liseron a changé"
 
 
 # ------------------------------------------------------------------ retours du 1er décembre 2026 (règles 52 à 58)

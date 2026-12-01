@@ -631,6 +631,10 @@ def run(P, verbose=True):
                     Cd = direct[(w, s)][0]; hh = Cd.H if n == 'o' else Cd.HC
                     if abs(max(th)-ww) > max(0.035*ww, 1.3) or abs(min(th)-hh) > 1.3:
                         alerts.append(('CONTRASTE', n, f'{w}', f'plein {max(th):.1f} (attendu {ww:.1f}), délié {min(th):.1f} (attendu {hh:.1f})'))
+                elif P.get('pression'):                       # plume à pression (base attachée) : le plein vaut le fût, à
+                    dl_ = ww*(1.0-float(P['pression']))       # 10 % près (la pente n'est pas un nœud de l'anneau) ; le délié,
+                    if not 0.88*ww <= max(th) <= 1.05*ww or not 0.8*dl_ <= min(th) <= dl_+0.25*(ww-dl_):   # au plus fin
+                        alerts.append(('CONTRASTE', n, f'{w}', f'plein {max(th):.1f} (fût {ww:.1f}), délié {min(th):.1f} (attendu {dl_:.1f})'))
                 elif max(abs(max(th)-ww), abs(min(th)-ww)) > max(0.035*ww, 1.3):
                     alerts.append(('ÉPAISSEUR', n, f'{w}/{-s:g}', f'trait de {min(th):.1f} à {max(th):.1f} u (attendu {ww:.1f})'))
         if s == 0:

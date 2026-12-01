@@ -56,6 +56,7 @@ fontTools.
 | Galet | `galet.json` | option bouts ronds, sur `sans` (la base `sans-ronde`) | wght 100–700, slnt −12–0 | 150 | [`chantiers/terminaisons.md`](alpha-test/chantiers/terminaisons.md) |
 | Madrier | `madrier.json` | option empattements égyptiens, sur `sans` (la base `mecane`) | wght 100–700, slnt −12–0 | 150 | [`chantiers/terminaisons.md`](alpha-test/chantiers/terminaisons.md) |
 | Lutrin | `lutrin.json` | base `serif-texte` (plume biaise, une garalde) | wght 300–700 ; `onum` | 159 (145 caractères + 10 elzéviriens à la demande) | [`chantiers/serif-texte.md`](alpha-test/chantiers/serif-texte.md) |
+| Glycine | `glycine.json` | base `attachee` + options `"liaison": "semi"` et `"pression"` (écriture semi-liée à la plume pointue, d'après les tendances de quatre scripts) | wght 300–700 (9 masters) | les formes de Liseron, liées seulement là où le geste va vers la suivante | [`chantiers/semi-liee.md`](alpha-test/chantiers/semi-liee.md) |
 | Liseron | `liseron.json` | base `attachee` (écriture attachée : italique monoligne à la plume ronde, minuscules liées par calt) | wght 300–700 | 809 (147 caractères, æ Æ en plus ; 657 formes liées, posées par calt) | [`chantiers/attachee.md`](alpha-test/chantiers/attachee.md) |
 
 Chacune a fini LIVRABLE (`python3 faire.py <style>.json`) dans son chantier ; `python3 tests.py` garde ce que chaque

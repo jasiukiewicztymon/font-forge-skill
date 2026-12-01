@@ -60,3 +60,16 @@ la suivante, à la ligne ou au sommet ; elle reste libre quand il finit sous la 
   la direction des liaisons —, d'un geste à l'autre, comme une plume pointue ; le contraste se règle d'une clé.
 - **Réglages** : pente 17°, arche née à 0,25 x (`branche`), panse ronde (`ronde`), largeur (`pas_n`), hauteur d'x.
 - **Une police de démonstration** : Glycine (la glycine grimpe et ne s'enroule qu'à moitié).
+
+## 4. Ce qui a été fait (premier tour)
+
+- `attachee.py` : `LIAISONS(P)` (option semi), `LIBRES`, `largeur_plume`, `_subdiviser`, `_tangentes`, `Plume.trait` et
+  `Plume.rond` à pression, `C.hw` (le délié d'une horizontale) pour poser les rondes, `ligne` et les pointes du v et du w
+  posées sur leurs repères, `"ronde"`. Signes et accents au plein trait.
+- `glycine.json` : pente 17°, pression 0,75 (p = 4), ronde 0,68, branche 0,25, sortie 45°, neuf masters.
+- Remesure (courbes.py) du premier jet : pente 16,2°, pleins vers 60–75°, déliés vers 0–15°, contraste 3,0, 62 % de
+  paires liées — dans les tendances des scripts relevés. Écarts corrigés ensuite : o trop étroit (0,76 → ronde 0,68),
+  arche née trop haut (0,66 x → branche 0,25), jonctions sur la ligne (sortie 35° → 45°).
+- Défauts trouvés et corrigés en route : une classe de calt vide (la famille du r, toute libre) faisait échouer fontmake ;
+  le haut et le bas des rondes, des déliés, n'atteignaient plus les repères ; l'arche née bas commençait par un bout rond
+  qui sortait du fût ; une longue courbe du plein au délié tordait son bord (m en cinq morceaux) — coupée en trois.
