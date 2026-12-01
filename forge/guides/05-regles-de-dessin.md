@@ -391,12 +391,25 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     pente)^4 (`"pression"`, `"pression_p"`). Ce qui se pose sur un repère y pose son BORD : le haut et le bas d'une ronde
     sont des déliés (le squelette s'en rapproche), le bout d'une diagonale est posé à une demi-largeur de CE trait.
     Les signes et les accents gardent le plein trait (règle 52). Une courbe longue qui passe du plein au délié se
-    coupe en trois avant de recevoir ses largeurs : sinon son bord se tord (une lettre en morceaux).
+    coupe en trois avant de recevoir ses largeurs : sinon son bord se tord (une lettre en morceaux). Une plume POINTUE
+    (`"pression_sens"`) n'appuie qu'en DESCENDANT : le même trait qui remonte reste en délié — le o a son plein à
+    gauche, son délié à droite ; les hampes bouclées (`"boucles"` : b h k l) montent en délié, tournent, redescendent
+    en plein. Une boucle est une contre-forme de plus (check.py l'attend).
 62. **Lire un script par ses tendances, pas par ses contours.** `courbes.py` mesure la pente, la plume (largeur selon la
     direction), le contraste, la panse du o (largeur/hauteur, tournants serrés), où naît l'arche du n, les boucles, et
     quelles paires se touchent dans le texte. Ce sont ces tendances qu'on reprend, avec nos outils : un o presque aussi
     large que haut (`"ronde"`), une arche née bas dans le fût (`"branche"` vers 0,25), une pente de 16 à 20°, des
     liaisons qui montent (`"sortie"` vers 45°). On remesure la police faite avec le même outil, pour vérifier.
+63. **Un signe absent se compose de la police, ou se trace à son trait.** Ce qui se fait d'un signe existant en
+    est fait : … (trois points), ¡ ¿ (! ? retournés, leur haut sur la hauteur d'x), \\ (la barre oblique en miroir,
+    dans l'espace redressé de la pente d'AXE : la pente de dessin d'un script reste), $ (le S et sa tige). Le reste
+    (| [ ] { } < > ^ ~ * _ § ¶ £) se trace avec les outils communs : les signes de code au trait des signes de la
+    police (la parenthèse, le trait d'union), § ¶ £ au trait des lettres (fût et délié du o). Un rayon de courbe suit
+    le trait (sinon, en gras, le bord se replie). Une recette qui dessine un signe l'emporte (`signes_plus.py`).
+64. **Des chiffres proportionnels se crènent entre eux.** Le 7 et le 4 portent du blanc sous leur bras, le 1 sous son
+    drapeau, le 2 et le 3 devant leur panse : « 74 », « 17 » étaient à 1,5 fois le blanc de n n. Un chiffre ouvert se
+    crène contre un autre chiffre (`FIG_L`, `FIG_R`) ; des chiffres TABULAIRES jamais (ils gardent leur colonne).
+    Ce qui reste (le T devant une hampe, le bras du 7 contre le 4) est la forme même : le contact borne le crénage.
 
 ## Ce que chaque outil impose
 

@@ -288,6 +288,8 @@ def master(P, R, w, slant):
     C.chasse_fixe = dict(facteurs=fac, allegement=allegement(Q, w), cellule=cellule(Q), reperes=reperes(Q, w))
     C.chasse_fixe['etat'] = etat
     (_dessins_sans if fam == 'sans' else _dessins_course)(C, gl, fac)
+    import signes_plus                                         # § ¶ £ … ¡ ¿ : les signes que la base ne dessine pas
+    signes_plus.completer(C, gl)
     return C, gl
 
 

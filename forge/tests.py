@@ -1134,6 +1134,26 @@ def test_plume_a_pression():
     assert C.pression == 0 and C.hw == C.w, "sans la clé, la plume de Liseron a changé"
 
 
+def test_plume_pointue_et_boucles():
+    """"pression_sens" : le même trait appuie en descendant la pente et reste en délié en la remontant ; "boucles" :
+    b h k l gagnent la contre-forme de leur boucle, et check.py l'attend (formes_du_style)."""
+    import math, attachee as A, check as K
+    P = charger(os.path.join(ICI, 'glycine.json'))
+    assert P.get('pression_sens') and P.get('boucles'), "Glycine n'est plus à la plume pointue et aux hampes bouclées"
+    w = sorted(P['weights'].values())[len(P['weights'])//2]
+    C, gl = B.raw_master(P, w, 0.0)[:2]
+    ap = math.radians(C.ap); bas, haut = (-math.cos(ap), -math.sin(ap)), (math.cos(ap), math.sin(ap))
+    dl = C.w*(1-P['pression'])
+    assert abs(A.largeur_plume(C, bas, C.w, True)-C.w) < 1e-6, "le trait qui descend la pente n'appuie pas"
+    assert abs(A.largeur_plume(C, haut, C.w, True)-dl) < 1e-6, "le trait qui remonte la pente appuie"
+    assert abs(A.largeur_plume(C, haut, C.w)-C.w) < 1e-6, "sans le sens, la plume large a changé"
+    attendu = K.formes_du_style(P)
+    for n in 'b h k l'.split():
+        trous = len(K.union(B.contours_of(gl[n], {}), 16)[1])
+        assert attendu[n] != K.FORME[n], f"check.py n'attend pas la boucle de {n}"
+        assert trous in attendu[n][1], f"{n} : {trous} contre-forme(s), attendu {attendu[n][1]}"
+
+
 # ------------------------------------------------------------------ retours du 1er décembre 2026 (règles 52 à 58)
 def _bord_droit(cs, y):
     import check as K
@@ -1203,6 +1223,54 @@ def test_signes_au_trait_des_lettres():
     for style in ('lutrin.json', 'faste.json'):
         al = [a for a in K.run(charger(os.path.join(ICI, style)), verbose=False)[0] if a[0] == 'SIGNES']
         assert not al, f"{style} : {al[:3]}"
+
+
+
+def test_signes_ajoutes_partout():
+    """signes_plus.py : toute police (sauf la grille) a | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿, chacun en autant de morceaux
+    et de contre-formes que le veut check.py, compatible d'un master à l'autre ; le \\ est la barre oblique en miroir ;
+    un signe que la base dessine elle-même (la police de code) est gardé tel quel."""
+    import check as K, signes_plus as SP
+    for style in ('sans.json', 'lutrin.json', 'encre.json', 'glycine.json', 'sillage-titre.json', 'linteau.json'):
+        P = charger(os.path.join(ICI, style)); ws = sorted(P['weights'].values()); sl = float(P.get('slant_max', 0))
+        empreinte = {}
+        for w, s_ in ((ws[0], 0.0), (ws[-1], sl)):
+            C, gl = B.raw_master(P, w, s_)[:2]
+            for n in SP.SIGNES:
+                assert n in gl, f"{style} : {n} manque"
+                cs = B.contours_of(gl[n], {}); outs, holes = K.union(cs, 16); m, t = K.FORME[n]
+                assert len(outs) in m and len(holes) in t, f"{style}, trait {w:g} : {n} en {len(outs)} morceaux, {len(holes)} trous"
+                empreinte.setdefault(n, set()).add(tuple(len(sg) for _, sg in cs))
+            a, b = B.bbox(B.contours_of(gl['slash'], {})), B.bbox(B.contours_of(gl['backslash'], {}))
+            if s_ == 0.0: assert abs((a[2]-a[0])-(b[2]-b[0])) < 2.0, f"{style} : le \\ n'est pas la barre oblique en miroir"
+        assert all(len(v) == 1 for v in empreinte.values()), f"{style} : masters incompatibles {[n for n, v in empreinte.items() if len(v) > 1]}"
+    C, gl = B.raw_master(charger(os.path.join(ICI, 'reglette.json')), 54, 0.0)[:2]
+    assert getattr(gl['bar'], 'cf_cellule', False) and 'section' in gl, "la police de code a perdu ses signes, ou n'a pas reçu §"
+
+
+def test_joints_contexte_arriere():
+    """joints.py lit le contexte ARRIÈRE d'une variante (l'entrée d'une liaison : a.ebs ne se pose qu'après une forme
+    qui sort) : il ne la teste plus seule (308 faux écarts sur Liseron), LIAISONS la vérifie en contexte."""
+    import joints
+    N = joints.Police(os.path.join(ICI, 'polices', 'alpha-test', 'Liseron[wght].ttf'))
+    _, ctx = N.substitutions()
+    assert ctx and all(len(x) == 4 for x in ctx)
+    assert any(x[1] == 'a.ebs' and x[3] != '' for x in ctx), "a.ebs devrait avoir un contexte arrière"
+    assert any(x[1] == 'n.s' and x[3] == '' for x in ctx), "n.s (sans contexte arrière) a disparu"
+
+
+
+def test_chiffres_proportionnels_crenes():
+    """Chiffres proportionnels : un chiffre ouvert (7 4 2 devant, 1 2 3 4 7 derrière) se crène contre un autre chiffre
+    (« 74 », « 17 » étaient à 1,5 fois le blanc de n n) ; des chiffres tabulaires ne le sont jamais."""
+    import rythme as RY
+    P = charger(os.path.join(ICI, 'sans.json'))
+    fin, kern, _ = RY.upright(P, 400)
+    assert kern.get(('seven', 'four'), 0) < 0 and kern.get(('one', 'seven'), 0) < 0, "74 / 17 ne sont pas crénés"
+    assert not kern.get(('zero', 'zero')), "00 n'a rien à créner"
+    Q = dict(P, tabular_figures=True)
+    _, kern_t, _ = RY.upright(Q, 400)
+    assert not [p for p in kern_t if p[0] in B.CHIFFRES and p[1] in B.CHIFFRES], "des chiffres tabulaires sont crénés"
 
 
 if __name__ == '__main__':

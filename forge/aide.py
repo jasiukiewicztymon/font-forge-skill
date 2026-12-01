@@ -152,6 +152,13 @@ REGLAGES = {
                  "(contraste 2,5 à 4, comme les scripts relevés par courbes.py)", 'attachee'),
     'pression_p': ("plume à pression : la vitesse à laquelle le trait s'amincit en s'écartant de la pente (exposant du cosinus)",
                    "3-6 ; laisser 4", 'attachee'),
+    'pression_sens': ("plume POINTUE (avec \"pression\") : seul le trait qui DESCEND dans la pente appuie ; le même trait qui "
+                      "remonte (la montée d'une liaison, le dos gauche d'une ronde parcourue à l'envers) reste en délié — le o a "
+                      "son plein à gauche, son délié à droite, comme une anglaise", "false (plume large : le sens ne compte pas) ; "
+                      "true pour une script à la plume pointue (Glycine)", 'attachee'),
+    'boucles': ("hampes bouclées : b h k l montent en délié à droite de leur fût, tournent en haut et redescendent en plein — "
+                "une contre-forme de plus (check.py l'attend)", "false ; true pour une script (Glycine)", 'attachee'),
+    'boucle': ("hampes bouclées : la hauteur de la boucle, en part de x", "0.30-0.40 ; laisser 0.34", 'attachee'),
     'ronde': ("la panse du o (et de c e), en part du pas du n", "0.47 (italique, Liseron) ; 0.55-0.62 (script : un o presque aussi "
               "large que haut)", 'attachee'),
     'espace': ("chasse de l'espace entre deux mots, en unités (plus 0,2 trait)", "300-360 ; ESPACE (check.py) dit s'il faut l'élargir", 'attachee'),

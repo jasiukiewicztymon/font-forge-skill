@@ -71,6 +71,8 @@ FORME.update({n: ({2}, zero_) for n in 'i j colon semicolon exclam question dier
 FORME.update({'g': (un, {1, 2}), 'zero': ({1, 2}, {1, 2}), 'four': (un, {0, 1}), 'Q': (un, {1, 2}), 'Euro': (un, {0, 1, 2})})
 # Les signes des noms et des prix : % a trois morceaux et deux petits zéros ; # ferme un carreau ; @ ferme l'œil de son a
 # (deux contre-formes si son grand tour se referme) ; & ferme sa boucle et sa panse (trois si le bras ferme un triangle).
+import signes_plus as _SP                          # les signes ajoutés par le moteur (signes_plus.py)
+FORME.update(_SP.FORMES)
 FORME.update({'percent': ({3}, {2}), 'numbersign': (un, {1}), 'multiply': (un, zero_), 'at': (un, {1, 2}), 'ampersand': (un, {2, 3})})
 # Ligatures à barre commune et variantes contextuelles (guide 10) : la barre tient toutes les lettres en UN morceau,
 # sans rien fermer (le pied d'un t ne rejoint pas le fût suivant, le bras d'un f non plus) ; devant un i, son point
@@ -111,6 +113,16 @@ def interp_cs(a, b, t):
 
 def all_pts(cs):
     return [p for s, g in cs for p in [s]+[q for x in g for q in x[1:]]]
+
+
+def formes_du_style(P):
+    """La table FORME, ajustée aux options du style : avec "boucles" (base attachée), les hampes b h k l ont une
+    contre-forme de plus — leur boucle."""
+    if not P.get('boucles'): return FORME
+    f = dict(FORME)
+    for n_ in 'h k l'.split(): f[n_] = ({1}, {1})
+    f['b'] = ({1}, {2})
+    return f
 
 
 def union(cs, n=10):
@@ -304,7 +316,7 @@ def run(P, verbose=True):
 
     # ---------------- MORCEAUX, CONTRE-FORME
     base = {}
-    forme = FORME
+    forme = formes_du_style(P)
     if getattr(B.recipes(P), 'FORME_ATTENDUE', None):   # une base qui attend une autre forme d'une lettre (recettes : FORME_ATTENDUE)
         forme = dict(forme); forme.update(B.recipes(P).FORME_ATTENDUE)
     hole_min = P.get('hole_min', 0.0); ap_min = P.get('aperture_min', 0.22)     # seuils propres au style
@@ -719,7 +731,7 @@ def cede(P, w):
         return f'tracé impossible ({type(e).__name__} : {e})'
     hole_min = P.get('hole_min', 0.0); ap_min = P.get('aperture_min', 0.22)
     OUV = getattr(B.recipes(P), 'OUVERTURES', OUVERTURES)
-    forme = FORME
+    forme = formes_du_style(P)
     import analyse as A
     for n, g in gl.items():
         cs = B.contours_of(g, {})

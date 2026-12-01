@@ -8,9 +8,25 @@ dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
 - **Glycine, une écriture semi-liée** (règles 60 à 62), à la place de la gothique : deux options de la base attachée,
   `"liaison": "semi"` (seules se lient les lettres dont le geste va vers la suivante ; g j p q y k x z r s restent
   libres, comme dans Telma) et `"pression"` (plume pointue : la largeur suit la direction, plein dans la pente, délié
-  dans les montées et les horizontales ; le bord des déliés se pose sur les repères), et la panse réglable (`"ronde"`).
+  dans les montées et les horizontales ; le bord des déliés se pose sur les repères), `"pression_sens"` (seul le trait
+  qui descend appuie, comme une plume pointue), `"boucles"` (hampes b h k l bouclées ; FORME les attend) et la panse
+  réglable (`"ronde"`). Graisses de 44 à 100 (un gras plus plein).
   Les tendances viennent de `courbes.py`, un nouvel outil qui lit un script par son tracé (axe, épaisseur, direction) :
   relevé de Telma, Pencerio, Rosaline et Dancing Script (`chantiers/semi-liee.md`), puis remesure de Glycine.
+- **Les signes absents, dans toutes les polices** (règle 63) : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿ manquaient partout
+  sauf dans la police de code. `signes_plus.py` les compose de la police (… ¡ ¿ \\ $) ou les trace avec les outils
+  communs des bases, au trait des signes (parenthèse, trait d'union) ou des lettres (fût, délié du o) ; contraste,
+  plume plate et pente suivent la base. Une recette qui dessine un signe l'emporte ; la grille (Trame) attend ses outils.
+  check.py connaît leur forme (FORME), tests.py vérifie forme, miroir et compatibilité des masters.
+- **Chiffres proportionnels crénés entre eux** (règle 64) : « 74 », « 24 », « 17 » étaient à 1,5 fois le blanc de n n ;
+  un chiffre ouvert (7 4 2 devant ; 1 2 3 4 7 derrière) se crène contre un autre chiffre, jamais en tabulaires.
+- **joints.py lit le contexte arrière** d'une variante : l'entrée d'une liaison (a.ebs) ne se pose qu'après une forme
+  qui sort ; testée seule, elle donnait 308 faux écarts sur Liseron. LIAISONS la vérifie en contexte (2500 paires) ;
+  deux lettres liées ne se crènent pas (la liaison fixe leur distance).
+- **Glycine, dernières alertes** : le haut des boucles et le bas des jambages posés sur l'ENCRE (le délié s'épaissit
+  juste après l'extrême), le h bouclé part de l'arche (un petit trou en gras), le e s'étroitise en gras sous une panse
+  large (sa boucle passait au-dessus de x), v.s et w.s posent leur pointe sur le seul bras qui descend ; le x lié après
+  un r entre plus bas (une dent).
 - **Liseron : les capitales se lient** (règle 59) : A H K M N R ont une forme liée (`.s`) qui sort du crochet des
   minuscules ; calt la pose devant une minuscule (« Anne », « Henri », « Marie »). `attachee.CAP_LIEES`.
 - **Base gothique retirée du moteur**, pour l'instant (à la demande de l'auteur : trop spécifique, trop compliquée à

@@ -1095,9 +1095,29 @@ Pencerio, Rosaline et Dancing Script pour en reprendre les tendances, pas les co
   sur les repères (`C.hw`), les bouts des traits droits et les pointes du v et du w celui de leur propre largeur. Les
   signes et les accents gardent le plein trait. Le contrôle d'anneau a sa branche (CONTRASTE : plein à 10 % du fût,
   délié au plus fin).
-- **Glycine** (`glycine.json`) : pente 17°, `pression` 0,75, `ronde` 0,68, `branche` 0,25, `sortie` 45°, neuf masters
+- **`"pression_sens"`** : la plume POINTUE n'appuie qu'en descendant — `largeur_plume(…, sens=True)` compare la direction
+  au sens « descendre la pente » ; le trait qui remonte reste en délié (le o a son plein à gauche, son délié à droite).
+  Les traits droits (`ligne`) en sont exemptés (`sans_sens`) : une diagonale se trace dans les deux sens.
+- **`"boucles"`** : `hampe()` monte en délié à droite du fût, tourne en haut, redescend en plein (b h k l ; hauteur
+  `"boucle"`, 0,34 x). `check.formes_du_style(P)` ajoute la contre-forme de la boucle à ce que FORME attend.
+- **Glycine** (`glycine.json`) : pente 17°, `pression` 0,75, plume pointue, hampes bouclées, `ronde` 0,68, `branche` 0,25,
+  `sortie` 45°, traits de 44 à 100 sur neuf masters
   (la largeur dépend de la direction, qui bouge un peu avec la graisse : plus de masters, une interpolation fidèle).
   Remesurée par `courbes.py` : 62 % de paires liées (Telma : 60 %), pente et contraste dans ceux des scripts relevés.
+
+## Signes absents, chiffres crénés, joints en contexte (1er décembre 2026)
+
+- **`signes_plus.py`** : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿, ajoutés par `build.raw_master` (et par l'option chasse
+  fixe, qui avait déjà ceux du code) à toute police dont la base ne les dessine pas. Composés de la police quand le
+  signe l'est (… ¡ ¿ \\ $), tracés sinon avec les outils communs (`glyphs.Glyph` : seg, zig, stroke, poly). `Outil`
+  lit le trait sur la police : fût et délié du o pour § ¶ £, parenthèse et trait d'union pour les signes de code ; une
+  base à plume plate trace à sa plume ; une courbe reçoit toujours sa loi de largeur (`wf`), même constante, pour que
+  les masters gardent les mêmes nœuds. `signes_plus.FORMES` complète la table FORME de check.py.
+- **Crénage des chiffres proportionnels** (`build.FIG_L`, `build.FIG_R`) : un chiffre ouvert se crène contre un autre ;
+  `"tabular_figures"` l'interdit. Mesuré par `rythme.py` (Sans 400) : « 74 » −35, « 24 » −35, « 17 » −25, « 11 » −20.
+- **joints.py** : `Police.substitutions()` rend aussi le contexte arrière de chaque variante ; dans une écriture
+  attachée, les entrées de liaison sont vérifiées par LIAISONS (en contexte), plus testées seules ; deux lettres liées
+  ne sont plus attendues crénées. Liseron : de 308 écarts à 0 (à confirmer sur la police reconstruite).
 
 ## Sources lues
 

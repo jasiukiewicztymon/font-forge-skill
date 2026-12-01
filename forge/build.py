@@ -11,6 +11,7 @@ Aucune étape ne « répare » les contours : ils sortent compatibles du moteur,
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # marche aussi avec python3 -I (mode isolé)
 import json, math, os, shutil, subprocess, sys
+import signes_plus
 from style import charger
 import numpy as np
 import ufoLib2
@@ -65,7 +66,7 @@ def raw_master(P, w, slant):
                              '(opt_chasse_fixe.py trace ses lettres lui-même) ; choisis l\'une ou l\'autre.')
         import opt_chasse_fixe; return opt_chasse_fixe.master(P, R, w, slant)
     C = R.Ctx(P, w, slant); _T.preparer(C)       # options "bouts" et "empattements" (opt_terminaisons.py)
-    gl = _T.finir(C, R.build_glyphs(C))
+    gl = _T.finir(C, signes_plus.completer(C, R.build_glyphs(C)))   # les signes que la base ne dessine pas
     return C, gl
 
 
@@ -369,6 +370,11 @@ def near_all(right_edge, left_edges, reach, step=6.0):
 
 LSET = set('A F K L P R T V W X Y r v w x y k f'.split()) | {'quoteright', 'quotedbl', 'quotesingle', 'period', 'comma', 'quoteleft'}
 RSET = set('A J T V W X Y v w x y j'.split()) | {'quoteleft', 'quoteright', 'quotedbl', 'quotesingle', 'period', 'comma'}
+# Chiffres PROPORTIONNELS (jamais les tabulaires) : un chiffre ouvert d'un côté se crène contre un autre chiffre — le 7
+# et le 4 portent du blanc sous leur bras, le 1 sous son drapeau, le 2 et le 3 devant leur panse (rythme.py : « 74 »,
+# « 24 », « 17 » à 1,5 fois le blanc de n n, avant)
+FIG_L = {'seven', 'two', 'four'}
+FIG_R = {'one', 'two', 'three', 'four', 'seven'}
 
 
 def contact(gap, w, tip):
@@ -422,10 +428,11 @@ def kerning(fin, U, C, opening=False, floor_w=0.0, strength=0.6, tip=1.0, lplus=
         for R in prof:
             bl, br = fin[L].get('base', L), fin[R].get('base', R)
             bl, br = fin[L].get('cote_d', bl), fin[R].get('cote_g', br)   # variante, ligature : la lettre dont elle a le côté
-            if not (bl in LS or br in RS): continue
             cl, cr = case(L), case(R)
+            fig_fig = cl == 'fig' and cr == 'fig' and (bl in FIG_L or br in FIG_R) and not getattr(C, 'tabular', False)
+            if not (bl in LS or br in RS or fig_fig): continue
             if cl == 'lc' and cr == 'uc': continue
-            if 'fig' in (cl, cr) and 'punct' not in (cl, cr): continue
+            if 'fig' in (cl, cr) and 'punct' not in (cl, cr) and not fig_fig: continue
             if getattr(C, 'tabular', False) and (bl in CHIFFRES or br in CHIFFRES): continue   # chiffres tabulaires : jamais crénés
             if (sub_(L), sub_(R)) == (L, R): continue
             mm = metric(L, R); rr = metric(sub_(L), sub_(R))

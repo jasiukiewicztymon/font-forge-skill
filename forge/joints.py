@@ -49,7 +49,8 @@ class Police:
         return [self.ordre[i.codepoint] for i in b.glyph_infos], sum(p.x_advance for p in b.glyph_positions), [p.x_advance for p in b.glyph_positions]
 
     def substitutions(self):
-        """(ligatures [(suite de caractères, glyphe)], contextuelles [(caractère, glyphe, caractères devant lesquels)])"""
+        """(ligatures [(suite de caractères, glyphe)], contextuelles [(caractère, glyphe, caractères devant lesquels,
+        caractères derrière lesquels — '' sans contexte arrière, None si aucun caractère ne donne un glyphe du contexte)])"""
         lig, ctx = [], []
         if 'GSUB' not in self.tt: return lig, ctx
         LL = self.tt['GSUB'].table.LookupList.Lookup
@@ -66,8 +67,10 @@ class Police:
                     for rec in st.SubstLookupRecord:
                         for s2 in LL[rec.LookupListIndex].SubTable: cible.update(getattr(getattr(s2, 'ExtSubTable', s2), 'mapping', {}))
                     devant = ''.join(self.car[n] for n in st.LookAheadCoverage[0].glyphs if n in self.car)
+                    arr = getattr(st, 'BacktrackCoverage', None)
+                    derriere = (''.join(self.car[n] for n in arr[0].glyphs if n in self.car) or None) if arr else ''
                     for a in st.InputCoverage[0].glyphs:
-                        if a in self.car and a in cible: ctx.append((self.car[a], cible[a], devant))
+                        if a in self.car and a in cible: ctx.append((self.car[a], cible[a], devant, derriere))
         return sorted(lig, key=lambda x: (-len(x[0]), x[0])), ctx
 
 
@@ -91,11 +94,22 @@ def verifier(chemin, avant=None):
     if lig or ctx: print("SUBSTITUTIONS")
     faux = [(s, N.forme(s, g0)[0]) for s, d in lig if N.forme(s, g0)[0] != [d]]
     if lig: dit(not faux, f"{len(lig)} ligature(s) : " + ' '.join(s for s, _ in lig), '; '.join(f"« {s} » donne {' '.join(g)}" for s, g in faux[:4]))
-    for a, d, devant in ctx:
-        rate = [c for c in devant if N.forme(a+c, g0)[0][0] != d]
+    # Une variante à contexte ARRIÈRE (l'entrée d'une liaison : a.ebs = un a qui reçoit un trait de la famille b et sort)
+    # ne se pose qu'après certaines formes, elles-mêmes posées par calt : la tester seule, c'est la trouver « absente ».
+    # Dans une écriture attachée, LIAISONS ci-dessus l'a vérifiée paire par paire ; ailleurs, on la teste derrière un
+    # caractère qui donne un glyphe de son contexte, s'il en est un.
+    arriere = [x for x in ctx if x[3] != '']
+    if arriere and att is not None:
+        dit(True, f"{len(arriere)} variante(s) à contexte arrière (entrées de liaison) : vérifiées en contexte par LIAISONS ci-dessus")
+    ctx_seuls = [x for x in ctx if x[3] == '' or att is None]
+    for a, d, devant, derriere in ctx_seuls:
+        if derriere is None:
+            dit(True, f"{a} devient {d} (contexte arrière fait de variantes) : pas de caractère pour le poser seul, non testé"); continue
+        av = derriere[:1]; i_ = len(av)
+        rate = [c for c in devant if N.forme(av+a+c, g0)[0][i_] != d]
         dit(not rate, f"{a} devient {d} devant {' '.join(devant)}", "pas devant : " + ' '.join(rate) if rate else '')
         ailleurs = [c for c in 'nisuvlt .,' + 'AOH' + a if c not in devant and (c == ' ' or ord(c) in N.tt.getBestCmap())]
-        trop = [c for c in ailleurs if N.forme(a+c, g0)[0][0] == d] + (['(seul)'] if N.forme(a, g0)[0][0] == d else [])
+        trop = [c for c in ailleurs if N.forme(av+a+c, g0)[0][i_] == d] + (['(seul)'] if N.forme(av+a, g0)[0][i_] == d else [])
         dit(not trop, f"{a} reste {a} ailleurs (devant {' '.join(repr(c) if c == ' ' else c for c in ailleurs)}, en fin de mot)", "posé à tort devant : " + ' '.join(trop) if trop else '')
 
     if lig or ctx: print("LONGUEUR — mot avec la substitution − mot sans, en unités, aux graisses " + ' / '.join(map(str, gs)))
@@ -106,14 +120,16 @@ def verifier(chemin, avant=None):
         # de plus de 20 u (le joint écarte les lettres), ou qui raccourcit de plus de 120 u (elles s'écrasent).
         dit(max(e) <= 20 and min(e) >= -120, f"{d:8s} « n{s}n »  " + ' / '.join(f'{x:+d}' for x in e) + ('   (resserré par le joint)' if min(e) < -20 else ''),
             "le joint écarte les lettres de plus de 20 u, ou les resserre de plus de 120 u : le pas de la ligature est à revoir" if not (max(e) <= 20 and min(e) >= -120) else '')
-    for a, d, devant in ctx:
+    for a, d, devant, _ in ctx_seuls:
         e = {c: [N.forme('n'+a+c+'n', w)[1]-N.forme('n'+a+c+'n', w, SANS)[1] for w in gs] for c in devant}
         pire = max(abs(x) for v in e.values() for x in v); bouge = [c for c, v in e.items() if any(v)]
         print(f"  {'ok ' if pire == 0 else '···'} {d:8s} devant {len(devant)} lettres : " + ("0 partout — la lettre qui suit ne bouge pas" if pire == 0 else
               f"jusqu'à {pire} u (devant {' '.join(bouge[:8])}) — normal pour une variante laissée à l'approche optique ; avec g.chasse_de, ce devrait être 0"))
 
     print("CRÉNAGE")
-    essais = ['AV', 'To'] + [s+'v' for s, _ in lig[-2:]] + ['V'+s for s, _ in lig[-1:]] + ['T'+a+dv[0] for a, _, dv in ctx[:1]] + [a+dv[0]+'v' for a, _, dv in ctx[:1]]
+    # Dans une écriture attachée, deux lettres LIÉES ne se crènent pas : c'est la liaison qui fixe leur distance (règle 47).
+    essais = ['AV', 'To'] + [s+'v' for s, _ in lig[-2:]] + ['V'+s for s, _ in lig[-1:]] + ['T'+x[0]+x[2][0] for x in ctx_seuls[:1]] \
+        + ([x[0]+x[2][0]+'v' for x in ctx_seuls[:1]] if att is None else [])
     for t in essais:
         if any(c != ' ' and ord(c) not in N.tt.getBestCmap() for c in t): continue
         avec, sans = N.forme(t, g0), N.forme(t, g0, {'kern': False})
