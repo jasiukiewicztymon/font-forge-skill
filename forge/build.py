@@ -670,7 +670,10 @@ def write_ufo(path, P, m, fin, kern, order, fea=''):
     i.openTypeOS2WinAscent, i.openTypeOS2WinDescent = 1050, 330
     i.openTypeOS2Selection = [7]; i.openTypeOS2VendorID = 'NONE'
     i.postscriptUnderlinePosition, i.postscriptUnderlineThickness = -120, 50
-    R = lambda p: (int(round(p[0])), int(round(p[1])))
+    # LES COORDONNÉES RESTENT PRÉCISES jusqu'à la conversion en TrueType (règle 67) : arrondies à l'unité ici, sur des
+    # cubiques à poignées courtes, elles cassaient la tangente aux nœuds (un demi-point sur une poignée de 4 u : 7°) —
+    # un escalier sur les bords, à chaque nœud. fontmake arrondit les points TrueType, plus espacés, à la fin.
+    R = lambda p: (round(float(p[0]), 2), round(float(p[1]), 2))
     for n in order:
         d = fin[n]; gl = f.newGlyph(n); gl.width = d['width']; gl.unicodes = d['uni']
         pen = gl.getPen()
@@ -732,6 +735,11 @@ def family(P):
 def main(sp, out):
     P = charger(sp); os.makedirs(out, exist_ok=True); fam = P['family']
     ms, fins, kerns, topo, bad, raw = family(P)
+    simp = ''
+    if P.get('au_propre'):                            # la mise au propre des points (simplifier.py, règle 67)
+        import simplifier
+        av, ap = simplifier.simplifier([fins[m['name']] for m in ms], tol=0.5)
+        simp = f" | points mis au propre : {av} -> {ap} morceaux"
     first = fins[ms[0]['name']]
     for m in ms[1:]:                                  # garde-fou : la structure DOIT être identique partout
         for n, d in fins[m['name']].items():
@@ -739,7 +747,7 @@ def main(sp, out):
             assert a == b, f'structure différente : {n} ({m["name"]})'
     welded = sorted(n for n, t in topo.items() if t)
     print(f"{len(ms)} masters, {len(first)} glyphes | traits droits soudés : {len(welded)} lettres"
-          +(f" | soudures refusées (traits laissés superposés) : {sorted(set(bad))}" if bad else ''))
+          +(f" | soudures refusées (traits laissés superposés) : {sorted(set(bad))}" if bad else '')+simp)
     keys = sorted(set().union(*[set(k) for k in kerns.values()]))
     fea = features_fea(P, first)                      # '' si les recettes ne déclarent aucune substitution
     order = ['.notdef', 'space']+sorted(n for n in first if n not in ('.notdef', 'space'))

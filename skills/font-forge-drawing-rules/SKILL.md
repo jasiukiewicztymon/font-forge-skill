@@ -530,6 +530,14 @@ Nées des chantiers qui ont ajouté des bases et des options à la forge (leurs 
     raccorde d'un morceau à l'autre. Les points posés sur un repère (bouts, extrêmes) ne bougent pas, et le nombre de
     points reste le même (les masters restent compatibles). Ce qu'elle ne corrige pas : un virage plus serré que la
     demi-largeur (la forme elle-même est à reprendre) et les jonctions entre deux traits.
+    Deuxième passe (« vraiment comme si c'était une plume avec un beau lissage ») : (1) une police TrueType ARRONDIT ses
+    points à l'unité — sur de courtes poignées, l'arrondi cassait la tangente (40 à 70 petits angles par lettre à
+    pression, un escalier sur les bords en grand) : les morceaux consécutifs sont fusionnés quand une seule courbe les
+    remplace à une demi-unité près, dans tous les masters à la fois, les extrêmes gardés (`simplifier.py`) ; (2) la
+    largeur d'un trait se répartit selon la LONGUEUR parcourue, pas selon le paramètre de la courbe ; (3) le pied en
+    crochet n'est plus un squelette et une largeur mais un TRACÉ EXTÉRIEUR ET UN TRACÉ INTÉRIEUR (idée de l'auteur) :
+    dehors un grand arrondi, dedans un petit — l'épaisseur en découle et va d'elle-même au délié (`"pied_trace"`).
+    Un délié ou une barre qui finit sur une ligne y est coupé à plat (la barre du t et du T, le délié du A).
 
 ## Ce que chaque outil impose
 

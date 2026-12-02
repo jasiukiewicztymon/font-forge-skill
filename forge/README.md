@@ -1248,6 +1248,40 @@ là où elle change plus vite que le tracé ne tourne, le bord ondule (le croche
   la forme est à reprendre) et les jonctions entre deux traits (sur l'encre, pas sur un bord).
 - `tests.py` : `test_glycine_passe_au_propre`.
 
+### Septième retour : la plume au beau lissage (règle 67, deuxième passe)
+
+« Il reste peu […] ça se joue sur les détails, sur les petites courbes […] vraiment comme si c'était une plume avec un
+beau lissage qui écrivait » ; puis : « la jointure de A et b fait un entonnoir », « la barre horizontale du t, pourquoi
+elle est arrondie ? », et l'idée de l'auteur : « faire un tracé externe, un tracé interne ».
+
+- **L'escalier de la police construite** : le dessin brut n'avait aucun angle, la police TrueType en avait 40 à 70 par
+  lettre à pression (`b` à 700 : 68 angles de 0,5 à 20°). La cause : TrueType arrondit ses points à l'unité, et nos
+  bords avaient beaucoup de petits morceaux (des poignées de 1,4 à 4 u : un demi-point d'arrondi les tourne de 7 à
+  20°). Garder des coordonnées précises dans les UFO (`build.write_ufo`, au centième) n'y change presque rien ;
+  **`simplifier.py`** fusionne les morceaux consécutifs quand une seule cubique les remplace à 0,5 u près (moindres
+  carrés, puis l'écart vérifié dans les deux sens sur une ligne brisée fine), dans tous les masters à la fois (même
+  décision partout), jamais à travers un coin ou un extrême (là où la courbe change de sens en hauteur ou en largeur),
+  au plus six morceaux et 100° de virage. Glycine : 67 756 → 37 358 morceaux ; angles de plus de 5° dans la police
+  construite (a b e g o s u y, 300 et 700) : 271 → 66. Activé par `"au_propre"`.
+- **La largeur selon la longueur** (`pen._stroke_lisse`, avec `"au_propre"`) : les largeurs des nœuds sont réparties
+  selon la longueur parcourue (`_table_longueur`), comme PowerStroke d'Inkscape ; à 700, vagues visibles 368 → 338,
+  inflexions 287 → 198. Essai écarté, d'après la proposition W3C des traits à largeur variable : une quintique de
+  dérivée seconde continue — la largeur ondulait entre les nœuds (596 vagues).
+- **Le pied tracé** (`"pied_trace"`, `Plume._trait_pied`, idée de l'auteur) : `crochet` note où commence le pied ;
+  au tracé, le fût s'arrête net au-dessus (coupé, caché), le pied est un contour à deux bords — dehors une droite et
+  un grand quart de cercle (rayon du crochet + demi-fût) posé sur la ligne, puis une courbe d'arc jusqu'au bout ;
+  dedans une droite plus longue, un petit quart de cercle (0,35 du rayon), l'épaisseur tenue au bas sous le bout du
+  crochet, puis une courbe jusqu'au même bout ; le bout est décalé perpendiculairement DANS LA PENTE (comme les bords
+  de la liaison) ; sans liaison, un demi-disque tangent aux deux bords le ferme ; avec, la liaison repart coupée au
+  délié, dans la même direction (deux essais écartés : un disque posé à part au bout — une boule et un cran ; une
+  liaison qui repartait en bout rond — un angle).
+- **Coupés à plat** : la barre du t et du f (`barre_t`), la barre du T (un demi-plein) et du A, les déliés de capitale
+  dont les deux bouts sont sur une ligne (`L_` : A V X M N…) ; un délié dont un bout entre dans un autre trait (le bras
+  du K) reste tracé (sa soudure changeait d'un master à l'autre).
+- **L'entonnoir du A lié** : sa jambe s'allégeait des deux côtés dès la mi-hauteur ; elle garde son bord extérieur
+  plein jusqu'au virage (`ch.pied`), et dans un virage serré ce bord ne passe jamais sous la ligne.
+- `tests.py` : `test_simplifier_compatible_et_fidele`.
+
 ## Signes absents, chiffres crénés, joints en contexte (1er décembre 2026)
 
 - **`signes_plus.py`** : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿, ajoutés par `build.raw_master` (et par l'option chasse

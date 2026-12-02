@@ -182,3 +182,13 @@ Mesuré sur toute la police (700) : 607 petites vagues visibles, 596 inflexions 
 chaque nœud. Nouveau réglage `"au_propre"` (règle 67) : chaque bord sans vague, puis ses courbures raccordées ; à 700,
 368 vagues et 287 inflexions restent — surtout des virages trop serrés (boucle du e de œ æ, bas des crochets du g et
 du j) et des jonctions entre traits, qui demandent de reprendre la forme elle-même.
+
+## 11. Huitième tour : la plume au beau lissage
+
+Retours : « il reste vraiment peu […] ça se joue sur les détails », « l'entonnoir de Ab », « la barre du t arrondie »,
+et l'idée de l'auteur : un tracé extérieur et un tracé intérieur plutôt que des largeurs. Trouvé en mesurant la police
+CONSTRUITE (pas seulement les masters) : l'arrondi TrueType à l'unité cassait les tangentes des courts morceaux — un
+escalier ; `simplifier.py` le supprime presque (angles de plus de 5° : 271 → 66). Le pied en crochet est désormais
+tracé par ses deux bords (`"pied_trace"`). Recherche sur le changement de graisse fluide : la proposition W3C des
+traits à largeur variable (quintique), PowerStroke d'Inkscape (largeurs sur la longueur), Metafont (`penpos`) ; retenu :
+la largeur selon la longueur ; écarté : la quintique (elle faisait onduler la largeur).

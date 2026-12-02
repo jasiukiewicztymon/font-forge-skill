@@ -164,6 +164,9 @@ REGLAGES = {
     'au_propre': ("plume à pression lissée : la PASSE AU PROPRE (règle 67) — chaque bord sans vague (son virage réparti là "
                   "où il tournait à l'envers), puis ses courbures raccordées d'un morceau au suivant ; la valeur : l'écart "
                   "permis au bord, en unités", "absent ; 1.0 (Glycine)", 'attachee'),
+    'pied_trace': ("plume à pression lissée : le pied en crochet TRACÉ par ses deux bords (règle 67) — dehors un grand "
+                   "quart de cercle, dedans un petit, l'épaisseur en découle ; le fût s'arrête net au-dessus, la liaison "
+                   "repart du bout", "absent ; true (Glycine)", 'attachee'),
     'saut_max': ("contrôle SAUT : ce qu'une largeur peut gagner (en u) par unité de longueur de trait (règle 65)",
                  "2 (chaque bord à 45° au plus)", 'attachee'),
     'pression_seuil': ("plume à pression : l'écart à la pente (degrés) au-delà duquel le trait est un pur délié — un cosinus "

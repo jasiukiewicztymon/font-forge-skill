@@ -820,6 +820,23 @@ def _inflexions(s_):
     return sum(1 for a, b in zip(ks, ks[1:]) if a*b < 0 and max(abs(a), abs(b)) > 0.02*m)
 
 
+def _table_longueur(seg, n=24):
+    """La longueur relative (0 à 1) d'un segment du squelette, aux paramètres t = k/n."""
+    if seg[0] == 'L': return None
+    from pen import bez
+    pts = [bez(seg[1:], k/n) for k in range(n+1)]; cum = [0.0]
+    for a, b in zip(pts, pts[1:]): cum.append(cum[-1]+dist(a, b))
+    L = cum[-1] or 1.0
+    return [c/L for c in cum]
+
+
+def _u_longueur(tab, t):
+    """La part de longueur parcourue au paramètre t (interpolée dans la table ; une droite : t)."""
+    if tab is None: return t
+    n = len(tab)-1; x = t*n; k = min(n-1, max(0, int(x))); f = x-k
+    return tab[k]+(tab[k+1]-tab[k])*f
+
+
 def _stroke_lisse(self, sk):
     """Les bords d'un trait à largeur variable, LISSES (plume à pression lissée, sk.lisse) : la largeur est une fonction
     continue le long du trait (interpolation d'Hermite des largeurs aux nœuds, pentes d'une parabole par trois nœuds :
@@ -842,14 +859,29 @@ def _stroke_lisse(self, sk):
     W = (list(sk.ws)+[sk.ws[-1]]*m)[:m]
     Pg, Pd = pentes(Wg), pentes(Wd)
 
+    long_ = bool(getattr(sk, 'au_propre', None))              # (la passe au propre : la largeur suit la LONGUEUR)
+    tabs = [_table_longueur(s_) for s_ in segs] if long_ else None
+
     def bord(i, t, sg):                                       # (point du bord, dérivée en t) ; sg = +1 gauche, -1 droite
         Wx, Px = (Wg, Pg) if sg > 0 else (Wd, Pd)
         s_ = segs[i]; P, d1, d2 = _seg_d(s_, t); v = norm(d1); T = (d1[0]/v, d1[1]/v); nn = left(T)
         k = cross(d1, d2)/v**3
         w0, w1 = Wx[i], Wx[nx(i)]; m0, m1 = Px[i]*Ls[i], Px[nx(i)]*Ls[i]
-        t2, t3 = t*t, t*t*t
-        h = (2*t3-3*t2+1)*w0+(t3-2*t2+t)*m0+(-2*t3+3*t2)*w1+(t3-t2)*m1
-        ht = (6*t2-6*t)*w0+(3*t2-4*t+1)*m0+(-6*t2+6*t)*w1+(3*t2-2*t)*m1
+        if long_:
+            # LA LARGEUR, FONCTION DE LA LONGUEUR DU TRAIT (règle 67 ; comme PowerStroke d'Inkscape, qui interpole ses
+            # largeurs sur la longueur du chemin) : mêmes largeurs et mêmes pentes aux nœuds, mais réparties selon la
+            # longueur parcourue, pas selon le paramètre t — sur une cubique, t ne court pas régulièrement : la largeur
+            # s'y pressait ou s'y étirait, et le bord ondulait. Mesuré à 700 : vagues visibles 368 -> 338, inflexions
+            # 287 -> 198. (Essai écarté : une QUINTIQUE, de dérivée seconde continue, comme la proposition W3C des
+            # traits à largeur variable — la largeur ondulait entre les nœuds : 596 vagues.)
+            u = _u_longueur(tabs[i], t); du = v/Ls[i]; u2, u3_ = u*u, u**3
+            h = (2*u3_-3*u2+1)*w0+(u3_-2*u2+u)*m0+(-2*u3_+3*u2)*w1+(u3_-u2)*m1
+            hu = (6*u2-6*u)*w0+(3*u2-4*u+1)*m0+(-6*u2+6*u)*w1+(3*u2-2*u)*m1
+            ht = hu*du
+        else:
+            t2, t3 = t*t, t*t*t
+            h = (2*t3-3*t2+1)*w0+(t3-2*t2+t)*m0+(-2*t3+3*t2)*w1+(t3-t2)*m1
+            ht = (6*t2-6*t)*w0+(3*t2-4*t+1)*m0+(-6*t2+6*t)*w1+(3*t2-2*t)*m1
         d = sg*max(0.0, h)/2; dt = sg*ht/2
         E = add(P, mul(nn, d)); dE = add(mul(T, v*(1.0-k*d)), mul(nn, dt))
         return E, dE

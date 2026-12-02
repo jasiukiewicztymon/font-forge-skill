@@ -1304,6 +1304,37 @@ def test_glycine_passe_au_propre():
     assert sum(ap.values()) < sum(av.values()), f"la passe au propre n'enlève pas de vagues : {av} -> {ap}"
     assert ap['u.eb'] <= av['u.eb'] and all(ap[n] <= av[n]+1 for n in noms), f"une lettre a plus de vagues : {av} -> {ap}"
 
+
+def test_simplifier_compatible_et_fidele():
+    """Règle 67, la mise au propre des POINTS (simplifier.py) : moins de morceaux (une police TrueType arrondit ses points
+    à l'unité ; sur de courtes poignées, l'arrondi cassait la tangente : un escalier sur les bords), la même structure
+    dans tous les masters, les extrêmes gardés, et le contour à moins d'une demi-unité du dessin."""
+    import simplifier as SP, numpy as np
+    from pen import bez
+    P = charger(os.path.join(ICI, 'glycine.json'))
+    noms = ('a', 'b', 'e', 'g', 's', 'u', 'three', 'S', 'A.s')
+    Gs = [B.raw_master(P, w, 0.0)[1] for w in (66.0, 120.0)]
+    fins = [{n: {'cs': [(st, list(ops)) for st, ops in B.contours_of(gl[n], {})]} for n in noms} for gl in Gs]
+    avant = [{n: [(st, list(ops)) for st, ops in f[n]['cs']] for n in noms} for f in fins]
+    av, ap = SP.simplifier(fins, tol=0.5)
+    assert ap < 0.8*av, f"trop peu de morceaux fusionnés : {av} -> {ap}"
+
+    def points(c):
+        st, ops = c; cur = st; out = [st]
+        for o in ops:
+            if o[0] == 'c': out += [bez((cur, o[1], o[2], o[3]), k/24) for k in range(1, 25)]
+            else: out.append(o[1])
+            cur = o[-1]
+        return out
+    for n in noms:
+        types = [[[o[0] for o in ops] for st, ops in f[n]['cs']] for f in fins]
+        assert types[0] == types[1], f"{n} : structure différente entre les masters"
+        for f, a in zip(fins, avant):
+            for c_ap, c_av in zip(f[n]['cs'], a[n]):
+                ref = np.array(points(c_av)); nouv = np.array(points(c_ap))
+                e = max(SP._ecart(nouv, ref), SP._ecart(ref, nouv))   # (jusqu'à la ligne brisée fine, dans les deux sens)
+                assert e < 0.6, f"{n} : le contour simplifié s'écarte du dessin de {e:.2f} u"
+
 # ------------------------------------------------------------------ retours du 1er décembre 2026 (règles 52 à 58)
 def _bord_droit(cs, y):
     import check as K

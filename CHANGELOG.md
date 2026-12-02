@@ -62,6 +62,11 @@ dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
   faisait une vague (il tournait un peu à l'envers), son virage est réparti régulièrement ; puis ses courbures sont
   raccordées d'un morceau à l'autre. Points posés sur les repères fixes, masters compatibles. À 700 : vagues visibles
   607 → 368, inflexions 596 → 287.
+- **Glycine, la plume au beau lissage** (règle 67, deuxième passe) : `simplifier.py` met les points au propre (moins
+  de morceaux, longues poignées, extrêmes gardés : la police TrueType arrondie à l'unité n'a plus d'escalier — angles
+  de plus de 5° : 271 → 66) ; la largeur suit la longueur du trait ; le pied en crochet est tracé par ses deux bords,
+  grand arrondi dehors, petit dedans (`"pied_trace"`, idée de l'auteur) ; barres du t, du f, du T et du A, déliés de
+  capitale coupés à plat ; plus d'entonnoir dans la jambe du A lié.
 - **Les signes absents, dans toutes les polices** (règle 63) : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿ manquaient partout
   sauf dans la police de code. `signes_plus.py` les compose de la police (… ¡ ¿ \\ $) ou les trace avec les outils
   communs des bases, au trait des signes (parenthèse, trait d'union) ou des lettres (fût, délié du o, ou celui de la

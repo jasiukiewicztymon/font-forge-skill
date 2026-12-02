@@ -490,10 +490,14 @@ def _pied_interieur(C, sk, ws, w):
     tour = next((i for i in range(bas, haut, -1) if sk.segs[i-1][0] == 'L'), None)
     if tour is not None and cum[bas] > cum[tour]:
         Lt = cum[bas]-cum[tour]; w0 = max(ws[haut:tour+1] or [ws[tour]])
+        tg_ = _tangentes(sk.segs); ligne = C.yb-dl/2   # (le bord du bas, sur la ligne)
         for i in range(haut, bas+1):
             if i <= tour: d_[i] = max(ws[i], w0)
             else:
                 u = (cum[bas]-cum[i])/Lt; d_[i] = max(ws[i], dl+(w0-dl)*u*u*(3.0-2.0*u))
+                tx = unit(tg_[i])[0]                   # (dans le virage, le bord extérieur ne passe pas sous la ligne :
+                if tx > 0.05: d_[i] = max(ws[i], min(d_[i], 2.0*(pts[i][1]-ligne)/tx))   # un virage serré — le pied
+                #                                         d'une jambe de capitale — le faisait déborder de 2 u)
     return g_, d_
 
 
@@ -605,6 +609,7 @@ class Plume(G0.Glyph):
 
     def trait(self, ch, bouts='01', w=None):
         """Épaissit un geste (Chemin) du trait de la plume ; ses bouts sont des demi-disques."""
+        if getattr(ch, 'pied_geo', None): return self._trait_pied(ch, bouts, w)
         w = self.C.w if w is None else w
         if self.C.pression and getattr(ch.sk, 'ws', None) is None:          # la plume à pression : une largeur par nœud
             _largeurs(self.C, ch, w)
@@ -622,6 +627,78 @@ class Plume(G0.Glyph):
                              + (f", en ({segs[coude][-1][0]:.0f}, {segs[coude][-1][1]:.0f})" if coude is not None else ''))
         c = capsule(st, bouts)
         self.curves.append(c); self.skel += list(ch.sk.segs); self.parts.append(('curve', [c], []))
+        return st
+
+    def _droit(self, p):
+        """D'un point de l'espace final à l'espace droit (l'inverse de f)."""
+        C = self.C
+        return (p[0]-(p[1]-C.pivot)*C.t-self.dx, p[1])
+
+    def _trait_pied(self, ch, bouts, w):
+        """LE PIED TRACÉ (règle 67, retour de l'auteur : « à la place de jouer avec les largeurs, faire un tracé externe,
+        un tracé interne, puis comme ça, on garde une géométrie ») : le fût descend plein et s'arrête net au-dessus du
+        pied ; le pied est un contour dessiné par ses DEUX BORDS — dehors, une droite puis un GRAND quart de cercle (le
+        rayon du crochet plus le demi-fût) posé sur la ligne, puis une courbe régulière jusqu'au bout du crochet ;
+        dedans, une droite plus longue puis un PETIT quart de cercle, puis une courbe jusqu'au même bout. L'épaisseur
+        en découle : pleine dans le virage, elle va d'elle-même au délié du bout. La liaison repart du bout. (Tiré d'un
+        squelette et d'une largeur, le bord intérieur faisait un genou, une vague ou un entonnoir selon la graisse.)"""
+        C = self.C; geo = ch.pied_geo; k0, x, p0, d0 = geo['k0'], geo['x'], geo['p0'], geo['d0']
+        r = C.rc; dl = C.hw; y0 = -C.ov; al = C.al-C.dlz; ua = vd(al)
+        segs, meta = list(ch.sk.segs), list(ch.sk.meta)
+        # 1. le fût, coupé net au-dessus du pied (caché dedans)
+        fut = _copie(ch); fut.pied_geo = None; fut.pied = False
+        fut.sk.segs, fut.sk.meta = segs[:k0], meta[:k0]; fut.sk.cur = self.f(p0); fut.p, fut.d = p0, d0
+        dem = 0.5*largeur_plume(C, (-C.t, -1.0), C.w, True)*math.hypot(1.0, C.t)   # (demi-fût, à l'horizontale)
+        yj = y0+r+dem+8.0
+        fut.droite(x, yj); fut.coupe_fin = True
+        st = self.trait(fut, bouts, w)
+        a_, b_ = self._droit(st.R[-1][-1]), self._droit(st.L[-1][-1])
+        (xl, ya), (xr, yb_) = sorted((a_, b_))
+        # 2. le pied, par ses deux bords
+        E = (x+1.8*r, C.yE)
+        # (le bout se décale PERPENDICULAIREMENT DANS LA PENTE, comme les bords de la liaison qui en repart : décalé dans
+        # l'espace droit, il ne tombait pas sur eux une fois penché — un cran à la jonction)
+        Ef = self.f(E); uf = unit((ua[0]+C.t*ua[1], ua[1])); nf = (uf[1], -uf[0])
+        Eb, Et = self._droit(add(Ef, mul(nf, dl/2))), self._droit(sub(Ef, mul(nf, dl/2)))
+        Ro = (x-xl)+r; yl1 = y0+Ro                     # dehors : le grand rayon
+        Ri = max(0.12*C.X, 0.35*r)                     # dedans : le petit rayon
+        tb = dl+0.3*((xr-xl)-dl)                       # l'épaisseur tenue au bas du virage...
+        tb = max(dl, min(tb, Et[1]-y0-2.0))            # ... sous le bout du crochet (le bord intérieur y remonte)
+        ybi = y0+tb; yi1 = ybi+Ri; k = 0.5523
+
+        def vers_(B, u0, P, u1):                       # (la courbe de B, dans u0, à P, dans u1 : poignées d'arc)
+            den = cross(u0, u1); rr = sub(P, B)
+            if abs(den) > 1e-6:
+                s0, s1 = cross(rr, u1)/den, cross(u0, rr)/den
+                if s0 > 0 and s1 > 0:
+                    th = math.acos(max(-1.0, min(1.0, dot(u0, u1)))); f_ = (4.0/3.0)*math.tan(th/4)/math.tan(th/2)
+                    return (add(B, mul(u0, f_*s0)), sub(P, mul(u1, f_*s1)), P)
+            L_ = dist(B, P)/3
+            return (add(B, mul(u0, L_)), sub(P, mul(u1, L_)), P)
+        Bo, Bi = (xl+Ro, y0), (xr+Ri, ybi)
+        ext = [('l', (xl, yl1)), ('c', (xl, yl1-k*Ro), (xl+Ro-k*Ro, y0), Bo), ('c',)+vers_(Bo, (1.0, 0.0), Eb, ua)]
+        rb = dl/2; Mf = add(Ef, mul(uf, rb)); Ebf, Etf = add(Ef, mul(nf, rb)), sub(Ef, mul(nf, rb))
+        D = self._droit                                # (le bout : un demi-disque tangent aux deux bords, rond dans la
+        bout = [('c', D(add(Ebf, mul(uf, k*rb))), D(add(Mf, mul(nf, k*rb))), D(Mf)),   # pente — un disque posé à part
+                ('c', D(sub(Mf, mul(nf, k*rb))), D(add(Etf, mul(uf, k*rb))), Et)]      # faisait une boule et un cran)
+        q1, q2, _ = vers_(Bi, (1.0, 0.0), Et, ua)
+        suite_ = len(segs) > k0+3
+        if suite_:                                     # (une liaison suit : le pied finit COUPÉ au délié, un peu au-delà
+            ext[-1] = ext[-1][:3]+(add(Eb, mul(ua, 0.5)),)   # du bout, et la liaison y repart coupée au délié, dans
+            bout = [('l', add(Et, mul(ua, 0.5)))]      # la même direction : leurs bords se suivent, sans angle)
+            q1, q2, _ = vers_(Bi, (1.0, 0.0), add(Et, mul(ua, 0.5)), ua)
+        inte = bout+[('c', q2, q1, Bi), ('c', (xr+Ri-k*Ri, ybi), (xr, yi1-k*Ri), (xr, yi1)), ('l', (xr, yb_+1.0))]
+        F_ = lambda p: self.f(p)
+        ops = [(o[0],)+tuple(F_(p) for p in o[1:]) for o in ext+inte]+[('l', F_((xl, ya+1.0)))]
+        c = (F_((xl, ya+1.0)), ops)
+        self.curves.append(c); self.parts.append(('curve', [c], [])); self.skel += segs[k0:k0+3]
+        # 3. la suite : la liaison, qui repart du bout ; sinon, le bout rond du crochet
+        if suite_:
+            suite = _copie(ch); suite.pied_geo = None; suite.pied = False
+            suite.sk.segs, suite.sk.meta = segs[k0+3:], meta[k0+3:]
+            suite.appui_debut = False; suite.ancres_sous = None
+            suite.coupe_debut = True; suite.depart_delie = True   # (coupée, et au délié dès son départ)
+            self.trait(suite, bouts, w)
         return st
 
     def rond(self, cx, cy, rx, ry, k=None):
@@ -671,6 +748,8 @@ def crochet(g, ch, x):
     la fin naturelle du geste, pas un trait de liaison. Le même pour toutes les lettres (g.crochets le garde)."""
     C = g.C; r = C.rc
     ch.pied = True                                     # (plume lissée : le pied s'allège par son bord intérieur)
+    if C.pression and C.P.get('pied_trace'):           # (le pied TRACÉ par ses deux bords : Plume._trait_pied)
+        ch.pied_geo = {'k0': len(ch.sk.segs), 'x': x, 'p0': ch.p, 'd0': ch.d}
     ch.droite(x, C.yb+r).vers(x+r, C.yb, 0).vers(x+1.8*r, C.yE, C.al-C.dlz)
     g.crochets.append(ch.sk.segs[-2:])
     return ch
@@ -1461,7 +1540,7 @@ def minuscules(C, sfx=''):
           barre=xt-0.14*X-w/2, haut=xt-0.14*X-w/2, recul=lambda k: 0.26*X+w/2 if k == 'r' else None)
     ch = crochet(g, g.chemin(xt, t_s-w/2, -90), xt)
     jx = sortie_basse(ch) if sor else None
-    g.trait(ch); ligne(g, (xt-0.14*X, ybt), (xt+0.24*X, ybt)); fin(g, jx)
+    g.trait(ch); barre_t(g, (xt-0.14*X, ybt), (xt+0.24*X, ybt)); fin(g, jx)
 
     # --- f : l'italique à jambage — le haut tourne à droite, le bas à gauche (courbes tendues) ; la barre, qui sort en
     #     haut : entière, puis le creux.
@@ -1483,7 +1562,7 @@ def minuscules(C, sfx=''):
         jx = max(xf+0.26*X, xf+w/2-C.flanc['f'])
         ch = g.chemin(xf-0.16*X, tc, 0).droite(jx+C.e, tc); ch.coupe_fin = True
         g.trait(ch); fin(g, jx)
-    else: ligne(g, (xf-0.16*X, ybf), (xf+0.26*X, ybf))
+    else: barre_t(g, (xf-0.16*X, ybf), (xf+0.26*X, ybf))
 
     # --- k : le fût, le bras et la jambe (des diagonales : bouts ronds) ; la jambe part du bras, et sort au pied.
     g = G('k', 0x6B, x0+0.3*q, x0-w/2, fut(x0, ya))
@@ -1642,6 +1721,14 @@ def ligne(g, p0, p1):
     g.trait(ch)
 
 
+def barre_t(g, p0, p1):
+    """La barre du t et du f : plume lissée, un délié COUPÉ À PLAT dans la pente (« la barre horizontale du t, pourquoi
+    elle est arrondie ? ») ; sinon, une ligne à bouts ronds."""
+    C = g.C
+    if C.pression and C.P.get('pression_douceur'): g.seg(p0, p1, _wd(C, p0, p1), 'v', 'v')
+    else: ligne(g, p0, p1)
+
+
 def _wds(C, p0, p1):
     """_wd avec le SENS du trait (plume pointue) : qui monte reste un délié, qui descend appuie."""
     d = sub(p1, p0)
@@ -1717,6 +1804,14 @@ def capitales(C):
         coins des bouts gras ronds). Un bout en coin (dep / fin) naît ou finit en délié au milieu du délié qui le
         rejoint ; un bout libre posé sur un repère y pose son encre (sa largeur, dans son sens)."""
         d_ = sub(p1, p0); wd_ = largeur_plume(C, (d_[0]+d_[1]*C.t, d_[1]), C.w, True)
+        if not (dep or fin) and all(min(abs(p[1]-t), abs(p[1]-b)) < 0.5 for p in (p0, p1)):   # deux bouts sur
+            #                                            leurs lignes : COUPÉS À PLAT, comme les
+            def ligne_(p):                             # pleins (en bout rond, le délié du A finissait en boule sur la
+                if abs(p[1]-t) < 0.5: return (p[0], H), 'h'   # ligne — « pourquoi elle est arrondie ? ») ; un bout
+                if abs(p[1]-b) < 0.5: return (p[0], 0.0), 'h'  # caché dans un autre trait, coupé droit
+                return p, 'perp'
+            (q0, c0), (q1, c1) = ligne_(p0), ligne_(p1)
+            g.seg(q0, q1, wd_, c0, c1); return
         def pose(p, coin):
             if abs(p[1]-t) < 0.5: return (p[0], tH if coin else H-wd_/2)
             if abs(p[1]-b) < 0.5: return (p[0], bH if coin else wd_/2)
@@ -1754,7 +1849,7 @@ def capitales(C):
     WA = 0.60*H+0.6*w; g = G('A', 0x41, WA/2)
     if lis: L_(g, (0, b), (WA/2, t)); P_(g, (WA/2, H), (WA, 0.0))   # (le délié monte ; le plein, une barre droite)
     else: ligne(g, (0, b), (WA/2, t)); ligne(g, (WA/2, t), (WA, b))
-    yA = 0.30*H; f_ = (yA-b)/(t-b); ligne(g, (f_*WA/2, yA), (WA-f_*WA/2, yA))
+    yA = 0.30*H; f_ = (yA-b)/(t-b); barre_t(g, (f_*WA/2, yA), (WA-f_*WA/2, yA))
     g = G('B', 0x42); fut_(g, x0, True, True)
     tP, bP = (tH, bH) if lis else (t, b)                 # (plume lissée : les panses posées sur les repères, comme
     ymB = ym-0.4*C.hw if lis else ym                    # (plume lissée : les deux panses ne se superposent plus
@@ -1830,7 +1925,8 @@ def capitales(C):
     g = G('T', 0x54, WT/2)
     if lis:                                            # (sa barre, un DEMI-PLEIN : en délié, elle était trop fine pour
         wT = 0.5*(C.w+C.hw); yT = H-wT/2               # porter la lettre — « pourquoi la barre du T est aussi fine ? »)
-        ch = g.chemin(0.0, yT, 0.0).droite(WT, yT); ch.sk.ws = [wT]*(len(ch.sk.segs)+1); g.trait(ch)
+        g.seg((0.0, yT), (WT, yT), wT, 'v', 'v')      # (coupée à plat, dans la pente, comme les fûts : en bouts ronds,
+        #                                                 une barre de caractère de titrage, pas de capitale droite)
     else: ligne(g, (0, t), (WT, t))
     if lis: P_(g, (WT/2, H), (WT/2, 0.0))             # (une barre droite, à fleur de la barre du haut)
     else: ligne(g, (WT/2, t), (WT/2, b))
@@ -1910,12 +2006,15 @@ def capitales(C):
             m_ = add(p0, mul(sub(p1, p0), 0.45)); y_ = p0[1] if abs(p0[1]-t) > 0.5 else H   # son haut, et laissait
             P_(g, (p0[0], y_), m_)                     # un trou en gras)
             ch = g.chemin(*add(p0, mul(sub(p1, p0), 0.40)), angle(sub(p1, p0))); ch.coupe_debut = True
+            ch.pied = True                             # (le bord extérieur garde le plein jusqu'au virage, l'intérieur
+            #                                            s'allège au pied : allégée des deux côtés dès la mi-hauteur, la
+            #                                            jambe du A lié faisait un ENTONNOIR — retour « Ab »)
         else: ch = g.chemin(p0[0], p0[1], angle(sub(p1, p0)))
         jx = pied_sortie(ch); g.trait(ch); g.bord_droit = jx
     g = L('A', WA/2)
     if lis: L_(g, (0, b), (WA/2, t))
     else: ligne(g, (0, b), (WA/2, t))
-    jambe_sortie(g, (WA/2, t), (WA, b)); ligne(g, (f_*WA/2, yA), (WA-f_*WA/2, yA))
+    jambe_sortie(g, (WA/2, t), (WA, b)); barre_t(g, (f_*WA/2, yA), (WA-f_*WA/2, yA))
     g = L('H', WH/2); fut_(g, x0, pied=True); fut_sortie(g, WH-x0); ligne(g, (x0, ym), (WH-x0, ym))
     g = L('K'); fut_(g, x0, pied=True)
     if lis: L_(g, (x0, 0.40*H), (WK, t))
