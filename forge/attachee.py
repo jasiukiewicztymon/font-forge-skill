@@ -1765,7 +1765,10 @@ def capitales(C):
     g = G('Q', 0x51, cxO); g.rond(cxO, cy, rxO, ry, sq); ligne(g, (cxO+0.25*rxO, 0.18*H), (cxO+1.10*rxO, C.DSC/2+w/2))
     g = G('R', 0x52); fut_(g, x0, True); panse_droite(g, tP, yP, 0.24*H)
     if lis:                                            # (la jambe : une barre droite et PLEINE, du dessous de la panse
-        g.seg((0.24*H, yP), (0.52*H+0.3*w, 0.0), 0.9*C.w, 'h', 'h')   # à la ligne)
+        # à la ligne ; elle part du bord droit du fût, où la panse le rejoint — entrée DANS le fût à toutes les graisses :
+        # partie à 0,24 H, elle touchait le fût en gras seulement, et la soudure, différente d'un master à l'autre, était
+        # refusée)
+        g.seg((x0+0.5*C.w, yP), (0.52*H+0.3*w, 0.0), 0.9*C.w, 'h', 'h')
     else: ligne(g, (0.24*H, yP), (0.52*H+0.3*w, b))
     WS = 0.46*H+0.6*w
     g = G('S', 0x53, WS/2)
