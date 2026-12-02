@@ -68,5 +68,6 @@
  "pression_douceur": 0.11,
  "pression_noeuds": 6,
  "pression_noeuds_bouts": 4,
- "pression_pente": 0.9
+ "pression_pente": 0.9,
+ "au_propre": 1.0
 }

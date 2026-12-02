@@ -1280,6 +1280,30 @@ def test_glycine_polish_le_sens_et_les_signes_a_la_plume():
         ep.sort()
         assert ep and ep[len(ep)//2] < 0.8*C.w, f"trait {w:g} : la base du 2 n'est pas un demi-plein ({ep})"
 
+
+def test_glycine_passe_au_propre():
+    """Règle 67 (« il faut repasser par-dessus au propre ») : avec "au_propre", les bords visibles de Glycine (l'encre)
+    ont moins de VAGUES (un virage à l'envers de 0,3 à 15° entre deux virages de l'autre sens) qu'avant, et aucune
+    lettre n'en gagne. Les repères et la compatibilité sont gardés par les autres contrôles."""
+    import check as K, pen as PN
+    P1 = charger(os.path.join(ICI, 'glycine.json'))
+    assert P1.get('au_propre'), "Glycine sans passe au propre"
+    P0 = dict(P1); P0.pop('au_propre')
+
+    def vagues(g):
+        n_ = 0
+        for c in sum(K.union(B.contours_of(g, {}), 16), []):
+            runs = PN._runs_de_virage(list(c)+list(c[:3]))
+            for k in range(1, len(runs)-1):
+                a, b_, c_ = runs[k-1], runs[k], runs[k+1]
+                if 0.3 < b_[1] < 15.0 and a[1] > 0.3 and c_[1] > 0.3 and a[0] == c_[0] != b_[0]: n_ += 1
+        return n_
+    noms = ('u.eb', 'a', 's', 'three', 'e', 'g', 'S')
+    G0 = B.raw_master(P0, 120.0, 0.0)[1]; G1 = B.raw_master(P1, 120.0, 0.0)[1]
+    av = {n: vagues(G0[n]) for n in noms}; ap = {n: vagues(G1[n]) for n in noms}
+    assert sum(ap.values()) < sum(av.values()), f"la passe au propre n'enlève pas de vagues : {av} -> {ap}"
+    assert ap['u.eb'] <= av['u.eb'] and all(ap[n] <= av[n]+1 for n in noms), f"une lettre a plus de vagues : {av} -> {ap}"
+
 # ------------------------------------------------------------------ retours du 1er décembre 2026 (règles 52 à 58)
 def _bord_droit(cs, y):
     import check as K

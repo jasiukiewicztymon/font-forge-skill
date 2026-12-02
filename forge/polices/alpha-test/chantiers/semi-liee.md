@@ -174,3 +174,11 @@ Retour : « il y a toujours des soucis, il manque un polish ». Revue à l'œil 
 puis comparaison des signes avec les références : ce qui faisait tache, c'étaient les traits tracés SANS la plume —
 v, w et bras du k (deux pleins à bouts ronds), base du 2 (sans pression), & @ % # ( ) (trait constant) — et trois
 capitales (le J en boule, la queue du Q droite et monoligne, le moignon du W). Tous reprennent la plume.
+
+## 10. Septième tour : la passe au propre
+
+Retour : « les courbes sont très bizarres, elles ne sont pas lisses […] il faut repasser par-dessus au propre ».
+Mesuré sur toute la police (700) : 607 petites vagues visibles, 596 inflexions parasites, des sauts de courbure à
+chaque nœud. Nouveau réglage `"au_propre"` (règle 67) : chaque bord sans vague, puis ses courbures raccordées ; à 700,
+368 vagues et 287 inflexions restent — surtout des virages trop serrés (boucle du e de œ æ, bas des crochets du g et
+du j) et des jonctions entre traits, qui demandent de reprendre la forme elle-même.

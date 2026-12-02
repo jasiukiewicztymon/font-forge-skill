@@ -435,6 +435,8 @@ def _largeurs(C, ch, w, reperes=True):
         ws = _sous_les_ancres(C, [sk.segs[0][1]]+[sg[-1] for sg in sk.segs], _tangentes(sk.segs), ws, ancres, w)   # le bas)
     sk.ws = ws[:len(sk.segs)] if ferme else ws         # (une boucle : une largeur par segment, comme Sk.close)
     if sig > 0: sk.lisse = True                       # des bords lisses (pen._stroke_lisse)
+    if sig > 0 and C.P.get('au_propre'):              # (la passe au propre : pen._sans_vagues, pen._lisser_rail ; les
+        sk.au_propre = C.P['au_propre']; sk.ancres_idx = list(ancres) if reperes else []   # ancres ne bougent pas)
     if sig > 0 and getattr(ch, 'pied', False) and C.P.get('pression_pente') and not ferme:
         sk.ws_g, sk.ws_d = _pied_interieur(C, sk, ws, w)
 

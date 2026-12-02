@@ -459,6 +459,17 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     courbe à toutes les graisses (deux droites qui s'allongent avec le trait la raidissaient en gras : « plus on
     grossit, plus les courbes sont droites ») et se fond dans le fût qu'elle rejoint, parallèle à lui, contre son bord
     (arrivée en biais : un angle ; arrivée sur l'axe après un virage serré : une bosse).
+67. **Une courbe se repasse au propre.** Construite trait par trait (un squelette, une largeur qui varie), une lettre
+    est un croquis juste mais pas fini : à la jonction de deux morceaux, le bord garde sa direction mais pas sa courbure
+    (une petite cassure), et là où la largeur change plus vite que le tracé ne tourne (le crochet qui s'allège en
+    remontant, le milieu d'un 3, la panse d'un s), le bord tourne un peu à l'envers puis repart : une VAGUE. Retour de
+    l'auteur sur Glycine : « les courbes sont très bizarres, elles ne sont pas lisses […] c'est comme un croquis, il
+    faut repasser par-dessus au propre ». La passe au propre (`"au_propre"`, en unités : l'écart permis au bord) le
+    fait pour chaque bord de chaque trait, à toutes les graisses : là où le bord fait une vague, son virage est réparti
+    régulièrement sur la zone (même total, mêmes bouts) ; puis les poignées sont ajustées pour que la courbure se
+    raccorde d'un morceau à l'autre. Les points posés sur un repère (bouts, extrêmes) ne bougent pas, et le nombre de
+    points reste le même (les masters restent compatibles). Ce qu'elle ne corrige pas : un virage plus serré que la
+    demi-largeur (la forme elle-même est à reprendre) et les jonctions entre deux traits.
 
 ## Ce que chaque outil impose
 

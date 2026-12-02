@@ -57,6 +57,11 @@ dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
   (le plein du milieu s'arrêtait à 0,78 H : un moignon). Les 8 alertes de check.py : la jambe du K et du R liés naît
   en délié (un bout plat sortait du bras, un trou en gras), le premier délié du M est aligné sur son plein, l'entrée du
   x après un r remonte dans le haut de la lettre (une pointe en V au fond du creux).
+- **Glycine, la passe au propre** (règle 67, retour : « c'est comme un croquis, il faut repasser par-dessus au
+  propre ») : nouveau réglage `"au_propre"` — chaque bord de chaque trait est repris, à toutes les graisses : là où il
+  faisait une vague (il tournait un peu à l'envers), son virage est réparti régulièrement ; puis ses courbures sont
+  raccordées d'un morceau à l'autre. Points posés sur les repères fixes, masters compatibles. À 700 : vagues visibles
+  607 → 368, inflexions 596 → 287.
 - **Les signes absents, dans toutes les polices** (règle 63) : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿ manquaient partout
   sauf dans la police de code. `signes_plus.py` les compose de la police (… ¡ ¿ \\ $) ou les trace avec les outils
   communs des bases, au trait des signes (parenthèse, trait d'union) ou des lettres (fût, délié du o, ou celui de la

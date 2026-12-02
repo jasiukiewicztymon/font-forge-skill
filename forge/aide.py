@@ -161,6 +161,9 @@ REGLAGES = {
     'pression_pente': ("plume à pression : la pente maximale de la largeur (u par unité de longueur de trait) — un plein qui "
                        "va vers un délié s'allège sur la longueur qu'il faut, en tournant (règle 65)", "absent ; 0.9 (Glycine)",
                        'attachee'),
+    'au_propre': ("plume à pression lissée : la PASSE AU PROPRE (règle 67) — chaque bord sans vague (son virage réparti là "
+                  "où il tournait à l'envers), puis ses courbures raccordées d'un morceau au suivant ; la valeur : l'écart "
+                  "permis au bord, en unités", "absent ; 1.0 (Glycine)", 'attachee'),
     'saut_max': ("contrôle SAUT : ce qu'une largeur peut gagner (en u) par unité de longueur de trait (règle 65)",
                  "2 (chaque bord à 45° au plus)", 'attachee'),
     'pression_seuil': ("plume à pression : l'écart à la pente (degrés) au-delà duquel le trait est un pur délié — un cosinus "

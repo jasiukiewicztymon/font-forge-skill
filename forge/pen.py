@@ -683,6 +683,143 @@ def _pentes_monotones(W, Ls, closed, n, m):
     return pente
 
 
+def _runs_de_virage(pts):
+    """Les virages successifs d'une ligne brisée, groupés par sens : [[sens, degrés, i_début, i_fin]] (i : indices des
+    points où le bord tourne)."""
+    ang = []; idx = []
+    for k in range(len(pts)-1):
+        if dist(pts[k], pts[k+1]) > 1e-6: ang.append(math.atan2(pts[k+1][1]-pts[k][1], pts[k+1][0]-pts[k][0])); idx.append(k)
+    runs = []
+    for k in range(1, len(ang)):
+        t_ = math.degrees((ang[k]-ang[k-1]+math.pi) % (2*math.pi)-math.pi)
+        if abs(t_) < 1e-5: continue
+        sg = 1 if t_ > 0 else -1
+        if runs and runs[-1][0] == sg: runs[-1][1] += abs(t_); runs[-1][3] = idx[k]
+        else: runs.append([sg, abs(t_), idx[k], idx[k]])
+    return runs
+
+
+def _bord_sans_vagues(F, fixes, N, seuil=0.3, grand=15.0):
+    """LA PASSE AU PROPRE, première étape : un bord sans VAGUE. F : les points du bord (N par segment), fixes : les
+    indices qui ne bougent pas (bouts, nœuds posés sur un repère). Là où le bord tourne un peu à l'envers entre deux
+    virages de l'autre sens (de 0,3 à 15° : une vague — le crochet qui s'allège en remontant, le milieu d'un 3), le
+    virage de la zone (la vague et un segment de part et d'autre) est réparti régulièrement, en fondu avec le virage
+    d'origine aux bords de la zone : le bord y tourne d'un seul sens, du même total ; ses deux bouts restent en place
+    (une similitude recale la fin). Rend les points et l'ensemble des indices modifiés."""
+    F = list(F); touches = set(); fixes = set(fixes); extremes = set()
+    for q in range(1, len(F)-1):                       # (les extrêmes en y — le haut, le bas d'une courbe, posés sur leurs
+        if (F[q][1]-F[q-1][1])*(F[q+1][1]-F[q][1]) <= 0: extremes.add(q)   # repères — ne bougent pas : une vague à moins
+    for _ in range(6):                                 # d'un segment d'eux reste telle quelle)
+        runs = _runs_de_virage(F); vu = False
+        for k in range(1, len(runs)-1):
+            a, b, c = runs[k-1], runs[k], runs[k+1]
+            if not (seuil < b[1] < grand and a[1] > seuil and c[1] > seuil and a[0] == c[0] != b[0]): continue
+            r0, r1 = max(0, b[2]-N), min(len(F)-1, b[3]+N)
+            if any(r0 <= q <= r1 for q in extremes): continue
+            for f_ in sorted(fixes):                   # (la zone s'arrête aux points fixes)
+                if f_ <= b[2] and f_ > r0: r0 = f_
+                if f_ >= b[3] and f_ < r1: r1 = f_
+            if r1-r0 < 4: continue
+            th = [math.atan2(F[q+1][1]-F[q][1], F[q+1][0]-F[q][0]) for q in range(r0, r1)]
+            Lq = [dist(F[q], F[q+1]) for q in range(r0, r1)]
+            tau = [(th[q]-th[q-1]+math.pi) % (2*math.pi)-math.pi for q in range(1, len(th))]
+            T = sum(tau); m_ = len(tau)
+            nouv = []
+            for q, t_ in enumerate(tau):
+                beta = math.sin(math.pi*(q+1)/(m_+1))**2
+                nouv.append((1.0-beta)*t_+beta*T/m_)
+            ang = [th[0]]
+            for t_ in nouv: ang.append(ang[-1]+t_)
+            Q = [F[r0]]
+            for q in range(len(ang)): Q.append(add(Q[-1], (Lq[q]*math.cos(ang[q]), Lq[q]*math.sin(ang[q]))))
+            v0, v1 = sub(Q[-1], F[r0]), sub(F[r1], F[r0])     # (la similitude qui recale la fin de la zone)
+            n0 = norm(v0)
+            if n0 < 1e-9: continue
+            sc = norm(v1)/n0; al = math.atan2(v1[1], v1[0])-math.atan2(v0[1], v0[0]); ca, sa = math.cos(al), math.sin(al)
+            for q in range(1, len(Q)-1):
+                d_ = sub(Q[q], F[r0]); F[r0+q] = add(F[r0], (sc*(ca*d_[0]-sa*d_[1]), sc*(sa*d_[0]+ca*d_[1])))
+                touches.add(r0+q)
+            vu = True
+            break                                      # (les virages ont changé : on recompte)
+        if not vu: break
+    return F, touches
+
+
+def _lisser_rail(rail, closed, tol):
+    """LA PASSE AU PROPRE d'un bord (retour : « c'est comme un croquis, il faut repasser par-dessus au propre ») : les
+    points et les tangentes du bord restent où ils sont ; seules les longueurs des poignées changent, pour que la
+    COURBURE se raccorde d'un morceau au suivant (G2) là où le bord est lisse. Ajusté morceau par morceau, chaque bord
+    avait la bonne direction aux nœuds mais pas la même courbure de part et d'autre : une petite cassure que l'œil lit
+    (la boucle du e, le dos du S, la panse du g). Moindres carrés (Gauss-Newton) : les sauts de courbure, plus l'écart
+    aux poignées d'origine ; chaque poignée bougée d'au plus tol/0,44 (le bord, d'au plus tol unités), et jamais au-delà
+    du croisement des tangentes ni sous 0,12 corde. Même nombre de points : les masters restent compatibles."""
+    import numpy as np
+    n = len(rail)
+    if n < 2 or any(s_[0] != 'C' for s_ in rail): return rail
+    P0 = [s_[1] for s_ in rail]; P3 = [s_[4] for s_ in rail]
+    t0, t3, a0, b0, ch = [], [], [], [], []
+    for s_ in rail:
+        c_ = dist(s_[1], s_[4]); ch.append(max(c_, 1e-6))
+        a_, b_ = dist(s_[1], s_[2]), dist(s_[3], s_[4])
+        if a_ < 1e-6 or b_ < 1e-6 or c_ < 3.0: return rail       # (une poignée nulle, un morceau minuscule : tel quel)
+        t0.append(unit(sub(s_[2], s_[1]))); t3.append(unit(sub(s_[4], s_[3]))); a0.append(a_); b0.append(b_)
+    C0 = [cross(t0[i], sub(P3[i], P0[i])) for i in range(n)]
+    S0 = [cross(t0[i], t3[i]) for i in range(n)]
+    C1 = [cross(t3[i], sub(P0[i], P3[i])) for i in range(n)]
+    S1 = [cross(t3[i], t0[i]) for i in range(n)]
+    noeuds = []                                       # (i, j) : la fin du morceau i et le début du morceau j, lisses
+    for i in range(n if closed else n-1):
+        j = (i+1) % n
+        if dot(t3[i], t0[j]) > math.cos(math.radians(3.0)): noeuds.append((i, j))
+    if not noeuds: return rail
+    x0 = np.array([v for i in range(n) for v in (a0[i], b0[i])])
+    lo = np.empty(2*n); hi = np.empty(2*n); d_ = tol/0.444
+    for i in range(n):
+        lim_a = lim_b = ch[i]
+        den = S0[i]
+        if abs(den) > 1e-6:                           # (pas au-delà du croisement des tangentes, pour un arc d'un sens)
+            r_ = sub(P3[i], P0[i]); la = cross(r_, t3[i])/den; lb = cross(t0[i], r_)/den
+            if la > -0.5 and lb > -0.5: lim_a, lim_b = max(la, 0.0), max(lb, 0.0)
+        for k, (v, lim) in enumerate(((a0[i], lim_a), (b0[i], lim_b))):
+            lo_ = min(v, max(0.12*ch[i], v-d_))       # (une poignée déjà hors bornes peut rester où elle est)
+            hi_ = max(v, min(lim, v+d_)) if lim > 0 else v+d_
+            lo[2*i+k], hi[2*i+k] = lo_, max(lo_, hi_)
+    x = np.clip(x0.copy(), lo, hi); L = 100.0; mu = 0.15
+    for _ in range(10):
+        a, b = x[0::2], x[1::2]
+        k0 = (2.0/3.0)*(np.array(C0)-b*np.array(S0))/a**2
+        k1 = (2.0/3.0)*(np.array(C1)+a*np.array(S1))/b**2
+        m = len(noeuds); r = np.zeros(m+2*n); J = np.zeros((m+2*n, 2*n))
+        for q, (i, j) in enumerate(noeuds):
+            r[q] = L*(k1[i]-k0[j])
+            J[q, 2*i] += L*(2.0/3.0)*S1[i]/b[i]**2; J[q, 2*i+1] += L*(-2.0*k1[i]/b[i])
+            J[q, 2*j] -= L*(-2.0*k0[j]/a[j]); J[q, 2*j+1] -= L*(-(2.0/3.0)*S0[j]/a[j]**2)
+        for k in range(2*n):
+            r[m+k] = mu*(x[k]-x0[k])/ch[k//2]*L/10.0; J[m+k, k] = mu/ch[k//2]*L/10.0
+        g_ = J.T@r; H_ = J.T@J+1e-9*np.eye(2*n)
+        try: dx = np.linalg.solve(H_, -g_)
+        except np.linalg.LinAlgError: break
+        xn = np.clip(x+dx, lo, hi)
+        if np.max(np.abs(xn-x)) < 1e-4: x = xn; break
+        x = xn
+    out = []
+    for i in range(n):
+        s_ = ('C', P0[i], add(P0[i], mul(t0[i], float(x[2*i]))), sub(P3[i], mul(t3[i], float(x[2*i+1]))), P3[i])
+        if _inflexions(s_) > _inflexions(rail[i]): s_ = rail[i]   # (jamais une vague de plus : ce morceau reste tel quel)
+        out.append(s_)
+    return out
+
+
+def _inflexions(s_):
+    """Le nombre de changements de sens de virage à l'intérieur d'une cubique ('C', P0, P1, P2, P3)."""
+    P0, P1, P2, P3 = s_[1:]
+    d1 = lambda t: tuple(3*((1-t)**2*(P1[k]-P0[k])+2*(1-t)*t*(P2[k]-P1[k])+t*t*(P3[k]-P2[k])) for k in (0, 1))
+    d2 = lambda t: tuple(6*((1-t)*(P2[k]-2*P1[k]+P0[k])+t*(P3[k]-2*P2[k]+P1[k])) for k in (0, 1))
+    ks = [cross(d1(t), d2(t)) for t in (j/16 for j in range(1, 16))]
+    m = max(abs(k) for k in ks) or 1.0
+    return sum(1 for a, b in zip(ks, ks[1:]) if a*b < 0 and max(abs(a), abs(b)) > 0.02*m)
+
+
 def _stroke_lisse(self, sk):
     """Les bords d'un trait à largeur variable, LISSES (plume à pression lissée, sk.lisse) : la largeur est une fonction
     continue le long du trait (interpolation d'Hermite des largeurs aux nœuds, pentes d'une parabole par trois nœuds :
@@ -723,6 +860,15 @@ def _stroke_lisse(self, sk):
         pts = [[bord(i, j/N, sg)[0] for j in range(N+1)] for i in range(n)]
         for i in range(n if closed else n-1):                 # un seul point par nœud, commun aux deux segments
             j = (i+1) % n; M = mul(add(pts[i][-1], pts[j][0]), 0.5); pts[i][-1] = M; pts[j][0] = M
+        refaits = set()
+        if getattr(sk, 'au_propre', None):                    # (la passe au propre : un bord sans vague)
+            F = [pts[0][0]]+[p for i in range(n) for p in pts[i][1:]]
+            fixes = {N*k for k in (getattr(sk, 'ancres_idx', ()) or ())}
+            if not closed: fixes |= {0, len(F)-1}
+            F, tch = _bord_sans_vagues(F, fixes, N)
+            if tch:
+                for i in range(n): pts[i] = F[N*i:N*i+N+1]
+                refaits = {min(n-1, q//N) for q in tch} | {max(0, (q-1)//N) for q in tch}
         out = []
         for i in range(n):
             Q = pts[i]
@@ -734,9 +880,11 @@ def _stroke_lisse(self, sk):
             if closed or i < n-1: u3 = _tangente_3(Q[-2], Q[-1], pts[(i+1) % n][1])
             else: u3 = unit(add(add(mul(Q[-1], 3), mul(Q[-2], -4)), Q[-3]))
             ch = dist(Q[0], Q[-1])
-            c_ = _cubique_kurbo(bord, i, sg, Q[0], Q[-1], u0, u3) if _KB is not None else None
+            c_ = _cubique_kurbo(bord, i, sg, Q[0], Q[-1], u0, u3) if (_KB is not None and i not in refaits) else None
             out.append(c_ or _cubique_moindres_carres(Q, u0, u3, ch/3, ch/3))
         rails.append(out)
+    tol = getattr(sk, 'au_propre', None)               # (la passe au propre : les courbures raccordées, voir _lisser_rail)
+    if tol: rails = [_lisser_rail(r_, closed, tol) for r_ in rails]
     self.R, self.L = rails
     if closed:
         self.contours = [_contour(self.R), _contour([_rev(s_) for s_ in reversed(self.L)])]

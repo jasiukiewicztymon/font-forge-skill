@@ -1222,6 +1222,32 @@ courbes sont droites, surtout sur les liaisons », et un dessin de l'auteur sur 
   (posé pour le délié, il dépassait le virage, qui redescendait : DENT). Essai écarté : une jambe PLEINE imposée sur les
   droites du trait (une bosse à l'entrée du crochet).
 
+### Sixième retour : la passe au propre (règle 67)
+
+« Les courbes sont très bizarres, elles ne sont pas lisses […] c'est comme un croquis, il faut repasser par-dessus au
+propre. » Mesuré d'abord (outils de la session, sur les masters crus) : à 700, sur 38 600 nœuds lisses, la courbure
+sautait d'un morceau à l'autre (médian 0,03, 90e centile 3,0, en |Δκ|·100 u) ; 607 petites VAGUES visibles sur
+l'encre (le bord qui tourne à l'envers de 0,3 à 15°) et 596 inflexions parasites. Les vagues venaient de la largeur :
+là où elle change plus vite que le tracé ne tourne, le bord ondule (le crochet qui s'allège en remontant, le 3, le s).
+
+- **`"au_propre"`** (en unités : l'écart permis au bord ; 1.0 dans Glycine), deux étapes dans `pen._stroke_lisse`, sur
+  chaque bord de chaque trait, à toutes les graisses :
+  1. `_bord_sans_vagues` : sur les points du bord, là où il tourne à l'envers entre deux virages de l'autre sens, le
+     virage de la zone (la vague et un segment de part et d'autre) est réparti régulièrement, en fondu aux bords de la
+     zone ; même total, mêmes bouts (une similitude recale la fin). Ne bougent pas : les bouts, les ancres (nœuds posés
+     sur un repère, `sk.ancres_idx`), et toute zone à moins d'un segment d'un extrême en y (sinon le bas d'un 3 glissait
+     de 1 u hors de son repère). Les segments refaits sont ajustés aux moindres carrés, les autres par kurbo.
+  2. `_lisser_rail` : les poignées seules (points et tangentes fixes) sont ajustées pour que la courbure se raccorde
+     aux nœuds lisses (Gauss-Newton ; chaque poignée bougée d'au plus au_propre/0,44, jamais au-delà du croisement des
+     tangentes ni sous 0,12 corde ; un morceau qui y gagnerait une inflexion reste tel quel).
+- Résultat à 700 : vagues visibles 607 → 368, inflexions 596 → 287, sauts de courbure 90e centile 3,0 → 2,2, 99e 13,8 →
+  10,2 ; repères, formes et compatibilité inchangés ; 20 % de temps de calcul en plus par master.
+- Essai écarté : adoucir les LARGEURS des nœuds qui portent une vague — la vague partait, mais un genou apparaissait
+  plus haut sur le fût (la rampe dessinée était déformée).
+- Reste : les virages plus serrés que la demi-largeur (la boucle du e dans œ æ, le bas des crochets du g et du j —
+  la forme est à reprendre) et les jonctions entre deux traits (sur l'encre, pas sur un bord).
+- `tests.py` : `test_glycine_passe_au_propre`.
+
 ## Signes absents, chiffres crénés, joints en contexte (1er décembre 2026)
 
 - **`signes_plus.py`** : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿, ajoutés par `build.raw_master` (et par l'option chasse
