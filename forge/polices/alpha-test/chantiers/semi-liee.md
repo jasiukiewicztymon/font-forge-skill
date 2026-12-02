@@ -124,3 +124,29 @@ peu humaines […] du bruit » (règles 65 et 66).
 | o : largeur/hauteur | 0,88 | 0,93 | 1,00 | 1,0–1,4 |
 | pente | 17,3° | 18,0° | 17,3° | 16–20° |
 | paires qui se touchent | 62 % | 62 % | 62 % | Telma 60 % |
+
+## 7. Quatrième tour : bords lisses, jonctions en délié
+
+Retour : « il y a encore des moments où, par exemple, le 9 passe d'un très fin vers un gros sans transition, et les
+courbes ne sont pas toutes lisses ».
+
+- **Jonctions** : un trait qui part d'un autre trait ou d'un coin y naît en délié — la queue du 9 sort du délié de sa
+  panse, le 6 s'écrit en descendant (sa tige se fond dans le plein), les fûts du 1 4 7 et des capitales partent fins de
+  leur barre, le milieu du 3 et le coin du 5 se rejoignent en délié, la pointe du s et les diagonales du z et du Z
+  naissent fines.
+- **Bords** : calculés point par point puis ajustés (`pen._stroke_lisse`) ; la pression lissée sur le trait entier
+  (0,11 x) ; les panses fermées dessinées par deux ovales ; les bords suivent leur trait.
+- **Squelettes** : des virages cachés presque en coin (le sommet de l'arche à 6 u de rayon, moins de 1 dans le m, le pied
+  du k à 2 u, le crochet du z à 1 u) sont redessinés : l'arche et la cuvette partent à 84°, plus près du fût — l'arche
+  du n naît donc plus haut (0,79 x au lieu de 0,64).
+- Construite : **LIVRABLE, aucun contrôle en alerte, aucune dent**.
+
+| | troisième tour (400) | quatrième tour (400) | quatrième tour (700) | scripts relevés |
+|---|---|---|---|---|
+| plein | 0,21 x | 0,205 x | 0,28 x | 0,20–0,22 x |
+| contraste | 4,6 | 4,4 | 4,2 | 3,4 – 4,1 |
+| o : largeur/hauteur | 0,93 | 0,94 | 0,99 | 1,0–1,4 |
+| arche du n : naissance | 0,64 x | 0,79 x | 0,79 x | — |
+| saut de largeur max. | 1,4 | 1,9 (limite 2) | | |
+
+Reste : un petit cran (4 u en gras) à l'angle intérieur du crochet du z et de sa barre.
