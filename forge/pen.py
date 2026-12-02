@@ -601,6 +601,29 @@ def _tangente_3(A, M, B):
     return unit(d)
 
 
+def _pentes_monotones(W, Ls, closed, n, m):
+    """dW/ds aux nœuds : aux bouts d'un trait ouvert, la formule à trois points bornée ; ailleurs, nulle à un plein ou
+    un délié, moyenne harmonique pondérée des deux pentes voisines (Fritsch-Carlson : la largeur ne dépasse jamais
+    celles de ses deux nœuds — avec la pente d'une parabole, elle bombait de 7 u après une montée vers un plateau)."""
+    pente = [0.0]*m
+    for i in range(m):
+        if not closed and i in (0, m-1):
+            if n < 2: pente[i] = (W[1]-W[0])/Ls[0]; continue
+            if i == 0: h0, h1, d0, d1 = Ls[0], Ls[1], (W[1]-W[0])/Ls[0], (W[2]-W[1])/Ls[1]
+            else: h0, h1, d0, d1 = Ls[n-1], Ls[n-2], (W[m-1]-W[m-2])/Ls[n-1], (W[m-2]-W[m-3])/Ls[n-2]
+            p_ = ((2*h0+h1)*d0-h0*d1)/(h0+h1)
+            if p_*d0 <= 0: p_ = 0.0
+            elif d0*d1 <= 0 and abs(p_) > 3*abs(d0): p_ = 3*d0
+            pente[i] = p_; continue
+        ip = (i-1) % n; Lp, Ln = Ls[ip], Ls[i % n]
+        dp = (W[i % m]-W[(i-1) % m])/Lp; dn = (W[(i+1) % m]-W[i % m])/Ln
+        if dp*dn <= 0: pente[i] = 0.0
+        else:
+            a_, b_ = 2*Ln+Lp, Ln+2*Lp
+            pente[i] = (a_+b_)/(a_/dp+b_/dn)
+    return pente
+
+
 def _stroke_lisse(self, sk):
     """Les bords d'un trait à largeur variable, LISSES (plume à pression lissée, sk.lisse) : la largeur est une fonction
     continue le long du trait (interpolation d'Hermite des largeurs aux nœuds, pentes d'une parabole par trois nœuds :
@@ -609,36 +632,25 @@ def _stroke_lisse(self, sk):
     tangentes communes aux nœuds. Avant, un segment droit avait un bord droit (une facette à chaque nœud où la largeur
     change) et la pente de la largeur, mise à zéro au moindre plat, faisait des paliers : des bords « pas lisses ».
     Même nombre de segments à toutes les graisses : les masters restent compatibles."""
-    segs = list(sk.segs); n = len(segs); W = list(sk.ws); closed = sk.closed
+    segs = list(sk.segs); n = len(segs); closed = sk.closed
     m = n if closed else n+1
-    W = (W+[W[-1]]*m)[:m]
     Ls = [max(1e-6, seg_len(s_)) for s_ in segs]
     nx = (lambda i: (i+1) % n) if closed else (lambda i: i+1)
-    pente = [0.0]*m                                           # dW/ds aux nœuds (aux bouts : la sécante)
-    for i in range(m):
-        if not closed and i in (0, m-1):                      # aux bouts : la formule à trois points, bornée
-            if n < 2: pente[i] = (W[1]-W[0])/Ls[0]; continue  # (Fritsch-Carlson) — un départ en délié
-            if i == 0: h0, h1, d0, d1 = Ls[0], Ls[1], (W[1]-W[0])/Ls[0], (W[2]-W[1])/Ls[1]   # s'ouvre en douceur,
-            else: h0, h1, d0, d1 = Ls[n-1], Ls[n-2], (W[m-1]-W[m-2])/Ls[n-1], (W[m-2]-W[m-3])/Ls[n-2]   # pas en coin
-            p_ = ((2*h0+h1)*d0-h0*d1)/(h0+h1)
-            if p_*d0 <= 0: p_ = 0.0
-            elif d0*d1 <= 0 and abs(p_) > 3*abs(d0): p_ = 3*d0
-            pente[i] = p_; continue
-        ip = (i-1) % n; Lp, Ln = Ls[ip], Ls[i % n]
-        dp = (W[i % m]-W[(i-1) % m])/Lp; dn = (W[(i+1) % m]-W[i % m])/Ln
-        # pentes MONOTONES (Fritsch-Carlson) : nulles à un plein ou un délié, moyenne harmonique pondérée ailleurs —
-        # la largeur ne dépasse jamais celles de ses deux nœuds (avec la pente d'une parabole, elle bombait de 7 u
-        # après une montée vers un plateau : un fût en fuseau)
-        if dp*dn <= 0: pente[i] = 0.0
-        else:
-            a_, b_ = 2*Ln+Lp, Ln+2*Lp
-            pente[i] = (a_+b_)/(a_/dp+b_/dn)
-    N = 8
+
+    def pentes(W):
+        return _pentes_monotones(W, Ls, closed, n, m)
+    # (sk.ws_g / sk.ws_d : la largeur vue de chaque côté — deux fois la demi-largeur à gauche, à droite du tracé — quand
+    # un bord porte seul un allègement ; sinon les deux valent sk.ws)
+    Wg = (list(getattr(sk, 'ws_g', None) or sk.ws)+[sk.ws[-1]]*m)[:m]
+    Wd = (list(getattr(sk, 'ws_d', None) or sk.ws)+[sk.ws[-1]]*m)[:m]
+    W = (list(sk.ws)+[sk.ws[-1]]*m)[:m]
+    Pg, Pd = pentes(Wg), pentes(Wd)
 
     def bord(i, t, sg):                                       # (point du bord, dérivée en t) ; sg = +1 gauche, -1 droite
+        Wx, Px = (Wg, Pg) if sg > 0 else (Wd, Pd)
         s_ = segs[i]; P, d1, d2 = _seg_d(s_, t); v = norm(d1); T = (d1[0]/v, d1[1]/v); nn = left(T)
         k = cross(d1, d2)/v**3
-        w0, w1 = W[i], W[nx(i)]; m0, m1 = pente[i]*Ls[i], pente[nx(i)]*Ls[i]
+        w0, w1 = Wx[i], Wx[nx(i)]; m0, m1 = Px[i]*Ls[i], Px[nx(i)]*Ls[i]
         t2, t3 = t*t, t*t*t
         h = (2*t3-3*t2+1)*w0+(t3-2*t2+t)*m0+(-2*t3+3*t2)*w1+(t3-t2)*m1
         ht = (6*t2-6*t)*w0+(3*t2-4*t+1)*m0+(-6*t2+6*t)*w1+(3*t2-2*t)*m1
@@ -646,6 +658,7 @@ def _stroke_lisse(self, sk):
         E = add(P, mul(nn, d)); dE = add(mul(T, v*(1.0-k*d)), mul(nn, dt))
         return E, dE
 
+    N = 8
     rails = []
     for sg in (-1, +1):
         pts = [[bord(i, j/N, sg)[0] for j in range(N+1)] for i in range(n)]
