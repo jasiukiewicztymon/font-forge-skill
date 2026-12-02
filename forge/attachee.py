@@ -300,21 +300,26 @@ def _largeurs(C, ch, w, reperes=True):
         ecart = (lambda a, b: min(abs(a-b), per-abs(a-b))) if ferme else (lambda a, b: a-b)   # (un anneau : en boucle)
         dl = w*(1.0-C.pression); lis = []; tg = _tangentes(sk.segs)
         reps = [C.X+C.ov, -C.ov, C.ASC+C.ov, C.DSC-C.ov, C.CAP+C.ovc, -C.ovc, C.X, 0.0, C.ASC, C.CAP, C.DSC]
+        # les ANCRES : les extrêmes en y du trait (tangente horizontale entre deux nœuds), près d'un repère
+        ancres = [i for i in range(1, len(pts)-1)
+                  if ((pts[i][1]-pts[i-1][1])*(pts[i+1][1]-pts[i][1]) <= 0 and abs(tg[i][1]) < 0.35*math.hypot(*tg[i])
+                      and min(abs(pts[i][1]-r_) for r_ in reps) < 0.6*w
+                      and pts[i][1] < (getattr(ch, 'ancres_sous', None) or 1e9))]   # (pas dans une boucle posée par l'encre)
         for i, si in enumerate(cum):
             num = den = 0.0
             for j, sj in enumerate(cum):
                 if ferme and j == len(cum)-1: continue  # (le dernier nœud d'une boucle est le premier)
                 g_ = math.exp(-0.5*(ecart(si, sj)/sig)**2); num += g_*ws[j]; den += g_
-            # le lissage s'efface (en carré : sans coude) là où le trait POSE la lettre sur ses repères — une tangente
-            # horizontale (le haut d'une ronde, le bas d'un crochet) — : la largeur y reste celle de la direction, sur
-            # laquelle ces repères sont calculés (lissée, elle les faisait déborder de 2 à 10 u)
-            ty = abs(tg[i][1])/(math.hypot(*tg[i]) or 1.0)
-            dy = min(abs(pts[i][1]-r_) for r_ in reps)   # seulement PRÈS d'un repère (un palier horizontal à mi-hauteur
-            prox = min(1.0, max(0.0, (dy-0.4*w)/(0.3*w)))   # — l'entrée du e après r — se lisse comme le reste)
-            u = min(1.0, ty/0.5); u = u*u*(3.0-2.0*u)   # (en S : sans coude là où l'effacement s'arrête — une bosse)
-            a = 1.0 if not reperes else 1.0-(1.0-u)*(1.0-prox)   # (pas aux bouts : un bout qui entre dans une lettre y gardait
-            #   le plein brut de sa direction — une bosse sur le dos du e après r ; les bouts posés sur un repère le
-            #   sont par poser())
+            # le lissage s'efface là où le trait POSE la lettre sur ses repères — un extrême (le haut d'une ronde, le bas
+            # d'un crochet) près d'un repère — : la largeur y reste celle de la direction, sur laquelle ces repères sont
+            # calculés (lissée, elle les faisait déborder de 2 à 10 u). L'effacement se règle sur la LONGUEUR de trait
+            # (en S, sur 1,5 écart-type) : réglé sur l'angle, il se faisait en un segment dans un virage serré (le haut
+            # d'une boucle) — une marche. (Pas aux bouts : un bout qui entre dans une lettre y gardait le plein brut de
+            # sa direction ; les bouts posés sur un repère le sont par poser().)
+            a = 1.0
+            if reperes:
+                for c_ in ancres:
+                    u = min(1.0, abs(si-cum[c_])/(1.5*sig)); a = min(a, u*u*(3.0-2.0*u))
             v = ws[i]+(num/den-ws[i])*a
             # un virage plus serré que le demi-trait : le bord intérieur se replierait (une DENT au bout d'une entrée,
             # dès que le trait s'alourdit) — le trait n'y est jamais plus large que 1,8 fois son rayon de courbure
@@ -450,12 +455,13 @@ def hampe(g, x, haut, depart=None):
 
     def boucle_(ht):
         ch = g.chemin(x, y0, a0).vers(x+L, ht-0.85*L, 90.0).vers(x+0.42*L, ht, 180.0).vers(x, ht-0.80*L, -90.0)
-        ch.coupe_debut = True
-        return ch
+        ch.coupe_debut = True; ch.ancres_sous = 1.2*C.X   # (son haut est posé par l'encre, ci-dessous : le lissage n'a
+        return ch                                      #  pas à s'y effacer — dans ce virage serré, il y faisait un creux)
     wt = largeur_plume(C, (-1.0, 0.0), C.w, True) if C.pression else C.w
     ht = C.ASC+C.ov-wt/2
     if C.pression:                                     # le délié s'épaissit juste après le sommet : on pose l'ENCRE
-        for _ in range(2): ht -= _encre_haut(C, boucle_(ht))-(C.ASC+C.ov)
+        for _ in range(2): ht -= _encre_haut(C, boucle_(ht).droite(x, 0.3*C.X))-(C.ASC+C.ov)   # (l'essai continue
+        #   dans le fût, comme le trait réel : le lissage y voit le même trait)
     return boucle_(ht)
 
 
@@ -464,7 +470,7 @@ def _copie(ch):
     c = Chemin.__new__(Chemin); c.g = ch.g; c.sk = Sk(ch.sk.tf)
     c.sk.segs, c.sk.meta, c.sk.cur = list(ch.sk.segs), list(ch.sk.meta), ch.sk.cur
     c.p, c.d = ch.p, ch.d
-    for a in ('coupe_debut', 'coupe_fin', 'sans_sens', 'appui_debut'):
+    for a in ('coupe_debut', 'coupe_fin', 'sans_sens', 'appui_debut', 'ancres_sous'):
         if hasattr(ch, a): setattr(c, a, getattr(ch, a))
     return c
 
@@ -485,6 +491,7 @@ def _encre_haut(C, ch, bas=False):
     sk = Sk(ch.sk.tf); sk.segs = list(ch.sk.segs); sk.meta = list(ch.sk.meta); sk.cur = ch.sk.cur
     class _Ch: pass
     c_ = _Ch(); c_.sk = sk; c_.sans_sens = getattr(ch, 'sans_sens', False)
+    c_.ancres_sous = getattr(ch, 'ancres_sous', None)
     _largeurs(C, c_, C.w)
     bouts = ('' if getattr(ch, 'coupe_debut', False) else '0')+('' if getattr(ch, 'coupe_fin', False) else '1')
     ys = [p[1] for p in flat(capsule(Stroke(sk, C.w), bouts), 12)]   # (bouts ronds compris : ils dépassent aussi)
@@ -1483,7 +1490,13 @@ def chiffres(C):
     g.rond(Wf/2, bO+ryl, r0, ryl, sq); g.rond(Wf/2, bO+2*ryl+ryu, 0.86*r0, ryu, sq)
     We = 0.44*H+w
     g = G('euro', 0x20AC, We/2)
-    g.trait(arc_trait(g, 0.55*We, 0.5*(tO+bO), 0.5*We-w/2, 0.5*(tO-bO), 48, 312, sq))
+    cye, rye = 0.5*(tO+bO), 0.5*(tO-bO)
+    if C.pression and C.P.get('pression_douceur'):   # un arc étroit : son haut et son bas, serrés, voisins de pleins
+        for _ in range(2):                           # lissés, soulevaient l'encre — elle est posée sur les repères
+            ch_ = arc_trait(g, 0.55*We, cye, 0.5*We-w/2, rye, 48, 312, sq)
+            et = _encre_haut(C, ch_)-(H+C.ovc); eb = (-C.ovc)-_encre_haut(C, ch_, bas=True)
+            rye -= 0.5*(et+eb); cye -= 0.5*(et-eb)
+    g.trait(arc_trait(g, 0.55*We, cye, 0.5*We-w/2, rye, 48, 312, sq))
     for y_ in (0.40*H, 0.60*H): ligne(g, (0.02*We, y_), (0.62*We, y_))
 
 
