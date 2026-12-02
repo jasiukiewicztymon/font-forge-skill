@@ -1153,8 +1153,11 @@ def minuscules(C, sfx=''):
     #     haut : entière, puis le creux.
     rf = C.rd; xf = x0+1.8*rf; yfa = ASC+C.ov-C.hw/2; yfd = DSC-C.ov+C.hw/2
     cf_ = ((xf, tc-0.10*X), None) if C.pression else ((xf-0.14*X, tc), None)
+    # comme le t : la barre seule (ligne) pose le bord de son délié sur x ; l'entrée d'en haut la rejoint à cette hauteur
+    # (à tc, elle restait décollée en maigre et se soudait en gras : MORCEAUX). La barre qui sort reste à tc (la jonction).
+    ybf = X-_wd(C, (0.0, tc), (1.0, tc))/2 if C.pression and not sor and abs(tc-(X-w/2)) < 0.5 else tc
     g = G('f', 0x66, xf, xf-w/2, lambda g: {'b': cote(C, g, xf, tc-0.18*X), 'c': cf_,
-                                             'H': ((xf-0.16*X, tc), 0.0), 'r': apres_r(g, xf, tc-0.32*X)},
+                                             'H': ((xf-0.16*X, ybf), 0.0), 'r': apres_r(g, xf, tc-0.32*X)},
           barre=xf-0.16*X-w/2, haut=xf-0.16*X-w/2, recul=lambda k: 0.28*X+w/2 if k == 'r' else None)
     trait_f = lambda a_, d_: (g.chemin(xf+1.8*rf, a_-0.5*rf, 125).vers(xf+1.05*rf, a_, 180).vers(xf, a_-1.6*rf, -90)
                               .droite(xf, d_+1.6*rf).vers(xf-1.05*rf, d_, 180).vers(xf-1.8*rf, d_+0.5*rf, 125))
@@ -1166,7 +1169,7 @@ def minuscules(C, sfx=''):
         jx = max(xf+0.26*X, xf+w/2-C.flanc['f'])
         ch = g.chemin(xf-0.16*X, tc, 0).droite(jx+C.e, tc); ch.coupe_fin = True
         g.trait(ch); fin(g, jx)
-    else: ligne(g, (xf-0.16*X, tc), (xf+0.26*X, tc))
+    else: ligne(g, (xf-0.16*X, ybf), (xf+0.26*X, ybf))
 
     # --- k : le fût, le bras et la jambe (des diagonales : bouts ronds) ; la jambe part du bras, et sort au pied.
     g = G('k', 0x6B, x0+0.3*q, x0-w/2, fut(x0, ya))
@@ -1387,10 +1390,10 @@ def capitales(C):
     g = G('Y', 0x59, WY/2); ligne(g, (0, t), (WY/2, yY)); ligne(g, (WY, t), (WY/2, yY)); ligne(g, (WY/2, yY), (WY/2, b))
     WZ = 0.48*H+0.6*w
     g = G('Z', 0x5A, WZ/2); ligne(g, (0.04*WZ, t), (WZ, t)); ligne(g, (WZ, t), (0, b)); ligne(g, (0, b), (WZ, b))
-    WA2 = 0.30*H+0.3*w; g = G('AE', 0xC6, WA2)
+    WA2 = 0.30*H+0.9*w; g = G('AE', 0xC6, WA2)        # (le triangle du A garde son blanc en gras)
     ligne(g, (0, b), (WA2, t)); ligne(g, (WA2, t), (WA2, b)); ligne(g, (WA2, t), (WA2+0.36*H, t))
     ligne(g, (WA2, ym), (WA2+0.32*H, ym)); ligne(g, (WA2, b), (WA2+0.36*H, b))
-    yA2 = 0.30*H; ligne(g, (WA2*(yA2-b)/(t-b), yA2), (WA2, yA2))
+    yA2 = 0.28*H; ligne(g, (WA2*(yA2-b)/(t-b), yA2), (WA2, yA2))
     rxo = 0.30*H+0.1*w; xso = 2*rxo+w/2
     g = G('OE', 0x152, rxo+w/2)
     g.rond(rxo+w/2, cy, rxo, ry, sq); ligne(g, (xso, b), (xso, t))
@@ -1530,6 +1533,9 @@ def _signes(C):
         ligne(g, (xo, yg+hg/2), (xa, yg)); ligne(g, (xa, yg), (xo, yg-hg/2))
     g = G('guillemotleft', 0xAB); chevron(g, w/2, w/2+dg); chevron(g, w/2+stg, w/2+stg+dg)
     g = G('guillemotright', 0xBB); chevron(g, w/2+dg, w/2); chevron(g, w/2+stg+dg, w/2+stg)
+    # les signes des noms et des prix (& @ % #) et le degré : le trait des LETTRES (règle 52), pas celui, allégé
+    # ("signes_plein"), des tirets et des guillemets
+    C.w = getattr(C, 'w_plein', C.w); C.W = C.w*C.P.get('cap_ratio', 1.08); w = C.w
     rdg = 0.09*H+0.25*w
     g = G('degree', 0xB0); g.ring(rdg+w/2, H-rdg-w/2, rdg, rdg, 0.8*w, KC)
     g = G('periodcentered', 0xB7); g.point(r, 0.5*X, dd)

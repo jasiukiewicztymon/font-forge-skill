@@ -327,7 +327,8 @@ def completer(C, gl):
         S = gl['S']
         g = copie('dollar', 'S', lambda p: p, sb=('R', 'R'))
         ws = 0.4*(wh+wv); e = 0.12*H
-        if not C.P.get('hole_min'):
+        if not C.P.get('hole_min') and C.P.get('recipes') != 'attachee':   # (un S d'écriture : ses panses étroites,
+            #   fermées par la tige en gras — deux tiges sur son axe, comme ci-dessous)
             # une tige qui TRAVERSE le S (la tenue la plus sûre : un délié fin ou un S penché laissaient sortir de
             # l'encre le bout de deux tiges cachées)
             bx0, _, bx1, _ = _boite_droite(S, O.droit); xm = 0.5*(bx0+bx1)
