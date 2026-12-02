@@ -384,7 +384,19 @@ class Plume(G0.Glyph):
         def wf(a):
             r = math.radians(a); d = (-rx*math.sin(r), ry*math.cos(r))
             return largeur_plume(self.C, (d[0]+d[1]*t, d[1]), self.C.w, True)
-        return self.stroke(self.sk().arc(cx, cy, rx, ry, 0, 360, k, wf=wf).close(), None)
+        if not self.C.P.get('pression_douceur'):
+            return self.stroke(self.sk().arc(cx, cy, rx, ry, 0, 360, k, wf=wf).close(), None)
+        def anneau(cy_, ry_):                          # en morceaux de 15° : par quarts de 45°, la largeur prise au milieu
+            sk = self.sk()                             # d'un long morceau donnait à un anneau étroit (le 0) 9 % de plein
+            for a in range(0, 360, 15): sk.arc(cx, cy_, rx, ry_, a, a+15, k, wf=wf)   # en trop
+            return sk.close()
+        h2 = 0.5*self.C.hw; haut, bas = cy+ry+h2, cy-ry-h2   # l'ENCRE sur les repères : le plein, exact, arrive près du
+        cy_, ry_ = cy, ry                              # sommet d'un ovale étroit et le soulevait (le 0, de 5 u en gras)
+        for _ in range(2):
+            ys = [p[1] for c in Stroke(anneau(cy_, ry_), None).contours for p in flat(c, 10)]
+            et, eb = max(ys)-haut, bas-min(ys)
+            ry_ -= 0.5*(et+eb); cy_ -= 0.5*(et-eb)
+        return self.stroke(anneau(cy_, ry_), None)
 
     def point(self, cx, cy, d):
         c = oval_contour(self.f((cx, cy)), d/2, KC)
