@@ -41,6 +41,13 @@ dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
   droite résiste au lissage) ; au pied d'un fût, le bord intérieur rentre dès 0,42 x en une courbe, le bord extérieur
   reste plein jusqu'au virage (`pen` : demi-largeurs gauche/droite) ; les capitales tracent leurs traits avec leur
   sens, leurs pleins naissent et finissent en délié aux pointes (A V W M N).
+- **Glycine, quatrième passe : capitales droites, crochets progressifs, bords ajustés par kurbo** (règle 65, retour :
+  « si c'est pas nécessaire, pourquoi le faire ? […] c'est pas binaire, une écriture liée ») : une capitale qui ne se
+  lie à rien est faite de barres droites coupées à plat (I H K R T…), la jambe du R est une droite, la barre du T un
+  demi-plein, le Y joint son bras et son fût en onglet ; le crochet d'un fût garde une part du plein au bas de sa courbe
+  et s'affine en remontant jusqu'au délié (comme Telma et Dancing Script). Les bords des traits lisses sont ajustés par
+  kurbo (`kurbopy`, nouvelle dépendance : la cubique de Raph Levien, qui garde l'aire et le moment du bord) : au pire
+  0,4 u du bord vrai au lieu de 1,8 u, toujours une cubique par segment ; sans kurbopy, l'ajustement d'avant.
 - **Les signes absents, dans toutes les polices** (règle 63) : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿ manquaient partout
   sauf dans la police de code. `signes_plus.py` les compose de la police (… ¡ ¿ \\ $) ou les trace avec les outils
   communs des bases, au trait des signes (parenthèse, trait d'union) ou des lettres (fût, délié du o, ou celui de la

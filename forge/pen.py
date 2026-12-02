@@ -581,16 +581,75 @@ def _cubique_moindres_carres(Q, u0, u3, Da, Db):
         ts = ts2; a, b = resoudre(ts)
     if not (0.0 < a < ch and 0.0 < b < ch): a, b = Da, Db     # (une poignée plus longue que sa corde : l'ajustement
     #                                                           a déraillé — la poignée d'un arc de cercle, le tiers)
+    return _poignees_sures(Q0, Q3, u0, u3, a, b)
+
+
+def _poignees_sures(Q0, Q3, u0, u3, a, b):
+    """La cubique Q0 -> Q3 de tangentes u0, u3 et de poignées a, b, rendue sûre : poignées ni presque nulles (un coin),
+    ni au-delà du croisement des tangentes (une pointe) ; un bord droit, droit."""
+    ch = dist(Q0, Q3)
     a, b = max(a, 0.12*ch), max(b, 0.12*ch)                   # (une poignée presque nulle : un coin sur un bord lisse)
     ch_ = sub(Q3, Q0); cu = unit(ch_)
-    if abs(cross(u0, cu)) < 0.01 and abs(cross(u3, cu)) < 0.01:   # un bord presque DROIT : droit (ses tangentes à 0,6°
-        return ('C', Q0, add(Q0, mul(cu, ch/3)), sub(Q3, mul(cu, ch/3)), Q3)   # de la corde : leur croisement, 0/0)
+    if abs(cross(u0, cu)) < 0.0015 and abs(cross(u3, cu)) < 0.0015:   # un bord DROIT : droit (ses tangentes à 0,1° de la
+        return ('C', Q0, add(Q0, mul(cu, ch/3)), sub(Q3, mul(cu, ch/3)), Q3)   # corde : leur croisement, 0/0 ; à 0,6°,
+    #                                                           un bord qui courbe doucement était redressé par morceaux,
+    #                                                           un sur deux : de petites cassures le long d'un fût effilé)
     den = cross(u0, u3)                                       # JAMAIS au-delà du croisement des deux tangentes (une
     if abs(den) > 1e-6:                                       # poignée trop longue fait une pointe dans la contre-forme ;
         la = cross(ch_, u3)/den; lb = cross(u0, ch_)/den      # contrôle POINTE) — pour un arc qui tourne d'un seul côté :
         if la > -0.5 and lb > -0.5:                           # sur un bord en S (un croisement derrière), la borne
             a = min(a, max(la, 0.0)); b = min(b, max(lb, 0.0))   # écrasait les poignées (un coin)
     return ('C', Q0, add(Q0, mul(u0, a)), sub(Q3, mul(u3, b)), Q3)
+
+
+try:                                                          # l'ajustement de courbes de Raph Levien (kurbo) : la
+    import kurbopy as _KB                                     # cubique qui garde l'aire et le moment du bord vrai ;
+except Exception:                                             # sans lui, les moindres carrés ci-dessus
+    _KB = None
+
+
+class _BordKurbo:
+    """Le bord vrai d'un segment, vu par kurbo : le point et la dérivée en t ; aux deux bouts, le point et la tangente
+    COMMUNS aux deux segments voisins (sinon un pli au nœud)."""
+    __slots__ = ('f', 'i', 'sg', 'A', 'B', 'uA', 'uB')
+
+    def __init__(self, f, i, sg, A, B, uA, uB):
+        self.f, self.i, self.sg, self.A, self.B, self.uA, self.uB = f, i, sg, A, B, uA, uB
+
+    def sample_pt_tangent(self, t, sign):
+        if t <= 0.0: return (_KB.Point(*self.A), _KB.Vec2(*self.uA))
+        if t >= 1.0: return (_KB.Point(*self.B), _KB.Vec2(*self.uB))
+        E, dE = self.f(self.i, t, self.sg); return (_KB.Point(*E), _KB.Vec2(*dE))
+
+    def sample_pt_deriv(self, t):
+        E, dE = self.f(self.i, t, self.sg); return (_KB.Point(*E), _KB.Vec2(*dE))
+
+    def break_cusp(self, a, b):
+        return None
+
+
+def _cubique_kurbo(f, i, sg, A, B, uA, uB):
+    """UNE cubique pour le bord du segment i (kurbo, fit_to_bezpath : aire et moment du bord vrai — au pire 0,4 u du bord
+    contre 1,8 u aux moindres carrés sur 9 points) ; None si kurbo en veut deux (même à 2 u près : le bord en boucle d'un
+    virage plus serré que la demi-largeur) — une cubique par segment, sinon les masters ne sont plus compatibles."""
+    if dist(A, B) < 4.0: return None
+    for acc in (0.5, 2.0):
+        try:
+            sl = list(_KB.fit_to_bezpath(_BordKurbo(f, i, sg, A, B, uA, uB), acc).segments())
+        except BaseException as e:                            # (une panique Rust remonte en BaseException)
+            if isinstance(e, (KeyboardInterrupt, SystemExit)): raise
+            return None
+        if len(sl) == 1: break
+    else:
+        return None
+    c = sl[0]
+    if not hasattr(c, 'p3'):                                  # (une droite : kurbo l'a vue droite)
+        c = c.to_cubic() if hasattr(c, 'to_cubic') else None
+        if c is None or not hasattr(c, 'p3'): return None
+    p1, p2 = (c.p1.x, c.p1.y), (c.p2.x, c.p2.y)
+    a, b = dot(sub(p1, A), uA), dot(sub(B, p2), uB)
+    if not (0.0 < a < dist(A, B) and 0.0 < b < dist(A, B)): return None
+    return _poignees_sures(A, B, uA, uB, a, b)
 
 
 def _tangente_3(A, M, B):
@@ -675,7 +734,8 @@ def _stroke_lisse(self, sk):
             if closed or i < n-1: u3 = _tangente_3(Q[-2], Q[-1], pts[(i+1) % n][1])
             else: u3 = unit(add(add(mul(Q[-1], 3), mul(Q[-2], -4)), Q[-3]))
             ch = dist(Q[0], Q[-1])
-            out.append(_cubique_moindres_carres(Q, u0, u3, ch/3, ch/3))
+            c_ = _cubique_kurbo(bord, i, sg, Q[0], Q[-1], u0, u3) if _KB is not None else None
+            out.append(c_ or _cubique_moindres_carres(Q, u0, u3, ch/3, ch/3))
         rails.append(out)
     self.R, self.L = rails
     if closed:

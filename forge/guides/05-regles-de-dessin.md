@@ -434,8 +434,14 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     dessin de l'auteur sur le i : la largeur change LÀ OÙ LE TRAIT TOURNE, pas sur une droite (un fût droit qui
     s'affine fait un goulot, puis une boule), à pente bornée ; au pied d'un fût, c'est le bord INTÉRIEUR qui rentre,
     tôt (dès 0,4 x) et en une seule courbe jusqu'au crochet, le bord extérieur reste droit et s'arrondit dans le virage.
-    Une capitale s'écrit aussi avec le sens du trait (ce qui monte en délié) : ses pleins naissent et finissent en
-    délié aux pointes (A V W M N), jamais en bout gras rond collé à un délié.
+    Une capitale s'écrit aussi avec le sens du trait (ce qui monte en délié), jamais en bout gras rond collé à un
+    délié. Quatrième retour (« si c'est pas nécessaire, pourquoi le faire ? […] c'est pas binaire, une écriture
+    liée ») : une capitale qui ne se lie à rien est faite de BARRES DROITES coupées à plat (I H K R F P T…), sans
+    crochet ; la jambe du R est une droite ; la barre du T est un demi-plein ; deux pleins qui se rejoignent en coude
+    (le Y) font un onglet, pas deux coupes en cran. Là où un crochet est nécessaire (la sortie qui se lie), il
+    s'allège PROGRESSIVEMENT : au bas de la courbe, le trait garde encore une part de son plein, posée dans la courbe, et
+    s'affine en remontant jusqu'au délié de la liaison, au rythme où il monte (son bord intérieur ne redescend jamais) — comme Telma et Dancing
+    Script, pleins jusque dans le bas du virage.
 66. **Pas d'imperfection simulée.** À moins qu'elle soit voulue et dite (une DA « faite main », un pinceau sec), une
     police ne simule pas les accidents de la main : renflements, bouts effilés qui gonflent, boules d'encre, petits
     arrondis, tremblements. Ils n'ajoutent que du bruit (retour : « on aurait dit essayer de faire des imperfections un

@@ -1221,6 +1221,37 @@ def test_plume_bords_lisses_et_jonctions_en_delie():
             assert any(abs(d-dl) < 0.5 for d in debuts), f"trait {w:g} : aucun trait de {n} ne naît en délié ({debuts})"
 
 
+
+def test_plume_bord_ajuste_par_kurbo():
+    """Le bord d'un trait à pression lissée est ajusté par kurbo (la cubique qui garde l'aire et le moment du bord vrai,
+    Raph Levien) : sur un quart de cercle dont la largeur passe de 40 à 120, la cubique reste à moins de 0,3 u du bord
+    vrai (les moindres carrés sur 9 points s'en écartaient jusqu'à 1,8 u dans Glycine). Sans kurbopy : le repli."""
+    import math, pen as PN
+    from pen import add, mul, unit, bez, dist
+    if PN._KB is None: return
+    R = 300.0
+
+    def f(i, t, sg):
+        a = math.pi/2*t; u = t*t*(3-2*t); w = 40+80*u; dw = 80*6*t*(1-t)
+        r = R+sg*w/2; dr = sg*dw/2
+        E = (r*math.cos(a), r*math.sin(a))
+        dE = (dr*math.cos(a)-r*math.sin(a)*math.pi/2, dr*math.sin(a)+r*math.cos(a)*math.pi/2)
+        return E, dE
+    for sg in (-1, 1):
+        A, dA = f(0, 0.0, sg); Bp, dB = f(0, 1.0, sg)
+        c = PN._cubique_kurbo(f, 0, sg, A, Bp, unit(dA), unit(dB))
+        assert c is not None, "kurbo n'a pas rendu UNE cubique"
+        poly = [bez(c[1:], k/200) for k in range(201)]
+        def d_(q):                                            # (au segment de la ligne brisée le plus proche)
+            m = 1e9
+            for a_, b_ in zip(poly, poly[1:]):
+                d = (b_[0]-a_[0], b_[1]-a_[1]); L2 = d[0]*d[0]+d[1]*d[1] or 1e-12
+                t = max(0.0, min(1.0, ((q[0]-a_[0])*d[0]+(q[1]-a_[1])*d[1])/L2))
+                m = min(m, dist(q, (a_[0]+d[0]*t, a_[1]+d[1]*t)))
+            return m
+        pire = max(d_(f(0, j/32, sg)[0]) for j in range(33))
+        assert pire < 0.3, f"bord {sg} : {pire:.2f} u du bord vrai"
+
 # ------------------------------------------------------------------ retours du 1er décembre 2026 (règles 52 à 58)
 def _bord_droit(cs, y):
     import check as K

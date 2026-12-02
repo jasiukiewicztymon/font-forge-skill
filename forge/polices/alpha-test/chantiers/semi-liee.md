@@ -150,3 +150,20 @@ courbes ne sont pas toutes lisses ».
 | saut de largeur max. | 1,4 | 1,9 (limite 2) | | |
 
 Reste : un petit cran (4 u en gras) à l'angle intérieur du crochet du z et de sa barre.
+
+## 8. Cinquième tour : capitales droites, crochets progressifs, bords ajustés
+
+Retour : « si c'est pas nécessaire, pourquoi le faire ? […] on fait ça progressif vers la fin […] c'est pas binaire,
+une écriture liée ».
+
+- **Capitales** : celles qui ne se lient à rien sont des barres droites coupées à plat (I H K R F P T…), sans crochet ;
+  la jambe du R et du K est une droite ; la barre du T est un demi-plein ; le Y joint son bras plein et son fût en
+  onglet. Les formes liées (A.s H.s K.s R.s…) gardent leur crochet.
+- **Crochets** : relevé sur Telma et Dancing Script (observés, rien de copié) — le trait reste plein jusque dans le
+  bas du virage, puis s'affine sur la remontée. Glycine garde au bas du crochet une part du plein (jusqu'à 0,4 au-dessus du
+  délié, bornée par la hauteur de la remontée), posée dans la courbe (le bord extérieur reste sur la ligne), et s'affine
+  jusqu'au délié au rythme où le crochet monte. Quatre essais écartés : 0,45 du plein sans borne (une vague avant la
+  pointe), une seule rampe jusqu'au bout (genou au bas du fût), la largeur bornée par la direction au bas du virage
+  (rampe coupée net : un genou), la largeur tenue sur tout le virage (le fût faisait un S).
+- **Bords** : ajustés par kurbo (Raph Levien : la cubique garde l'aire et le moment du bord vrai) au lieu des
+  moindres carrés — au pire 0,4 u du bord vrai au lieu de 1,8 u, toujours une cubique par segment.

@@ -2,7 +2,7 @@
 
 ## Démarrer (pour une personne ou pour n'importe quel modèle)
 
-    pip install -r requirements.txt            # fontTools, fontmake, ufoLib2, skia-pathops, numpy, Pillow
+    pip install -r requirements.txt            # fontTools, fontmake, ufoLib2, skia-pathops, numpy, Pillow, kurbopy
     python3 aide.py                            # les guides et les commandes
     python3 nouveau.py                         # les bases (un outil d'écriture + un alphabet complet qui passe les contrôles)
     python3 nouveau.py pinceau "Ma Police"     # crée ma-police.json et ma_police_recettes.py
@@ -52,7 +52,7 @@ Sortie : une police variable à deux axes, **graisse** (`wght`) et **pente** (`s
     python3 proof.py "out/Arpent[slnt,wght].ttf" epreuve.png "Texte|2e ligne" 120 100,400,700 0,-12
     python3 sheet.py arpent.json planche.svg n,a,e,s,R,K,two,y
 
-Dépendances : fontTools, fontmake, ufoLib2, skia-pathops, numpy, Pillow.
+Dépendances : fontTools, fontmake, ufoLib2, skia-pathops, numpy, Pillow, kurbopy (l'ajustement des bords lisses ; sans lui, les moindres carrés).
 
 ## Le principe, en une phrase
 
@@ -1172,6 +1172,32 @@ courbes sont droites, surtout sur les liaisons », et un dessin de l'auteur sur 
   des largeurs par côté (`sk.ws_g`, `sk.ws_d`).
 - **Capitales** (plume lissée) : `L_` trace un trait droit avec son sens ; A V W M N naissent ou finissent en délié aux
   pointes ; les panses du B ne se superposent plus exactement (une fente).
+
+### Quatrième retour : capitales droites, crochets progressifs, bords ajustés par kurbo
+
+« Si c'est pas nécessaire, pourquoi le faire ? […] on fait ça progressif vers la fin […] c'est pas binaire, une
+écriture liée », et : « cherche des outils pour gérer une courbe large puis fine ».
+
+- **Capitales en barres droites** (`capitales`, plume lissée) : une capitale qui ne se lie à rien est faite de barres
+  coupées à plat (`P_` : I H K R F P T A M N X Z… ; `L_` pour un délié qui monte) ; la jambe du K et du R est une
+  droite (0,9 plein), la barre du T un demi-plein ; le bras plein et le fût du Y sont UN polygone joint en onglet (deux
+  coupes l'une le long de l'autre laissaient un cran). Les formes liées (A.s H.s K.s R.s…) gardent leur crochet
+  (`fut_(…, pied=True)`, `pied_libre`).
+- **Crochet progressif** (`attachee._pied_interieur`) : le bord intérieur rentre du plein (0,42 x) à une largeur TENUE
+  au bas du crochet (jusqu'à 0,4 du plein au-dessus du délié), puis s'affine sur la remontée jusqu'au délié, au bout
+  du crochet (deux rampes en S, tangentes à leurs bouts ; bornées par 1,6 rayon de courbure). Sur la remontée, la
+  largeur baisse au rythme où le trait monte, et la largeur tenue est bornée par la hauteur de la remontée (1,2 fois) :
+  le bord intérieur ne redescend jamais (plus large, il faisait une vague avant la pointe). Comme Telma et Dancing
+  Script : plein jusque dans le bas du virage. Le bord extérieur, sur la ligne, ne change pas.
+- **Bords ajustés par kurbo** (`pen._cubique_kurbo`, dépendance `kurbopy`) : chaque bord d'un trait à pression lissée
+  est ajusté par la cubique de Raph Levien (`kurbo.fit_to_bezpath` : elle garde l'aire et le moment du bord vrai),
+  avec le point et la tangente du nœud communs aux deux segments voisins. Mesuré sur Glycine 120 (10 000 bords, le
+  bord vrai pris en 33 points) : au pire 0,39 u du bord vrai (1,84 u aux moindres carrés sur 9 points), 0,02 u pour
+  99 % des bords (0,84 u). Toujours UNE cubique par segment (masters compatibles) : si kurbo en veut deux (un bord en
+  boucle, un virage plus serré que la demi-largeur), ou sans kurbopy, les moindres carrés reprennent. Outils évalués
+  et non retenus : ufostroker (MFEKstroke : largeur constante seulement), beziers.py, svgpathtools (pas de trait à
+  largeur variable) ; la fonction de distance de kurbopy (`nearest`) se trompe sur une cubique droite.
+- `tests.py` : `test_plume_bord_ajuste_par_kurbo`.
 
 ## Signes absents, chiffres crénés, joints en contexte (1er décembre 2026)
 

@@ -455,10 +455,34 @@ def _pied_interieur(C, sk, ws, w):
     L = cum[bas]-cum[haut]
     if L < 1e-6: return list(ws), list(ws)
     dl = w*(1.0-C.pression); g_ = list(ws); d_ = list(ws)
-    for i in range(haut, bas+1):
-        u = (cum[bas]-cum[i])/L                        # 1 en haut de la rampe, 0 au bas du crochet
-        r = dl+(w-dl)*u*u*(3.0-2.0*u)
-        g_[i] = min(ws[i], max(dl, r))
+    # LA RAMPE VA JUSQU'AU BOUT DU CROCHET, pas jusqu'à son bas (retour : « on aurait dit un jean qui sort d'un truc
+    # tout gros […] on fait ça progressif vers la fin […] un peu plus large pour devenir moins large après, en utilisant
+    # la courbe. C'est pas binaire ») : au bas du crochet, le trait garde encore une part de son plein, posée DANS la
+    # courbe (le bord intérieur ; le bord extérieur reste sur la ligne), et s'allège en remontant jusqu'au délié de la
+    # liaison. La largeur ne dépasse jamais 1,6 rayon de courbure (le bord intérieur se replierait).
+    fin = next((i for i in range(bas+1, len(pts)) if pts[i][1] >= C.yE-1.0), len(pts)-1)
+    if cum[fin]-cum[bas] > 4.0*C.rc: fin = bas        # (le trait continue loin après le pied : la rampe d'avant)
+    tg = _tangentes(sk.segs)
+    # deux rampes en S, tangentes à leurs bouts : du plein (0,42 x) à la largeur TENUE du bas du crochet (jusqu'à 0,4 du
+    # plein au-dessus du délié), puis de celle-ci au délié, au bout du crochet. (Une seule rampe jusqu'au bout tenait le
+    # plein trop bas dans le fût : la courbe intérieure se resserrait au bas, un genou.)
+    # (la largeur tenue est bornée par la REMONTÉE du crochet : sur la remontée, la largeur baisse au rythme où le trait
+    # monte — en S sur sa hauteur —, et le bord intérieur ne redescend jamais tant qu'elle perd moins de 1,33 fois ce
+    # que le trait gagne en hauteur : plus large, il faisait une vague avant la pointe)
+    dy = pts[fin][1]-pts[bas][1]
+    r_bas = dl+min(0.4*(w-dl), 1.2*max(0.0, dy)) if fin > bas else dl
+
+    def rampe_(i):                                     # (deux rampes en S, tangentes à leurs bouts : le bord intérieur
+        if i <= bas: u = (cum[bas]-cum[i])/L           # rentre en UNE courbe douce, du fût au bas du crochet)
+        else: u = 1.0-min(1.0, max(0.0, (pts[i][1]-pts[bas][1])/max(1e-6, dy)))
+        a, b = (r_bas, w) if i <= bas else (dl, r_bas)
+        return a+(b-a)*u*u*(3.0-2.0*u)
+    for i in range(haut, fin+1):
+        j0, j1 = max(i-1, 0), min(i+1, len(pts)-1)    # (la courbure au nœud, sur ses deux voisins)
+        a_ = abs(math.atan2(cross(tg[j0], tg[j1]), dot(tg[j0], tg[j1])))
+        k_ = a_/max(1e-6, cum[j1]-cum[j0]); cap = 1.6/k_ if k_ > 1e-9 else w
+        # (sans borne par la largeur de la direction au bas du virage — le délié : la rampe y était coupée net, un genou)
+        g_[i] = max(dl, min(rampe_(i), cap, w))
     # le bord EXTÉRIEUR : plein jusqu'où le fût commence à tourner, puis il s'affine dans le virage seulement (sur la
     # droite, il rentrait : un genou, à l'entrée du virage)
     tour = next((i for i in range(bas, haut, -1) if sk.segs[i-1][0] == 'L'), None)
@@ -1627,6 +1651,19 @@ def arc_trait(g, cx, cy, rx, ry, a0, a1, k=None):
     return g.chemin(P[0][0], P[0][1], angle(sub(P[1], P[0]))).arc(cx, cy, rx, ry, a0, a1, k)
 
 
+def pied_libre(ch):
+    """Le pied d'un plein de capitale qui descend (vertical ou en diagonale) : il tourne sur la ligne en arc régulier et
+    remonte en crochet, comme le pied d'une minuscule, sans liaison (relevé de Telma : le plein d'une capitale finit
+    au pied en crochet, pas en bout rond)."""
+    C = ch.g.C; d = ch.d; yb = -C.ovc+C.hw/2          # (le bas d'une ronde CAPITALE : son débord à elle)
+    Q = add(ch.p, mul(d, (yb+C.rc-ch.p[1])/d[1]))      # (le virage d'un pied de minuscule : un rayon plein — à un
+    #                                                    demi-rayon, il tournait si serré que le plein chutait d'un coup)
+    V = add(Q, mul(d, (yb-Q[1])/d[1]))
+    ch.droite(*Q).vers(V[0]+dist(Q, V), yb, 0).vers(V[0]+dist(Q, V)+0.8*C.rc, C.yE+(yb-C.yb), C.al-C.dlz)
+    ch.pied = True
+    return ch
+
+
 def capitales(C):
     w, H = C.w, C.CAP
     t, b = H-w/2, w/2                                                    # squelette d'un haut et d'un bas plats
@@ -1649,11 +1686,27 @@ def capitales(C):
             return p
         droit(g, pose(p0, dep), pose(p1, fin), sens=True, depart=dep, fin=fin)
 
-    def fut_(g, x, haut=False, bas=False):
+    def P_(g, p0, p1):
+        """Plume lissée : un PLEIN de capitale, comme Telma (relevé : un plein garde à peu près sa largeur, ses bords
+        droits, et finit COUPÉ À PLAT sur la ligne — jamais un gros bout rond, jamais une corne effilée, qui « bavaient »).
+        p0 en haut, p1 en bas (le sens : il descend, il appuie) ; ses deux bouts coupés à l'horizontale à leur hauteur."""
+        d_ = sub(p1, p0); wd_ = largeur_plume(C, (d_[0]+d_[1]*C.t, d_[1]), C.w, True)
+        g.seg(p0, p1, wd_, 'h', 'h')
+
+    def PP_(g, p0, p1):
+        """Plume lissée : un plein qui descend jusqu'à la ligne et y finit EN CROCHET (le haut coupé à plat sur la
+        hauteur des capitales, le pied qui tourne comme celui d'une minuscule) : la moitié haute est un plein droit ; le
+        crochet part de dessous, bout coupé, caché dans ce plein."""
+        m_ = add(p0, mul(sub(p1, p0), 0.5)); P_(g, p0, m_)
+        a_ = add(p0, mul(sub(p1, p0), 0.45)); ch = g.chemin(a_[0], a_[1], angle(sub(p1, p0))); ch.coupe_debut = True
+        g.trait(pied_libre(ch))
+
+    def fut_(g, x, haut=False, bas=False, pied=False):
         """Le fût d'une capitale. Plume lissée : un bout qui rejoint une barre ou une panse déliée en coin y s'affine
         dans le délié, posé au milieu de la barre (un bout gras rond y débordait : du fin au gros, sans transition) ;
         un bout libre (un pied) reste plein et rond."""
-        if lis and (haut or bas): droit(g, (x, tH if haut else t), (x, bH if bas else b), depart=haut, fin=bas, rampe=0.3)
+        if lis and pied: PP_(g, (x, H), (x, 0.0))      # (plume lissée : un fût libre finit en crochet ;
+        elif lis: P_(g, (x, H), (x, 0.0))             # à une barre, coupé à plat, à fleur d'elle)
         else: ligne(g, (x, b), (x, t))
 
     def panse_droite(g, y0, y1, xd, ou=1.0):
@@ -1662,7 +1715,7 @@ def capitales(C):
         g.trait(g.chemin(x0, y0, 0).droite(xd, y0).vers(xd+r*ou, 0.5*(y0+y1), -90).vers(xd, y1, 180).droite(x0, y1))
 
     WA = 0.60*H+0.6*w; g = G('A', 0x41, WA/2)
-    if lis: L_(g, (0, b), (WA/2, t)); L_(g, (WA/2, t), (WA, b), dep=True)   # (le délié monte, le plein en naît)
+    if lis: L_(g, (0, b), (WA/2, t)); P_(g, (WA/2, H), (WA, 0.0))   # (le délié monte ; le plein, une barre droite)
     else: ligne(g, (0, b), (WA/2, t)); ligne(g, (WA/2, t), (WA, b))
     yA = 0.30*H; f_ = (yA-b)/(t-b); ligne(g, (f_*WA/2, yA), (WA-f_*WA/2, yA))
     g = G('B', 0x42); fut_(g, x0, True, True)
@@ -1681,66 +1734,98 @@ def capitales(C):
     g.trait(arc_trait(g, cxO, cy, rxO, ry, 48, 360, sq))
     ligne(g, (cxO+rxO, cy), (cxO+0.30*rxO, cy))
     WH = 0.50*H+w
-    g = G('H', 0x48, WH/2); ligne(g, (x0, b), (x0, t)); ligne(g, (WH-x0, b), (WH-x0, t)); ligne(g, (x0, ym), (WH-x0, ym))
-    g = G('I', 0x49, x0); ligne(g, (x0, b), (x0, t))
+    g = G('H', 0x48, WH/2); fut_(g, x0); fut_(g, WH-x0); ligne(g, (x0, ym), (WH-x0, ym))
+    g = G('I', 0x49, x0); fut_(g, x0)
     rJ = 0.16*H+0.2*w; xJ = 2*rJ+w/2
     g = G('J', 0x4A, xJ-rJ); g.trait(g.chemin(xJ, t, -90).droite(xJ, bO+rJ).vers(xJ-rJ, bO, 180).vers(xJ-2*rJ, bO+0.7*rJ, 100))
     WK = 0.44*H+0.6*w
-    g = G('K', 0x4B); ligne(g, (x0, b), (x0, t)); ligne(g, (x0, 0.40*H), (WK, t)); ligne(g, (x0+0.36*(WK-x0), 0.40*H+0.36*(t-0.40*H)), (WK, b))
+    g = G('K', 0x4B); fut_(g, x0)
+    pK = (x0+0.36*(WK-x0), 0.40*H+0.36*(t-0.40*H))
+    if lis:                                            # (le bras monte en délié ; la jambe, une barre droite qui naît
+        L_(g, (x0, 0.40*H), (WK, t))                   # DANS le fût : coupée le long de son axe, cachée dedans)
+        wK = 0.9*C.w                                   # (un PLEIN, comme chez Telma : au sens de la plume, une
+        a_ = g.f((x0, 0.40*H)); ax_ = unit((C.t, 1.0))  # diagonale vers la droite tombait presque en délié)
+        g.seg(F(a_), (WK, 0.0), wK, (a_, ax_), 'h')
+    else: ligne(g, (x0, 0.40*H), (WK, t)); ligne(g, pK, (WK, b))
     g = G('L', 0x4C); fut_(g, x0, bas=True); ligne(g, (x0, b), (0.90*WE, b))
     WM = 0.68*H+1.0*w
     g = G('M', 0x4D, WM/2)
-    if lis:                                            # (délié qui monte, plein qui en naît et finit en délié au creux,
-        L_(g, (x0, b), (x0, t)); L_(g, (x0, t), (WM/2, b), dep=True, fin=True)   # délié qui remonte, dernier plein)
-        L_(g, (WM/2, b), (WM-x0, t)); L_(g, (WM-x0, t), (WM-x0, b), dep=True)
+    if lis:                                            # (délié qui monte, plein qui descend, délié qui remonte, plein :
+        L_(g, (x0, b), (x0, t)); P_(g, (x0, H), (WM/2, 0.0))   # les pleins coupés à plat sur les lignes)
+        L_(g, (WM/2, b), (WM-x0, t)); P_(g, (WM-x0, H), (WM-x0, 0.0))
     else:
         ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WM/2, b)); ligne(g, (WM/2, b), (WM-x0, t)); ligne(g, (WM-x0, t), (WM-x0, b))
     WN = 0.52*H+w
     g = G('N', 0x4E, WN/2)
-    if lis: L_(g, (x0, b), (x0, t)); L_(g, (x0, t), (WN-x0, b), dep=True, fin=True); L_(g, (WN-x0, b), (WN-x0, t))
+    if lis: L_(g, (x0, b), (x0, t)); P_(g, (x0, H), (WN-x0, 0.0)); L_(g, (WN-x0, b), (WN-x0, t))
     else: ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WN-x0, b)); ligne(g, (WN-x0, b), (WN-x0, t))
     g = G('O', 0x4F, cxO); g.rond(cxO, cy, rxO, ry, sq)
     yP = 0.42*H
     g = G('P', 0x50); fut_(g, x0, True); panse_droite(g, tP, yP, 0.24*H)
     g = G('Q', 0x51, cxO); g.rond(cxO, cy, rxO, ry, sq); ligne(g, (cxO+0.25*rxO, 0.18*H), (cxO+1.10*rxO, C.DSC/2+w/2))
     g = G('R', 0x52); fut_(g, x0, True); panse_droite(g, tP, yP, 0.24*H)
-    if lis:                                            # (la jambe naît en délié sur la panse : son bout rond y faisait
-        pR = (0.52*H+0.3*w, 0.0); pR = (pR[0], _wd(C, (0.24*H, yP), pR)/2)   # un bouton ; son pied, posé, reste plein)
-        droit(g, (0.24*H, yP), pR, depart=True, rampe=0.3)
+    if lis:                                            # (la jambe : une barre droite et PLEINE, du dessous de la panse
+        g.seg((0.24*H, yP), (0.52*H+0.3*w, 0.0), 0.9*C.w, 'h', 'h')   # à la ligne)
     else: ligne(g, (0.24*H, yP), (0.52*H+0.3*w, b))
     WS = 0.46*H+0.6*w
     g = G('S', 0x53, WS/2)
     g.trait(g.chemin(0.93*WS, 0.80*H, 110).vers(0.52*WS, tO, 180).vers(x0+0.02*WS, 0.74*H, -90).vers(0.50*WS, 0.51*H, -10)
             .vers(WS-x0, 0.25*H, -90).vers(0.48*WS, bO, 180).vers(0.03*WS, 0.20*H, 115))
     WT = 0.48*H+0.6*w
-    g = G('T', 0x54, WT/2); ligne(g, (0, t), (WT, t))
-    if lis: droit(g, (WT/2, tH), (WT/2, b), depart=True, rampe=0.3)
+    g = G('T', 0x54, WT/2)
+    if lis:                                            # (sa barre, un DEMI-PLEIN : en délié, elle était trop fine pour
+        wT = 0.5*(C.w+C.hw); yT = H-wT/2               # porter la lettre — « pourquoi la barre du T est aussi fine ? »)
+        ch = g.chemin(0.0, yT, 0.0).droite(WT, yT); ch.sk.ws = [wT]*(len(ch.sk.segs)+1); g.trait(ch)
+    else: ligne(g, (0, t), (WT, t))
+    if lis: P_(g, (WT/2, H), (WT/2, 0.0))             # (une barre droite, à fleur de la barre du haut)
     else: ligne(g, (WT/2, t), (WT/2, b))
     rU = 0.24*H+0.25*w
     g = G('U', 0x55, x0+rU)
     g.trait(g.chemin(x0, t, -90).droite(x0, bO+rU).vers(x0+rU, bO, 0).vers(x0+2*rU, bO+rU, 90).droite(x0+2*rU, t))
     WV = 0.56*H+0.5*w
     g = G('V', 0x56, WV/2)
-    if lis: L_(g, (0, t), (WV/2, b), fin=True); L_(g, (WV/2, b), (WV, t))   # (le plein finit en délié à la pointe)
+    if lis: P_(g, (0, H), (WV/2, 0.0)); L_(g, (WV/2, b), (WV, t))   # (le plein, coupé à plat ; le délié remonte)
     else: ligne(g, (0, t), (WV/2, b)); ligne(g, (WV/2, b), (WV, t))
     WW = 0.90*H+0.8*w
     g = G('W', 0x57, WW/2)
     if lis:                                            # (les pleins naissent et finissent en délié aux pointes)
-        L_(g, (0, t), (0.25*WW, b), fin=True); L_(g, (0.25*WW, b), (0.5*WW, 0.78*H))
-        L_(g, (0.5*WW, 0.78*H), (0.75*WW, b), dep=True, fin=True); L_(g, (0.75*WW, b), (WW, t))
+        P_(g, (0, H), (0.25*WW, 0.0)); L_(g, (0.25*WW, b), (0.5*WW, 0.78*H))
+        P_(g, (0.5*WW, 0.78*H+0.5*C.hw), (0.75*WW, 0.0)); L_(g, (0.75*WW, b), (WW, t))   # (le délié finit DANS le plein)
     else:
         for a_, b_ in (((0, t), (0.25*WW, b)), ((0.25*WW, b), (0.5*WW, 0.78*H)), ((0.5*WW, 0.78*H), (0.75*WW, b)), ((0.75*WW, b), (WW, t))):
             ligne(g, a_, b_)
     WX = 0.52*H+0.6*w
-    g = G('X', 0x58, WX/2); ligne(g, (0, b), (WX, t)); ligne(g, (0, t), (WX, b))
+    g = G('X', 0x58, WX/2)
+    if lis: L_(g, (0, b), (WX, t)); P_(g, (0, H), (WX, 0.0))
+    else: ligne(g, (0, b), (WX, t)); ligne(g, (0, t), (WX, b))
     WY = 0.54*H+0.6*w; yY = 0.44*H
-    g = G('Y', 0x59, WY/2); ligne(g, (0, t), (WY/2, yY)); ligne(g, (WY, t), (WY/2, yY)); ligne(g, (WY/2, yY), (WY/2, b))
+    g = G('Y', 0x59, WY/2)
+    if lis:                                            # le bras plein et le fût : UN polygone, joint EN ONGLET (les
+        A0, J_, S0 = g.f((0.0, H)), g.f((WY/2, yY)), g.f((WY/2, 0.0))   # bords prolongés jusqu'à leur croisement ;
+        da, ds = unit(sub(J_, A0)), unit(sub(S0, J_))  # coupés l'un le long de l'autre, le bord extérieur du coude
+        wa = largeur_plume(C, da, C.w, True)           # gardait un cran)
+        na, ns = left(da), left(ds)
+
+        def x_(p, d, q, e):                            # (le croisement des droites p + t·d et q + u·e)
+            den = cross(d, e); t_ = cross(sub(q, p), e)/den if abs(den) > 1e-9 else 0.0
+            return add(p, mul(d, t_))
+        cote = []
+        for sg in (1, -1):
+            pa, ps = add(A0, mul(na, sg*wa/2)), add(J_, mul(ns, sg*C.w/2))
+            cote.append((x_(pa, da, (0.0, H), (1.0, 0.0)), x_(pa, da, ps, ds), x_(ps, ds, (0.0, 0.0), (1.0, 0.0))))
+        pts = [cote[0][0], cote[0][1], cote[0][2], cote[1][2], cote[1][1], cote[1][0]]
+        aire = sum(cross(pts[i], pts[(i+1) % 6]) for i in range(6))
+        g.poly([F(p) for p in (pts if aire > 0 else pts[::-1])])
+        L_(g, (WY/2, yY), (WY, t))
+    else: ligne(g, (0, t), (WY/2, yY)); ligne(g, (WY, t), (WY/2, yY)); ligne(g, (WY/2, yY), (WY/2, b))
     WZ = 0.48*H+0.6*w
     g = G('Z', 0x5A, WZ/2); ligne(g, (0.04*WZ, t), (WZ, t)); ligne(g, (0, b), (WZ, b))
-    if lis: droit(g, (WZ, tH), (0, bH), depart=True, fin=True)   # (comme le z : en fuseau, ses bouts dans les barres)
+    if lis: P_(g, (WZ, H), (0.0, 0.0))                # (le plein, coupé à plat à fleur des barres)
     else: ligne(g, (WZ, t), (0, b))
     WA2 = 0.30*H+0.9*w; g = G('AE', 0xC6, WA2)        # (le triangle du A garde son blanc en gras)
-    ligne(g, (0, b), (WA2, t)); ligne(g, (WA2, t), (WA2, b)); ligne(g, (WA2, t), (WA2+0.36*H, t))
+    if lis: L_(g, (0, b), (WA2, t)); fut_(g, WA2)
+    else: ligne(g, (0, b), (WA2, t)); ligne(g, (WA2, t), (WA2, b))
+    ligne(g, (WA2, t), (WA2+0.36*H, t))
     ligne(g, (WA2, ym), (WA2+0.32*H, ym)); ligne(g, (WA2, b), (WA2+0.36*H, b))
     yA2 = 0.28*H; ligne(g, (WA2*(yA2-b)/(t-b), yA2), (WA2, yA2))
     rxo = 0.30*H+0.1*w; xso = 2*rxo+w/2
@@ -1756,17 +1841,37 @@ def capitales(C):
     def L(nom, ax=None): return C.glyph(nom+'.s', None, 'uc', ax=ax)
 
     def fut_sortie(g, x):
-        ch = crochet(g, g.chemin(x, t, -90), x); jx = sortie_basse(ch); g.trait(ch); g.bord_droit = jx
+        if lis:                                        # (plume lissée : le haut, un plein coupé à plat ; le crochet part
+            P_(g, (x, H), (x, 0.5*H))                  # de dessous, bout coupé, caché dans ce plein)
+            ch = crochet(g, g.chemin(x, 0.56*H, -90), x); ch.coupe_debut = True
+        else: ch = crochet(g, g.chemin(x, t, -90), x)
+        jx = sortie_basse(ch); g.trait(ch); g.bord_droit = jx
 
     def jambe_sortie(g, p0, p1):
-        ch = g.chemin(p0[0], p0[1], angle(sub(p1, p0))); jx = pied_sortie(ch); g.trait(ch); g.bord_droit = jx
-    g = L('A', WA/2); ligne(g, (0, b), (WA/2, t)); jambe_sortie(g, (WA/2, t), (WA, b)); ligne(g, (f_*WA/2, yA), (WA-f_*WA/2, yA))
-    g = L('H', WH/2); ligne(g, (x0, b), (x0, t)); fut_sortie(g, WH-x0); ligne(g, (x0, ym), (WH-x0, ym))
-    g = L('K'); ligne(g, (x0, b), (x0, t)); ligne(g, (x0, 0.40*H), (WK, t))
+        if lis:
+            m_ = add(p0, mul(sub(p1, p0), 0.45)); y_ = p0[1] if abs(p0[1]-t) > 0.5 else H
+            P_(g, (p0[0], y_), m_)
+            ch = g.chemin(*add(p0, mul(sub(p1, p0), 0.40)), angle(sub(p1, p0))); ch.coupe_debut = True
+        else: ch = g.chemin(p0[0], p0[1], angle(sub(p1, p0)))
+        jx = pied_sortie(ch); g.trait(ch); g.bord_droit = jx
+    g = L('A', WA/2)
+    if lis: L_(g, (0, b), (WA/2, t))
+    else: ligne(g, (0, b), (WA/2, t))
+    jambe_sortie(g, (WA/2, t), (WA, b)); ligne(g, (f_*WA/2, yA), (WA-f_*WA/2, yA))
+    g = L('H', WH/2); fut_(g, x0, pied=True); fut_sortie(g, WH-x0); ligne(g, (x0, ym), (WH-x0, ym))
+    g = L('K'); fut_(g, x0, pied=True)
+    if lis: L_(g, (x0, 0.40*H), (WK, t))
+    else: ligne(g, (x0, 0.40*H), (WK, t))
     jambe_sortie(g, (x0+0.36*(WK-x0), 0.40*H+0.36*(t-0.40*H)), (WK, b))
-    g = L('M', WM/2); ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WM/2, b)); ligne(g, (WM/2, b), (WM-x0, t)); fut_sortie(g, WM-x0)
-    g = L('N', WN/2); ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WN-x0, C.yb+C.rc)); fut_sortie(g, WN-x0)
-    g = L('R'); ligne(g, (x0, b), (x0, t)); panse_droite(g, t, yP, 0.24*H); jambe_sortie(g, (0.24*H, yP), (0.52*H+0.3*w, b))
+    g = L('M', WM/2)
+    if lis: L_(g, (x0, b), (x0, t)); P_(g, (x0, H), (WM/2, 0.0)); L_(g, (WM/2, b), (WM-x0, t))
+    else: ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WM/2, b)); ligne(g, (WM/2, b), (WM-x0, t))
+    fut_sortie(g, WM-x0)
+    g = L('N', WN/2)
+    if lis: L_(g, (x0, b), (x0, t)); P_(g, (x0, H), (WN-x0, C.yb+C.rc))
+    else: ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WN-x0, C.yb+C.rc))
+    fut_sortie(g, WN-x0)
+    g = L('R'); fut_(g, x0, pied=True); panse_droite(g, tP, yP, 0.24*H); jambe_sortie(g, (0.24*H, yP), (0.52*H+0.3*w, b))
 
 
 def chiffres(C):
@@ -1783,7 +1888,7 @@ def chiffres(C):
     lis = C.pression and C.P.get('pression_douceur')   # plume lissée : un trait qui part d'un coin y naît en délié
     tH = H-C.hw/2                                      # (le haut d'un délié sur la capitale)
     g = G('one', 0x31)
-    if lis: droit(g, (x1-0.20*H, 0.72*H), (x1, tH), sens=True); droit(g, (x1, tH), (x1, b), depart=True)
+    if lis: droit(g, (x1-0.20*H, 0.72*H), (x1, tH), sens=True); g.seg((x1, H), (x1, 0.0), C.w, 'h', 'h')   # (plein à plat)
     else: ligne(g, (x1-0.20*H, 0.72*H), (x1, t)); ligne(g, (x1, t), (x1, b))
     g = G('two', 0x32, Wf/2)
     a2 = math.radians(-128.0)                          # plume à pression : le bout de la diagonale descend sur la ligne
@@ -1799,7 +1904,7 @@ def chiffres(C):
     W4 = 0.46*H+w; x4 = 0.70*W4; y4 = 0.28*H
     g = G('four', 0x34)
     if lis:                                            # la diagonale monte en délié, le fût naît au coin
-        droit(g, (w/2, y4), (x4, tH), sens=True); ligne(g, (w/2, y4), (W4, y4)); droit(g, (x4, tH), (x4, b), depart=True)
+        droit(g, (w/2, y4), (x4, tH), sens=True); ligne(g, (w/2, y4), (W4, y4)); g.seg((x4, H), (x4, 0.0), C.w, 'h', 'h')
     else: ligne(g, (x4, t), (w/2, y4)); ligne(g, (w/2, y4), (W4, y4)); ligne(g, (x4, t), (x4, b))
     g = G('five', 0x35, Wf/2)
     x5 = 0.16*Wf+w/2
@@ -1822,8 +1927,7 @@ def chiffres(C):
     else: g.trait(g.chemin(Wf-w/2, tO-ry6, -90).vers(0.45*Wf, bO, 180).vers(0.08*Wf, 0.12*H, 140))
     g = G('seven', 0x37); ligne(g, (0.02*Wf, t), (Wf, t))
     if lis:
-        p7 = (0.30*Wf, 0.0); p7 = (p7[0], _wd(C, (Wf, tH), p7)/2)   # (le bout bas posé sur la ligne de base)
-        droit(g, (Wf, tH), p7, depart=True)
+        d7 = sub((0.30*Wf, 0.0), (Wf, H)); g.seg((Wf, H), (0.30*Wf, 0.0), largeur_plume(C, (d7[0]+d7[1]*C.t, d7[1]), C.w, True), 'h', 'h')
     else: ligne(g, (Wf, t), (0.30*Wf, b))
     g = G('eight', 0x38, Wf/2)
     ryl = 0.27*H; ryu = 0.5*(tO-bO)-ryl
