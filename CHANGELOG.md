@@ -33,6 +33,14 @@ dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
   (0 o O 6 8 9 Œ) sont dessinées par deux ovales ; un trait qui part d'un coin ou d'un autre trait y naît en délié
   (queue du 9, tige du 6 écrite en descendant, fûts du 1 4 7, milieu du 3, pointe du s, diagonales du z et du Z, fûts
   des capitales à leurs barres) ; aucun nœud ne dépasse l'encre de l'extrême posé sur son repère.
+- **Glycine, troisième passe : pleins fluides, liaisons courbes, pieds allégés** (règles 65 et 66, retour : « au max,
+  la transition entre une ligne grosse et fine n'est pas fluide […] ça bave », « plus on grossit, plus les courbes
+  sont droites, surtout sur les liaisons », et un dessin de l'auteur sur le i) : la liaison basse est un arc de chaque
+  côté de la jonction (elle ne se raidit plus en gras), l'entrée arrive parallèle au fût contre son bord (elle s'y
+  fond) ; la largeur a une pente bornée (`"pression_pente"`, nouvelle clé, 0,9) et change là où le trait tourne (une
+  droite résiste au lissage) ; au pied d'un fût, le bord intérieur rentre dès 0,42 x en une courbe, le bord extérieur
+  reste plein jusqu'au virage (`pen` : demi-largeurs gauche/droite) ; les capitales tracent leurs traits avec leur
+  sens, leurs pleins naissent et finissent en délié aux pointes (A V W M N).
 - **Les signes absents, dans toutes les polices** (règle 63) : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿ manquaient partout
   sauf dans la police de code. `signes_plus.py` les compose de la police (… ¡ ¿ \\ $) ou les trace avec les outils
   communs des bases, au trait des signes (parenthèse, trait d'union) ou des lettres (fût, délié du o, ou celui de la

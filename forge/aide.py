@@ -158,6 +158,9 @@ REGLAGES = {
                         "compatibles)", "3 ; 6 avec \"pression_douceur\" (Glycine)", 'attachee'),
     'pression_noeuds_bouts': ("plume à pression : le nombre de nœuds par courbe au bout d'un trait (à longueurs égales avec "
                               "\"pression_douceur\")", "3 ; 4 pour Glycine", 'attachee'),
+    'pression_pente': ("plume à pression : la pente maximale de la largeur (u par unité de longueur de trait) — un plein qui "
+                       "va vers un délié s'allège sur la longueur qu'il faut, en tournant (règle 65)", "absent ; 0.9 (Glycine)",
+                       'attachee'),
     'saut_max': ("contrôle SAUT : ce qu'une largeur peut gagner (en u) par unité de longueur de trait (règle 65)",
                  "2 (chaque bord à 45° au plus)", 'attachee'),
     'pression_seuil': ("plume à pression : l'écart à la pente (degrés) au-delà duquel le trait est un pur délié — un cosinus "

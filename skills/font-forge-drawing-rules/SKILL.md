@@ -490,6 +490,12 @@ Nées des chantiers qui ont ajouté des bases et des options à la forge (leurs 
     sa barre, le milieu du 3 se rejoint en délié ; un bout gras rond posé sur un délié est une marche. Le 6 s'écrit en
     descendant : sa tige appuie et se fond dans le plein de la panse. Après un coin, la montée est rapide puis se pose
     (le bord ne tourne que d'un côté) ; dans le prolongement d'un trait, elle est en S (tangente aux deux bouts).
+    Troisième retour (« au max, la transition entre une ligne grosse et fine n'est pas fluide […] ça bave »), avec un
+    dessin de l'auteur sur le i : la largeur change LÀ OÙ LE TRAIT TOURNE, pas sur une droite (un fût droit qui
+    s'affine fait un goulot, puis une boule), à pente bornée ; au pied d'un fût, c'est le bord INTÉRIEUR qui rentre,
+    tôt (dès 0,4 x) et en une seule courbe jusqu'au crochet, le bord extérieur reste droit et s'arrondit dans le virage.
+    Une capitale s'écrit aussi avec le sens du trait (ce qui monte en délié) : ses pleins naissent et finissent en
+    délié aux pointes (A V W M N), jamais en bout gras rond collé à un délié.
 66. **Pas d'imperfection simulée.** À moins qu'elle soit voulue et dite (une DA « faite main », un pinceau sec), une
     police ne simule pas les accidents de la main : renflements, bouts effilés qui gonflent, boules d'encre, petits
     arrondis, tremblements. Ils n'ajoutent que du bruit (retour : « on aurait dit essayer de faire des imperfections un
@@ -498,7 +504,10 @@ Nées des chantiers qui ont ajouté des bases et des options à la forge (leurs 
     Les BORDS aussi sont lisses (retour : « les courbes ne sont pas toutes lisses ») : un bord suit son trait — là où le
     trait tourne, ses deux bords tournent du même côté que lui, sans facette, sans palier, sans contre-virage. Une panse
     fermée se dessine par ses deux bords, deux ovales (l'intérieur plus étroit du côté du plein), pas comme un trait
-    dont la largeur change vite dans les bouts serrés de l'ovale (la contre-forme du 0 ondulait).
+    dont la largeur change vite dans les bouts serrés de l'ovale (la contre-forme du 0 ondulait). Une LIAISON reste une
+    courbe à toutes les graisses (deux droites qui s'allongent avec le trait la raidissaient en gras : « plus on
+    grossit, plus les courbes sont droites ») et se fond dans le fût qu'elle rejoint, parallèle à lui, contre son bord
+    (arrivée en biais : un angle ; arrivée sur l'axe après un virage serré : une bosse).
 
 ## Ce que chaque outil impose
 

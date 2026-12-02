@@ -1155,6 +1155,24 @@ essayer de faire des imperfections un peu humaines » (règles 65 et 66).
   naissent fines. Les polices sans plume lissée (Liseron) ne changent pas.
 - `tests.py` : `test_plume_bords_lisses_et_jonctions_en_delie`.
 
+### Troisième retour : pleins fluides, liaisons courbes, pieds allégés
+
+« Au max, la transition entre une ligne grosse et fine n'est pas fluide […] ça bave », « plus on grossit, plus les
+courbes sont droites, surtout sur les liaisons », et un dessin de l'auteur sur le i.
+
+- **Liaisons courbes** (`C.dlz`, plume lissée) : de part et d'autre de la jonction basse, la sortie et l'entrée sont des
+  arcs qui tournent de 10° (elles étaient droites sur 16 + 0,5 trait chacune) ; même point et même direction au
+  raccord ; le bout du crochet est posé où son dernier arc tourne régulièrement (`C.yE`). L'entrée dans un fût (`cote`)
+  arrive parallèle au fût, contre son bord gauche, bout coupé : elle s'y fond.
+- **Pente bornée** (`"pression_pente"`, 0,9 u par unité de longueur) : l'enveloppe par-dessous, lissée ; le lissage de
+  la pression compte une droite triple et regarde moins loin devant (la largeur change en tournant) ; la borne de
+  virage est prise au nœud ; `_bords_sans_contre_virage` n'est plus appelé avec la pente bornée.
+- **Pied d'un fût** (`crochet` → `ch.pied`, `attachee._pied_interieur`) : le bord intérieur suit une rampe douce du
+  plein (0,42 x) au délié (bas du crochet), le bord extérieur reste plein jusqu'au virage. `pen._stroke_lisse` prend
+  des largeurs par côté (`sk.ws_g`, `sk.ws_d`).
+- **Capitales** (plume lissée) : `L_` trace un trait droit avec son sens ; A V W M N naissent ou finissent en délié aux
+  pointes ; les panses du B ne se superposent plus exactement (une fente).
+
 ## Signes absents, chiffres crénés, joints en contexte (1er décembre 2026)
 
 - **`signes_plus.py`** : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿, ajoutés par `build.raw_master` (et par l'option chasse
