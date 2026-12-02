@@ -581,11 +581,15 @@ def _cubique_moindres_carres(Q, u0, u3, Da, Db):
         ts = ts2; a, b = resoudre(ts)
     if not (0.0 < a < ch and 0.0 < b < ch): a, b = Da, Db     # (une poignée plus longue que sa corde : l'ajustement
     #                                                           a déraillé — la poignée d'un arc de cercle, le tiers)
-    den = cross(u0, u3); ch_ = sub(Q3, Q0)                    # jamais au-delà du croisement des deux tangentes (une
-    if abs(den) > 1e-6 and cross(u0, ch_)*cross(ch_, u3) > 0:  # poignée trop longue fait une pointe dans la contre-forme)
-        la = cross(ch_, u3)/den; lb = cross(u0, ch_)/den      # — pour un arc qui tourne d'un seul côté : sur un bord en
-        if la > 0 and lb > 0: a = min(a, la); b = min(b, lb)  # S, la borne écrasait les poignées (un coin)
     a, b = max(a, 0.12*ch), max(b, 0.12*ch)                   # (une poignée presque nulle : un coin sur un bord lisse)
+    ch_ = sub(Q3, Q0); cu = unit(ch_)
+    if abs(cross(u0, cu)) < 0.01 and abs(cross(u3, cu)) < 0.01:   # un bord presque DROIT : droit (ses tangentes à 0,6°
+        return ('C', Q0, add(Q0, mul(cu, ch/3)), sub(Q3, mul(cu, ch/3)), Q3)   # de la corde : leur croisement, 0/0)
+    den = cross(u0, u3)                                       # JAMAIS au-delà du croisement des deux tangentes (une
+    if abs(den) > 1e-6:                                       # poignée trop longue fait une pointe dans la contre-forme ;
+        la = cross(ch_, u3)/den; lb = cross(u0, ch_)/den      # contrôle POINTE) — pour un arc qui tourne d'un seul côté :
+        if la > -0.5 and lb > -0.5:                           # sur un bord en S (un croisement derrière), la borne
+            a = min(a, max(la, 0.0)); b = min(b, max(lb, 0.0))   # écrasait les poignées (un coin)
     return ('C', Q0, add(Q0, mul(u0, a)), sub(Q3, mul(u3, b)), Q3)
 
 

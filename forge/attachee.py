@@ -327,13 +327,18 @@ def _largeurs(C, ch, w, reperes=True):
         # les 4 u le long du squelette, lissée, puis relevée aux nœuds (sur des nœuds espacés de 80 u, un lissage de
         # 30 u ne lissait rien : la largeur sautait de 56 à 109 d'un nœud au suivant, un coude sur le bord du s)
         from pen import dbez
-        ds_, dw_ = [], []
+        ds_, dw_ = [], []; kseg = []                  # (kseg : la plus forte courbure de chaque segment, mesurée)
         for k_, sg in enumerate(sk.segs):
-            L_ = cum[k_+1]-cum[k_]; m_ = max(2, int(math.ceil(L_/4.0)))
-            for q in range(m_):
+            L_ = cum[k_+1]-cum[k_]; m_ = max(2, int(math.ceil(L_/4.0))); km = 0.0; a_prec = None
+            for q in range(m_+1):
                 t_ = q/m_; d_ = sub(sg[2], sg[1]) if sg[0] == 'L' else dbez(sg[1:], t_)
                 if math.hypot(*d_) < 1e-9: d_ = tg[k_] if q == 0 else tg[k_+1]
-                ds_.append(cum[k_]+L_*t_); dw_.append(largeur_plume(C, d_, w, sens))
+                a_ = math.atan2(d_[1], d_[0])
+                if a_prec is not None and L_ > 1e-6:
+                    km = max(km, abs((a_-a_prec+math.pi) % (2*math.pi)-math.pi)/(L_/m_))
+                a_prec = a_
+                if q < m_: ds_.append(cum[k_]+L_*t_); dw_.append(largeur_plume(C, d_, w, sens))
+            kseg.append(km)
         if not ferme: ds_.append(cum[-1]); dw_.append(ws[-1])
         for i, si in enumerate(cum):
             num = den = 0.0
@@ -353,10 +358,9 @@ def _largeurs(C, ch, w, reperes=True):
             # un virage plus serré que le demi-trait : le bord intérieur se replierait (une DENT au bout d'une entrée,
             # dès que le trait s'alourdit) — le trait n'y est jamais plus large que 1,2 fois son rayon de courbure
             # (règle 37 : les deux bords d'un trait ne se croisent pas)
-            for j0, j1 in ((i-1, i), (i, i+1)):        # le rayon du segment le plus courbe de chaque côté du nœud
-                if 0 <= j0 and j1 < len(tg):
-                    da = abs(math.atan2(cross(tg[j0], tg[j1]), dot(tg[j0], tg[j1])))
-                    if da > 1e-6: v = min(v, 1.2*(cum[j1]-cum[j0])/da)
+            for j0 in (i-1, i):                        # le plus petit rayon des deux segments voisins du nœud, MESURÉ
+                if 0 <= j0 < len(kseg) and kseg[j0] > 1e-9:   # le long du segment (pris sur la corde entre deux
+                    v = min(v, 1.2/kseg[j0])           # nœuds, il ratait un virage serré : un repli au pied du k)
             lis.append(max(dl, v))
         ws = lis
     if getattr(ch, 'depart_delie', False) and sig > 0:   # (un départ en délié, qui s'épaissit en S sur 1,5 écart-type)
@@ -627,7 +631,10 @@ def _encre_haut(C, ch, bas=False):
 def arche(g, xa, xb):
     """Une arche qui naît DANS le fût en xa (à la branche ybr, en biais) et redescend en xb : le Chemin qui descend."""
     C = g.C; d = xb-xa
-    ch = g.chemin(xa, C.ybr, 72).vers(xa+0.50*d, C.top, 0).vers(xb, C.top-0.48*d, -90)
+    # (plume lissée : elle part à 84°, plus près du fût — à 72°, presque sur sa corde, elle montait droit puis tournait
+    # d'un coup au sommet : un rayon de 6 u, où le délié se repliait en crochet)
+    a_ = 84.0 if C.pression and C.P.get('pression_douceur') else 72.0
+    ch = g.chemin(xa, C.ybr, a_).vers(xa+0.50*d, C.top, 0).vers(xb, C.top-0.48*d, -90)
     if C.pression: ch.coupe_debut = True               # plume à pression : le départ, caché dans le fût, sans bout rond
     return ch                                          # (née bas, l'arche le faisait dépasser du fût)
 
@@ -636,7 +643,8 @@ def cuvette(ch, xa, xb):
     """L'arche retournée (u, y) : le fût en xa (le Chemin qui y descend) tourne en bas et remonte rentrer dans le fût
     en xb."""
     C = ch.g.C; d = xb-xa
-    return ch.droite(xa, C.yb+0.48*d).vers(xa+0.50*d, C.yb, 0).vers(xb, C.X-C.ybr, 72)
+    a_ = 84.0 if C.pression and C.P.get('pression_douceur') else 72.0   # (comme l'arche : un bas sans coin)
+    return ch.droite(xa, C.yb+0.48*d).vers(xa+0.50*d, C.yb, 0).vers(xb, C.X-C.ybr, a_)
 
 
 def noeuds_panse_gauche(C, xs, d):
@@ -839,7 +847,10 @@ def pied_sortie(ch):
     """Une diagonale qui descend vers la droite (jambe du k, du x) tourne sur la ligne et finit par la sortie basse."""
     C = ch.g.C; d = ch.d
     Q = add(ch.p, mul(d, (C.yb+0.5*C.rc-ch.p[1])/d[1]))
-    ch.droite(*Q).vers(Q[0]+0.55*C.rc, C.yb, 0)
+    if C.pression and C.P.get('pression_douceur'):     # plume lissée : un arc RÉGULIER (ses deux tangentes de même
+        V = add(Q, mul(d, (C.yb-Q[1])/d[1]))           # longueur jusqu'à leur croisement) — fini 0,55 rayon plus
+        ch.droite(*Q).vers(V[0]+dist(Q, V), C.yb, 0)   # loin, il tournait presque tout d'un coup (un rayon de 2 u :
+    else: ch.droite(*Q).vers(Q[0]+0.55*C.rc, C.yb, 0)  # le bord intérieur s'y repliait, au pied du k)
     return vers_sortie(ch)
 
 
@@ -1101,7 +1112,10 @@ def minuscules(C, sfx=''):
     qm = 0.80*q
     for nom, uni, haut, pas_ in (('n', 0x6E, tc, [q]), ('m', 0x6D, tc, [qm, qm]), ('h', 0x68, ya, [q])):
         g = G(nom, uni, x0+0.5*sum(pas_), x0-w/2, fut(x0, haut))
-        g.trait(hampe(g, x0, haut, (C.ybr, 72.0) if nom == 'h' else None).droite(x0, w/2))
+        # (plume lissée : la boucle du h monte d'abord DANS le fût, à 90° — partie au même angle que l'arche, elle s'en
+        # écartait si lentement qu'un petit trou se fermait entre elles et le fût, en maigre)
+        a_h = 90.0 if C.pression and C.P.get('pression_douceur') else 72.0
+        g.trait(hampe(g, x0, haut, (C.ybr, a_h) if nom == 'h' else None).droite(x0, w/2))
         x = x0; jx = None
         for i_, d in enumerate(pas_):
             ch = arche(g, x, x+d); x += d
@@ -1119,7 +1133,8 @@ def minuscules(C, sfx=''):
     g.trait(g.chemin(x0, tc, -90).droite(x0, w/2))
     # (le bout du bras est un peu AU-DESSUS du creux : la sortie y descend d'un seul geste ; à sa hauteur, elle devait
     # passer dessous et remonter, une vaguelette à la sortie du r)
-    ch = g.chemin(x0, C.ybr, 72).vers(x0+0.50*q, top, 0).vers(x0+0.78*q, C.ybr_r, -C.ar)
+    a_r = 84.0 if C.pression and C.P.get('pression_douceur') else 72.0   # (comme l'arche : un sommet sans coin)
+    ch = g.chemin(x0, C.ybr, a_r).vers(x0+0.50*q, top, 0).vers(x0+0.78*q, C.ybr_r, -C.ar)
     jx = None
     if sor == 'k':                                     # devant un s : comme un bras, à plat au creux, sous le sommet
         jx = sortie_creux(ch, x0+w/2-C.flanc['k'])
@@ -1441,7 +1456,9 @@ def minuscules(C, sfx=''):
     #                                                    une lettre est trop loin ») ; plus loin à gauche, il poussait le
     #                                                    corps du z vers la droite
     tz, bz = X-C.hw/2, C.hw/2                          # les barres du z : des horizontales (un délié à pression)
-    B0 = (x0+0.06*Zw, tz, 0.0)                         # il file dans la barre du haut
+    B0 = (x0+(0.14 if C.pression and C.P.get('pression_douceur') else 0.06)*Zw, tz, 0.0)   # il file dans la barre du
+    #                                                    haut (plume lissée : un peu plus loin — à 0,06, le crochet
+    #                                                    montait droit et tournait d'un coup : un rayon de 1 u, un repli)
     TR, D = (x0+Zw, tz), (x0+0.10*Zw, bz)              # les deux angles (le coin du bas un peu à droite : la liaison,
     #                                                    qui monte à l'attaque, passe à sa gauche sans éloigner le z)
     pente_z = lambda k: (T0[1]-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(0.5*((C.alc if k == 'c' else C.al)+T0[2])))
