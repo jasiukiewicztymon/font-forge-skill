@@ -271,7 +271,7 @@ def _subdiviser(sk, k):
     sk.segs = segs; sk.meta = meta
 
 
-def _largeurs(C, ch, w):
+def _largeurs(C, ch, w, reperes=True):
     """Les largeurs d'un geste à la plume à pression. La direction donne la largeur (largeur_plume), puis la PRESSION
     SE LISSE LE LONG DU TRAIT ("pression_douceur", en part de x : l'écart-type d'une moyenne gaussienne sur la longueur
     du trait) : la main n'appuie ni ne relâche d'un coup. Sans ce lissage, là où le trait tourne vite (l'épaule d'un n,
@@ -280,30 +280,35 @@ def _largeurs(C, ch, w):
     s'adoucit, on a un saut »). Chaque courbe est coupée en trois, chaque droite en quatre (des nœuds pour que la
     largeur varie sans facettes) ; leur NOMBRE ne dépend pas de la graisse (les masters restent compatibles)."""
     sk = ch.sk
-    _subdiviser(sk, 3)                                # (en six, les courbes courtes — le bout d'une liaison — donnaient
-    #                                                    des segments de 4 u dont le bord se pliait : une DENT)
+    _subdiviser(sk, C.P.get('pression_noeuds', 3))   # (des nœuds serrés : la largeur, interpolée en ligne droite entre
+    #                                                    deux nœuds, faisait un angle sur le bord d'une longue courbe)
     if C.P.get('pression_douceur'): _couper_droites(sk, 4)
     sens = not getattr(ch, 'sans_sens', False)        # un trait droit de ligne() n'a pas d'ordre : sans le sens
     ws = [largeur_plume(C, d, w, sens) for d in _tangentes(sk.segs)]
     if getattr(ch, 'appui_debut', False): ws[0] = w   # un départ appuyé : le plein au premier nœud
     sig = C.P.get('pression_douceur', 0.0)*C.X
+    ferme = getattr(sk, 'closed', False)
     if sig > 0 and len(ws) > 2:
         pts = [sk.segs[0][1]]+[sg[-1] for sg in sk.segs]
         cum = [0.0]
         for a, b in zip(pts, pts[1:]): cum.append(cum[-1]+dist(a, b))
+        per = cum[-1]
+        ecart = (lambda a, b: min(abs(a-b), per-abs(a-b))) if ferme else (lambda a, b: a-b)   # (un anneau : en boucle)
         dl = w*(1.0-C.pression); lis = []; tg = _tangentes(sk.segs)
         reps = [C.X+C.ov, -C.ov, C.ASC+C.ov, C.DSC-C.ov, C.CAP+C.ovc, -C.ovc, C.X, 0.0, C.ASC, C.CAP, C.DSC]
         for i, si in enumerate(cum):
             num = den = 0.0
             for j, sj in enumerate(cum):
-                g_ = math.exp(-0.5*((si-sj)/sig)**2); num += g_*ws[j]; den += g_
+                if ferme and j == len(cum)-1: continue  # (le dernier nœud d'une boucle est le premier)
+                g_ = math.exp(-0.5*(ecart(si, sj)/sig)**2); num += g_*ws[j]; den += g_
             # le lissage s'efface (en carré : sans coude) là où le trait POSE la lettre sur ses repères — une tangente
             # horizontale (le haut d'une ronde, le bas d'un crochet) — : la largeur y reste celle de la direction, sur
             # laquelle ces repères sont calculés (lissée, elle les faisait déborder de 2 à 10 u)
             ty = abs(tg[i][1])/(math.hypot(*tg[i]) or 1.0)
             dy = min(abs(pts[i][1]-r_) for r_ in reps)   # seulement PRÈS d'un repère (un palier horizontal à mi-hauteur
             prox = min(1.0, max(0.0, (dy-0.4*w)/(0.3*w)))   # — l'entrée du e après r — se lisse comme le reste)
-            a = 1.0-(1.0-min(1.0, (ty/0.5)**2))*(1.0-prox)   # (pas aux bouts : un bout qui entre dans une lettre y gardait
+            u = min(1.0, ty/0.5); u = u*u*(3.0-2.0*u)   # (en S : sans coude là où l'effacement s'arrête — une bosse)
+            a = 1.0 if not reperes else 1.0-(1.0-u)*(1.0-prox)   # (pas aux bouts : un bout qui entre dans une lettre y gardait
             #   le plein brut de sa direction — une bosse sur le dos du e après r ; les bouts posés sur un repère le
             #   sont par poser())
             v = ws[i]+(num/den-ws[i])*a
@@ -316,7 +321,7 @@ def _largeurs(C, ch, w):
                     if da > 1e-6: v = min(v, 1.6*(cum[j1]-cum[j0])/da)
             lis.append(max(dl, v))
         ws = lis
-    sk.ws = ws
+    sk.ws = ws[:len(sk.segs)] if ferme else ws         # (une boucle : une largeur par segment, comme Sk.close)
 
 
 def _couper_droites(sk, n):
@@ -386,10 +391,14 @@ class Plume(G0.Glyph):
             return largeur_plume(self.C, (d[0]+d[1]*t, d[1]), self.C.w, True)
         if not self.C.P.get('pression_douceur'):
             return self.stroke(self.sk().arc(cx, cy, rx, ry, 0, 360, k, wf=wf).close(), None)
-        def anneau(cy_, ry_):                          # en morceaux de 15° : par quarts de 45°, la largeur prise au milieu
-            sk = self.sk()                             # d'un long morceau donnait à un anneau étroit (le 0) 9 % de plein
-            for a in range(0, 360, 15): sk.arc(cx, cy_, rx, ry_, a, a+15, k, wf=wf)   # en trop
-            return sk.close()
+        def anneau(cy_, ry_):                          # le même tracé qu'un trait : une largeur par nœud, lissée le long
+            sk = self.sk()                             # du trait (ici en boucle). (Par quarts de 45°, la largeur prise au
+            for a in range(0, 360, 15): sk.arc(cx, cy_, rx, ry_, a, a+15, k)   # milieu d'un long morceau donnait au 0 9 %
+            sk.close()                                 # de plein en trop ; par morceaux de 15° à largeur propre, le bord
+            class _Ch: pass                            # avançait par paliers : un o bosselé.)
+            c_ = _Ch(); c_.sk = sk
+            _largeurs(self.C, c_, self.C.w, reperes=False)   # (l'encre est posée sur les repères ci-dessous)
+            return sk
         h2 = 0.5*self.C.hw; haut, bas = cy+ry+h2, cy-ry-h2   # l'ENCRE sur les repères : le plein, exact, arrive près du
         cy_, ry_ = cy, ry                              # sommet d'un ovale étroit et le soulevait (le 0, de 5 u en gras)
         for _ in range(2):

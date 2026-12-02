@@ -673,10 +673,18 @@ def run(P, verbose=True):
                 ys = [p[1] for p in pts]; xs = [p[0] for p in pts]
                 xt = sum(p[0] for p in pts if p[1] > max(ys)-3)/sum(1 for p in pts if p[1] > max(ys)-3)
                 xb = sum(p[0] for p in pts if p[1] < min(ys)+3)/sum(1 for p in pts if p[1] < min(ys)+3)
+                haut_ = max(ys)-min(ys)
+                if P.get('pression_sens'):                   # plume pointue : le plein (à gauche) écarte l'encre de son
+                    _, trous_ = union(at(w, 0, n), 16)       # squelette d'un seul côté — on mesure au MILIEU du trait,
+                    if trous_:                               # entre le bord et le blanc (le 0 étroit, en gras, semblait
+                        q_ = max(trous_, key=lambda t_: abs(area(t_)))   # moins penché de 50 u : son blanc, lui, est juste)
+                        hy_ = [p[1] for p in q_]
+                        it_ = sum(p[0] for p in q_ if p[1] > max(hy_)-3)/sum(1 for p in q_ if p[1] > max(hy_)-3)
+                        ib_ = sum(p[0] for p in q_ if p[1] < min(hy_)+3)/sum(1 for p in q_ if p[1] < min(hy_)+3)
+                        xt, xb = 0.5*(xt+it_), 0.5*(xb+ib_); haut_ = 0.5*(haut_+max(hy_)-min(hy_))
                 lean_ = 2*direct[(w, 0)][0].hx if P.get('nib_angle') else 0.0   # plume plate : l'axe penche de ce que le
-                lean_ += (max(ys)-min(ys))*math.tan(math.radians(incl))         # pente de dessin du style (« inclinaison »)
-                # plume à pression : l'encre d'un anneau est asymétrique (le plein à gauche, le délié à droite) et
-                # déplace ses extrêmes, pas son axe — 9 % (le squelette, lui, suit la pente)
+                lean_ += haut_*math.tan(math.radians(incl))                      # pente de dessin du style (« inclinaison »)
+                # (plume pointue, au milieu du trait : 9 % — l'anneau étroit du 0 garde un peu d'écart en gras)
                 if abs(xt-xb-lean_)/(max(xs)-min(xs)) > (0.09 if P.get('pression_sens') else 0.06):   # bec impose (haut à droite), pas plus
                     alerts.append(('ÉQUILIBRE', n, f'{w}', f'sommet à {xt-xb:+.0f} u du point bas'+(f' (le bec en impose {lean_:+.0f})' if lean_ else '')))
 
