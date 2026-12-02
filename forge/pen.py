@@ -535,7 +535,143 @@ class Stroke:
         self.w0, self.w1 = W[0], W[-1]
 
 
+def _seg_d(seg, t):
+    """Point, dérivée première et dérivée seconde d'un segment du squelette en t."""
+    if seg[0] == 'L':
+        d = sub(seg[2], seg[1]); return add(seg[1], mul(d, t)), d, (0.0, 0.0)
+    p0, c1, c2, p3 = seg[1:]; u = 1.0-t
+    d1 = add(add(mul(sub(c1, p0), 3*u*u), mul(sub(c2, c1), 6*u*t)), mul(sub(p3, c2), 3*t*t))
+    if norm(d1) < 1e-9:                                       # poignée nulle : la direction de la corde
+        d1 = sub(c2, p0) if t < 0.5 else sub(p3, c1)
+    d2 = add(mul(add(sub(c2, mul(c1, 2)), p0), 6*u), mul(add(sub(p3, mul(c2, 2)), c1), 6*t))
+    return bez(seg[1:], t), d1, d2
+
+
+def _cubique_moindres_carres(Q, u0, u3, Da, Db):
+    """La cubique Q[0] -> Q[-1], de tangentes unitaires u0 (départ) et u3 (arrivée) imposées, la plus proche des points Q
+    (moindres carrés sur les deux longueurs de poignées, paramètre de corde, une passe de reparamétrage). Da, Db : les
+    longueurs de repli (dérivées exactes du bord / 3), si l'ajustement dégénère."""
+    Q0, Q3 = Q[0], Q[-1]; ch = dist(Q0, Q3)
+    cum = [0.0]
+    for a_, b_ in zip(Q, Q[1:]): cum.append(cum[-1]+dist(a_, b_))
+    if cum[-1] < 1e-9: return ('C', Q0, Q0, Q3, Q3)
+    ts = [c/cum[-1] for c in cum]
+
+    def resoudre(ts):
+        c11 = c12 = c22 = x1 = x2 = 0.0
+        for t, q in zip(ts, Q):
+            u = 1.0-t; b0, b1, b2, b3 = u**3, 3*u*u*t, 3*u*t*t, t**3
+            A1 = mul(u0, b1); A2 = mul(u3, -b2)
+            r = sub(q, add(mul(Q0, b0+b1), mul(Q3, b2+b3)))
+            c11 += dot(A1, A1); c12 += dot(A1, A2); c22 += dot(A2, A2); x1 += dot(A1, r); x2 += dot(A2, r)
+        det = c11*c22-c12*c12
+        if abs(det) < 1e-12: return Da, Db
+        return (x1*c22-c12*x2)/det, (c11*x2-c12*x1)/det
+    a, b = resoudre(ts)
+    for _ in range(2):                                        # reparamétrage (Newton) : chaque point au plus proche
+        if not (0.0 < a < ch and 0.0 < b < ch): break
+        P = (Q0, add(Q0, mul(u0, a)), sub(Q3, mul(u3, b)), Q3); ts2 = []
+        for t, q in zip(ts, Q):
+            if t <= 0.0 or t >= 1.0: ts2.append(t); continue
+            d = sub(bez(P, t), q); d1 = dbez(P, t)
+            u = 1.0-t
+            d2 = add(mul(add(sub(P[2], mul(P[1], 2)), P[0]), 6*u), mul(add(sub(P[3], mul(P[2], 2)), P[1]), 6*t))
+            den = dot(d1, d1)+dot(d, d2)
+            ts2.append(min(1.0, max(0.0, t-dot(d, d1)/den)) if abs(den) > 1e-12 else t)
+        ts = ts2; a, b = resoudre(ts)
+    if not (0.0 < a < ch and 0.0 < b < ch): a, b = Da, Db     # (une poignée plus longue que sa corde : l'ajustement
+    #                                                           a déraillé — la poignée d'un arc de cercle, le tiers)
+    den = cross(u0, u3); ch_ = sub(Q3, Q0)                    # jamais au-delà du croisement des deux tangentes (une
+    if abs(den) > 1e-6 and cross(u0, ch_)*cross(ch_, u3) > 0:  # poignée trop longue fait une pointe dans la contre-forme)
+        la = cross(ch_, u3)/den; lb = cross(u0, ch_)/den      # — pour un arc qui tourne d'un seul côté : sur un bord en
+        if la > 0 and lb > 0: a = min(a, la); b = min(b, lb)  # S, la borne écrasait les poignées (un coin)
+    a, b = max(a, 0.12*ch), max(b, 0.12*ch)                   # (une poignée presque nulle : un coin sur un bord lisse)
+    return ('C', Q0, add(Q0, mul(u0, a)), sub(Q3, mul(u3, b)), Q3)
+
+
+def _tangente_3(A, M, B):
+    """La tangente en M d'une courbe qui passe par A, M, B (espacements inégaux : la dérivée de la parabole par les
+    trois points, exacte au second ordre — la corde AB penchait quand M n'était pas au milieu)."""
+    h1, h2 = max(1e-9, dist(A, M)), max(1e-9, dist(M, B))
+    d = add(add(mul(B, h1*h1), mul(A, -h2*h2)), mul(M, h2*h2-h1*h1))
+    return unit(d)
+
+
+def _stroke_lisse(self, sk):
+    """Les bords d'un trait à largeur variable, LISSES (plume à pression lissée, sk.lisse) : la largeur est une fonction
+    continue le long du trait (interpolation d'Hermite des largeurs aux nœuds, pentes d'une parabole par trois nœuds :
+    jamais nulles par accident entre deux nœuds presque égaux), chaque bord est calculé point par point (le point du
+    squelette, décalé de la demi-largeur sur la normale), puis ajusté par UNE cubique par segment du squelette, de
+    tangentes communes aux nœuds. Avant, un segment droit avait un bord droit (une facette à chaque nœud où la largeur
+    change) et la pente de la largeur, mise à zéro au moindre plat, faisait des paliers : des bords « pas lisses ».
+    Même nombre de segments à toutes les graisses : les masters restent compatibles."""
+    segs = list(sk.segs); n = len(segs); W = list(sk.ws); closed = sk.closed
+    m = n if closed else n+1
+    W = (W+[W[-1]]*m)[:m]
+    Ls = [max(1e-6, seg_len(s_)) for s_ in segs]
+    nx = (lambda i: (i+1) % n) if closed else (lambda i: i+1)
+    pente = [0.0]*m                                           # dW/ds aux nœuds (aux bouts : la sécante)
+    for i in range(m):
+        if not closed and i in (0, m-1):                      # aux bouts : la formule à trois points, bornée
+            if n < 2: pente[i] = (W[1]-W[0])/Ls[0]; continue  # (Fritsch-Carlson) — un départ en délié
+            if i == 0: h0, h1, d0, d1 = Ls[0], Ls[1], (W[1]-W[0])/Ls[0], (W[2]-W[1])/Ls[1]   # s'ouvre en douceur,
+            else: h0, h1, d0, d1 = Ls[n-1], Ls[n-2], (W[m-1]-W[m-2])/Ls[n-1], (W[m-2]-W[m-3])/Ls[n-2]   # pas en coin
+            p_ = ((2*h0+h1)*d0-h0*d1)/(h0+h1)
+            if p_*d0 <= 0: p_ = 0.0
+            elif d0*d1 <= 0 and abs(p_) > 3*abs(d0): p_ = 3*d0
+            pente[i] = p_; continue
+        ip = (i-1) % n; Lp, Ln = Ls[ip], Ls[i % n]
+        dp = (W[i % m]-W[(i-1) % m])/Lp; dn = (W[(i+1) % m]-W[i % m])/Ln
+        # pentes MONOTONES (Fritsch-Carlson) : nulles à un plein ou un délié, moyenne harmonique pondérée ailleurs —
+        # la largeur ne dépasse jamais celles de ses deux nœuds (avec la pente d'une parabole, elle bombait de 7 u
+        # après une montée vers un plateau : un fût en fuseau)
+        if dp*dn <= 0: pente[i] = 0.0
+        else:
+            a_, b_ = 2*Ln+Lp, Ln+2*Lp
+            pente[i] = (a_+b_)/(a_/dp+b_/dn)
+    N = 8
+
+    def bord(i, t, sg):                                       # (point du bord, dérivée en t) ; sg = +1 gauche, -1 droite
+        s_ = segs[i]; P, d1, d2 = _seg_d(s_, t); v = norm(d1); T = (d1[0]/v, d1[1]/v); nn = left(T)
+        k = cross(d1, d2)/v**3
+        w0, w1 = W[i], W[nx(i)]; m0, m1 = pente[i]*Ls[i], pente[nx(i)]*Ls[i]
+        t2, t3 = t*t, t*t*t
+        h = (2*t3-3*t2+1)*w0+(t3-2*t2+t)*m0+(-2*t3+3*t2)*w1+(t3-t2)*m1
+        ht = (6*t2-6*t)*w0+(3*t2-4*t+1)*m0+(-6*t2+6*t)*w1+(3*t2-2*t)*m1
+        d = sg*max(0.0, h)/2; dt = sg*ht/2
+        E = add(P, mul(nn, d)); dE = add(mul(T, v*(1.0-k*d)), mul(nn, dt))
+        return E, dE
+
+    rails = []
+    for sg in (-1, +1):
+        pts = [[bord(i, j/N, sg)[0] for j in range(N+1)] for i in range(n)]
+        for i in range(n if closed else n-1):                 # un seul point par nœud, commun aux deux segments
+            j = (i+1) % n; M = mul(add(pts[i][-1], pts[j][0]), 0.5); pts[i][-1] = M; pts[j][0] = M
+        out = []
+        for i in range(n):
+            Q = pts[i]
+            # les tangentes aux nœuds, prises SUR LE BORD (les points voisins de part et d'autre du nœud) : la formule
+            # analytique déraillait près d'une poignée nulle du squelette (une poignée de 194 u, une pointe dans la
+            # boucle du l). Aux bouts d'un trait ouvert : la parabole par les trois premiers points.
+            if closed or i > 0: u0 = _tangente_3(pts[(i-1) % n][-2], Q[0], Q[1])
+            else: u0 = unit(add(add(mul(Q[0], -3), mul(Q[1], 4)), mul(Q[2], -1)))
+            if closed or i < n-1: u3 = _tangente_3(Q[-2], Q[-1], pts[(i+1) % n][1])
+            else: u3 = unit(add(add(mul(Q[-1], 3), mul(Q[-2], -4)), Q[-3]))
+            ch = dist(Q[0], Q[-1])
+            out.append(_cubique_moindres_carres(Q, u0, u3, ch/3, ch/3))
+        rails.append(out)
+    self.R, self.L = rails
+    if closed:
+        self.contours = [_contour(self.R), _contour([_rev(s_) for s_ in reversed(self.L)])]
+        self.ends = []; return
+    self.contours = [_contour(self.R+[_rev(s_) for s_ in reversed(self.L)])]
+    self.ends = [(self.R[0][1], self.L[0][1]), (self.R[-1][-1], self.L[-1][-1])]
+    self.w0, self.w1 = W[0], W[-1]
+
+
 def _stroke_variable(self, sk, cut0, cut1):
+    if getattr(sk, 'lisse', False) and cut0 is None and cut1 is None and not any(sk.meta or []):
+        return _stroke_lisse(self, sk)
     global _SMOOTH
     old = _SMOOTH; _SMOOTH = bool(getattr(sk, 'smooth', False))
     try: _stroke_variable_(self, sk, cut0, cut1)

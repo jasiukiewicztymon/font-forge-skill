@@ -255,6 +255,19 @@ def largeur_plume(C, d, w, sens=False):
     return delie+(w-delie)*_appui(C, e)
 
 
+def _t_longueurs(P, k, n=96):
+    """Les paramètres t qui coupent la cubique P en k morceaux de même longueur (t_0 = 0 ... t_k = 1)."""
+    from pen import bez
+    pts = [bez(P, i/n) for i in range(n+1)]; cum = [0.0]
+    for a_, b_ in zip(pts, pts[1:]): cum.append(cum[-1]+dist(a_, b_))
+    out = [0.0]; j = 0
+    for q in range(1, k):
+        cible = cum[-1]*q/k
+        while cum[j+1] < cible: j += 1
+        f = (cible-cum[j])/max(1e-12, cum[j+1]-cum[j]); out.append((j+f)/n)
+    return out+[1.0]
+
+
 def _subdiviser(sk, k, interieur=None):
     """Coupe chaque cubique du squelette en k morceaux (de Casteljau) : plus de nœuds pour la plume à pression.
     interieur : un autre nombre pour les cubiques qui ne sont ni la première ni la dernière du trait."""
@@ -263,8 +276,12 @@ def _subdiviser(sk, k, interieur=None):
         if sg[0] != 'C': segs.append(sg); meta.append(m); continue
         k_ = interieur if interieur and 0 < j_ < n_-1 and not getattr(sk, 'closed', False) else k
         P = [sg[1], sg[2], sg[3], sg[4]]
+        ts = _t_longueurs(P, k_) if getattr(sk, 'longueurs_egales', False) else None
+        t_pris = 0.0
         for i in range(k_, 1, -1):                      # on détache le premier 1/i du reste, k-1 fois
             t = 1.0/i
+            if ts is not None:                          # (morceaux de MÊME LONGUEUR : le paramètre t les faisait de 49
+                T_ = ts[k_-i+1]; t = (T_-t_pris)/(1.0-t_pris); t_pris = T_   # à 152 u sur une même courbe)
             a = add(P[0], mul(sub(P[1], P[0]), t)); b = add(P[1], mul(sub(P[2], P[1]), t)); c = add(P[2], mul(sub(P[3], P[2]), t))
             ab = add(a, mul(sub(b, a), t)); bc = add(b, mul(sub(c, b), t)); m_ = add(ab, mul(sub(bc, ab), t))
             segs.append(('C', P[0], a, ab, m_)); meta.append(m)
@@ -285,13 +302,14 @@ def _largeurs(C, ch, w, reperes=True):
     # trois morceaux par courbe au BOUT du trait (plus, une courbe courte — la fin d'une liaison — donnait des segments
     # de 4 u dont le bord se pliait : une DENT), six au milieu (à trois, la largeur, interpolée en ligne droite entre
     # deux nœuds éloignés, faisait un angle sur le bord d'une longue courbe : la panse du a, du g)
-    _subdiviser(sk, 3, interieur=C.P.get('pression_noeuds', 3))
-    if C.P.get('pression_douceur'): _couper_droites(sk, 4)
+    if C.P.get('pression_douceur'): sk.longueurs_egales = True   # (plume lissée : des nœuds réguliers)
+    _subdiviser(sk, C.P.get('pression_noeuds_bouts', 3), interieur=C.P.get('pression_noeuds', 3))
+    if C.P.get('pression_douceur'): _couper_droites(sk, getattr(ch, 'pieces', 4))   # (huit pour un droit qui s'affine)
     sens = not getattr(ch, 'sans_sens', False)        # un trait droit de ligne() n'a pas d'ordre : sans le sens
     ws = [largeur_plume(C, d, w, sens) for d in _tangentes(sk.segs)]
     if getattr(ch, 'appui_debut', False): ws[0] = w   # un départ appuyé : le plein au premier nœud
     sig = C.P.get('pression_douceur', 0.0)*C.X
-    ferme = getattr(sk, 'closed', False)
+    ferme = getattr(sk, 'closed', False); ancres = []
     if sig > 0 and len(ws) > 2:
         pts = [sk.segs[0][1]]+[sg[-1] for sg in sk.segs]
         cum = [0.0]
@@ -305,11 +323,22 @@ def _largeurs(C, ch, w, reperes=True):
                   if ((pts[i][1]-pts[i-1][1])*(pts[i+1][1]-pts[i][1]) <= 0 and abs(tg[i][1]) < 0.35*math.hypot(*tg[i])
                       and min(abs(pts[i][1]-r_) for r_ in reps) < 0.6*w
                       and pts[i][1] < (getattr(ch, 'ancres_sous', None) or 1e9))]   # (pas dans une boucle posée par l'encre)
+        # la pression lissée sur le trait ENTIER, pas sur ses seuls nœuds : la largeur de la direction est prise tous
+        # les 4 u le long du squelette, lissée, puis relevée aux nœuds (sur des nœuds espacés de 80 u, un lissage de
+        # 30 u ne lissait rien : la largeur sautait de 56 à 109 d'un nœud au suivant, un coude sur le bord du s)
+        from pen import dbez
+        ds_, dw_ = [], []
+        for k_, sg in enumerate(sk.segs):
+            L_ = cum[k_+1]-cum[k_]; m_ = max(2, int(math.ceil(L_/4.0)))
+            for q in range(m_):
+                t_ = q/m_; d_ = sub(sg[2], sg[1]) if sg[0] == 'L' else dbez(sg[1:], t_)
+                if math.hypot(*d_) < 1e-9: d_ = tg[k_] if q == 0 else tg[k_+1]
+                ds_.append(cum[k_]+L_*t_); dw_.append(largeur_plume(C, d_, w, sens))
+        if not ferme: ds_.append(cum[-1]); dw_.append(ws[-1])
         for i, si in enumerate(cum):
             num = den = 0.0
-            for j, sj in enumerate(cum):
-                if ferme and j == len(cum)-1: continue  # (le dernier nœud d'une boucle est le premier)
-                g_ = math.exp(-0.5*(ecart(si, sj)/sig)**2); num += g_*ws[j]; den += g_
+            for sj, wj in zip(ds_, dw_):
+                g_ = math.exp(-0.5*(ecart(si, sj)/sig)**2); num += g_*wj; den += g_
             # le lissage s'efface là où le trait POSE la lettre sur ses repères — un extrême (le haut d'une ronde, le bas
             # d'un crochet) près d'un repère — : la largeur y reste celle de la direction, sur laquelle ces repères sont
             # calculés (lissée, elle les faisait déborder de 2 à 10 u). L'effacement se règle sur la LONGUEUR de trait
@@ -322,20 +351,101 @@ def _largeurs(C, ch, w, reperes=True):
                     u = min(1.0, abs(si-cum[c_])/(1.5*sig)); a = min(a, u*u*(3.0-2.0*u))
             v = ws[i]+(num/den-ws[i])*a
             # un virage plus serré que le demi-trait : le bord intérieur se replierait (une DENT au bout d'une entrée,
-            # dès que le trait s'alourdit) — le trait n'y est jamais plus large que 1,8 fois son rayon de courbure
+            # dès que le trait s'alourdit) — le trait n'y est jamais plus large que 1,2 fois son rayon de courbure
             # (règle 37 : les deux bords d'un trait ne se croisent pas)
             for j0, j1 in ((i-1, i), (i, i+1)):        # le rayon du segment le plus courbe de chaque côté du nœud
                 if 0 <= j0 and j1 < len(tg):
                     da = abs(math.atan2(cross(tg[j0], tg[j1]), dot(tg[j0], tg[j1])))
-                    if da > 1e-6: v = min(v, 1.6*(cum[j1]-cum[j0])/da)
+                    if da > 1e-6: v = min(v, 1.2*(cum[j1]-cum[j0])/da)
             lis.append(max(dl, v))
         ws = lis
     if getattr(ch, 'depart_delie', False) and sig > 0:   # (un départ en délié, qui s'épaissit en S sur 1,5 écart-type)
         dl = w*(1.0-C.pression); pts = [sk.segs[0][1]]+[sg[-1] for sg in sk.segs]; s_ = 0.0
         for i in range(len(ws)):
             if i: s_ += dist(pts[i-1], pts[i])
-            u = min(1.0, s_/(1.5*sig)); ws[i] = dl+(ws[i]-dl)*u*u*(3.0-2.0*u)
+            u = min(1.0, s_/max(1.5*sig, getattr(ch, 'rampe', 0.0))); ws[i] = dl+(ws[i]-dl)*_rampe(ch, u)
+    if getattr(ch, 'fin_delie', False) and sig > 0:   # (une fin en délié : le trait s'allège avant de rejoindre un délié)
+        dl = w*(1.0-C.pression); pts = [sk.segs[0][1]]+[sg[-1] for sg in sk.segs]; s_ = 0.0
+        for i in range(len(ws)-1, -1, -1):
+            if i < len(ws)-1: s_ += dist(pts[i+1], pts[i])
+            u = min(1.0, s_/max(1.5*sig, getattr(ch, 'rampe', 0.0))); ws[i] = dl+(ws[i]-dl)*_rampe(ch, u)
+    if sig > 0:                                       # des bords qui suivent le trait, sans ondulation
+        ws = _bords_sans_contre_virage([sk.segs[0][1]]+[sg[-1] for sg in sk.segs], _tangentes(sk.segs), ws, ferme,
+                                       fixes=set(ancres) if reperes else set())
+    if sig > 0 and ancres and reperes:                # ET SANS DÉBORD : l'extrême posé sur un repère donne le haut (ou
+        ws = _sous_les_ancres(C, [sk.segs[0][1]]+[sg[-1] for sg in sk.segs], _tangentes(sk.segs), ws, ancres, w)   # le bas)
     sk.ws = ws[:len(sk.segs)] if ferme else ws         # (une boucle : une largeur par segment, comme Sk.close)
+    if sig > 0: sk.lisse = True                       # des bords lisses (pen._stroke_lisse)
+
+
+def _rampe(ch, u):
+    """La montée du délié au plein d'un trait qui naît (ou finit) en délié, u de 0 à 1 le long de la rampe. Il prolonge
+    un autre trait (la sortie d'une panse, la queue du 9) : en S, tangent à ses deux bouts — son bord quitte celui de
+    l'autre trait sans angle. Il part d'un COIN (le haut du 1, la fin du fût du 5 : ch.coin) : la plume appuie d'abord
+    vite puis se pose — le bord ne tourne que d'un côté (en S, il faisait une marche : on la lisait comme une bosse)."""
+    return u*(2.0-u) if getattr(ch, 'coin', False) else u*u*(3.0-2.0*u)
+
+
+def _sous_les_ancres(C, pts, tg, ws, ancres, w):
+    """Aucun nœud ne dépasse l'encre de l'extrême qui pose le trait sur son repère (une ancre) : lissée sur une plus
+    grande longueur, la largeur des nœuds voisins grossissait plus vite que le trait ne s'écartait du repère — le bas
+    du J, le haut du z passaient le repère de 1 à 2 u. Près d'une ancre du haut, l'encre d'un nœud reste dessous ; près
+    d'une ancre du bas, dessus (jamais plus fin que le délié)."""
+    dl = w*(1.0-C.pression); ws = list(ws); n = len(ws)
+    cum = [0.0]
+    for a_, b_ in zip(pts, pts[1:]): cum.append(cum[-1]+dist(a_, b_))
+    portee = 0.35*C.X+w                                # (les nœuds voisins de l'ancre, le long du trait)
+    for a in ancres:
+        dy = 0.0                                       # un HAUT (le trait redescend de part et d'autre) ou un BAS — lu
+        for pas in (-1, 1):                            # sur le trait, pas sur le repère le plus proche (le bas d'un
+            j = a+pas                                  # jambage, près de la descendante sans débord, passait pour un haut
+            while 0 <= j < n and abs(pts[j][1]-pts[a][1]) < 0.5: j += pas   # et écrasait le fût)
+            if 0 <= j < n: dy += pts[j][1]-pts[a][1]
+        if dy == 0.0: continue
+        haut = dy < 0
+        e = ws[a]/2*abs(unit(tg[a])[0])                # (|n_y| = |t_x| : la demi-largeur, verticalement)
+        lim = pts[a][1]+e-1.0 if haut else pts[a][1]-e+1.0   # (1 u de marge : entre deux nœuds, le bord peut encore
+        for i in range(n):                                   # dépasser un peu les nœuds)
+            if i in ancres or abs(cum[i]-cum[a]) > portee: continue
+            ny = abs(unit(tg[i])[0])
+            if ny < 0.05: continue
+            if haut and pts[i][1]+ws[i]/2*ny > lim: ws[i] = max(dl, 2*(lim-pts[i][1])/ny)
+            if not haut and pts[i][1]-ws[i]/2*ny < lim: ws[i] = max(dl, 2*(pts[i][1]-lim)/ny)
+    return ws
+
+
+def _bords_sans_contre_virage(pts, tg, ws, ferme, tours=60, fixes=frozenset()):
+    """LES BORDS SUIVENT LE TRAIT (règle 66) : là où le trait tourne, ses deux bords tournent du même côté que lui. Dans
+    un virage serré où la largeur passe vite du plein au délié (le bas du 0, le haut du 9, l'attaque d'une panse), le
+    bord intérieur se tordait dans l'autre sens — une ondulation dans la contre-forme, qu'on lit comme un tremblement.
+    On y adoucit la largeur (moyenne avec les deux nœuds voisins), nœud par nœud, jusqu'à ce qu'aucun bord ne tourne à
+    l'envers. Ailleurs, la largeur ne bouge pas."""
+    n = len(ws); ws = list(ws)
+    idx = range(n-1) if ferme else range(1, n-1)      # (une boucle : le dernier nœud est le premier)
+    m = n-1 if ferme else n
+
+    def vois(i): return ((i-1) % m, (i+1) % m) if ferme else (i-1, i+1)
+
+    def tour(a, b, c):
+        u, v = sub(b, a), sub(c, b); return math.atan2(cross(u, v), dot(u, v))
+    for _ in range(tours):
+        fautes = []
+        for i in idx:
+            a, c = vois(i); t0 = tour(pts[a], pts[i], pts[c])
+            if abs(t0) < math.radians(0.5): continue
+            for sg in (-1.0, 1.0):
+                E = [add(pts[j], mul(left(unit(tg[j])), sg*ws[j]/2)) for j in (a, i, c)]
+                te = tour(*E)
+                if te*t0 < 0.3*t0*t0: fautes.append(i); break   # (au moins 30 % du virage du trait : à zéro, le bord
+                #                                                   devenait droit, puis cassait au nœud suivant)
+        if not fautes: break
+        nv = list(ws)
+        for i in fautes:                               # (une ancre, posée sur son repère, ne bouge pas)
+            if i in fixes: continue
+            a, c = vois(i); nv[i] = 0.5*ws[i]+0.25*(ws[a]+ws[c])
+        if ferme: nv[n-1] = nv[0]
+        ws = nv
+    return ws
 
 
 def _couper_droites(sk, n):
@@ -405,6 +515,15 @@ class Plume(G0.Glyph):
             return largeur_plume(self.C, (d[0]+d[1]*t, d[1]), self.C.w, True)
         if not self.C.P.get('pression_douceur'):
             return self.stroke(self.sk().arc(cx, cy, rx, ry, 0, 360, k, wf=wf).close(), None)
+        # PLUME LISSÉE : la panse à DEUX OVALES des dessinateurs — le bord extérieur et la contre-forme sont chacun un
+        # ovale ; la contre-forme, plus étroite du côté du plein (à gauche : la plume pointue y descend), en est décalée.
+        # L'épaisseur monte et descend d'elle-même, sans palier, et les deux bords sont lisses par construction (tracée
+        # comme un trait, la largeur passait vite du délié au plein dans les bouts serrés d'un ovale étroit : la
+        # contre-forme du 0 et du 9 ondulait). Les largeurs sont prises à l'horizontale dans l'espace droit : divisées
+        # par le cosinus de la pente, elles donnent, une fois la lettre penchée, le plein et le délié perpendiculaires.
+        cp = 1.0/math.hypot(1.0, t); hw = self.C.hw
+        wq = {0: hw/cp, 90: hw, 180: self.C.w/cp, 270: hw}
+        return self.stroke(self.sk().arc(cx, cy, rx, ry, 0, 360, k, wq=wq).close(), None)
         def anneau(cy_, ry_):                          # le même tracé qu'un trait : une largeur par nœud, lissée le long
             sk = self.sk()                             # du trait (ici en boucle). (Par quarts de 45°, la largeur prise au
             for a in range(0, 360, 15): sk.arc(cx, cy_, rx, ry_, a, a+15, k)   # milieu d'un long morceau donnait au 0 9 %
@@ -475,7 +594,7 @@ def _copie(ch):
     c = Chemin.__new__(Chemin); c.g = ch.g; c.sk = Sk(ch.sk.tf)
     c.sk.segs, c.sk.meta, c.sk.cur = list(ch.sk.segs), list(ch.sk.meta), ch.sk.cur
     c.p, c.d = ch.p, ch.d
-    for a in ('coupe_debut', 'coupe_fin', 'sans_sens', 'appui_debut', 'ancres_sous', 'depart_delie'):
+    for a in ('coupe_debut', 'coupe_fin', 'sans_sens', 'appui_debut', 'ancres_sous', 'depart_delie', 'fin_delie', 'rampe', 'pieces', 'coin'):
         if hasattr(ch, a): setattr(c, a, getattr(ch, a))
     return c
 
@@ -497,6 +616,8 @@ def _encre_haut(C, ch, bas=False):
     class _Ch: pass
     c_ = _Ch(); c_.sk = sk; c_.sans_sens = getattr(ch, 'sans_sens', False)
     c_.ancres_sous = getattr(ch, 'ancres_sous', None)
+    for a in ('appui_debut', 'depart_delie', 'fin_delie', 'rampe', 'pieces', 'coin'):   # (la même largeur que le vrai trait)
+        if hasattr(ch, a): setattr(c_, a, getattr(ch, a))
     _largeurs(C, c_, C.w)
     bouts = ('' if getattr(ch, 'coupe_debut', False) else '0')+('' if getattr(ch, 'coupe_fin', False) else '1')
     ys = [p[1] for p in flat(capsule(Stroke(sk, C.w), bouts), 12)]   # (bouts ronds compris : ils dépassent aussi)
@@ -1148,11 +1269,17 @@ def minuscules(C, sfx=''):
     # de la pointe, le trait descend vers la droite, se gonfle (le plus large à 0,40 x), tourne en bas sous la pointe
     # et remonte à gauche en crochet COURT (0,13 x), loin de la montée et de la liaison d'en haut : plus haut, il les
     # touchait dès la graisse 400 et fermait le s
-    corps_ = lambda y_: [(xp, y_, -45), (xp+0.50*X, 0.40*X, -90), (xp+0.14*X, yb, 180), (xp-0.02*X, yb+0.13*X, 110)]
+    # (plume lissée : la descente part à -25° — à -45°, presque sur sa corde, la courbe restait droite puis tournait d'un
+    # coup avant le ventre ; le bord intérieur, épaissi, y cassait — elle tourne maintenant régulièrement)
+    a_s = -25.0 if C.pression and C.P.get('pression_douceur') else -45.0
+    corps_ = lambda y_: [(xp, y_, a_s), (xp+0.50*X, 0.40*X, -90), (xp+0.14*X, yb, 180), (xp-0.02*X, yb+0.13*X, 110)]
     if C.pression and C.P.get('pression_douceur'):  # sans départ appuyé (une boule à la pointe : du bruit), la pointe
         essai = Plume(C, '.essai', None, 'lc', ('S', 'S'), None, None)   # pose son ENCRE sur le repère des rondes
         yp = X+C.ov-0.5*w*(1.0-C.pression)             # (un départ en délié : la première estimation)
-        for _ in range(2): yp -= _encre_haut(C, trace(essai, corps_(yp)))-(X+C.ov)
+        def essai_(y_):                                # (la pointe NAÎT en délié et s'ouvre : un départ à son plein
+            c_ = trace(essai, corps_(y_)); c_.depart_delie = c_.coin = True   # direct y posait un bout gras rond, une
+            return c_                                  # boule sur la pointe)
+        for _ in range(2): yp -= _encre_haut(C, essai_(yp))-(X+C.ov)
     corps = corps_(yp)
     gs = xp-0.10*X-w/2                                 # son flanc gauche : le crochet
     # d'en haut (après o b p, v w q, le r devant un s, la barre du f) : DROIT À LA POINTE, sans descendre d'abord ; le s
@@ -1167,6 +1294,7 @@ def minuscules(C, sfx=''):
         S = (xp-0.52*X, yb+0.03*X)                     # raide à la pointe (comme une liaison basse)
         g.trait(g.chemin(S[0], S[1], 15.0).vers(xp, yp, 72.0))
     ch_s = trace(g, corps); ch_s.appui_debut = not C.P.get('pression_douceur')   # (sans lissage : la plume appuie à la pointe, son bout
+    if C.pression and C.P.get('pression_douceur'): ch_s.depart_delie = ch_s.coin = True
     g.trait(ch_s)                                      # rond, un plein, touche le repère quel que soit le trait qui y arrive)
     if sor:
         ch = g.chemin(xp+0.14*X, yb, 0)
@@ -1326,7 +1454,9 @@ def minuscules(C, sfx=''):
     # la diagonale, plus pleine que ses barres (plume à pression) : ses bouts sont posés pour que son bout rond touche
     # le repère, comme le bord des barres
     wd = largeur_plume(C, sub(g.f(TR), g.f(D)), w) if C.pression else w
-    ligne(g, (TR[0], X-wd/2), (D[0], wd/2))
+    if C.pression and C.P.get('pression_douceur'):     # plume lissée : elle naît et finit en délié DANS les barres (ses
+        droit(g, (TR[0], tz), (D[0], bz), depart=True, fin=True)   # bouts gras ronds débordaient des coins : du fin
+    else: ligne(g, (TR[0], X-wd/2), (D[0], wd/2))      # au gros sans transition)
     ch = g.chemin(D[0], D[1], 0.0).droite(x0+Zw, bz)
     jx = vers_sortie(ch) if sor else None
     g.trait(ch); fin(g, jx)
@@ -1356,6 +1486,18 @@ def _wd(C, p0, p1):
     return largeur_plume(C, (d[0]+d[1]*C.t, d[1]), C.w) if C.pression else C.w
 
 
+def droit(g, p0, p1, sens=False, depart=False, fin=False, rampe=0.0):
+    """Un trait droit SANS pose sur les repères (le dessin les donne), pour la plume lissée : `sens` (il a un sens : qui
+    monte reste en délié), `depart` / `fin` (il naît / finit en délié : un trait qui part d'un coin ou en rejoint un
+    autre n'y pose pas un bout gras rond — une marche du délié au plein)."""
+    ch = g.chemin(p0[0], p0[1], angle(sub(p1, p0))).droite(*p1); ch.sans_sens = not sens
+    ch.depart_delie = depart; ch.fin_delie = fin
+    if depart or fin:                                  # un droit qui s'affine depuis un coin : huit morceaux (des nœuds
+        ch.pieces = 8; ch.coin = True                  # dans la rampe), la rampe sur 45 % du trait (en part du trait)
+        ch.rampe = (rampe or 0.45)*dist(p0, p1)
+    g.trait(ch); return ch
+
+
 def arc_trait(g, cx, cy, rx, ry, a0, a1, k=None):
     """Un Chemin qui commence par un arc d'ovale (de a0 vers a1) : à épaissir ou à prolonger."""
     k = g.C.sq if k is None else k
@@ -1371,6 +1513,14 @@ def capitales(C):
     sq = C.sqc
 
     def G(nom, uni, ax=None): return C.glyph(nom, uni, 'uc', ax=ax)
+    lis = C.pression and C.P.get('pression_douceur'); tH, bH = H-C.hw/2, C.hw/2   # (le milieu des barres déliées)
+
+    def fut_(g, x, haut=False, bas=False):
+        """Le fût d'une capitale. Plume lissée : un bout qui rejoint une barre ou une panse déliée en coin y s'affine
+        dans le délié, posé au milieu de la barre (un bout gras rond y débordait : du fin au gros, sans transition) ;
+        un bout libre (un pied) reste plein et rond."""
+        if lis and (haut or bas): droit(g, (x, tH if haut else t), (x, bH if bas else b), depart=haut, fin=bas, rampe=0.3)
+        else: ligne(g, (x, b), (x, t))
 
     def panse_droite(g, y0, y1, xd, ou=1.0):
         """Une panse à droite d'un fût (B D P R) : du fût, à plat, un demi-ovale, retour au fût."""
@@ -1380,15 +1530,16 @@ def capitales(C):
     WA = 0.60*H+0.6*w; g = G('A', 0x41, WA/2)
     ligne(g, (0, b), (WA/2, t)); ligne(g, (WA/2, t), (WA, b))
     yA = 0.30*H; f_ = (yA-b)/(t-b); ligne(g, (f_*WA/2, yA), (WA-f_*WA/2, yA))
-    g = G('B', 0x42); ligne(g, (x0, b), (x0, t))
-    panse_droite(g, t, ym, 0.25*H, 0.95); panse_droite(g, ym, b, 0.29*H, 1.0)
+    g = G('B', 0x42); fut_(g, x0, True, True)
+    tP, bP = (tH, bH) if lis else (t, b)                 # (plume lissée : les panses posées sur les repères, comme
+    panse_droite(g, tP, ym, 0.25*H, 0.95); panse_droite(g, ym, bP, 0.29*H, 1.0)   # les barres du E)
     rxO = 0.34*H+0.10*w; cxO = rxO+w/2
     g = G('C', 0x43, cxO); g.trait(arc_trait(g, cxO, cy, 0.94*rxO, ry, 48, 312, sq))
-    g = G('D', 0x44); ligne(g, (x0, b), (x0, t))
-    g.trait(g.chemin(x0, t, 0).droite(0.20*H, t).vers(0.62*H, 0.5*H, -90).vers(0.20*H, b, 180).droite(x0, b))
+    g = G('D', 0x44); fut_(g, x0, True, True)
+    g.trait(g.chemin(x0, tP, 0).droite(0.20*H, tP).vers(0.62*H, 0.5*H, -90).vers(0.20*H, bP, 180).droite(x0, bP))
     WE = 0.40*H+0.5*w
-    g = G('E', 0x45); ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WE, t)); ligne(g, (x0, ym), (0.86*WE, ym)); ligne(g, (x0, b), (WE, b))
-    g = G('F', 0x46); ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WE, t)); ligne(g, (x0, ym), (0.86*WE, ym))
+    g = G('E', 0x45); fut_(g, x0, True, True); ligne(g, (x0, t), (WE, t)); ligne(g, (x0, ym), (0.86*WE, ym)); ligne(g, (x0, b), (WE, b))
+    g = G('F', 0x46); fut_(g, x0, True); ligne(g, (x0, t), (WE, t)); ligne(g, (x0, ym), (0.86*WE, ym))
     g = G('G', 0x47, cxO)
     g.trait(arc_trait(g, cxO, cy, rxO, ry, 48, 360, sq))
     ligne(g, (cxO+rxO, cy), (cxO+0.30*rxO, cy))
@@ -1399,22 +1550,28 @@ def capitales(C):
     g = G('J', 0x4A, xJ-rJ); g.trait(g.chemin(xJ, t, -90).droite(xJ, bO+rJ).vers(xJ-rJ, bO, 180).vers(xJ-2*rJ, bO+0.7*rJ, 100))
     WK = 0.44*H+0.6*w
     g = G('K', 0x4B); ligne(g, (x0, b), (x0, t)); ligne(g, (x0, 0.40*H), (WK, t)); ligne(g, (x0+0.36*(WK-x0), 0.40*H+0.36*(t-0.40*H)), (WK, b))
-    g = G('L', 0x4C); ligne(g, (x0, b), (x0, t)); ligne(g, (x0, b), (0.90*WE, b))
+    g = G('L', 0x4C); fut_(g, x0, bas=True); ligne(g, (x0, b), (0.90*WE, b))
     WM = 0.68*H+1.0*w
     g = G('M', 0x4D, WM/2); ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WM/2, b)); ligne(g, (WM/2, b), (WM-x0, t)); ligne(g, (WM-x0, t), (WM-x0, b))
     WN = 0.52*H+w
     g = G('N', 0x4E, WN/2); ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WN-x0, b)); ligne(g, (WN-x0, b), (WN-x0, t))
     g = G('O', 0x4F, cxO); g.rond(cxO, cy, rxO, ry, sq)
     yP = 0.42*H
-    g = G('P', 0x50); ligne(g, (x0, b), (x0, t)); panse_droite(g, t, yP, 0.24*H)
+    g = G('P', 0x50); fut_(g, x0, True); panse_droite(g, tP, yP, 0.24*H)
     g = G('Q', 0x51, cxO); g.rond(cxO, cy, rxO, ry, sq); ligne(g, (cxO+0.25*rxO, 0.18*H), (cxO+1.10*rxO, C.DSC/2+w/2))
-    g = G('R', 0x52); ligne(g, (x0, b), (x0, t)); panse_droite(g, t, yP, 0.24*H); ligne(g, (0.24*H, yP), (0.52*H+0.3*w, b))
+    g = G('R', 0x52); fut_(g, x0, True); panse_droite(g, tP, yP, 0.24*H)
+    if lis:                                            # (la jambe naît en délié sur la panse : son bout rond y faisait
+        pR = (0.52*H+0.3*w, 0.0); pR = (pR[0], _wd(C, (0.24*H, yP), pR)/2)   # un bouton ; son pied, posé, reste plein)
+        droit(g, (0.24*H, yP), pR, depart=True, rampe=0.3)
+    else: ligne(g, (0.24*H, yP), (0.52*H+0.3*w, b))
     WS = 0.46*H+0.6*w
     g = G('S', 0x53, WS/2)
     g.trait(g.chemin(0.93*WS, 0.80*H, 110).vers(0.52*WS, tO, 180).vers(x0+0.02*WS, 0.74*H, -90).vers(0.50*WS, 0.51*H, -10)
             .vers(WS-x0, 0.25*H, -90).vers(0.48*WS, bO, 180).vers(0.03*WS, 0.20*H, 115))
     WT = 0.48*H+0.6*w
-    g = G('T', 0x54, WT/2); ligne(g, (0, t), (WT, t)); ligne(g, (WT/2, t), (WT/2, b))
+    g = G('T', 0x54, WT/2); ligne(g, (0, t), (WT, t))
+    if lis: droit(g, (WT/2, tH), (WT/2, b), depart=True, rampe=0.3)
+    else: ligne(g, (WT/2, t), (WT/2, b))
     rU = 0.24*H+0.25*w
     g = G('U', 0x55, x0+rU)
     g.trait(g.chemin(x0, t, -90).droite(x0, bO+rU).vers(x0+rU, bO, 0).vers(x0+2*rU, bO+rU, 90).droite(x0+2*rU, t))
@@ -1429,14 +1586,16 @@ def capitales(C):
     WY = 0.54*H+0.6*w; yY = 0.44*H
     g = G('Y', 0x59, WY/2); ligne(g, (0, t), (WY/2, yY)); ligne(g, (WY, t), (WY/2, yY)); ligne(g, (WY/2, yY), (WY/2, b))
     WZ = 0.48*H+0.6*w
-    g = G('Z', 0x5A, WZ/2); ligne(g, (0.04*WZ, t), (WZ, t)); ligne(g, (WZ, t), (0, b)); ligne(g, (0, b), (WZ, b))
+    g = G('Z', 0x5A, WZ/2); ligne(g, (0.04*WZ, t), (WZ, t)); ligne(g, (0, b), (WZ, b))
+    if lis: droit(g, (WZ, tH), (0, bH), depart=True, fin=True)   # (comme le z : en fuseau, ses bouts dans les barres)
+    else: ligne(g, (WZ, t), (0, b))
     WA2 = 0.30*H+0.9*w; g = G('AE', 0xC6, WA2)        # (le triangle du A garde son blanc en gras)
     ligne(g, (0, b), (WA2, t)); ligne(g, (WA2, t), (WA2, b)); ligne(g, (WA2, t), (WA2+0.36*H, t))
     ligne(g, (WA2, ym), (WA2+0.32*H, ym)); ligne(g, (WA2, b), (WA2+0.36*H, b))
     yA2 = 0.28*H; ligne(g, (WA2*(yA2-b)/(t-b), yA2), (WA2, yA2))
     rxo = 0.30*H+0.1*w; xso = 2*rxo+w/2
     g = G('OE', 0x152, rxo+w/2)
-    g.rond(rxo+w/2, cy, rxo, ry, sq); ligne(g, (xso, b), (xso, t))
+    g.rond(rxo+w/2, cy, rxo, ry, sq); fut_(g, xso, True, True)
     ligne(g, (xso, t), (xso+0.30*H, t)); ligne(g, (xso, ym), (xso+0.26*H, ym)); ligne(g, (xso, b), (xso+0.30*H, b))
 
     # --- LES CAPITALES QUI SE LIENT (A H K M N R, CAP_LIEES) : celles qui finissent en bas à droite sur un trait qui
@@ -1471,7 +1630,11 @@ def chiffres(C):
     r0 = 0.5*Wf-w/2
     g = G('zero', 0x30, Wf/2); g.rond(Wf/2, 0.5*(tO+bO), r0, 0.5*(tO-bO), sq)
     x1 = 0.20*H+w/2
-    g = G('one', 0x31); ligne(g, (x1-0.20*H, 0.72*H), (x1, t)); ligne(g, (x1, t), (x1, b))
+    lis = C.pression and C.P.get('pression_douceur')   # plume lissée : un trait qui part d'un coin y naît en délié
+    tH = H-C.hw/2                                      # (le haut d'un délié sur la capitale)
+    g = G('one', 0x31)
+    if lis: droit(g, (x1-0.20*H, 0.72*H), (x1, tH), sens=True); droit(g, (x1, tH), (x1, b), depart=True)
+    else: ligne(g, (x1-0.20*H, 0.72*H), (x1, t)); ligne(g, (x1, t), (x1, b))
     g = G('two', 0x32, Wf/2)
     a2 = math.radians(-128.0)                          # plume à pression : le bout de la diagonale descend sur la ligne
     y2 = _wd(C, (0.0, 0.0), (math.cos(a2), math.sin(a2)))/2 if C.pression else b   # et recouvre la barre (un délié)
@@ -1479,20 +1642,39 @@ def chiffres(C):
     p_ = C.pression; C.pression = 0.0                 # la base du 2 : un plein (la base appuyée des scripts)
     ligne(g, (w/2, b), (Wf, b)); C.pression = p_
     g = G('three', 0x33, Wf/2)
-    g.trait(g.chemin(0.06*Wf, 0.80*H, 65).vers(0.50*Wf, tO, 0).vers(0.90*Wf-w/2, 0.76*H, -90).vers(0.42*Wf, 0.53*H, 180))
-    g.trait(g.chemin(0.42*Wf, 0.53*H, 0).vers(Wf-w/2, 0.27*H, -90).vers(0.50*Wf, bO, 180).vers(0.03*Wf, 0.20*H, 115))
+    ch = g.chemin(0.06*Wf, 0.80*H, 65).vers(0.50*Wf, tO, 0).vers(0.90*Wf-w/2, 0.76*H, -90).vers(0.42*Wf, 0.53*H, 180)
+    ch.fin_delie = bool(lis); g.trait(ch)                # (au milieu du 3, les deux traits se rejoignent en délié)
+    ch = g.chemin(0.42*Wf, 0.53*H, 0).vers(Wf-w/2, 0.27*H, -90).vers(0.50*Wf, bO, 180).vers(0.03*Wf, 0.20*H, 115)
+    ch.depart_delie = bool(lis); g.trait(ch)
     W4 = 0.46*H+w; x4 = 0.70*W4; y4 = 0.28*H
-    g = G('four', 0x34); ligne(g, (x4, t), (w/2, y4)); ligne(g, (w/2, y4), (W4, y4)); ligne(g, (x4, t), (x4, b))
+    g = G('four', 0x34)
+    if lis:                                            # la diagonale monte en délié, le fût naît au coin
+        droit(g, (w/2, y4), (x4, tH), sens=True); ligne(g, (w/2, y4), (W4, y4)); droit(g, (x4, tH), (x4, b), depart=True)
+    else: ligne(g, (x4, t), (w/2, y4)); ligne(g, (w/2, y4), (W4, y4)); ligne(g, (x4, t), (x4, b))
     g = G('five', 0x35, Wf/2)
     x5 = 0.16*Wf+w/2
-    ligne(g, (x5, t), (0.95*Wf, t)); ligne(g, (x5, t), (x5-0.02*H, 0.56*H))
+    ligne(g, (x5, t), (0.95*Wf, t))
+    if lis: droit(g, (x5, t), (x5-0.02*H, 0.56*H), fin=True, rampe=0.7)   # (il s'allège sur sa moitié basse et finit
+    else: ligne(g, (x5, t), (x5-0.02*H, 0.56*H))                          # en délié dans celui de la panse)
     g.trait(g.chemin(x5-0.02*H, 0.56*H, 20).vers(0.52*Wf, 0.60*H, 0).vers(Wf-w/2, 0.31*H, -90).vers(0.48*Wf, bO, 180).vers(0.03*Wf, 0.18*H, 115))
     ry6 = 0.30*H; cy6 = bO+ry6
     g = G('six', 0x36, Wf/2); g.rond(Wf/2, cy6, r0, ry6, sq)
-    g.trait(g.chemin(w/2, cy6, 90).vers(0.55*Wf, tO, 0).vers(0.92*Wf, 0.88*H, -40))
+    if lis:                                            # le 6 s'écrit en DESCENDANT : sa tige appuie et se fond dans le
+        ch = g.chemin(0.92*Wf, 0.88*H, 140).vers(0.55*Wf, tO, 180).vers(w/2, cy6, -90)   # plein de la panse (montée
+        ch.coupe_fin = True; g.trait(ch)               # depuis la panse, elle partait en délié d'un plein : une marche)
+    else: g.trait(g.chemin(w/2, cy6, 90).vers(0.55*Wf, tO, 0).vers(0.92*Wf, 0.88*H, -40))
     g = G('nine', 0x39, Wf/2); g.rond(Wf/2, tO-ry6, r0, ry6, sq)
-    g.trait(g.chemin(Wf-w/2, tO-ry6, -90).vers(0.45*Wf, bO, 180).vers(0.08*Wf, 0.12*H, 140))
-    g = G('seven', 0x37); ligne(g, (0.02*Wf, t), (Wf, t)); ligne(g, (Wf, t), (0.30*Wf, b))
+    if lis:                                            # la queue du 9 NAÎT dans le délié de la panse, à droite de son
+        P9, d9 = sur_arc(Wf/2, tO-ry6, r0, ry6, sq, 90.0, 50.0)   # sommet, le suit et s'épaissit en descendant (partie
+        ch = g.chemin(P9[0], P9[1], d9).arc(Wf/2, tO-ry6, r0, ry6, 50.0, 0.0, sq)   # de son flanc, elle y posait un
+        ch.vers(0.45*Wf, bO, 180).vers(0.08*Wf, 0.12*H, 140)                         # bout gras rond : du très fin au
+        ch.coupe_debut = True; ch.depart_delie = True; g.trait(ch)                    # gros, sans transition)
+    else: g.trait(g.chemin(Wf-w/2, tO-ry6, -90).vers(0.45*Wf, bO, 180).vers(0.08*Wf, 0.12*H, 140))
+    g = G('seven', 0x37); ligne(g, (0.02*Wf, t), (Wf, t))
+    if lis:
+        p7 = (0.30*Wf, 0.0); p7 = (p7[0], _wd(C, (Wf, tH), p7)/2)   # (le bout bas posé sur la ligne de base)
+        droit(g, (Wf, tH), p7, depart=True)
+    else: ligne(g, (Wf, t), (0.30*Wf, b))
     g = G('eight', 0x38, Wf/2)
     ryl = 0.27*H; ryu = 0.5*(tO-bO)-ryl
     g.rond(Wf/2, bO+ryl, r0, ryl, sq); g.rond(Wf/2, bO+2*ryl+ryu, 0.86*r0, ryu, sq)

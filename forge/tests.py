@@ -1184,6 +1184,43 @@ def test_plume_pointue_et_boucles():
         assert trous in attendu[n][1], f"{n} : {trous} contre-forme(s), attendu {attendu[n][1]}"
 
 
+
+def test_plume_bords_lisses_et_jonctions_en_delie():
+    """Règles 65 et 66, deuxième retour (« le 9 passe d'un très fin vers un gros sans transition », « les courbes ne sont
+    pas toutes lisses ») : dans Glycine, en maigre et en gras, la contre-forme des panses fermées (0 o O, deux ovales) est
+    convexe ; aucune poignée de bord n'est plus longue que sa corde (une pointe) ; la queue du 9, le fût du 1 et la
+    diagonale du z NAISSENT en délié (un bout gras rond posé sur un délié : une marche)."""
+    import math, check as K
+    from pen import dist
+    P = charger(os.path.join(ICI, 'glycine.json'))
+    for w in sorted(P['weights'].values())[::len(P['weights'])-1]:
+        C, gl = B.raw_master(P, w, 0.0)[:2]
+        dl = C.w*(1-P['pression'])
+        for n in ('zero', 'o', 'O'):
+            for q in K.union(B.contours_of(gl[n], {}), 16)[1]:
+                m = len(q); tours = []
+                for i in range(m):
+                    a, b_, c = q[i-1], q[i], q[(i+1) % m]
+                    if dist(a, b_) < 0.3 or dist(b_, c) < 0.3: continue
+                    u, v = (b_[0]-a[0], b_[1]-a[1]), (c[0]-b_[0], c[1]-b_[1])
+                    tours.append(math.atan2(u[0]*v[1]-u[1]*v[0], u[0]*v[0]+u[1]*v[1]))
+                sg = 1 if sum(tours) > 0 else -1
+                assert min(t*sg for t in tours) > -math.radians(1.0), f"trait {w:g} : la contre-forme de {n} ondule"
+        for n, g in gl.items():
+            for st, ops in g.curves:
+                cur = st
+                for o in ops:
+                    if o[0] == 'c':
+                        ch = dist(cur, o[3])
+                        assert ch < 3 or max(dist(cur, o[1]), dist(o[2], o[3])) <= 1.05*ch, f"trait {w:g} : poignée trop longue dans {n}"
+                        cur = o[3]
+                    else: cur = o[1]
+        for n, k in (('nine', -1), ('one', -1), ('z', -1)):
+            ws = [l for l in gl[n].largeurs if len(l[1]) > 4]
+            debuts = sorted(l[1][0] for l in ws)
+            assert any(abs(d-dl) < 0.5 for d in debuts), f"trait {w:g} : aucun trait de {n} ne naît en délié ({debuts})"
+
+
 # ------------------------------------------------------------------ retours du 1er décembre 2026 (règles 52 à 58)
 def _bord_droit(cs, y):
     import check as K
