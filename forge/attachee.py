@@ -1545,6 +1545,9 @@ def minuscules(C, sfx=''):
             for _ in range(2): pts[3] = (pts[3][0], -C.ov+_wd(C, pts[2], pts[3])/2)
         if _pointe_v(C):                               # (les pleins finissent en pointe, au délié)
             pts[1] = (pts[1][0], -C.ov+C.hw/2); pts[3] = (pts[3][0], -C.ov+C.hw/2)
+        if sor:                                        # (la sortie tourne à plat sur le haut d'un FÛT, tc : posé pour le
+            pts[4] = (pts[4][0], X-_wd(C, pts[3], pts[4])/2)   # délié, le haut du bras dépassait le virage, qui
+            #                                                    redescendait — un repli, une DENT en gras)
     g = G('w', 0x77, x0+0.5*Ww, sur_droite(pts[0], pts[1], cy)[0]-w/2, bras(pts[0], pts[1]), haut=x0-w/2, recul=recul_vw)
     ligne_sens(g, pts[0], pts[1], fin=True); ligne_sens(g, pts[1], pts[2]); ligne_sens(g, pts[2], pts[3], fin=True)
     if sor: fin(g, bras_sortie(g, pts[3], pts[4]))
@@ -1566,14 +1569,17 @@ def minuscules(C, sfx=''):
     PxK, dxK = sur_arc(x1, cy, rx_, ry, KC, 180.0, phi_k)
     phi_r = 134.0                                      # après un r (qui descend) : un petit creux, puis la liaison
     #   remonte à 44° dans le haut du c retourné (à 165°, sur sa gauche, elle devait y arriver presque verticale : un
-    #   demi-tour de 113° au fond du creux, une pointe en V — et un trou de 0 u² en 450 ; à 150°, une dent)
+    #   demi-tour de 113° au fond du creux, une pointe en V — et un trou de 0 u² en 450 ; à 150°, une dent). Le creux
+    #   a au moins 1,2 trait de large (à 0,9, en gras, son bord intérieur se repliait : un trou de 0,01 u²)
     Pxr, dxr = sur_arc(x1, cy, rx_, ry, KC, 180.0, phi_r)
     phi_x = {None: 134.0, 'b': phi_b, 'c': phi_b, 'K': phi_k, 'r': phi_r}.get(grp, phi_h)
     pente_x = lambda k: (Pxb[1]-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(0.5*((C.alc if k == 'c' else C.al)+C.dlz+dxb)))
     g = G('x', 0x78, x1+rx_, x0-w/2, lambda g: {'b': (Pxb, dxb), 'c': (Pxb, dxb), 'H': (PxH, dxH), 'K': (PxK, dxK), 'r': (Pxr, dxr)},
           droite=x2+rx_+w/2, recul=lambda k: pente_x(k) if k in ('b', 'c') else
-          (lambda r0: max_doux(r0, 0.9*w, 6.0) if C.pression else r0)(max(0.10*X, (C.S0r[1]-Pxr[1])/math.tan(math.radians(22.0)))) if k == 'r' else None)   # après un r : un creux, puis le c retourné
-    g.trait(arc_trait(g, x1, cy, rx_, ry, phi_x, -115.0, KC))
+          (lambda r0: max_doux(r0, 1.2*w, 6.0) if C.pression else r0)(max(0.10*X, (C.S0r[1]-Pxr[1])/math.tan(math.radians(22.0)))) if k == 'r' else None)   # après un r : un creux, puis le c retourné
+    # (après un r, le c retourné commence 3° AVANT l'arrivée de l'entrée : les deux traits, tangents au même point, s'y
+    # recouvrent franchement — bout à bout, leurs bords presque confondus laissaient un trou de 0,01 u² en gras)
+    g.trait(arc_trait(g, x1, cy, rx_, ry, phi_x+(3.0 if grp == 'r' else 0.0), -115.0, KC))
     if sor:
         # la sortie du second c : l'arrondi large du c, prolongé (serré, il faisait « une ligne bizarre » dans « xi »)
         ch = arc_trait(g, x2, cy, rx_, ry, 46, 240, KC)
@@ -1785,10 +1791,11 @@ def capitales(C):
     WM = 0.68*H+1.0*w
     g = G('M', 0x4D, WM/2)
     if lis:                                            # (délié qui monte, plein qui descend, délié qui remonte, plein :
-        xl_ = x0-0.5*(C.w-C.hw)                        # les pleins coupés à plat sur les lignes ; le premier délié
-        L_(g, (xl_, b), (xl_, t)); P_(g, (x0, H), (WM/2, 0.0))   # contre le bord gauche du plein : la jambe gauche garde
-        #                                                 son inclinaison à toutes les graisses — contrôle BLANCS)
-        L_(g, (WM/2, b), (WM-x0, t)); P_(g, (WM-x0, H), (WM-x0, 0.0))
+        d_ = 0.5*(C.w-C.hw); xl_ = x0-d_               # les pleins coupés à plat sur les lignes ; le premier délié
+        L_(g, (xl_, b), (xl_, t)); P_(g, (x0, H), (WM/2-d_, 0.0))   # contre le bord gauche du plein : la jambe gauche
+        L_(g, (WM/2-d_, b), (WM-x0, t)); P_(g, (WM-x0, H), (WM-x0, 0.0))   # garde son inclinaison à toutes les
+        #                                                 graisses ; la pointe du bas recule d'autant : les deux
+        #                                                 contre-formes restent égales — contrôle BLANCS)
     else:
         ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WM/2, b)); ligne(g, (WM/2, b), (WM-x0, t)); ligne(g, (WM-x0, t), (WM-x0, b))
     WN = 0.52*H+w
@@ -1802,7 +1809,8 @@ def capitales(C):
     if lis:                                            # (la queue : un geste COURBE qui part en délié du bas de la
         a_ = math.radians(-112.0)                      # panse, sous la lettre, appuie en descendant et s'allonge en délié ;
         q0 = (cxO+rxO*math.cos(a_), cy+ry*math.sin(a_))   # droite et monoligne, elle était d'une autre police ; partie de
-        ch = g.chemin(q0[0], q0[1], -38.0).vers(cxO+0.70*rxO, -0.10*H, -2.0).vers(cxO+1.25*rxO, -0.075*H, 12.0)   # la
+        yq = C.DSC/2+C.hw/2                            # (son bas, horizontal, est un délié posé sur la mi-descendante)
+        ch = g.chemin(q0[0], q0[1], -38.0).vers(cxO+0.75*rxO, yq, 0.0).vers(cxO+1.30*rxO, yq+0.035*H, 14.0)   # la
         ch.depart_delie = True; ch.fin_delie = True; g.trait(ch)   # contre-forme, elle y faisait une feuille)
     else: ligne(g, (cxO+0.25*rxO, 0.18*H), (cxO+1.10*rxO, C.DSC/2+w/2))
     g = G('R', 0x52); fut_(g, x0, True); panse_droite(g, tP, yP, 0.24*H)
@@ -1912,7 +1920,9 @@ def capitales(C):
     else: ligne(g, (x0, 0.40*H), (WK, t))
     jambe_sortie(g, (x0+0.36*(WK-x0), 0.40*H+0.36*(t-0.40*H)), (WK, b), naissance=True)
     g = L('M', WM/2)
-    if lis: xl_ = x0-0.5*(C.w-C.hw); L_(g, (xl_, b), (xl_, t)); P_(g, (x0, H), (WM/2, 0.0)); L_(g, (WM/2, b), (WM-x0, t))
+    if lis:
+        d_ = 0.5*(C.w-C.hw); xl_ = x0-d_
+        L_(g, (xl_, b), (xl_, t)); P_(g, (x0, H), (WM/2-d_, 0.0)); L_(g, (WM/2-d_, b), (WM-x0, t))
     else: ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WM/2, b)); ligne(g, (WM/2, b), (WM-x0, t))
     fut_sortie(g, WM-x0)
     g = L('N', WN/2)

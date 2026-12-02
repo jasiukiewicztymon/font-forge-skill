@@ -1214,9 +1214,13 @@ courbes sont droites, surtout sur les liaisons », et un dessin de l'auteur sur 
 - **Alertes de check.py** (8, sur 4 glyphes) : la jambe du K et du R liés (`jambe_sortie(…, naissance=True)`) naît en
   délié du bras ou de la panse (un plein coupé à plat y sortait du délié et laissait un trou en gras : CONTRE-FORME,
   MORCEAUX, SOUDURE) ; le premier délié du M est contre le bord gauche du plein (son inclinaison changeait avec la
-  graisse : BLANCS) ; après un r, l'entrée du x remonte à 44° dans le haut du c retourné (`phi_r` 134°, au lieu de 165° :
-  un demi-tour en V au fond du creux, un trou de 0 u² en 450). Essai écarté : une jambe PLEINE imposée sur les droites
-  du trait (une bosse à l'entrée du crochet).
+  graisse : BLANCS) et sa pointe du bas recule d'autant (sinon ses deux contre-formes devenaient inégales, 176 contre
+  138 u) ; après un r, l'entrée du x remonte à 44° dans le haut du c retourné (`phi_r` 134°, au lieu de 165° : un
+  demi-tour en V au fond du creux, un trou de 0 u² en 450), avec un creux d'au moins 1,2 trait (à 0,9, son bord
+  intérieur se repliait en gras). Deuxième passe de check.py : le bas de la queue du Q, horizontal, est un délié posé
+  sur la mi-descendante (REPÈRE) ; le w lié garde le haut de son dernier bras sur tc, où sa sortie tourne à plat
+  (posé pour le délié, il dépassait le virage, qui redescendait : DENT). Essai écarté : une jambe PLEINE imposée sur les
+  droites du trait (une bosse à l'entrée du crochet).
 
 ## Signes absents, chiffres crénés, joints en contexte (1er décembre 2026)
 
