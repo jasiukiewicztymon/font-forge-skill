@@ -1115,7 +1115,7 @@ essayer de faire des imperfections un peu humaines » (règles 65 et 66).
   celui d'un Light (0,14 x contre 0,20–0,22), et sa loi en cos⁴ laissait les rondes presque monolignes.
 - **`"pression_seuil"`** : la loi devient un cosinus écrêté et adouci (smoothstep) : un délié plat autour de
   l'horizontale (les rondes restent sur leurs repères), le plein dans la pente, pas de coude entre les deux.
-- **`"pression_douceur"`** : la largeur se lisse LE LONG DU TRAIT (moyenne gaussienne sur la longueur d'arc, σ = 0,07 x ;
+- **`"pression_douceur"`** : la largeur se lisse LE LONG DU TRAIT (moyenne gaussienne sur la longueur d'arc, σ = 0,07 x, puis 0,11 x : voir plus bas ;
   un anneau se lisse en boucle). Aux extrêmes qui posent la lettre sur un repère, elle garde sa valeur brute (des
   ancres) et le lissage s'efface autour d'eux sur une longueur de trait, pas sur un angle (sinon, une marche dans un
   virage serré). Une courbe serrée ne prend pas plus de 1,6 fois son rayon : au-delà, son bord se replie (une dent).
@@ -1129,6 +1129,31 @@ essayer de faire des imperfections un peu humaines » (règles 65 et 66).
 - **Graisses** 66 à 120 (le 400 à 88 ; à 122, l'œil du e se fermait), signes et accents à 0,7 plein (`"signes_plein"`).
 - **check.py** : SAUT (la largeur gagne au plus 2 u par unité de longueur de trait, `"saut_max"`), CONTRASTE a sa
   branche plume pointue, ÉQUILIBRE mesure au milieu du trait (le plein d'une plume pointue n'est pas aux bords).
+
+### Deuxième retour : des bords lisses, des jonctions en délié
+
+« Le 9 passe d'un très fin vers un gros sans transition », « les courbes ne sont pas toutes lisses ».
+
+- **`pen._stroke_lisse`** (squelette marqué `sk.lisse`, posé par la plume lissée) : la largeur devient une fonction
+  continue le long du trait (Hermite, pentes monotones de Fritsch-Carlson : jamais de bosse au-dessus de ses nœuds) ;
+  chaque bord est calculé point par point (le squelette décalé de la demi-largeur), puis ajusté par UNE cubique par
+  segment (moindres carrés, tangentes prises sur le bord de part et d'autre du nœud, poignées bornées par leur corde).
+  Avant, un segment droit avait un bord droit — une facette à chaque nœud où la largeur change — et une pente de
+  largeur mise à zéro au moindre plat faisait des paliers. Même nombre de segments à toutes les graisses.
+- **La pression lissée sur le trait entier** : la largeur de la direction est prise tous les 4 u, lissée, puis relevée
+  aux nœuds (sur des nœuds espacés de 80 u, un lissage de 30 u ne lissait rien) ; nœuds à longueurs égales
+  (`"pression_noeuds_bouts"` aux bouts d'un trait) ; `"pression_douceur"` 0,11 x.
+- **Les bords suivent le trait** (`attachee._bords_sans_contre_virage`) : là où un bord tournerait à l'envers de son
+  trait, la largeur s'y adoucit ; un virage serré borne le trait à 1,2 fois son rayon ; aucun nœud ne dépasse l'encre
+  de l'extrême qui pose le trait sur son repère (`_sous_les_ancres`, haut ou bas lu sur le trait).
+- **Panses fermées à deux ovales** (`Plume.rond`, plume lissée) : la contre-forme est un ovale plus étroit du côté du
+  plein ; les largeurs, prises à l'horizontale, sont divisées par le cosinus de la pente.
+- **Jonctions en délié** : `droit(g, p0, p1, sens, depart, fin)` (un trait droit qui naît ou finit en délié, rampe
+  « de coin » : rapide puis posée), `depart_delie` / `fin_delie` / `rampe` / `coin` sur un Chemin. La queue du 9 sort
+  du délié de sa panse, le 6 s'écrit en descendant, les fûts du 1 4 7 et des capitales B D E F L P R T Œ partent fins
+  de leur barre, le milieu du 3 et le coin du 5 se rejoignent en délié, la pointe du s et les diagonales du z et du Z
+  naissent fines. Les polices sans plume lissée (Liseron) ne changent pas.
+- `tests.py` : `test_plume_bords_lisses_et_jonctions_en_delie`.
 
 ## Signes absents, chiffres crénés, joints en contexte (1er décembre 2026)
 

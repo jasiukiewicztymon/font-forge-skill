@@ -25,6 +25,14 @@ dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
   sur le trait entier (`attachee.poser`) ; la boule au sommet du s, l'effilage des bouts et la bosse ronde de la
   sortie d'épaule (o b p liés : elle naît en délié) sont retirés. Nœuds par courbe : `"pression_noeuds"` (6 au milieu
   d'un trait, 3 aux bouts). Nouveau contrôle SAUT (`"saut_max"`).
+- **Glycine, bords lisses et jonctions en délié** (règles 65 et 66, deuxième retour : « le 9 passe d'un très fin vers un
+  gros sans transition », « les courbes ne sont pas toutes lisses ») : les bords d'un trait à largeur variable sont
+  calculés point par point puis ajustés (`pen._stroke_lisse` : plus de facettes sur les droites, plus de paliers) ; la
+  pression se lisse sur le trait entier (pas sur ses seuls nœuds), sur 0,11 x, avec des nœuds à longueurs égales
+  (`"pression_noeuds_bouts"`, nouvelle clé) ; les bords suivent leur trait (aucun contre-virage) ; les panses fermées
+  (0 o O 6 8 9 Œ) sont dessinées par deux ovales ; un trait qui part d'un coin ou d'un autre trait y naît en délié
+  (queue du 9, tige du 6 écrite en descendant, fûts du 1 4 7, milieu du 3, pointe du s, diagonales du z et du Z, fûts
+  des capitales à leurs barres) ; aucun nœud ne dépasse l'encre de l'extrême posé sur son repère.
 - **Les signes absents, dans toutes les polices** (règle 63) : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿ manquaient partout
   sauf dans la police de code. `signes_plus.py` les compose de la police (… ¡ ¿ \\ $) ou les trace avec les outils
   communs des bases, au trait des signes (parenthèse, trait d'union) ou des lettres (fût, délié du o, ou celui de la

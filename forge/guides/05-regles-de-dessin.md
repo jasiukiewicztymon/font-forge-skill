@@ -425,11 +425,20 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     sur la longueur, en part de x) ; la loi elle-même n'a pas de coude (un seuil franc fait une marche) ; les nœuds sont
     serrés (une largeur par segment fait des facettes). Là où le trait pose la lettre sur un repère (tangente
     horizontale, bout), le lissage s'efface en douceur et l'ENCRE est posée sur le repère, mesurée sur le trait entier.
+    Deuxième retour (« le 9 passe d'un très fin vers un gros sans transition ») : un trait qui PART d'un autre trait ou
+    d'un coin y NAÎT en délié et s'épaissit — la queue du 9 sort du délié de sa panse, le fût du 1 ou du E part fin de
+    sa barre, le milieu du 3 se rejoint en délié ; un bout gras rond posé sur un délié est une marche. Le 6 s'écrit en
+    descendant : sa tige appuie et se fond dans le plein de la panse. Après un coin, la montée est rapide puis se pose
+    (le bord ne tourne que d'un côté) ; dans le prolongement d'un trait, elle est en S (tangente aux deux bouts).
 66. **Pas d'imperfection simulée.** À moins qu'elle soit voulue et dite (une DA « faite main », un pinceau sec), une
     police ne simule pas les accidents de la main : renflements, bouts effilés qui gonflent, boules d'encre, petits
     arrondis, tremblements. Ils n'ajoutent que du bruit (retour : « on aurait dit essayer de faire des imperfections un
     peu humaines […] ça rajoute juste du tremblement, du bruit en plus pour rien »). Un essai d'effilage des bouts a
     donné des fûts en bouteille ; un départ « appuyé » faisait une boule au sommet du s : les deux sont retirés.
+    Les BORDS aussi sont lisses (retour : « les courbes ne sont pas toutes lisses ») : un bord suit son trait — là où le
+    trait tourne, ses deux bords tournent du même côté que lui, sans facette, sans palier, sans contre-virage. Une panse
+    fermée se dessine par ses deux bords, deux ovales (l'intérieur plus étroit du côté du plein), pas comme un trait
+    dont la largeur change vite dans les bouts serrés de l'ovale (la contre-forme du 0 ondulait).
 
 ## Ce que chaque outil impose
 
