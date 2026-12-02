@@ -330,6 +330,11 @@ def _largeurs(C, ch, w, reperes=True):
                     if da > 1e-6: v = min(v, 1.6*(cum[j1]-cum[j0])/da)
             lis.append(max(dl, v))
         ws = lis
+    if getattr(ch, 'depart_delie', False) and sig > 0:   # (un départ en délié, qui s'épaissit en S sur 1,5 écart-type)
+        dl = w*(1.0-C.pression); pts = [sk.segs[0][1]]+[sg[-1] for sg in sk.segs]; s_ = 0.0
+        for i in range(len(ws)):
+            if i: s_ += dist(pts[i-1], pts[i])
+            u = min(1.0, s_/(1.5*sig)); ws[i] = dl+(ws[i]-dl)*u*u*(3.0-2.0*u)
     sk.ws = ws[:len(sk.segs)] if ferme else ws         # (une boucle : une largeur par segment, comme Sk.close)
 
 
@@ -470,7 +475,7 @@ def _copie(ch):
     c = Chemin.__new__(Chemin); c.g = ch.g; c.sk = Sk(ch.sk.tf)
     c.sk.segs, c.sk.meta, c.sk.cur = list(ch.sk.segs), list(ch.sk.meta), ch.sk.cur
     c.p, c.d = ch.p, ch.d
-    for a in ('coupe_debut', 'coupe_fin', 'sans_sens', 'appui_debut', 'ancres_sous'):
+    for a in ('coupe_debut', 'coupe_fin', 'sans_sens', 'appui_debut', 'ancres_sous', 'depart_delie'):
         if hasattr(ch, a): setattr(c, a, getattr(ch, a))
     return c
 
@@ -675,6 +680,9 @@ def sortie_epaule(ch, J):
     J = max(J, ch.p[0]+C.run(ch.p[1]-C.yh)+C.Lh)
     ch.vers(J-C.Lh, C.yh, 0).droite(J+C.e, C.yh)
     ch.coupe_fin = True                                # le bout est coupé : il finit dans l'entrée d'en face
+    if C.pression:                                     # plume à pression : à l'épaule, la panse REMONTE (un délié) et la
+        ch.coupe_debut = True; ch.depart_delie = True  # sortie, qui descend, appuierait : elle NAÎT en délié et s'épaissit
+        #                                                en s'éloignant (un bout rond y faisait une bosse, un bout coupé un cran)
     return J
 
 
