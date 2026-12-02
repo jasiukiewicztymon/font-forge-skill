@@ -255,13 +255,15 @@ def largeur_plume(C, d, w, sens=False):
     return delie+(w-delie)*_appui(C, e)
 
 
-def _subdiviser(sk, k):
-    """Coupe chaque cubique du squelette en k morceaux (de Casteljau) : plus de nœuds pour la plume à pression."""
-    segs, meta = [], []
-    for sg, m in zip(sk.segs, sk.meta if len(sk.meta) == len(sk.segs) else [None]*len(sk.segs)):
+def _subdiviser(sk, k, interieur=None):
+    """Coupe chaque cubique du squelette en k morceaux (de Casteljau) : plus de nœuds pour la plume à pression.
+    interieur : un autre nombre pour les cubiques qui ne sont ni la première ni la dernière du trait."""
+    segs, meta = [], []; n_ = len(sk.segs)
+    for j_, (sg, m) in enumerate(zip(sk.segs, sk.meta if len(sk.meta) == n_ else [None]*n_)):
         if sg[0] != 'C': segs.append(sg); meta.append(m); continue
+        k_ = interieur if interieur and 0 < j_ < n_-1 and not getattr(sk, 'closed', False) else k
         P = [sg[1], sg[2], sg[3], sg[4]]
-        for i in range(k, 1, -1):                       # on détache le premier 1/i du reste, k-1 fois
+        for i in range(k_, 1, -1):                      # on détache le premier 1/i du reste, k-1 fois
             t = 1.0/i
             a = add(P[0], mul(sub(P[1], P[0]), t)); b = add(P[1], mul(sub(P[2], P[1]), t)); c = add(P[2], mul(sub(P[3], P[2]), t))
             ab = add(a, mul(sub(b, a), t)); bc = add(b, mul(sub(c, b), t)); m_ = add(ab, mul(sub(bc, ab), t))
@@ -280,8 +282,10 @@ def _largeurs(C, ch, w, reperes=True):
     s'adoucit, on a un saut »). Chaque courbe est coupée en trois, chaque droite en quatre (des nœuds pour que la
     largeur varie sans facettes) ; leur NOMBRE ne dépend pas de la graisse (les masters restent compatibles)."""
     sk = ch.sk
-    _subdiviser(sk, C.P.get('pression_noeuds', 3))   # (des nœuds serrés : la largeur, interpolée en ligne droite entre
-    #                                                    deux nœuds, faisait un angle sur le bord d'une longue courbe)
+    # trois morceaux par courbe au BOUT du trait (plus, une courbe courte — la fin d'une liaison — donnait des segments
+    # de 4 u dont le bord se pliait : une DENT), six au milieu (à trois, la largeur, interpolée en ligne droite entre
+    # deux nœuds éloignés, faisait un angle sur le bord d'une longue courbe : la panse du a, du g)
+    _subdiviser(sk, 3, interieur=C.P.get('pression_noeuds', 3))
     if C.P.get('pression_douceur'): _couper_droites(sk, 4)
     sens = not getattr(ch, 'sans_sens', False)        # un trait droit de ligne() n'a pas d'ordre : sans le sens
     ws = [largeur_plume(C, d, w, sens) for d in _tangentes(sk.segs)]

@@ -65,5 +65,6 @@
  "boucles": true,
  "signes_plein": 0.7,
  "pression_seuil": 62.0,
- "pression_douceur": 0.07
+ "pression_douceur": 0.07,
+ "pression_noeuds": 6
 }
