@@ -48,6 +48,15 @@ dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
   et s'affine en remontant jusqu'au délié (comme Telma et Dancing Script). Les bords des traits lisses sont ajustés par
   kurbo (`kurbopy`, nouvelle dépendance : la cubique de Raph Levien, qui garde l'aire et le moment du bord) : au pire
   0,4 u du bord vrai au lieu de 1,8 u, toujours une cubique par segment ; sans kurbopy, l'ajustement d'avant.
+- **Glycine, polish** (retour : « il y a toujours des soucis, il manque un polish » ; revue à l'œil de tout le jeu en
+  300 et 700) : le v, le w et le bras du k gardent le sens de la plume (tracés sans sens, deux pleins à bouts ronds :
+  des lettres grasses même au plus maigre) — le plein descend et s'allège jusqu'à la pointe, le délié remonte ; la base
+  du 2 est un demi-plein comme la barre du T (elle était tracée sans pression : grasse en maigre) ; & @ % # ( ) sont
+  écrits à la plume, pleins et déliés, comme dans Telma, Rosaline, Dancing Script et Pencerio (règle 52) ; le J est
+  coupé à plat comme le I ; la queue du Q est un délié courbe qui part du bas de la panse ; le W est fait de deux V
+  (le plein du milieu s'arrêtait à 0,78 H : un moignon). Les 8 alertes de check.py : la jambe du K et du R liés naît
+  en délié (un bout plat sortait du bras, un trou en gras), le premier délié du M est aligné sur son plein, l'entrée du
+  x après un r remonte dans le haut de la lettre (une pointe en V au fond du creux).
 - **Les signes absents, dans toutes les polices** (règle 63) : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿ manquaient partout
   sauf dans la police de code. `signes_plus.py` les compose de la police (… ¡ ¿ \\ $) ou les trace avec les outils
   communs des bases, au trait des signes (parenthèse, trait d'union) ou des lettres (fût, délié du o, ou celui de la

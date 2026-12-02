@@ -1252,6 +1252,34 @@ def test_plume_bord_ajuste_par_kurbo():
         pire = max(d_(f(0, j/32, sg)[0]) for j in range(33))
         assert pire < 0.3, f"bord {sg} : {pire:.2f} u du bord vrai"
 
+
+def test_glycine_polish_le_sens_et_les_signes_a_la_plume():
+    """Polish de Glycine (règles 52 et 65) : un bras qui monte est un délié — le v, le w et le bras du k ont un trait
+    tout en délié et un trait plein (tracés sans sens, ils avaient deux pleins) ; & et # s'écrivent à la plume (un plein
+    et un délié dans le même signe, pas un trait constant) ; la base du 2 n'est pas un plein entier."""
+    P = charger(os.path.join(ICI, 'glycine.json'))
+    for w in sorted(P['weights'].values())[::len(P['weights'])-1]:
+        C, gl = B.raw_master(P, w, 0.0)[:2]
+        for n in ('v', 'w', 'k'):
+            maxs = sorted(max(ws) for pts, ws in gl[n].largeurs if len(ws) > 1)
+            assert maxs[0] < 1.3*C.hw, f"trait {w:g} : {n} n'a aucun trait en délié ({[round(m) for m in maxs]})"
+            assert maxs[-1] > 0.8*C.w, f"trait {w:g} : {n} n'a aucun plein"
+        for n in ('ampersand', 'numbersign'):
+            ws = [x for pts, ws_ in gl[n].largeurs for x in ws_]
+            assert min(ws) < 0.5*C.w and max(ws) > 0.8*C.w, f"trait {w:g} : {n} au trait constant ({min(ws):.0f}–{max(ws):.0f})"
+        import check as K                             # (l'épaisseur de la base du 2, mesurée sur l'encre, en
+        outs = K.union(B.contours_of(gl['two'], {}), 16)[0]   # travers de la base, là où elle est seule)
+        xs = [p[0] for c in outs for p in c]; ep = []
+        for k_ in range(1, 20):
+            x_ = min(xs)+k_/20*(max(xs)-min(xs)); ys = []
+            for c in outs:
+                for a_, b_ in zip(c, c[1:]+c[:1]):
+                    if (a_[0]-x_)*(b_[0]-x_) < 0: ys.append(a_[1]+(b_[1]-a_[1])*(x_-a_[0])/(b_[0]-a_[0]))
+            bas = sorted(y for y in ys if y < 0.3*C.CAP)
+            if len(bas) == 2: ep.append(bas[1]-bas[0])
+        ep.sort()
+        assert ep and ep[len(ep)//2] < 0.8*C.w, f"trait {w:g} : la base du 2 n'est pas un demi-plein ({ep})"
+
 # ------------------------------------------------------------------ retours du 1er décembre 2026 (règles 52 à 58)
 def _bord_droit(cs, y):
     import check as K

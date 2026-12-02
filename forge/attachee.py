@@ -1487,11 +1487,13 @@ def minuscules(C, sfx=''):
     g = G('k', 0x6B, x0+0.3*q, x0-w/2, fut(x0, ya))
     g.trait(hampe(g, x0, ya).droite(x0, w/2))
     A0, A1 = (x0, 0.30*X), (x0+0.80*q, tc)
-    ligne(g, A0, A1)
+    if C.pression and C.sens:                          # (plume pointue : le bras MONTE, un délié posé sous x par son bout)
+        for _ in range(2): A1 = (A1[0], X-_wds(C, A0, A1)/2)
+    ligne_sens(g, A0, A1)
     K = add(A0, mul(sub(A1, A0), 0.40)); Fk = (x0+0.86*q, w/2)
     if sor:
         ch = g.chemin(K[0], K[1], angle(sub(Fk, K))); jx = pied_sortie(ch); g.trait(ch); fin(g, jx)
-    else: ligne(g, K, Fk)
+    else: ligne_sens(g, K, Fk)
 
     # --- v w x : des diagonales ; l'entrée rejoint le premier bras de côté (après un fût), ou monte en pointe à son
     #     sommet ; le dernier bras de v w tourne à plat en haut et sort par le creux.
@@ -1500,9 +1502,11 @@ def minuscules(C, sfx=''):
     if C.pression:                                     # les pointes du v : chaque bras touche ses repères de son bout rond
         wl_, wr_ = _wd(C, A, B_), _wd(C, B_, T_)
         A, B_, T_ = (x0, X-wl_/2), (x0+0.5*V, -C.ov+max(wl_, wr_)/2), (x0+V, X-wr_/2)
-        if sor and C.sens:                             # plume pointue : la sortie REMONTE en délié, seul le bras gauche
-            for _ in range(3):                         # touche encore le bas ; le haut du bras, dont la direction a
+        if C.sens:                                     # plume pointue : le bras droit REMONTE en délié, seul le bras
+            for _ in range(3):                         # gauche touche encore le bas ; le haut du bras, dont la direction a
                 B_ = (B_[0], -C.ov+_wd(C, A, B_)/2); A = (A[0], X-_wd(C, A, B_)/2)   # changé, est reposé avec lui
+            if not sor: T_ = (T_[0], X-_wds(C, B_, T_)/2)   # (le délié touche x de son bout)
+            if _pointe_v(C): B_ = (B_[0], -C.ov+C.hw/2)    # (le plein s'allège jusqu'à la pointe : posée au délié)
 
     def bras(A_, B__):
         def c_(g):
@@ -1528,21 +1532,23 @@ def minuscules(C, sfx=''):
     # après un bras ou un r, le haut du premier bras loin de la jonction (plus près, il la touchait : « qv », « vv »)
     recul_vw = lambda k: 0.10*X if k == 'F' else 0.14*X if k == 'K' else 0.16*X if k == 'r' else None
     g = G('v', 0x76, x0+0.5*V, sur_droite(A, B_, cy)[0]-w/2, bras(A, B_), haut=x0-w/2, recul=recul_vw)
-    ligne(g, A, B_)
+    ligne_sens(g, A, B_, fin=True)
     if sor: fin(g, bras_sortie(g, B_, T_))
-    else: ligne(g, B_, T_)
+    else: ligne_sens(g, B_, T_)
     Ww = 1.50*q; ym = 0.80*X-w/2
     pts = [(x0, tc), (x0+0.25*Ww, yb), (x0+0.5*Ww, ym), (x0+0.75*Ww, yb), (x0+Ww, tc)]
     if C.pression:                                     # les pointes du w, comme celles du v
-        ws_ = [_wd(C, pts[i], pts[i+1]) for i in range(4)]
+        ws_ = [(_wds if C.sens else _wd)(C, pts[i], pts[i+1]) for i in range(4)]   # (plume pointue : délié qui monte)
         pts = [(pts[0][0], X-ws_[0]/2), (pts[1][0], -C.ov+max(ws_[0], ws_[1])/2), pts[2],
                (pts[3][0], -C.ov+max(ws_[2], ws_[3])/2), (pts[4][0], X-ws_[3]/2)]
         if sor and C.sens:
             for _ in range(2): pts[3] = (pts[3][0], -C.ov+_wd(C, pts[2], pts[3])/2)
+        if _pointe_v(C):                               # (les pleins finissent en pointe, au délié)
+            pts[1] = (pts[1][0], -C.ov+C.hw/2); pts[3] = (pts[3][0], -C.ov+C.hw/2)
     g = G('w', 0x77, x0+0.5*Ww, sur_droite(pts[0], pts[1], cy)[0]-w/2, bras(pts[0], pts[1]), haut=x0-w/2, recul=recul_vw)
-    ligne(g, pts[0], pts[1]); ligne(g, pts[1], pts[2]); ligne(g, pts[2], pts[3])
+    ligne_sens(g, pts[0], pts[1], fin=True); ligne_sens(g, pts[1], pts[2]); ligne_sens(g, pts[2], pts[3], fin=True)
     if sor: fin(g, bras_sortie(g, pts[3], pts[4]))
-    else: ligne(g, pts[3], pts[4])
+    else: ligne_sens(g, pts[3], pts[4])
     # --- x : DEUX ARRONDIS DOS À DOS, « ɔc », comme dans les écritures scolaires (observé sur Belle Allure, aucun
     #     contour) : un c retourné, puis un c qui le touche à la taille. Chaque arrondi est un seul geste : d'en bas, la
     #     liaison monte et ENTRE dans le premier à sa tangente ; d'en haut, elle l'épouse à l'épaule, comme une ronde ; la
@@ -1558,7 +1564,9 @@ def minuscules(C, sfx=''):
     PxH, dxH = sur_arc(x1, cy, rx_, ry, KC, 180.0, phi_h)
     phi_k = angle_tangente(x1, cy, rx_, ry, KC, 180.0, 28.0, -1)   # après un bras : près du sommet
     PxK, dxK = sur_arc(x1, cy, rx_, ry, KC, 180.0, phi_k)
-    phi_r = 165.0                                      # après un r (qui descend) : bas sur la gauche du c retourné (150° : à pression, son départ se repliait — une dent)
+    phi_r = 134.0                                      # après un r (qui descend) : un petit creux, puis la liaison
+    #   remonte à 44° dans le haut du c retourné (à 165°, sur sa gauche, elle devait y arriver presque verticale : un
+    #   demi-tour de 113° au fond du creux, une pointe en V — et un trou de 0 u² en 450 ; à 150°, une dent)
     Pxr, dxr = sur_arc(x1, cy, rx_, ry, KC, 180.0, phi_r)
     phi_x = {None: 134.0, 'b': phi_b, 'c': phi_b, 'K': phi_k, 'r': phi_r}.get(grp, phi_h)
     pente_x = lambda k: (Pxb[1]-(C.S0c if k == 'c' else C.S0)[1])/math.tan(math.radians(0.5*((C.alc if k == 'c' else C.al)+C.dlz+dxb)))
@@ -1624,6 +1632,27 @@ def ligne(g, p0, p1):
             p0, p1 = pose(q0), pose(q1); wd = _wd(C, p0, p1)
     ch = g.chemin(p0[0], p0[1], angle(sub(p1, p0))).droite(*p1); ch.sans_sens = True
     g.trait(ch)
+
+
+def _wds(C, p0, p1):
+    """_wd avec le SENS du trait (plume pointue) : qui monte reste un délié, qui descend appuie."""
+    d = sub(p1, p0)
+    return largeur_plume(C, (d[0]+d[1]*C.t, d[1]), C.w, True) if C.pression else C.w
+
+
+def ligne_sens(g, p0, p1, fin=False):
+    """Un trait droit (bouts ronds, déjà posés) qui garde le sens de la plume pointue : un bras qui MONTE est un délié
+    (tracés sans sens, les deux bras du v, du w, le bras du k étaient deux pleins à bouts ronds — des lettres grasses
+    même au plus maigre, une tache dans la ligne). fin : le plein s'allège jusqu'à la pointe (plume lissée)."""
+    C = g.C
+    if C.pression and C.sens:
+        return droit(g, p0, p1, sens=True, fin=fin and bool(C.P.get('pression_douceur')), rampe=0.55 if fin else 0.0)
+    return ligne(g, p0, p1)
+
+
+def _pointe_v(C):
+    """La plume lissée finit un plein de v ou de w EN POINTE, au délié : son bas est posé à un demi-délié."""
+    return bool(C.pression and C.sens and C.P.get('pression_douceur'))
 
 
 def _wd(C, p0, p1):
@@ -1737,7 +1766,12 @@ def capitales(C):
     g = G('H', 0x48, WH/2); fut_(g, x0); fut_(g, WH-x0); ligne(g, (x0, ym), (WH-x0, ym))
     g = G('I', 0x49, x0); fut_(g, x0)
     rJ = 0.16*H+0.2*w; xJ = 2*rJ+w/2
-    g = G('J', 0x4A, xJ-rJ); g.trait(g.chemin(xJ, t, -90).droite(xJ, bO+rJ).vers(xJ-rJ, bO, 180).vers(xJ-2*rJ, bO+0.7*rJ, 100))
+    g = G('J', 0x4A, xJ-rJ)
+    if lis:                                            # (le haut coupé à plat, comme celui du I — en bout rond, le J
+        P_(g, (xJ, H), (xJ, 0.45*H))                   # était la seule capitale droite à finir en boule ; le crochet
+        ch = g.chemin(xJ, 0.50*H, -90); ch.coupe_debut = True   # part de dessous, caché dans le plein)
+        g.trait(ch.droite(xJ, bO+rJ).vers(xJ-rJ, bO, 180).vers(xJ-2*rJ, bO+0.7*rJ, 100))
+    else: g.trait(g.chemin(xJ, t, -90).droite(xJ, bO+rJ).vers(xJ-rJ, bO, 180).vers(xJ-2*rJ, bO+0.7*rJ, 100))
     WK = 0.44*H+0.6*w
     g = G('K', 0x4B); fut_(g, x0)
     pK = (x0+0.36*(WK-x0), 0.40*H+0.36*(t-0.40*H))
@@ -1751,7 +1785,9 @@ def capitales(C):
     WM = 0.68*H+1.0*w
     g = G('M', 0x4D, WM/2)
     if lis:                                            # (délié qui monte, plein qui descend, délié qui remonte, plein :
-        L_(g, (x0, b), (x0, t)); P_(g, (x0, H), (WM/2, 0.0))   # les pleins coupés à plat sur les lignes)
+        xl_ = x0-0.5*(C.w-C.hw)                        # les pleins coupés à plat sur les lignes ; le premier délié
+        L_(g, (xl_, b), (xl_, t)); P_(g, (x0, H), (WM/2, 0.0))   # contre le bord gauche du plein : la jambe gauche garde
+        #                                                 son inclinaison à toutes les graisses — contrôle BLANCS)
         L_(g, (WM/2, b), (WM-x0, t)); P_(g, (WM-x0, H), (WM-x0, 0.0))
     else:
         ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WM/2, b)); ligne(g, (WM/2, b), (WM-x0, t)); ligne(g, (WM-x0, t), (WM-x0, b))
@@ -1762,7 +1798,13 @@ def capitales(C):
     g = G('O', 0x4F, cxO); g.rond(cxO, cy, rxO, ry, sq)
     yP = 0.42*H
     g = G('P', 0x50); fut_(g, x0, True); panse_droite(g, tP, yP, 0.24*H)
-    g = G('Q', 0x51, cxO); g.rond(cxO, cy, rxO, ry, sq); ligne(g, (cxO+0.25*rxO, 0.18*H), (cxO+1.10*rxO, C.DSC/2+w/2))
+    g = G('Q', 0x51, cxO); g.rond(cxO, cy, rxO, ry, sq)
+    if lis:                                            # (la queue : un geste COURBE qui part en délié du bas de la
+        a_ = math.radians(-112.0)                      # panse, sous la lettre, appuie en descendant et s'allonge en délié ;
+        q0 = (cxO+rxO*math.cos(a_), cy+ry*math.sin(a_))   # droite et monoligne, elle était d'une autre police ; partie de
+        ch = g.chemin(q0[0], q0[1], -38.0).vers(cxO+0.70*rxO, -0.10*H, -2.0).vers(cxO+1.25*rxO, -0.075*H, 12.0)   # la
+        ch.depart_delie = True; ch.fin_delie = True; g.trait(ch)   # contre-forme, elle y faisait une feuille)
+    else: ligne(g, (cxO+0.25*rxO, 0.18*H), (cxO+1.10*rxO, C.DSC/2+w/2))
     g = G('R', 0x52); fut_(g, x0, True); panse_droite(g, tP, yP, 0.24*H)
     if lis:                                            # (la jambe : une barre droite et PLEINE, du dessous de la panse
         # à la ligne ; elle part du bord droit du fût, où la panse le rejoint — entrée DANS le fût à toutes les graisses :
@@ -1792,8 +1834,9 @@ def capitales(C):
     WW = 0.90*H+0.8*w
     g = G('W', 0x57, WW/2)
     if lis:                                            # (les pleins naissent et finissent en délié aux pointes)
-        P_(g, (0, H), (0.25*WW, 0.0)); L_(g, (0.25*WW, b), (0.5*WW, 0.78*H))
-        P_(g, (0.5*WW, 0.78*H+0.5*C.hw), (0.75*WW, 0.0)); L_(g, (0.75*WW, b), (WW, t))   # (le délié finit DANS le plein)
+        P_(g, (0, H), (0.25*WW, 0.0)); L_(g, (0.25*WW, b), (0.5*WW, t), fin=True)   # (deux V : le délié monte jusqu'au
+        P_(g, (0.5*WW, H), (0.75*WW, 0.0)); L_(g, (0.75*WW, b), (WW, t))           # haut du second plein et y finit
+        #                                                 caché ; arrêté à 0,78 H, le plein du milieu faisait un moignon)
     else:
         for a_, b_ in (((0, t), (0.25*WW, b)), ((0.25*WW, b), (0.5*WW, 0.78*H)), ((0.5*WW, 0.78*H), (0.75*WW, b)), ((0.75*WW, b), (WW, t))):
             ligne(g, a_, b_)
@@ -1850,10 +1893,12 @@ def capitales(C):
         else: ch = crochet(g, g.chemin(x, t, -90), x)
         jx = sortie_basse(ch); g.trait(ch); g.bord_droit = jx
 
-    def jambe_sortie(g, p0, p1):
-        if lis:
-            m_ = add(p0, mul(sub(p1, p0), 0.45)); y_ = p0[1] if abs(p0[1]-t) > 0.5 else H
-            P_(g, (p0[0], y_), m_)
+    def jambe_sortie(g, p0, p1, naissance=False):
+        if lis and naissance:                          # (une jambe qui part du bras ou de la panse y NAÎT EN DÉLIÉ et
+            ch = g.chemin(p0[0], p0[1], angle(sub(p1, p0))); ch.depart_delie = True   # s'épaissit en descendant —
+        elif lis:                                      # règle 65 ; un plein coupé à plat sur un délié en sortait par
+            m_ = add(p0, mul(sub(p1, p0), 0.45)); y_ = p0[1] if abs(p0[1]-t) > 0.5 else H   # son haut, et laissait
+            P_(g, (p0[0], y_), m_)                     # un trou en gras)
             ch = g.chemin(*add(p0, mul(sub(p1, p0), 0.40)), angle(sub(p1, p0))); ch.coupe_debut = True
         else: ch = g.chemin(p0[0], p0[1], angle(sub(p1, p0)))
         jx = pied_sortie(ch); g.trait(ch); g.bord_droit = jx
@@ -1865,16 +1910,17 @@ def capitales(C):
     g = L('K'); fut_(g, x0, pied=True)
     if lis: L_(g, (x0, 0.40*H), (WK, t))
     else: ligne(g, (x0, 0.40*H), (WK, t))
-    jambe_sortie(g, (x0+0.36*(WK-x0), 0.40*H+0.36*(t-0.40*H)), (WK, b))
+    jambe_sortie(g, (x0+0.36*(WK-x0), 0.40*H+0.36*(t-0.40*H)), (WK, b), naissance=True)
     g = L('M', WM/2)
-    if lis: L_(g, (x0, b), (x0, t)); P_(g, (x0, H), (WM/2, 0.0)); L_(g, (WM/2, b), (WM-x0, t))
+    if lis: xl_ = x0-0.5*(C.w-C.hw); L_(g, (xl_, b), (xl_, t)); P_(g, (x0, H), (WM/2, 0.0)); L_(g, (WM/2, b), (WM-x0, t))
     else: ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WM/2, b)); ligne(g, (WM/2, b), (WM-x0, t))
     fut_sortie(g, WM-x0)
     g = L('N', WN/2)
     if lis: L_(g, (x0, b), (x0, t)); P_(g, (x0, H), (WN-x0, C.yb+C.rc))
     else: ligne(g, (x0, b), (x0, t)); ligne(g, (x0, t), (WN-x0, C.yb+C.rc))
     fut_sortie(g, WN-x0)
-    g = L('R'); fut_(g, x0, pied=True); panse_droite(g, tP, yP, 0.24*H); jambe_sortie(g, (0.24*H, yP), (0.52*H+0.3*w, b))
+    g = L('R'); fut_(g, x0, pied=True); panse_droite(g, tP, yP, 0.24*H)
+    jambe_sortie(g, (0.24*H, yP), (0.52*H+0.3*w, b), naissance=True)
 
 
 def chiffres(C):
@@ -1897,8 +1943,12 @@ def chiffres(C):
     a2 = math.radians(-128.0)                          # plume à pression : le bout de la diagonale descend sur la ligne
     y2 = _wd(C, (0.0, 0.0), (math.cos(a2), math.sin(a2)))/2 if C.pression else b   # et recouvre la barre (un délié)
     g.trait(g.chemin(0.06*Wf, 0.70*H, 72).vers(0.50*Wf, tO, 0).vers(Wf-w/2, 0.70*H, -90).vers(w/2, y2, -128))
-    p_ = C.pression; C.pression = 0.0                 # la base du 2 : un plein (la base appuyée des scripts)
-    ligne(g, (w/2, b), (Wf, b)); C.pression = p_
+    if lis:                                            # la base du 2 : un DEMI-PLEIN, comme la barre du T (un plein
+        wB = 0.5*(C.w+C.hw)                            # entier, sans pression, faisait une barre grasse même au plus
+        ch = g.chemin(w/2, wB/2, 0.0).droite(Wf, wB/2); ch.sk.ws = [wB]*(len(ch.sk.segs)+1); g.trait(ch)   # maigre)
+    else:
+        p_ = C.pression; C.pression = 0.0             # la base du 2 : un plein (la base appuyée des scripts)
+        ligne(g, (w/2, b), (Wf, b)); C.pression = p_
     g = G('three', 0x33, Wf/2)
     ch = g.chemin(0.06*Wf, 0.80*H, 65).vers(0.50*Wf, tO, 0).vers(0.90*Wf-w/2, 0.76*H, -90).vers(0.42*Wf, 0.53*H, 180)
     ch.fin_delie = bool(lis); g.trait(ch)                # (au milieu du 3, les deux traits se rejoignent en délié)
@@ -1958,10 +2008,43 @@ def _au_trait_des_signes(C, dessin):
 
 
 def signes(C):
-    _au_trait_des_signes(C, _signes)                  # règle 52 : les signes gardent un trait de lettre
+    lettre = bool(C.pression and C.P.get('pression_douceur'))   # (plume lissée : le & s'écrit comme une lettre)
+    _au_trait_des_signes(C, lambda C_: _signes(C_, esperluette=not lettre))   # règle 52 : les signes gardent un
+    if lettre: _esperluette(C); _signes_plume(C)                               # trait de lettre
 
 
-def _signes(C):
+def _signes_plume(C):
+    """Plume à pression lissée : les signes qui s'écrivent comme des lettres — ( ) # % @ — reprennent la plume des
+    lettres, pleins et déliés (relevé : Telma, Rosaline, Dancing Script, Pencerio les contrastent tous). Au trait
+    constant, ils étaient gras et monolignes même au plus maigre : des taches dans une ligne de script. Les tirets,
+    guillemets et accents gardent leur trait constant, allégé. Mêmes squelettes que _signes ; les extrêmes horizontaux,
+    des déliés, sont posés à un demi-délié de leurs repères."""
+    w, X, H, DSC = C.w, C.X, C.CAP, C.DSC
+    e_ = C.hw; axe = 0.5*H
+
+    def G(nom, uni, ax=None): return C.glyph(nom, uni, 'punct', ax=ax)
+    pt, pb = H+0.08*H, DSC*0.55; cyp = 0.5*(pt+pb); ryp = 0.5*(pt-pb)-w/2; rxp = 0.9*ryp
+    g = G('parenleft', 0x28); g.trait(arc_trait(g, rxp+w/2, cyp, rxp, ryp, 118, 242, KC))
+    g = G('parenright', 0x29); g.trait(arc_trait(g, -rxp*math.cos(math.radians(62))+w/2, cyp, rxp, ryp, 62, -62, KC))
+    pn = 0.14*H; en = 0.22*H+0.55*w; Wn = 0.34*H+pn+en+1.0*w; xn = 0.5*(Wn-pn-en)
+    g = G('numbersign', 0x23, Wn/2)                   # (les montants, des pleins ; les barres, des déliés)
+    for x_ in (xn, xn+en): ligne(g, (x_, 0.5*w+0.02*H), (x_+pn, H-0.5*w-0.02*H))
+    for y_ in (axe-0.5*en, axe+0.5*en): ligne(g, (0, y_), (Wn, y_))
+    ryp_ = 0.22*H-0.5*w+0.25*w; rxp_ = 0.10*H+0.34*w; lp_ = 2*rxp_+w; Wp = 2*lp_+0.14*H+0.7*w
+    g = G('percent', 0x25)                            # (deux zéros, panses à deux ovales comme le 0)
+    g.rond(0.5*lp_, H+C.ovc-e_/2-ryp_, rxp_, ryp_, C.sqc); g.rond(Wp-0.5*lp_, -C.ovc+e_/2+ryp_, rxp_, ryp_, C.sqc)
+    ligne(g, (0.5*(Wp-0.5*H), w/2), (0.5*(Wp+0.5*H), H-w/2))
+    Wat = 0.95*H+1.45*w; hat, bat = 0.97*H, 0.55*DSC
+    cya = 0.5*(hat+bat); Rya = 0.5*(hat-bat)-e_/2; Rxa = 0.5*Wat-w/2
+    r2x = 0.078*H+0.68*w; xsa = Wat-w/2-2*r2x
+    rya_ = 0.24*(hat-bat)-e_/2; rxa_ = 0.5*(xsa-1.5*w-(0.22*H-0.5*w))
+    g = G('at', 0x40, Wat/2)                          # (un a — panse à deux ovales et fût — que son fût entoure)
+    g.rond(xsa-rxa_, cya, rxa_, rya_, C.sqc)
+    g.trait(g.chemin(xsa, cya+rya_+0.25*w, -90).droite(xsa, cya).arc(xsa+r2x, cya, r2x, 0.80*rya_, 180, 360, KC)
+            .arc(0.5*Wat, cya, Rxa, Rya, 0, 300, C.sqc))
+
+
+def _signes(C, esperluette=True):
     w, X, H, DSC = C.w, C.X, C.CAP, C.DSC
     dd = C.P.get('dot', 1.25)*getattr(C, 'w_plein', w); r = dd/2
     axe = 0.5*H                                                          # l'axe des signes des chiffres (règle 27)
@@ -2041,9 +2124,19 @@ def _signes(C):
     g.ring(xsa-rxa_, cya, rxa_, rya_, w, C.sqc)
     g.trait(g.chemin(xsa, cya+rya_+0.25*w, -90).droite(xsa, cya).arc(xsa+r2x, cya, r2x, 0.80*rya_, 180, 360, KC)
             .arc(0.5*Wat, cya, Rxa, Rya, 0, 300, C.sqc))
-    # & : un seul geste (signes.py) — jambe, boucle du haut, traverse, panse du bas, bras.
+    if esperluette: _esperluette(C)
+    g = C.glyph('space', [0x20, 0xA0], 'punct', None); g.width = C.P.get('espace', 330)+0.2*w
+    g = C.glyph('.notdef', None, 'uc'); g.stem(210, 0, H, 420)
+
+
+def _esperluette(C):
+    """& : un seul geste (signes.py) — jambe, boucle du haut, traverse, panse du bas, bras. Plume à pression lissée : il
+    s'écrit comme une lettre, avec ses pleins et ses déliés (au trait constant des signes, il faisait tache : un & gras
+    et monoligne au milieu de lettres à contraste) ; ses extrêmes, horizontaux, sont des déliés posés sur les repères."""
     import signes as S_
-    He = H+2*C.ovc-w; y0e = -C.ovc+w/2
+    w, H = C.w, C.CAP
+    e_ = C.hw if C.pression else w                    # (l'épaisseur aux extrêmes : le délié, à la plume à pression)
+    He = H+2*C.ovc-e_; y0e = -C.ovc+e_/2
     rxb_e = 0.262*He+0.13*w; rxt_e = 0.178*He+0.10*w
     panse_e = (w/2+rxb_e, y0e+0.270*He, rxb_e, 0.270*He)
     boucle_e = (w/2+rxb_e+0.038*He, y0e+He-0.192*He, rxt_e, 0.192*He)
@@ -2051,11 +2144,9 @@ def _signes(C):
     t1e, t2e, b1e = S_.esperluette(pied_e, boucle_e, panse_e, KC)
     pb_, tb_ = S_.sur_ovale(panse_e, KC, -32.0, 1)
     P1 = super_arc(boucle_e[0], boucle_e[1], boucle_e[2], boucle_e[3], KC, t1e, t2e)[0][0]
-    g = G('ampersand', 0x26)
+    g = C.glyph('ampersand', 0x26, 'punct')
     g.trait(g.chemin(*pied_e, angle(sub(P1, pied_e))).arc(*boucle_e, t1e, t2e, KC).arc(*panse_e, b1e, 328.0, KC)
             .droite(pb_[0]+(0.24*He+0.22*w)*tb_[0], pb_[1]+(0.24*He+0.22*w)*tb_[1]))
-    g = C.glyph('space', [0x20, 0xA0], 'punct', None); g.width = C.P.get('espace', 330)+0.2*w
-    g = C.glyph('.notdef', None, 'uc'); g.stem(210, 0, H, 420)
 
 
 def accents(C):

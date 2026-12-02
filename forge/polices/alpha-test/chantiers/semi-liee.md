@@ -167,3 +167,10 @@ une écriture liée ».
   (rampe coupée net : un genou), la largeur tenue sur tout le virage (le fût faisait un S).
 - **Bords** : ajustés par kurbo (Raph Levien : la cubique garde l'aire et le moment du bord vrai) au lieu des
   moindres carrés — au pire 0,4 u du bord vrai au lieu de 1,8 u, toujours une cubique par segment.
+
+## 9. Sixième tour : le polish
+
+Retour : « il y a toujours des soucis, il manque un polish ». Revue à l'œil de tout le jeu (300 et 700, grand corps),
+puis comparaison des signes avec les références : ce qui faisait tache, c'étaient les traits tracés SANS la plume —
+v, w et bras du k (deux pleins à bouts ronds), base du 2 (sans pression), & @ % # ( ) (trait constant) — et trois
+capitales (le J en boule, la queue du Q droite et monoligne, le moignon du W). Tous reprennent la plume.

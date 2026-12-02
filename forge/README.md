@@ -1199,6 +1199,25 @@ courbes sont droites, surtout sur les liaisons », et un dessin de l'auteur sur 
   largeur variable) ; la fonction de distance de kurbopy (`nearest`) se trompe sur une cubique droite.
 - `tests.py` : `test_plume_bord_ajuste_par_kurbo`.
 
+### Cinquième retour : le polish
+
+« Il y a toujours des soucis, il manque un polish. » Revue à l'œil de tout le jeu, en 300 et en 700, à grand corps.
+
+- **Le sens partout** (`ligne_sens`, `_wds`) : `ligne()` trace sans sens — un trait qui monte y est un plein. Le v, le
+  w et le bras du k étaient donc deux pleins à bouts ronds, des lettres grasses au plus maigre. Le plein descend et
+  s'allège jusqu'à la pointe (`droit(…, fin=True)`, pointe posée à un demi-délié), le délié remonte, posé sous x.
+- **2** : la base, un demi-plein comme la barre du T (elle était tracée sans pression : un plein entier en 300).
+- **& @ % # ( )** (`_esperluette`, `_signes_plume`) : à la plume lissée, ils reprennent la plume des lettres ; leurs
+  extrêmes horizontaux, des déliés, sont posés à un demi-délié des repères. Tirets, guillemets, accents : trait constant.
+- **J** coupé à plat en haut (`P_`, puis le crochet caché dessous) ; **Q** : la queue, un délié courbe parti du bas de la
+  panse ; **W** : deux V, le délié du milieu monte jusqu'au haut du second plein.
+- **Alertes de check.py** (8, sur 4 glyphes) : la jambe du K et du R liés (`jambe_sortie(…, naissance=True)`) naît en
+  délié du bras ou de la panse (un plein coupé à plat y sortait du délié et laissait un trou en gras : CONTRE-FORME,
+  MORCEAUX, SOUDURE) ; le premier délié du M est contre le bord gauche du plein (son inclinaison changeait avec la
+  graisse : BLANCS) ; après un r, l'entrée du x remonte à 44° dans le haut du c retourné (`phi_r` 134°, au lieu de 165° :
+  un demi-tour en V au fond du creux, un trou de 0 u² en 450). Essai écarté : une jambe PLEINE imposée sur les droites
+  du trait (une bosse à l'entrée du crochet).
+
 ## Signes absents, chiffres crénés, joints en contexte (1er décembre 2026)
 
 - **`signes_plus.py`** : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿, ajoutés par `build.raw_master` (et par l'option chasse

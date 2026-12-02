@@ -342,6 +342,9 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     pas sa graisse). Une police dont la plume fait ses signes plus légers le déclare (`"signes_trait"`) : Encre 0,55
     (ses horizontales valent 0,6 fût) ; Faste et Lutrin 0,5 (un accent en coin, du délié au plein, mesure moins que
     son plein) ; Roseau 0,45 (l'aigu y est un délié du bec). Contrôle : SIGNES.
+    Une écriture à la plume pointue écrit ses signes-lettres (& @ % # ( )) À LA PLUME, avec pleins et déliés, comme
+    les scripts relevés (Telma, Rosaline, Dancing Script, Pencerio) : au trait constant, ils faisaient des taches grasses
+    et monolignes dans la ligne, même au plus maigre ; tirets, guillemets et accents gardent leur trait constant.
 53. **Une barre et une diagonale font UN coin.** Au coin d'un Z, d'un z, d'un 7, la barre finit sur le bord de la
     diagonale (`Glyph.coin` : la coupe suit le vrai bord du trait, creusé compris). Coupée droite au droit du coin, la
     barre dépassait de la jonction, en haut à droite et en bas à gauche (« les deux bases horizontales dépassent sur les
@@ -441,7 +444,9 @@ Huit règles nées des chantiers qui ont ajouté des bases et des options à la 
     (le Y) font un onglet, pas deux coupes en cran. Là où un crochet est nécessaire (la sortie qui se lie), il
     s'allège PROGRESSIVEMENT : au bas de la courbe, le trait garde encore une part de son plein, posée dans la courbe, et
     s'affine en remontant jusqu'au délié de la liaison, au rythme où il monte (son bord intérieur ne redescend jamais) — comme Telma et Dancing
-    Script, pleins jusque dans le bas du virage.
+    Script, pleins jusque dans le bas du virage. Polish : tout trait droit d'une minuscule garde aussi le sens — les
+    bras du v et du w, le bras du k étaient deux pleins à bouts ronds (des lettres grasses au plus maigre) : le plein
+    descend et s'allège jusqu'à la pointe, le délié remonte.
 66. **Pas d'imperfection simulée.** À moins qu'elle soit voulue et dite (une DA « faite main », un pinceau sec), une
     police ne simule pas les accidents de la main : renflements, bouts effilés qui gonflent, boules d'encre, petits
     arrondis, tremblements. Ils n'ajoutent que du bruit (retour : « on aurait dit essayer de faire des imperfections un
