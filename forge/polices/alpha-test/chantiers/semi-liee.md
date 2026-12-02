@@ -192,3 +192,22 @@ escalier ; `simplifier.py` le supprime presque (angles de plus de 5° : 271 → 
 tracé par ses deux bords (`"pied_trace"`). Recherche sur le changement de graisse fluide : la proposition W3C des
 traits à largeur variable (quintique), PowerStroke d'Inkscape (largeurs sur la longueur), Metafont (`penpos`) ; retenu :
 la largeur selon la longueur ; écarté : la quintique (elle faisait onduler la largeur).
+
+## 12. Neuvième tour : le croquis de l'auteur
+
+Proposition de l'auteur : « je vais te faire un croquis de comment moi j'écris, et à base de ça, tu vas essayer de
+déduire une fonte, mais juste pour les mouvements, les courbes. Après, tu mets ça au propre. » Les mouvements de la
+liée viendront donc de son écriture, pas de recettes inventées. Ce qui est prêt :
+
+- les planches (`gabarit_ecriture.py`, rangées dans `croquis/`) : minuscules seules ×3, chaque lettre entre deux n
+  (l'entrée basse et la sortie vers un n) et entre deux o (l'entrée haute), des mots et des lettres répétées (eeee,
+  llll : la liaison seule), les capitales et leur lien à la minuscule, chiffres et signes, grandes lettres dessinées,
+  un texte libre à taille naturelle ; une page de capture au stylet pour qui écrit sur tablette (sens, temps, pression) ;
+- la lecture des scans (`lire_ecriture.py`) : redressée, reconnue, découpée case par case, l'encre seule.
+
+La suite, quand les planches reviennent : réduire chaque trait à sa ligne centrale (scan) ou le prendre tel quel
+(tablette), le ramener à l'échelle de Glycine (base 0, hauteur d'x 450, pente mesurée puis redressée à 17° ou gardée),
+superposer les essais et garder le mouvement qui revient, le refaire au propre (peu de points, extrêmes nets, sans
+bosse : la règle 67 appliquée au squelette), en tirer les squelettes des lettres et des liaisons — entrée basse,
+entrée haute, sortie — que la plume de Glycine habille ; et montrer côte à côte le croquis et la lettre au propre.
+

@@ -1282,6 +1282,26 @@ elle est arrondie ? », et l'idée de l'auteur : « faire un tracé externe, un 
   plein jusqu'au virage (`ch.pied`), et dans un virage serré ce bord ne passe jamais sous la ligne.
 - `tests.py` : `test_simplifier_compatible_et_fidele`.
 
+### Le croquis d'écriture de l'auteur (2 décembre 2026)
+
+Idée de l'auteur : plutôt que d'inventer les mouvements de la liée, les relever sur SON écriture — « juste pour les
+mouvements, les courbes » — puis les mettre au propre.
+
+- **`gabarit_ecriture.py [style.json] -o dossier`** écrit les planches à remplir : `gabarit-ecriture.pdf` (A4, un mode
+  d'emploi et 8 planches : minuscules seules, chaque lettre entre deux n puis entre deux o — les liaisons basses et
+  hautes —, mots, capitales, chiffres-signes-accents, grandes lettres à dessiner, texte libre), aux proportions du
+  style (hauteur d'x 6,5 mm dans les cases), lignes bleu clair sans oblique (la pente de l'auteur se mesure) ; son
+  plan `gabarit-ecriture.json` (en mm : repères, code de page, chaque case et ses lignes) ; et `capture-ecriture.html`,
+  les mêmes cases pour écrire AU STYLET (à publier en Artifact avec `db`) : chaque trait y est gardé dans son sens,
+  avec son temps et la pression, en unités de la police, un document `croquis/<case>` par case. Sans dépendance :
+  le PDF est écrit à la main (Helvetica).
+- **`lire_ecriture.py scans… -p gabarit-ecriture.json`** relit les planches scannées ou photographiées : quatre carrés
+  noirs aux coins (l'évidé dit où est le haut ; on les cherche comme un carré sombre dans une couronne claire — une
+  table sombre ne passe pas), une homographie vers le plan, le code de page lu sur cinq cases, puis chaque case
+  découpée sans son étiquette, l'encre seule (les lignes bleues et leur gris s'effacent, la luminosité ramenée à celle
+  du papier autour). Mesuré : moins de 0,1 mm d'écart sur un scan, moins de 0,2 mm sur une photo en perspective.
+- `tests.py` : `test_gabarit_ecriture_se_relit`.
+
 ## Signes absents, chiffres crénés, joints en contexte (1er décembre 2026)
 
 - **`signes_plus.py`** : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿, ajoutés par `build.raw_master` (et par l'option chasse

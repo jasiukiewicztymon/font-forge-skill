@@ -1,0 +1,384 @@
+<title>Croquis __POLICE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+/* Un cahier d'écriture : une bande réglée au centre, la consigne au-dessus, les commandes sous la main. */
+:root {
+  --papier: #f4f5f9; --surface: #ffffff; --encre: #1b1f2e; --discret: #5b6276; --filet: #dde1ec;
+  --ligne: #7fa6e0; --ligne-douce: #bfd3f2; --teinte: #edf3fd; --trait: #141828;
+  --glycine: #6b4f96; --glycine-texte: #ffffff; --glycine-pale: #efe9f7;
+  --bon: #2d7a53; --attention: #9a5f08;
+  --titre: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --texte: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rayon: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --papier: #111320; --surface: #191c2b; --encre: #e8eaf3; --discret: #a1a7ba; --filet: #2b3044;
+  --ligne: #5578b3; --ligne-douce: #34466b; --teinte: #1b2336; --trait: #f2f3f9;
+  --glycine: #b9a1e3; --glycine-texte: #1a1327; --glycine-pale: #2a2340;
+  --bon: #6cc596; --attention: #e3a74c; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --papier: #111320; --surface: #191c2b; --encre: #e8eaf3; --discret: #a1a7ba; --filet: #2b3044;
+  --ligne: #5578b3; --ligne-douce: #34466b; --teinte: #1b2336; --trait: #f2f3f9;
+  --glycine: #b9a1e3; --glycine-texte: #1a1327; --glycine-pale: #2a2340;
+  --bon: #6cc596; --attention: #e3a74c; color-scheme: dark }
+
+html, body { height: 100%; }
+body { background: var(--papier); color: var(--encre); font: 15px/1.45 var(--texte); }
+.cadre { max-width: 1180px; margin: 0 auto; padding-block: 14px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 14px; }
+.barre { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.marque { font: 600 1.6rem/1.1 var(--titre); letter-spacing: 0.005em; }
+.marque span { color: var(--glycine); }
+.etat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-variant-numeric: tabular-nums; color: var(--discret); font-size: 0.9rem; }
+.pastille { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--filet); background: var(--surface); color: var(--discret); font-size: 0.82rem; white-space: nowrap; }
+.pastille::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pastille[data-etat="ok"] { color: var(--bon); }
+.pastille[data-etat="attente"] { color: var(--attention); }
+.sections { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.sections button { flex: none; border: 1px solid var(--filet); background: var(--surface); color: var(--encre);
+  border-radius: 999px; padding: 6px 12px; font: 500 0.86rem var(--texte); cursor: pointer; }
+.sections button small { color: var(--discret); font-variant-numeric: tabular-nums; margin-left: 4px; font-size: 0.78rem; }
+.sections button[aria-current="true"] { background: var(--glycine); border-color: var(--glycine); color: var(--glycine-texte); }
+.sections button[aria-current="true"] small { color: inherit; opacity: 0.8; }
+.consigne { display: grid; gap: 2px; }
+.sur-titre { margin: 0; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.74rem; color: var(--discret); font-weight: 600; }
+.a-ecrire { margin: 0; font: 500 clamp(1.7rem, 4vw, 2.5rem)/1.15 var(--texte); letter-spacing: 0.04em; text-wrap: balance; overflow-wrap: anywhere; }
+.a-ecrire .vide { color: var(--discret); font-size: 0.6em; letter-spacing: 0; }
+.explication { margin: 0; color: var(--discret); max-width: 70ch; }
+.feuille { background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon); overflow: hidden; position: relative; }
+#toile { display: block; width: 100%; touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none; }
+.repere-vide { position: absolute; right: 12px; bottom: 8px; color: var(--discret); font-size: 0.78rem; pointer-events: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.actions .espace { flex: 1 1 auto; }
+.bouton { border: 1px solid var(--filet); background: var(--surface); color: var(--encre); border-radius: 8px;
+  padding: 9px 14px; font: 500 0.92rem var(--texte); cursor: pointer; min-height: 42px; }
+.bouton:hover { border-color: var(--ligne); }
+.bouton:disabled { opacity: 0.45; cursor: default; }
+.bouton.principal { background: var(--glycine); border-color: var(--glycine); color: var(--glycine-texte); }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--glycine); outline-offset: 2px; }
+.cases { display: flex; flex-wrap: wrap; gap: 6px; }
+.cases button { min-width: 44px; border: 1px solid var(--filet); background: var(--surface); color: var(--encre);
+  border-radius: 6px; padding: 5px 8px; font: 500 0.85rem var(--texte); cursor: pointer; }
+.cases button.faite { background: var(--glycine-pale); border-color: transparent; }
+.cases button[aria-current="true"] { border-color: var(--glycine); box-shadow: inset 0 0 0 1px var(--glycine); }
+.bas { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 760px) { .bas { grid-template-columns: minmax(0, 1fr); } }
+.note { background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon); padding: 14px 16px; }
+.note h2 { margin: 0 0 6px; font: 600 1.15rem/1.2 var(--titre); }
+.note ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; color: var(--discret); }
+.note p { margin: 8px 0 0; color: var(--discret); }
+.note .actions { margin-top: 10px; }
+@media (prefers-reduced-motion: no-preference) { .bouton, .cases button, .sections button { transition: border-color .15s, background-color .15s; } }
+#progres { white-space: nowrap; }
+</style>
+
+<div class="cadre">
+  <header class="barre">
+    <div class="marque">Croquis <span>__POLICE__</span></div>
+    <div class="etat"><span id="progres">0 case écrite</span><span class="pastille" id="statut" data-etat="attente">Connexion…</span></div>
+  </header>
+
+  <nav class="sections" id="sections" aria-label="Planches"></nav>
+
+  <section class="consigne" aria-live="polite">
+    <p class="sur-titre" id="ou">Minuscules · case 1</p>
+    <h1 class="a-ecrire" id="montre">a</h1>
+    <p class="explication" id="explication"></p>
+  </section>
+
+  <div class="feuille">
+    <canvas id="toile" aria-label="Surface d'écriture"></canvas>
+    <span class="repere-vide" id="repereVide">Écris ici</span>
+  </div>
+
+  <div class="actions">
+    <button class="bouton" id="annuler" type="button">Annuler le trait</button>
+    <button class="bouton" id="effacer" type="button">Effacer la case</button>
+    <span class="espace"></span>
+    <button class="bouton" id="precedente" type="button">← Précédente</button>
+    <button class="bouton principal" id="suivante" type="button">Suivante →</button>
+  </div>
+
+  <div class="cases" id="cases" aria-label="Cases de la planche"></div>
+
+  <div class="bas">
+    <section class="note">
+      <h2>Comment faire</h2>
+      <ul>
+        <li>Au stylet si tu peux (Apple Pencil, stylet Wacom ou Surface) : j'enregistre aussi la pression et l'inclinaison. Avec un stylet, la paume posée ne trace pas.</li>
+        <li>Écris à ta vitesse habituelle, le pied des minuscules sur la ligne bleue appuyée, le haut du o sur la ligne fine. Ta pente à toi : je la mesure.</li>
+        <li>Ne repasse pas sur un trait ; si une lettre est ratée, « Annuler le trait » ou refais-la à côté.</li>
+        <li>Chaque case s'enregistre quand tu passes à la suivante, et quelques secondes après ton dernier trait. Je lis tes traits directement ici : rien à m'envoyer.</li>
+      </ul>
+    </section>
+    <section class="note">
+      <h2>Ce que j'enregistre</h2>
+      <p>Pour chaque trait : sa suite de points dans le sens où tu l'as tracé, le temps, et la pression du stylet, ramenés aux lignes de __POLICE__ (hauteur d'x __XH__). C'est le mouvement que je mets ensuite au propre.</p>
+      <div class="actions">
+        <button class="bouton" id="exporter" type="button" hidden>Télécharger mes traits</button>
+        <button class="bouton" id="copier" type="button">Copier mes traits</button>
+      </div>
+      <p id="messageExport" hidden></p>
+    </section>
+  </div>
+</div>
+
+<script>
+const CASES = /*CASES*/[];
+const SECTIONS = /*SECTIONS*/[];
+const U = /*UNITES*/{};
+const CLE = "croquis-__CLE__:";
+const parId = Object.fromEntries(CASES.map((c, i) => [c.id, i]));
+const etat = {};                 // id -> {traits, sale, enregistre, maj}
+let cur = 0, db = null, telecharge = null, connexion = "attente";
+let stylusVu = false, encours = null, geom = null, minuteur = null;
+
+const $ = (id) => document.getElementById(id);
+const toile = $("toile"), ctx = toile.getContext("2d");
+
+function local(id, val) {
+  try {
+    if (val === undefined) { const s = localStorage.getItem(CLE + id); return s ? JSON.parse(s) : null; }
+    if (val === null) localStorage.removeItem(CLE + id); else localStorage.setItem(CLE + id, JSON.stringify(val));
+  } catch (e) { return null; }
+}
+function etatDe(id) {
+  if (!etat[id]) { const l = local(id); etat[id] = l ? { traits: l.traits || [], sale: !!l.sale, enregistre: false, maj: l.maj || 0 } : { traits: [], sale: false, enregistre: false, maj: 0 }; }
+  return etat[id];
+}
+CASES.forEach((c) => etatDe(c.id));
+
+function jeton(nom) { return getComputedStyle(document.documentElement).getPropertyValue(nom).trim(); }
+
+/* la géométrie : X = la hauteur d'x en pixels ; les points sont gardés en unités de police (base = 0, y vers le haut) */
+function calculeGeom() {
+  const c = CASES[cur], W = toile.parentElement.clientWidth;
+  const k = { case: W / 10, ligne: W / 26, grand: W / 5.6, libre: W / 30 }[c.taille] || W / 10;
+  const X = Math.max(22, Math.min(k, c.taille === "grand" ? 150 : 82));
+  const u = X / U.xh, haut = 18, bas = 16;
+  const H = Math.round(haut + (U.asc - U.dsc) * u + bas);
+  const yb = haut + U.asc * u;
+  geom = { W, H, X, u, yb };
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  toile.width = Math.round(W * dpr); toile.height = Math.round(H * dpr);
+  toile.style.height = H + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const versEcran = (fx, fy) => [fx * geom.u, geom.yb - fy * geom.u];
+
+function dessineLignes() {
+  const { W, H, u, yb } = geom, y = (v) => yb - v * u;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = jeton("--teinte"); ctx.fillRect(0, y(U.xh), W, U.xh * u);
+  ctx.lineCap = "butt";
+  const filet = (yy, coul, ep, tirets) => { ctx.beginPath(); ctx.setLineDash(tirets || []); ctx.strokeStyle = coul; ctx.lineWidth = ep; ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke(); };
+  filet(y(U.asc), jeton("--ligne-douce"), 1, [3, 5]);
+  filet(y(U.dsc), jeton("--ligne-douce"), 1, [3, 5]);
+  filet(y(U.xh), jeton("--ligne-douce"), 1.2);
+  filet(y(0), jeton("--ligne"), 2);
+  ctx.setLineDash([]); ctx.strokeStyle = jeton("--ligne-douce"); ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(0, y(U.cap)); ctx.lineTo(10, y(U.cap)); ctx.moveTo(W - 10, y(U.cap)); ctx.lineTo(W, y(U.cap)); ctx.stroke();
+}
+function epaisseur(t, i) {
+  const base = Math.max(1.6, geom.X / 26);
+  return t.type === "pen" ? base * (0.35 + 1.1 * (t.p[i] || 500) / 1000) : base;
+}
+function dessineTrait(t, depuis) {
+  ctx.strokeStyle = jeton("--trait"); ctx.fillStyle = ctx.strokeStyle; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.setLineDash([]);
+  const n = t.x.length;
+  if (n === 1 && !depuis) { const [a, b] = versEcran(t.x[0], t.y[0]); ctx.beginPath(); ctx.arc(a, b, epaisseur(t, 0) / 2, 0, 7); ctx.fill(); return; }
+  for (let i = Math.max(1, depuis || 1); i < n; i++) {
+    const [a, b] = versEcran(t.x[i - 1], t.y[i - 1]), [c, d] = versEcran(t.x[i], t.y[i]);
+    ctx.lineWidth = epaisseur(t, i); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke();
+  }
+}
+function redessine() {
+  calculeGeom(); dessineLignes();
+  const s = etatDe(CASES[cur].id);
+  s.traits.forEach((t) => dessineTrait(t));
+  if (encours) dessineTrait(encours);
+  $("repereVide").hidden = s.traits.length > 0 || !!encours;
+}
+
+/* la capture */
+function point(e) {
+  const r = toile.getBoundingClientRect();
+  const x = (e.clientX - r.left) / geom.u, y = (geom.yb - (e.clientY - r.top)) / geom.u;
+  const t = encours;
+  t.x.push(Math.round(x)); t.y.push(Math.round(y));
+  t.t.push(Math.round(e.timeStamp - t.t0abs) + t.t0);
+  t.p.push(Math.round((e.pressure || 0) * 1000));
+  t.ix.push(Math.round(e.tiltX || 0)); t.iy.push(Math.round(e.tiltY || 0));
+}
+toile.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "pen") stylusVu = true;
+  if (e.pointerType === "touch" && stylusVu) return;           // la paume, quand on écrit au stylet
+  if (encours || (e.pointerType === "mouse" && e.button !== 0)) return;
+  e.preventDefault();
+  try { toile.setPointerCapture(e.pointerId); } catch (_) {}
+  const s = etatDe(CASES[cur].id), der = s.traits[s.traits.length - 1];
+  const debut = der ? der.t[der.t.length - 1] + 1 : 0;           // (ms depuis le premier trait de la case)
+  encours = { type: e.pointerType || "mouse", id: e.pointerId, t0abs: e.timeStamp, t0: debut, x: [], y: [], t: [], p: [], ix: [], iy: [] };
+  point(e); $("repereVide").hidden = true;
+  clearTimeout(minuteur);
+});
+toile.addEventListener("pointermove", (e) => {
+  if (!encours || e.pointerId !== encours.id) return;
+  const n = encours.x.length;
+  const evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+  (evs.length ? evs : [e]).forEach(point);
+  dessineTrait(encours, n);
+});
+function finTrait(e) {
+  if (!encours || e.pointerId !== encours.id) return;
+  const t = encours; encours = null;
+  delete t.t0abs; delete t.t0; delete t.id;
+  const s = etatDe(CASES[cur].id);
+  s.traits.push(t); marqueSale(CASES[cur].id);
+  redessine();
+}
+toile.addEventListener("pointerup", finTrait);
+toile.addEventListener("pointercancel", finTrait);
+
+function marqueSale(id) {
+  const s = etatDe(id); s.sale = true; s.maj = Date.now();
+  local(id, { traits: s.traits, sale: true, maj: s.maj });
+  clearTimeout(minuteur); minuteur = setTimeout(() => enregistre(id), 2500);
+  majInterface();
+}
+
+/* l'enregistrement : un document par case, une écriture à la fois */
+const files = {};
+function enregistre(id) {
+  const s = etatDe(id);
+  if (!db || !s.sale) return Promise.resolve();
+  const c = CASES[parId[id]];
+  const traits = s.traits.map((t) => ({ type: t.type, x: t.x, y: t.y, t: t.t, p: t.p, ix: t.ix, iy: t.iy }));
+  s.sale = false;
+  const corps = { case: id, lire: c.lire, montre: c.montre, planche: c.section, source: "tablette", unites: U,
+    px_par_xh: Math.round(geom ? geom.X : 0), ecran: { w: Math.round(window.innerWidth), dpr: window.devicePixelRatio || 1 },
+    traits, maj: new Date().toISOString() };
+  majStatut("attente", "Enregistrement…");
+  files[id] = (files[id] || Promise.resolve()).then(() => traits.length ? db.doc("croquis/" + id).set(corps) : db.doc("croquis/" + id).delete())
+    .then(() => { s.enregistre = traits.length > 0; if (!s.sale) local(id, null); majStatut("ok", "Enregistré"); majInterface(); })
+    .catch((err) => {
+      s.sale = true; local(id, { traits: s.traits, sale: true, maj: s.maj });
+      const code = err && err.code;
+      if (code === "quota_exceeded") majStatut("attente", "Base pleine : gardé dans ce navigateur");
+      else majStatut("attente", "Non enregistré : gardé dans ce navigateur");
+    });
+  return files[id];
+}
+function majStatut(cle, texte) { connexion = cle; const p = $("statut"); p.dataset.etat = cle; p.textContent = texte; }
+
+/* l'interface */
+function faite(id) { const s = etatDe(id); return s.traits.length > 0; }
+function majInterface() {
+  const c = CASES[cur], sec = SECTIONS.find((x) => x.id === c.section);
+  const dans = CASES.filter((x) => x.section === c.section);
+  const rang = dans.indexOf(c) + 1;
+  $("ou").textContent = sec.nom + " · case " + rang + " sur " + dans.length;
+  const m = $("montre"); m.textContent = "";
+  if (c.montre) m.textContent = c.montre; else { const sp = document.createElement("span"); sp.className = "vide"; sp.textContent = c.vide || "ce que tu veux"; m.appendChild(sp); }
+  $("explication").textContent = c.consigne || sec.consigne;
+  const n = CASES.filter((x) => faite(x.id)).length;
+  $("progres").textContent = n + " / " + CASES.length + (n > 1 ? " cases écrites" : " case écrite");
+  $("precedente").disabled = cur === 0;
+  $("suivante").textContent = cur === CASES.length - 1 ? "Terminer" : "Suivante →";
+  $("annuler").disabled = etatDe(c.id).traits.length === 0;
+  $("effacer").disabled = etatDe(c.id).traits.length === 0;
+  const nav = $("sections"); nav.textContent = "";
+  SECTIONS.forEach((x) => {
+    const b = document.createElement("button"); b.type = "button";
+    const tous = CASES.filter((y) => y.section === x.id), ok = tous.filter((y) => faite(y.id)).length;
+    b.textContent = x.court; const sm = document.createElement("small"); sm.textContent = ok + "/" + tous.length; b.appendChild(sm);
+    b.setAttribute("aria-current", x.id === c.section ? "true" : "false");
+    b.onclick = () => { const p = tous.find((y) => !faite(y.id)) || tous[0]; va(parId[p.id]); };
+    nav.appendChild(b);
+  });
+  const ca = $("cases"); ca.textContent = "";
+  dans.forEach((x) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.textContent = x.court; b.title = x.montre || "libre";
+    if (faite(x.id)) b.classList.add("faite");
+    b.setAttribute("aria-current", x === c ? "true" : "false");
+    b.onclick = () => va(parId[x.id]);
+    ca.appendChild(b);
+  });
+}
+function va(i) {
+  if (i < 0 || i >= CASES.length) return;
+  clearTimeout(minuteur);
+  const avant = CASES[cur].id;
+  if (etatDe(avant).sale) enregistre(avant);
+  cur = i; encours = null;
+  try { localStorage.setItem(CLE + "position", CASES[cur].id); } catch (_) {}
+  redessine(); majInterface();
+  const actif = $("sections").querySelector('[aria-current="true"]');
+  if (actif && actif.scrollIntoView) actif.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+$("precedente").onclick = () => va(cur - 1);
+$("suivante").onclick = () => { if (cur === CASES.length - 1) { enregistre(CASES[cur].id); majInterface(); } else va(cur + 1); };
+$("annuler").onclick = () => { const id = CASES[cur].id, s = etatDe(id); if (s.traits.length) { s.traits.pop(); marqueSale(id); redessine(); } };
+$("effacer").onclick = () => { const id = CASES[cur].id, s = etatDe(id); if (s.traits.length) { s.traits = []; marqueSale(id); redessine(); } };
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); $("annuler").click(); }
+  else if (e.key === "ArrowRight" && !e.target.closest("button")) va(cur + 1);
+  else if (e.key === "ArrowLeft" && !e.target.closest("button")) va(cur - 1);
+});
+
+/* l'export, en secours */
+function toutesLesDonnees() {
+  const cases = {};
+  CASES.forEach((c) => { const s = etatDe(c.id); if (s.traits.length) cases[c.id] = { lire: c.lire, montre: c.montre, planche: c.section, traits: s.traits }; });
+  return JSON.stringify({ police: "__POLICE__", source: "tablette", unites: U, cases });
+}
+function message(t) { const m = $("messageExport"); m.textContent = t; m.hidden = false; }
+$("copier").onclick = () => {
+  const d = toutesLesDonnees();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d).then(() => message("Copié : colle-le dans la conversation si l'enregistrement n'a pas marché."), () => message("La copie a été refusée par ce navigateur."));
+  else message("La copie n'est pas possible dans ce navigateur.");
+};
+$("exporter").onclick = () => {
+  if (!telecharge) return;
+  telecharge.save({ filename: "croquis-__CLE__.json", data: toutesLesDonnees() }).then(() => message("Fichier proposé au téléchargement."), (err) => message(err && err.code === "unavailable" ? "Le téléchargement n'est pas possible ici." : "Téléchargement annulé."));
+};
+
+/* le démarrage */
+function demarre() {
+  let pos = null; try { pos = localStorage.getItem(CLE + "position"); } catch (_) {}
+  if (pos && pos in parId) cur = parId[pos];
+  redessine(); majInterface();
+  let pret = false;
+  const delai = setTimeout(() => { if (!pret) majStatut("attente", "Non connecté : gardé dans ce navigateur"); }, 10000);
+  const cl = window.claude;
+  if (!cl || !cl.use) { clearTimeout(delai); majStatut("attente", "Non connecté : gardé dans ce navigateur"); return; }
+  cl.use("downloads").then((d) => { if (d) { telecharge = d; $("exporter").hidden = false; } }, () => {});
+  cl.use("db").then((d) => {
+    if (!d) { pret = true; clearTimeout(delai); majStatut("attente", "Non connecté : gardé dans ce navigateur"); return; }
+    db = d;
+    return db.collection("croquis").get().then((snap) => {
+      pret = true; clearTimeout(delai);
+      snap.docs.forEach((doc) => {
+        const id = doc.id; if (!(id in parId)) return;
+        const s = etatDe(id), corps = doc.data() || {};
+        if (!s.sale) { s.traits = Array.isArray(corps.traits) ? corps.traits.map((t) => ({ ...t, x: [...t.x], y: [...t.y], t: [...t.t], p: [...(t.p || [])], ix: [...(t.ix || [])], iy: [...(t.iy || [])] })) : []; s.enregistre = true; }
+      });
+      majStatut("ok", "Enregistré");
+      CASES.forEach((c) => { if (etatDe(c.id).sale) enregistre(c.id); });
+      redessine(); majInterface();
+    });
+  }).catch(() => { pret = true; clearTimeout(delai); majStatut("attente", "Non connecté : gardé dans ce navigateur"); });
+}
+let lRedim = 0;
+window.addEventListener("resize", () => { cancelAnimationFrame(lRedim); lRedim = requestAnimationFrame(redessine); });
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redessine); } catch (_) {}
+new MutationObserver(redessine).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") CASES.forEach((c) => { if (etatDe(c.id).sale) enregistre(c.id); }); });
+demarre();
+</script>

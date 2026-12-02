@@ -1454,6 +1454,53 @@ def test_chiffres_proportionnels_crenes():
     assert not [p for p in kern_t if p[0] in B.CHIFFRES and p[1] in B.CHIFFRES], "des chiffres tabulaires sont crénés"
 
 
+def test_gabarit_ecriture_se_relit():
+    """Le croquis d'écriture (gabarit_ecriture.py → lire_ecriture.py) : les planches se génèrent aux proportions du style,
+    et une page photographiée de travers, à l'envers, en perspective, sur une table sombre, se redresse sur ses quatre
+    repères : le code de la page se lit, l'encre tombe dans la bonne case, à moins d'un demi-millimètre de sa place."""
+    import tempfile, json, numpy as np
+    from PIL import Image, ImageDraw
+    import gabarit_ecriture as GE, lire_ecriture as LE
+    d = tempfile.mkdtemp()
+    P = charger(os.path.join(ICI, 'glycine.json'))
+    g = GE.construire(P)
+    GE.ecrire_pdf(g.pages, os.path.join(d, 'g.pdf'))
+    assert open(os.path.join(d, 'g.pdf'), 'rb').read(5) == b'%PDF-' and len(g.pages) == 9
+    assert GE.page_capture(g, os.path.join(d, 'c.html')) >= 140
+    c0 = g.plan[2]['cases'][0]; u = c0['hauteur_x_mm']/P['xh']
+    assert abs((c0['lignes']['base']-c0['lignes']['xh'])-P['xh']*u) < 1e-6
+    plan = {'page_mm': [GE.LARGEUR, GE.HAUTEUR], 'reperes_mm': GE.REPERES, 'cote_repere_mm': GE.COTE_REPERE,
+            'code': {'x0_mm': GE.CODE_X, 'y_mm': GE.CODE_Y, 'pas_mm': GE.CODE_PAS, 'cote_mm': GE.CODE_COTE, 'bits': GE.CODE_BITS}}
+    # une page 3 dessinée à 8 px/mm : les repères, le code, un trait dans la case n-a (de la base à la hauteur d'x)
+    k = 8.0; im = Image.new('RGB', (int(210*k), int(297*k)), (246, 244, 238)); dr = ImageDraw.Draw(im)
+    for i, (cx, cy) in enumerate(GE.REPERES):
+        dr.rectangle([(cx-3)*k, (cy-3)*k, (cx+3)*k, (cy+3)*k], fill=(15, 15, 15))
+        if i == 0: dr.rectangle([(cx-1.3)*k, (cy-1.3)*k, (cx+1.3)*k, (cy+1.3)*k], fill=(246, 244, 238))
+    for b in range(GE.CODE_BITS):
+        x = GE.CODE_X+b*GE.CODE_PAS
+        dr.rectangle([(x-1.6)*k, (GE.CODE_Y-1.6)*k, (x+1.6)*k, (GE.CODE_Y+1.6)*k], outline=(0, 0, 0),
+                     fill=(0, 0, 0) if (3 >> (GE.CODE_BITS-1-b)) & 1 else None)
+    case = [c for c in g.plan[2]['cases'] if c['id'] == 'n-a'][0]; L = case['lignes']; x0 = case['cadre'][0]+8
+    dr.line([(x0*k, L['base']*k), (x0*k, L['xh']*k)], fill=(20, 20, 35), width=4)
+    im = im.rotate(183, expand=True, fillcolor=(70, 64, 58))
+    fond = Image.new('RGB', (int(im.width*1.15), int(im.height*1.12)), (70, 64, 58))    # la table autour de la feuille
+    fond.paste(im, (int(im.width*0.07), int(im.height*0.05))); im = fond
+    W, H = im.size
+    Hm = LE.homographie([(0, 0), (W, 0), (0, H), (W, H)], [(W*0.03, H*0.02), (W*0.98, 0), (0, H), (W*0.95, H*0.97)])
+    im = im.transform((W, H), Image.PERSPECTIVE, list((Hm/Hm[2, 2]).ravel()[:8]), resample=Image.BICUBIC, fillcolor=(70, 64, 58))
+    page, code = LE.redresser(np.asarray(im, dtype=float)/255, plan)
+    assert page is not None, code
+    assert code == 3, f"code de page lu {code}, attendu 3"
+    m = LE.encre(page)
+    ys, xs = np.where(m[int(case['cadre'][1]*10):int((case['cadre'][1]+case['cadre'][3])*10),
+                         int(case['cadre'][0]*10):int((case['cadre'][0]+case['cadre'][2])*10)])
+    assert len(ys), "l'encre de la case n-a n'a pas été trouvée"
+    haut, bas = ys.min()/10+case['cadre'][1], ys.max()/10+case['cadre'][1]
+    assert abs(bas-L['base']) < 0.5 and abs(haut-L['xh']) < 0.5, f"trait à {haut:.2f}–{bas:.2f} mm, attendu {L['xh']:.2f}–{L['base']:.2f}"
+    autre = [c for c in g.plan[2]['cases'] if c['id'] == 'n-q'][0]['cadre']
+    assert not m[int(autre[1]*10):int((autre[1]+autre[3])*10), int(autre[0]*10):int((autre[0]+autre[2])*10)].any(), "encre fantôme"
+
+
 if __name__ == '__main__':
     mots = sys.argv[1:]; tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith('test_') and callable(f)]
     tests = [(n, f) for n, f in tests if not mots or any(m in n for m in mots)]

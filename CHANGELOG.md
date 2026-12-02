@@ -67,6 +67,10 @@ dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
   de plus de 5° : 271 → 66) ; la largeur suit la longueur du trait ; le pied en crochet est tracé par ses deux bords,
   grand arrondi dehors, petit dedans (`"pied_trace"`, idée de l'auteur) ; barres du t, du f, du T et du A, déliés de
   capitale coupés à plat ; plus d'entonnoir dans la jambe du A lié.
+- **Le croquis d'écriture** (idée de l'auteur : relever les mouvements de la liée sur son écriture) :
+  `gabarit_ecriture.py` écrit les planches à remplir (PDF A4 aux proportions du style, et une page de capture au
+  stylet qui garde le sens, le temps et la pression de chaque trait) ; `lire_ecriture.py` relit les planches
+  scannées ou photographiées (repères aux coins, homographie, code de page, encre seule par case).
 - **Les signes absents, dans toutes les polices** (règle 63) : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿ manquaient partout
   sauf dans la police de code. `signes_plus.py` les compose de la police (… ¡ ¿ \\ $) ou les trace avec les outils
   communs des bases, au trait des signes (parenthèse, trait d'union) ou des lettres (fût, délié du o, ou celui de la
