@@ -1101,9 +1101,34 @@ Pencerio, Rosaline et Dancing Script pour en reprendre les tendances, pas les co
 - **`"boucles"`** : `hampe()` monte en délié à droite du fût, tourne en haut, redescend en plein (b h k l ; hauteur
   `"boucle"`, 0,34 x). `check.formes_du_style(P)` ajoute la contre-forme de la boucle à ce que FORME attend.
 - **Glycine** (`glycine.json`) : pente 17°, `pression` 0,75, plume pointue, hampes bouclées, `ronde` 0,68, `branche` 0,25,
-  `sortie` 45°, traits de 44 à 100 sur neuf masters
+  `sortie` 45°, traits de 66 à 120 sur neuf masters (d'abord 44 à 100 : voir la section suivante)
   (la largeur dépend de la direction, qui bouge un peu avec la graisse : plus de masters, une interpolation fidèle).
   Remesurée par `courbes.py` : 62 % de paires liées (Telma : 60 %), pente et contraste dans ceux des scripts relevés.
+
+## Glycine : les épaisseurs et les transitions (2 décembre 2026)
+
+Deux retours de l'auteur : « les jointures sont bonnes mais les largeurs de traits pas du tout », puis « à la place
+d'avoir un trait gras, puis à un moment ça s'adoucit un peu, on a un saut […] beaucoup d'arrondis qui on aurait dit
+essayer de faire des imperfections un peu humaines » (règles 65 et 66).
+
+- **Mesurer d'abord** : Glycine et les scripts relevés à même hauteur d'x (`courbes.py`). Le plein de Glycine 400 était
+  celui d'un Light (0,14 x contre 0,20–0,22), et sa loi en cos⁴ laissait les rondes presque monolignes.
+- **`"pression_seuil"`** : la loi devient un cosinus écrêté et adouci (smoothstep) : un délié plat autour de
+  l'horizontale (les rondes restent sur leurs repères), le plein dans la pente, pas de coude entre les deux.
+- **`"pression_douceur"`** : la largeur se lisse LE LONG DU TRAIT (moyenne gaussienne sur la longueur d'arc, σ = 0,07 x ;
+  un anneau se lisse en boucle). Aux extrêmes qui posent la lettre sur un repère, elle garde sa valeur brute (des
+  ancres) et le lissage s'efface autour d'eux sur une longueur de trait, pas sur un angle (sinon, une marche dans un
+  virage serré). Une courbe serrée ne prend pas plus de 1,6 fois son rayon : au-delà, son bord se replie (une dent).
+- **`"pression_noeuds"`** : six nœuds par courbe au milieu d'un trait, trois à ses bouts, quatre sur une droite ;
+  toujours le même nombre, quelle que soit la graisse : les masters restent compatibles.
+- **L'encre posée** (`attachee.poser`, `_encre_haut`) : là où le trait pose la lettre sur un repère (haut des boucles,
+  bas des jambages, sommet du s, haut du e et du f, anneaux, €), on mesure l'encre du trait entier, lissé, et on
+  corrige, deux fois.
+- **Le bruit retiré** : la boule au départ du s, l'effilage des bouts (une bouteille), la bosse ronde de la sortie
+  d'épaule (o b p liés : la sortie naît en délié et s'épaissit, `depart_delie`).
+- **Graisses** 66 à 120 (le 400 à 88 ; à 122, l'œil du e se fermait), signes et accents à 0,7 plein (`"signes_plein"`).
+- **check.py** : SAUT (la largeur gagne au plus 2 u par unité de longueur de trait, `"saut_max"`), CONTRASTE a sa
+  branche plume pointue, ÉQUILIBRE mesure au milieu du trait (le plein d'une plume pointue n'est pas aux bords).
 
 ## Signes absents, chiffres crénés, joints en contexte (1er décembre 2026)
 

@@ -16,13 +16,15 @@ dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
 - **Glycine, les épaisseurs** (retour : « les jointures sont bonnes mais les largeurs de traits pas du tout ») : mesurée
   contre Telma, Rosaline et Dancing à même hauteur d'x, Glycine 400 avait le plein d'un Light (0,14 x contre 0,20–0,22)
   et sa loi en cos⁴ laissait les rondes presque monolignes. Loi en cosinus écrêté (`"pression_seuil"` 62°, nouvelle
-  clé : le délié plat autour de l'horizontale garde les rondes sur leurs repères), graisses 66 à 128 (le 400 à 88),
+  clé : le délié plat autour de l'horizontale garde les rondes sur leurs repères), graisses 66 à 120 (le 400 à 88 ; à 122, l'œil du e se fermait),
   signes et accents à 0,7 plein (`"signes_plein"`, nouvelle clé), le bas du ! et du ? au-dessus d'un point plus gros.
 - **Glycine, transitions sans saut, sans imperfection simulée** (règles 65 et 66 ; retour : « on a un saut […] la
   transition du large au fin doit être plus fluide », « des imperfections un peu humaines […] du bruit ») : la pression
   se lisse le long du trait (`"pression_douceur"`, nouvelle clé), la loi n'a plus de coude au seuil, les nœuds sont
   serrés (et en nombre fixe : masters compatibles) ; là où le trait pose la lettre sur un repère, l'encre est posée
-  sur le trait entier (`attachee.poser`) ; la boule au sommet du s et l'effilage des bouts sont retirés.
+  sur le trait entier (`attachee.poser`) ; la boule au sommet du s, l'effilage des bouts et la bosse ronde de la
+  sortie d'épaule (o b p liés : elle naît en délié) sont retirés. Nœuds par courbe : `"pression_noeuds"` (6 au milieu
+  d'un trait, 3 aux bouts). Nouveau contrôle SAUT (`"saut_max"`).
 - **Les signes absents, dans toutes les polices** (règle 63) : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿ manquaient partout
   sauf dans la police de code. `signes_plus.py` les compose de la police (… ¡ ¿ \\ $) ou les trace avec les outils
   communs des bases, au trait des signes (parenthèse, trait d'union) ou des lettres (fût, délié du o, ou celui de la
