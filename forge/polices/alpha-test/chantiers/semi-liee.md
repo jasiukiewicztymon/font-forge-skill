@@ -101,3 +101,26 @@ Remesure (`courbes.py`, graisse 400) :
 Écarts qui restent, pour un troisième tour : le o encore plus étroit que les scripts (ronde 0,68 → 0,75 ?), des
 liaisons plus basses (sortie plus montante ?), et l'arche qui, à la plume pointue, paraît naître à 0,50 x (le délié de
 la montée se fond dans le plein du fût : c'est la mesure, pas le dessin, qui la voit plus haut).
+
+## 6. Troisième tour : les épaisseurs, puis les transitions
+
+Deux retours : « les jointures sont bonnes mais les largeurs de traits pas du tout », puis « on a un saut […] la
+transition du large au fin doit être plus fluide », et « des arrondis qui […] essaient de faire des imperfections un
+peu humaines […] du bruit » (règles 65 et 66).
+
+- **Mesuré à même hauteur d'x** contre Telma, Rosaline et Dancing : le plein de Glycine 400 était celui d'un Light
+  (0,14 x contre 0,20–0,22). Graisses 66 à 120 (le 400 à 88), loi en cosinus écrêté (`"pression_seuil"` 62°).
+- **Sans saut** : la largeur se lisse le long du trait (`"pression_douceur"` 0,07 x), six nœuds par courbe au milieu
+  d'un trait (`"pression_noeuds"`), l'encre posée sur les repères (`attachee.poser`), une courbe serrée bornée par son
+  rayon (pas de dent). Contrôle SAUT : au plus 2 u de largeur gagnés par unité de longueur (pire lettre : 1,4).
+- **Sans bruit** : la boule au départ du s, l'effilage des bouts et la bosse ronde de la sortie d'épaule (o b p liés,
+  qui naît maintenant en délié) sont retirés.
+- Construite : **LIVRABLE, aucun contrôle en alerte, aucune dent**.
+
+| | deuxième tour | troisième tour (400) | troisième tour (700) | scripts relevés |
+|---|---|---|---|---|
+| plein | 0,14 x | 0,21 x | 0,28 x | 0,20–0,22 x |
+| contraste | 3,5 | 4,6 | 4,2 | 3,4 (Dancing) – 4,1 (Telma) |
+| o : largeur/hauteur | 0,88 | 0,93 | 1,00 | 1,0–1,4 |
+| pente | 17,3° | 18,0° | 17,3° | 16–20° |
+| paires qui se touchent | 62 % | 62 % | 62 % | Telma 60 % |
