@@ -211,3 +211,14 @@ superposer les essais et garder le mouvement qui revient, le refaire au propre (
 bosse : la règle 67 appliquée au squelette), en tirer les squelettes des lettres et des liaisons — entrée basse,
 entrée haute, sortie — que la plume de Glycine habille ; et montrer côte à côte le croquis et la lettre au propre.
 
+## 13. Dixième tour : les croquis reviennent, en lettres détachées
+
+L'auteur a écrit ses minuscules dans la page de capture (deux ou trois versions par lettre, et un « nan »). Lu dans sa
+main : une écriture droite (0°), des ronds qui tournent vers la gauche depuis le haut à droite, des arches qui naissent
+bas sur un fût remonté, deux versions de presque chaque lettre (simple, ou d'écriture avec entrée et boucles), et des
+formes à lui (f qui descend sous la ligne, a à deux étages, x en deux demi-ronds, k à jambe en cuvette, r sans fût).
+
+Puis : « enlève les trucs des polices liées et juste quand tu me présentes la police je dois pouvoir modifier le tracé
+avec l'outil plume ». Les liaisons sont donc mises de côté : les lettres sont présentées détachées, sans leurs traits
+de liaison, dans une page où chaque tracé se retouche à l'outil plume (`mk_plume.py`, voir le README de la forge). La
+suite part des tracés que l'auteur aura retouchés (collection `lettres` de la page).

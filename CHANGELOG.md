@@ -5,6 +5,13 @@
 Retours de l'auteur sur toutes les polices de démonstration, corrigés dans le moteur quand ils valaient pour toutes,
 dans les recettes sinon, puis écrits en règles (52 à 58) et en contrôles.
 
+- **Les minuscules de l'auteur, à l'outil plume** (5 décembre) : `croquis.py` relève les croquis écrits dans la page
+  de capture (essais, tremblé effacé, échelle de la police, tracés au propre selon la règle 67) ; `mk_plume.py` en
+  fait une page de présentation en lettres détachées à la plume pointue, où chaque lettre se choisit parmi ses
+  versions et se retouche à l'outil plume (points, poignées, ajout, retrait, nouveaux traits, sens, annuler) ; les
+  retouches sont gardées dans la base de la page et relues par `lire_retouches`. Retour de l'auteur : « enlève les
+  trucs des polices liées » — les traits de liaison sont retirés des croquis, la page de capture ne demande plus de
+  liaisons ni de mots.
 - **Glycine, une écriture semi-liée** (règles 60 à 62), à la place de la gothique : deux options de la base attachée,
   `"liaison": "semi"` (seules se lient les lettres dont le geste va vers la suivante ; g j p q y k x z r s restent
   libres, comme dans Telma) et `"pression"` (plume pointue : la largeur suit la direction, plein dans la pente, délié

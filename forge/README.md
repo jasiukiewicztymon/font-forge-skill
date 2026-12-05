@@ -1302,6 +1302,39 @@ mouvements, les courbes » — puis les mettre au propre.
   du papier autour). Mesuré : moins de 0,1 mm d'écart sur un scan, moins de 0,2 mm sur une photo en perspective.
 - `tests.py` : `test_gabarit_ecriture_se_relit`.
 
+### Les minuscules de l'auteur, retouchées à l'outil plume (5 décembre 2026)
+
+L'auteur a écrit les minuscules dans la page de capture (à la souris, deux ou trois versions par lettre), puis :
+« enlève les trucs des polices liées et juste quand tu me présentes la police je dois pouvoir modifier le tracé avec
+l'outil plume ». Donc : des lettres détachées, et une présentation où chaque tracé se retouche.
+
+- **`croquis.py export.json -o squelettes.json [--png planche.png]`** lit les croquis (l'export de la page de
+  capture, ou un dossier de documents `croquis/<case>`) : les essais d'une case séparés par leur étendue en largeur,
+  le tremblé effacé (rééchantillonné, coupé aux coins — plus de 70° en 18 u —, sans accroc, lissé), la pente de
+  l'écriture mesurée sur les fûts (0° ici : une écriture droite) puis les niveaux ramenés sur ceux de la police (0,
+  450, 760, −250), et chaque trait refait au propre selon la règle 67 (nœuds aux bouts, aux coins et aux extrêmes,
+  tangentes horizontales ou verticales, une cubique par intervalle, coupée seulement au-delà de 6 u d'écart).
+- **`mk_plume.py squelettes.json -o page.html`** fait la page de présentation (gabarit `plume_tpl.html`, à publier
+  en Artifact avec `db`) : un texte d'essai écrit avec les lettres, habillées d'une plume pointue (plein en
+  descendant, délié en montant, largeur lissée le long du trait ; graisse, contraste, pente, approche, taille), la
+  bande des 26 lettres, les versions de chaque lettre, et l'**éditeur** : outil Sélection (points, poignées, cadre,
+  Maj pour l'horizontale ou la verticale, Alt pour casser une poignée, double-clic lisse ↔ anguleux, flèches) et
+  outil Plume (clic sur le trait : un point de plus, sans changer la courbe ; clic sur un point : retiré, les deux
+  segments refaits en un par moindres carrés ; clic dans le vide : un trait commencé ou prolongé, glisser tire les
+  poignées), sens du trait, annuler, revenir au croquis ; le croquis en gris dessous. Chaque retouche va dans la base
+  de la page, collection `lettres`, un document par lettre `{"choix", "variantes": {"<k>": traits}, "maj"}` ; un
+  trait y est une liste de nœuds `[x, y, ex, ey, sx, sy, lisse]` (poignées relatives au nœud ; un seul nœud = un
+  point). `mk_plume.lire_retouches(lettres, documents)` rend, pour chaque lettre, le tracé de la version choisie,
+  retouches comprises : c'est de là que repart la police.
+- Sans les liaisons : `SANS_LIAISON` (dans `mk_plume.py`) retire des croquis ce qui ne servait qu'à lier — les traits
+  de liaison tirés à part (o, p, q, s, y), les sorties vers la lettre suivante (b, o, v, w) — et le mot « nan » est
+  laissé de côté ; la version montrée d'abord est la plus simple (`DEFAUT`). La page de capture
+  (`gabarit_ecriture.py`, `SECTIONS_CAPTURE`) ne demande plus que des lettres détachées : minuscules, capitales seules,
+  signes, grandes lettres, texte libre ; les planches PDF gardent les liaisons pour une écriture liée.
+- Les données : `polices/alpha-test/chantiers/croquis/croquis-minuscules.json` (les traits de l'auteur : x, y, temps)
+  et `squelettes-minuscules.json` (leur relevé au propre, que `croquis.py` refait à l'identique).
+- `tests.py` : `test_croquis_au_propre`, `test_plume_page_et_retouches`.
+
 ## Signes absents, chiffres crénés, joints en contexte (1er décembre 2026)
 
 - **`signes_plus.py`** : | [ ] { } < > ^ ~ * _ \\ $ § ¶ £ … ¡ ¿, ajoutés par `build.raw_master` (et par l'option chasse

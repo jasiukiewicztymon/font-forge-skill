@@ -338,16 +338,12 @@ def construire(P):
     return g
 
 
+# La page de capture ne demande que des lettres détachées (retour du 5 décembre 2026 : « enlève les trucs des polices
+# liées ») : ni les planches de liaisons (n_n, o_o), ni les mots ; les capitales seules, sans le mot qui suit. Les
+# planches PDF, elles, gardent tout (pour une écriture liée).
 SECTIONS_CAPTURE = [
-    ('min', 2, 'Minuscules', 'Minuscules', 'case',
-     "Trois fois la lettre, détachées, avec l'attaque et la sortie que tu leur fais d'habitude."),
-    ('n', 3, 'Liaisons basses', 'Liaisons n', 'case',
-     "Deux fois le mot, d'un seul geste, comme au milieu d'un mot (une fois s'il est long)."),
-    ('o', 4, 'Liaisons hautes', 'Liaisons o', 'case',
-     "Deux fois le mot, d'un seul geste : après le o, la plume part du haut de la lettre."),
-    ('mots', 5, 'Mots et phrases', 'Mots', 'ligne', "Une fois la ligne, à ta vitesse habituelle."),
-    ('cap', 6, 'Capitales', 'Capitales', 'case',
-     "La capitale seule, puis le mot : on voit si tu la lies à la lettre suivante."),
+    ('min', 2, 'Minuscules', 'Minuscules', 'case', "Trois fois la lettre, détachées."),
+    ('cap', 6, 'Capitales', 'Capitales', 'case', "Trois fois la capitale, détachées."),
     ('sig', 7, 'Chiffres, signes et accents', 'Signes', 'ligne', "Une fois la ligne ; espace bien les signes."),
     ('grand', 8, 'Grandes lettres', 'Grandes', 'grand',
      "Ici tu peux dessiner : grand, lentement, ta plus belle version. Une fois chaque lettre."),
@@ -374,12 +370,12 @@ def page_capture(g, chemin):
                               'court': str(k+1), **({} if li else {'vide': 'ce que tu veux'})})
             continue
         for k, c in enumerate(par_code[code]['cases']):
-            et = c['lire']; court_ = et
-            if sid == 'cap': et = c['lire'].replace(' ', ' · ', 1) if c['lire'] else ''; court_ = c['lire'].split(' ')[0]
-            if sid == 'cap' and c['id'] == 'cap-acc': et, court_ = 'Été · Île · Ça', 'ÉÎÇ'
+            lire = et = c['lire']; court_ = et
+            if sid == 'cap': lire = et = court_ = c['lire'].split(' ')[0]
+            if sid == 'cap' and c['id'] == 'cap-acc': lire, et, court_ = 'É Î Ç', 'É   Î   Ç', 'ÉÎÇ'
             if sid == 'grand': et = c['lire'].replace(' ', '   ')
             if sid in ('mots', 'sig'): court_ = str(k+1)
-            d = {'id': c['id'], 'section': sid, 'taille': taille, 'lire': c['lire'], 'montre': et, 'court': court_ or '+'}
+            d = {'id': c['id'], 'section': sid, 'taille': taille, 'lire': lire, 'montre': et, 'court': court_ or '+'}
             if not c['lire']:
                 d['vide'] = 'tes autres formes de lettres' if sid == 'min' else 'un signe à ta façon'
                 d['consigne'] = ("Si tu fais certaines lettres de deux façons (r, s, z…), écris ici les autres formes."

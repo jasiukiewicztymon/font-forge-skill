@@ -1,0 +1,895 @@
+<title>__TITRE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* La police présentée (texte d'essai), puis l'éditeur : la bande des lettres, les versions, les outils, la planche. */
+:root {
+  --paper: #FAF9FC; --surface: #FFFFFF; --ink: #1D1A26; --muted: #6B6679; --line: #E2DEEA;
+  --accent: #6450B0; --accent-soft: #EDE9F8; --on-accent: #FFFFFF;
+  --sketch: #BDB6CC; --ink-edit: #D3CBEA; --guide: #DCD6E8; --handle: #8F87A6; --danger: #B3261E;
+  --ui: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #15131B; --surface: #1C1924; --ink: #ECE9F4; --muted: #A39EB3; --line: #2F2B3A;
+    --accent: #B3A4EE; --accent-soft: #272139; --on-accent: #15131B;
+    --sketch: #5B556C; --ink-edit: #3A3350; --guide: #33303E; --handle: #8E88A0; --danger: #F2B8B5; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #15131B; --surface: #1C1924; --ink: #ECE9F4; --muted: #A39EB3; --line: #2F2B3A;
+  --accent: #B3A4EE; --accent-soft: #272139; --on-accent: #15131B;
+  --sketch: #5B556C; --ink-edit: #3A3350; --guide: #33303E; --handle: #8E88A0; --danger: #F2B8B5; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink); font-family: var(--ui); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: 56px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; }
+[hidden] { display: none !important; }
+header.tete { padding-top: 32px; display: grid; gap: 8px; }
+.surtitre { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+h1 { margin: 0; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; font-weight: 600; letter-spacing: -.01em; }
+.chapo { margin: 0; max-width: 66ch; color: var(--muted); text-wrap: pretty; }
+.chapo strong { color: var(--ink); font-weight: 600; }
+.etat { font-family: var(--mono); font-size: 12px; color: var(--muted); min-height: 1.5em; }
+.etat.erreur { color: var(--danger); }
+h2 { margin: 0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+section { display: grid; gap: 14px; min-width: 0; }
+.note { margin: 0; font-size: 13px; color: var(--muted); max-width: 72ch; }
+
+.reglages { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; }
+.reglage { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.reglage label { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.valeur { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 5ch; font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 140px; max-width: 34vw; accent-color: var(--accent); }
+textarea {
+  width: 100%; min-height: 64px; resize: vertical; font: 15px/1.5 var(--ui); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px;
+}
+textarea:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.puces { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.puce {
+  font: 500 13px var(--ui); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px;
+  padding: 4px 12px; cursor: pointer;
+}
+.puce:hover { border-color: var(--accent); }
+.feuille { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+#essai-cv { display: block; width: 100%; cursor: pointer; }
+
+.bande { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; }
+.bande button, .versions button {
+  position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 0;
+  cursor: pointer; color: var(--ink); display: grid; place-items: center;
+}
+.bande button { height: 58px; }
+.bande button:hover, .versions button:hover { border-color: var(--accent); }
+.bande button[aria-pressed="true"], .versions button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.bande canvas, .versions canvas { display: block; pointer-events: none; }
+.marque { position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.entete-lettre { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+.entete-lettre .nom { font-size: 22px; font-weight: 600; min-width: 2ch; }
+.versions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.versions .titre { font-size: 13px; color: var(--muted); margin-right: 4px; }
+.versions button { width: 52px; height: 60px; grid-template-rows: 1fr auto; padding: 3px 0 2px; }
+.versions button span { font: 500 11px var(--mono); color: var(--muted); }
+
+.outils { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.outils .sep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
+.outil {
+  font: 500 13px var(--ui); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 6px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap;
+}
+.outil:hover:not(:disabled) { border-color: var(--accent); }
+.outil[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.outil:disabled { opacity: .45; cursor: default; }
+.outil kbd { font: 11px var(--mono); opacity: .7; }
+.bascules { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: 13px; }
+.bascules label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.bascules input { accent-color: var(--accent); }
+.coord { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; }
+.coord input { width: 70px; font: 13px var(--mono); padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); }
+
+.planche { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.planche canvas, .planche svg { position: absolute; inset: 0; display: block; }
+.planche svg { cursor: default; }
+.planche svg[data-outil="plume"] { cursor: crosshair; }
+svg .seg { fill: none; stroke: transparent; stroke-width: 16; cursor: pointer; }
+svg[data-outil="plume"] .seg { cursor: copy; }
+svg .squelette { fill: none; stroke: var(--accent); stroke-width: 1.5; pointer-events: none; }
+svg .squelette.actif { stroke-width: 2.25; }
+svg .bras { stroke: var(--handle); stroke-width: 1; pointer-events: none; }
+svg .poignee { fill: var(--surface); stroke: var(--handle); stroke-width: 1.25; cursor: move; }
+svg .ancre { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; cursor: move; }
+svg .ancre.choisie { fill: var(--accent); }
+svg .zone { fill: transparent; stroke: none; cursor: move; }
+svg[data-outil="plume"] .zone.milieu { cursor: not-allowed; }
+svg[data-outil="plume"] .zone.bout { cursor: alias; }
+svg .ordre { font: 600 11px var(--mono); fill: var(--accent); pointer-events: none; }
+svg .sens { fill: var(--accent); pointer-events: none; }
+svg .cadre { fill: var(--accent-soft); fill-opacity: .5; stroke: var(--accent); stroke-dasharray: 4 3; pointer-events: none; }
+svg .apercu-plume { stroke: var(--accent); stroke-dasharray: 3 4; stroke-width: 1; fill: none; pointer-events: none; }
+.aide { margin: 0; font-size: 13px; color: var(--muted); display: grid; gap: 4px; max-width: 90ch; }
+.aide b { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 560px) {
+  input[type="range"] { width: 120px; }
+  .outil kbd { display: none; }
+}
+</style>
+
+<div class="wrap">
+  <header class="tete">
+    <div class="surtitre">__FAMILLE__ · lettres détachées · d'après tes croquis</div>
+    <h1>__TITRE__</h1>
+    <p class="chapo">Tes lettres, mises au propre, <strong>sans les traits de liaison</strong>, habillées d'une plume pointue : le trait grossit quand il descend et s'affine quand il monte. Choisis une version par lettre et <strong>retouche le tracé à l'outil plume</strong> ; chaque retouche est enregistrée et je repars de là pour la police.</p>
+    <div class="etat" id="etat" role="status">Chargement…</div>
+  </header>
+
+  <section aria-labelledby="t-essai">
+    <h2 id="t-essai">La police</h2>
+    <textarea id="texte" spellcheck="false" aria-label="Texte d'essai">le vieux jardinier a planté des glycines le long du mur</textarea>
+    <div class="puces" role="group" aria-label="Exemples">
+      <button class="puce" data-ex="abcdefghijklm nopqrstuvwxyz">alphabet</button>
+      <button class="puce" data-ex="minimum aluminium nommer">jambages</button>
+      <button class="puce" data-ex="bonjour ouvrir brosse vivre wagon">ronds</button>
+      <button class="puce" data-ex="portez ce vieux whisky au juge blond qui fume">pangramme</button>
+    </div>
+    <div class="reglages" role="group" aria-label="Réglages de la plume">
+      <div class="reglage"><label for="r-plein">Graisse</label><input type="range" id="r-plein" min="36" max="150" step="1" value="80"><span class="valeur" id="v-plein"></span></div>
+      <div class="reglage"><label for="r-contraste">Contraste</label><input type="range" id="r-contraste" min="0" max="92" step="1" value="72"><span class="valeur" id="v-contraste"></span></div>
+      <div class="reglage"><label for="r-pente">Pente</label><input type="range" id="r-pente" min="0" max="22" step="0.5" value="0"><span class="valeur" id="v-pente"></span></div>
+      <div class="reglage"><label for="r-approche">Approche</label><input type="range" id="r-approche" min="10" max="180" step="1" value="60"><span class="valeur" id="v-approche"></span></div>
+      <div class="reglage"><label for="r-taille">Taille</label><input type="range" id="r-taille" min="16" max="110" step="1" value="44"><span class="valeur" id="v-taille"></span></div>
+    </div>
+    <div class="feuille"><canvas id="essai-cv" aria-label="Le texte d'essai écrit avec la police"></canvas></div>
+    <p class="note">Minuscules seulement pour l'instant : le texte passe en minuscules et perd ses accents. Clique sur une lettre du texte pour l'ouvrir dans l'éditeur.</p>
+  </section>
+
+  <section aria-labelledby="t-edit" id="editeur">
+    <h2 id="t-edit">Retoucher une lettre</h2>
+    <div class="bande" id="bande" role="group" aria-label="Lettres"></div>
+    <div class="entete-lettre">
+      <span class="nom" id="nom-lettre"></span>
+      <div class="versions" id="versions" role="group" aria-label="Versions de la lettre"></div>
+      <button class="outil" id="b-revenir" title="Oublier les retouches de cette version">Revenir au croquis</button>
+    </div>
+    <div class="outils" role="toolbar" aria-label="Outils">
+      <button class="outil" id="o-sel" aria-pressed="true">Sélection <kbd>V</kbd></button>
+      <button class="outil" id="o-plume" aria-pressed="false">Plume <kbd>P</kbd></button>
+      <span class="sep"></span>
+      <button class="outil" id="b-lisse" title="Point lisse ou anguleux (double-clic sur le point)">Lisse ↔ anguleux</button>
+      <button class="outil" id="b-sens" title="Inverser le sens du trait : la plume grossit en descendant">Sens du trait</button>
+      <button class="outil" id="b-suppr">Supprimer <kbd>⌫</kbd></button>
+      <span class="sep"></span>
+      <button class="outil" id="b-annuler">Annuler <kbd>⌘Z</kbd></button>
+      <button class="outil" id="b-retablir">Rétablir</button>
+      <span class="coord" id="coord" hidden><label>x <input id="c-x" type="number" step="1"></label><label>y <input id="c-y" type="number" step="1"></label></span>
+    </div>
+    <div class="bascules">
+      <label><input type="checkbox" id="m-squelette" checked> Tracé</label>
+      <label><input type="checkbox" id="m-encre" checked> Encre</label>
+      <label><input type="checkbox" id="m-croquis" checked> Croquis</label>
+      <label><input type="checkbox" id="m-toutes"> Toutes les poignées</label>
+    </div>
+    <div class="planche" id="planche">
+      <canvas id="ed-cv"></canvas>
+      <svg id="ed-svg" data-outil="sel" role="application" aria-label="Tracé de la lettre"></svg>
+    </div>
+    <div class="aide">
+      <div><b>Sélection</b> : glisse un point ou une poignée ; un clic sur le trait le prend tout entier ; un cadre dans le vide en prend plusieurs (Maj ajoute). Maj en glissant garde l'horizontale ou la verticale, Alt sur une poignée la libère de l'autre. Double-clic sur un point : lisse ↔ anguleux (sur un bout : sort ou rentre sa poignée). Flèches : 1 unité, Maj + flèches : 10.</div>
+      <div><b>Plume</b> : un clic sur le trait ajoute un point, un clic sur un point le retire ; un clic sur un bout puis dans le vide prolonge le trait ; un clic dans le vide commence un nouveau trait (glisser en cliquant tire les poignées) ; Échap termine.</div>
+      <div>Le chiffre près du départ de chaque trait donne l'ordre, la flèche le sens : la plume grossit quand le trait descend.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+const D = /*DONNEES*/{};
+const CLE = "__CLE__";
+const U = D.unites, L = D.lettres, ORDRE = Object.keys(L);
+const $ = (id) => document.getElementById(id);
+const hyp = Math.hypot;
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const R = { plein: 80, contraste: 0.72, pente: 0, approche: 60, taille: 44 };
+
+let ret = {};                 // les retouches : {lettre: {choix, variantes: {k: traits}}}
+const ver = {};               // compteur de modifications par lettre (pour les caches)
+let cur = ORDRE.includes("a") ? "a" : ORDRE[0];
+let outil = "sel", sel = new Set(), dessin = null, drag = null, survol = null, dernier = null;
+let pile = [], refaire = [];
+let vue = null;
+const montrer = { squelette: true, encre: true, croquis: true, toutes: false };
+let db = null;
+let C = {};
+
+/* ---------- géométrie ---------- */
+function unit(x, y) { const l = hyp(x, y); return l > 1e-9 ? [x / l, y / l] : null; }
+function bez(P0, P1, P2, P3, t) {
+  const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+  return [a * P0[0] + b * P1[0] + c * P2[0] + d * P3[0], a * P0[1] + b * P1[1] + c * P2[1] + d * P3[1]];
+}
+function ctrl(A, B) { return [[A[0], A[1]], [A[0] + A[4], A[1] + A[5]], [B[0] + B[2], B[1] + B[3]], [B[0], B[1]]]; }
+function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+function echantillons(tr, pas) {
+  const pts = [];
+  for (let i = 0; i < tr.length - 1; i++) {
+    const P = ctrl(tr[i], tr[i + 1]);
+    const len = hyp(P[1][0] - P[0][0], P[1][1] - P[0][1]) + hyp(P[2][0] - P[1][0], P[2][1] - P[1][1]) + hyp(P[3][0] - P[2][0], P[3][1] - P[2][1]);
+    const n = Math.max(2, Math.ceil(len / pas));
+    for (let j = i ? 1 : 0; j <= n; j++) pts.push(bez(P[0], P[1], P[2], P[3], j / n));
+  }
+  return pts;
+}
+// La plume pointue : la largeur va du délié au plein selon que le trait descend le long de l'axe de la pente,
+// lissée le long du trait (pas de saut d'épaisseur).
+function plume(tr, plein, delie, pente) {
+  const a = pente * Math.PI / 180, ax = -Math.sin(a), ay = -Math.cos(a), PAS = 3.5;
+  const pts = echantillons(tr, PAS), n = pts.length;
+  const f = new Float64Array(n), tx = new Float64Array(n), ty = new Float64Array(n);
+  let lt = [1, 0];
+  for (let i = 0; i < n; i++) {
+    const p = pts[Math.max(0, i - 1)], q = pts[Math.min(n - 1, i + 1)];
+    const t = unit(q[0] - p[0], q[1] - p[1]) || lt; lt = t; tx[i] = t[0]; ty[i] = t[1];
+    let d = Math.max(0, t[0] * ax + t[1] * ay); f[i] = d * d * (3 - 2 * d);
+  }
+  const s = 15 / PAS, K = Math.ceil(3 * s), g = [];
+  for (let j = -K; j <= K; j++) g.push(Math.exp(-j * j / (2 * s * s)));
+  const w = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    let S = 0, W = 0;
+    for (let j = -K; j <= K; j++) { const q = i + j; if (q < 0 || q >= n) continue; S += g[j + K] * f[q]; W += g[j + K]; }
+    w[i] = delie + (plein - delie) * S / W;
+  }
+  return { pts, w, tx, ty };
+}
+function cisaille(traits, t) {
+  if (!t) return traits;
+  return traits.map((tr) => tr.map((n) => [n[0] + n[1] * t, n[1], n[2] + n[3] * t, n[3], n[4] + n[5] * t, n[5], n[6]]));
+}
+// formes encrées en unités de police : [{pts, w, tx, ty}] ou {point:[x,y], r}
+function formes(traits, plein, delie, pente) {
+  const out = [];
+  for (const tr of cisaille(traits, Math.tan(pente * Math.PI / 180))) {
+    if (!tr.length) continue;
+    if (tr.length === 1) out.push({ point: [tr[0][0], tr[0][1]], r: plein * 0.55 });
+    else out.push(plume(tr, plein, delie, pente));
+  }
+  return out;
+}
+function boite(fs) {
+  let x0 = Infinity, x1 = -Infinity;
+  for (const f of fs) {
+    if (f.point) { x0 = Math.min(x0, f.point[0] - f.r); x1 = Math.max(x1, f.point[0] + f.r); continue; }
+    f.pts.forEach((p, i) => { x0 = Math.min(x0, p[0] - f.w[i] / 2); x1 = Math.max(x1, p[0] + f.w[i] / 2); });
+  }
+  return isFinite(x0) ? [x0, x1] : [0, 0];
+}
+// encre : des quadrilatères entre échantillons et des ronds aux bouts et dans les virages, tous dans le même sens
+// (la règle non nulle en fait l'union)
+function encrer(ctx, fs, T, k) {
+  ctx.beginPath();
+  const rond = (X, Y, r) => { ctx.moveTo(X + r, Y); ctx.arc(X, Y, r, 0, 2 * Math.PI, false); ctx.closePath(); };
+  const quad = (a, b, c, d) => {
+    const ar = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]) + (c[0] - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (c[1] - a[1]);
+    const q = ar >= 0 ? [a, b, c, d] : [d, c, b, a];
+    ctx.moveTo(q[0][0], q[0][1]); ctx.lineTo(q[1][0], q[1][1]); ctx.lineTo(q[2][0], q[2][1]); ctx.lineTo(q[3][0], q[3][1]); ctx.closePath();
+  };
+  for (const f of fs) {
+    if (f.point) { const P = T(f.point[0], f.point[1]); rond(P[0], P[1], f.r * k); continue; }
+    const n = f.pts.length; let prev = null;
+    for (let i = 0; i < n; i++) {
+      const S = T(f.pts[i][0], f.pts[i][1]), r = f.w[i] * k / 2, nx = f.ty[i] * r, ny = f.tx[i] * r;
+      const cur = [[S[0] + nx, S[1] + ny], [S[0] - nx, S[1] - ny]];
+      if (prev) quad(prev[0], cur[0], cur[1], prev[1]);
+      if (i === 0 || i === n - 1 || f.tx[i] * f.tx[i - 1] + f.ty[i] * f.ty[i - 1] < 0.985) rond(S[0], S[1], r);
+      prev = cur;
+    }
+  }
+  ctx.fill("nonzero");
+}
+
+/* ---------- les lettres et leurs retouches ---------- */
+function choixDe(l) {
+  const r = ret[l], n = L[l].variantes.length;
+  const k = r && Number.isInteger(r.choix) ? r.choix : L[l].choix;
+  return Math.min(Math.max(0, k), n - 1);
+}
+function retouchee(l, k) { const r = ret[l]; return !!(r && r.variantes && r.variantes[k]); }
+function traitsDe(l, k) { if (k === undefined) k = choixDe(l); return retouchee(l, k) ? ret[l].variantes[k] : L[l].variantes[k].traits; }
+function editables() {
+  const k = choixDe(cur);
+  if (!ret[cur]) ret[cur] = { choix: k, variantes: {} };
+  if (!ret[cur].variantes) ret[cur].variantes = {};
+  if (!ret[cur].variantes[k]) ret[cur].variantes[k] = clone(L[cur].variantes[k].traits);
+  return ret[cur].variantes[k];
+}
+const cacheF = new Map();
+function formesDe(l, k, pente) {
+  if (k === undefined) k = choixDe(l);
+  const cle = [l, k, ver[l] || 0, R.plein, R.contraste, pente].join("|");
+  let v = cacheF.get(cle);
+  if (!v) {
+    if (cacheF.size > 600) cacheF.clear();
+    const fs = formes(traitsDe(l, k), R.plein, R.plein * (1 - R.contraste), pente);
+    v = { fs, bx: boite(fs) }; cacheF.set(cle, v);
+  }
+  return v;
+}
+function nettoyerLettre(l, d) {
+  if (!d || typeof d !== "object") return null;
+  const out = { choix: Number.isInteger(d.choix) ? d.choix : L[l].choix, variantes: {} };
+  const v = d.variantes && typeof d.variantes === "object" ? d.variantes : {};
+  for (const k of Object.keys(v)) {
+    const ki = Number(k);
+    if (!Number.isInteger(ki) || ki < 0 || ki >= L[l].variantes.length || !Array.isArray(v[k])) continue;
+    const traits = v[k].filter(Array.isArray).map((tr) => tr.filter((n) => Array.isArray(n) && n.length === 7 && n.every((x) => typeof x === "number" && isFinite(x))).map((n) => n.slice()))
+      .filter((tr) => tr.length);
+    out.variantes[ki] = traits;
+  }
+  return out;
+}
+
+/* ---------- édition ---------- */
+function photo() { const k = choixDe(cur); return { l: cur, k, t: retouchee(cur, k) ? clone(traitsDe(cur, k)) : null }; }
+function avant(p) { pile.push(p || photo()); if (pile.length > 300) pile.shift(); refaire = []; }
+function remettre(p) {
+  const r = ret[p.l] || (ret[p.l] = { choix: p.k, variantes: {} });
+  r.variantes = r.variantes || {};
+  if (p.t) r.variantes[p.k] = p.t; else delete r.variantes[p.k];
+  r.choix = p.k;
+}
+function annuler() {
+  const p = pile.pop(); if (!p) return;
+  refaire.push({ l: p.l, k: p.k, t: retouchee(p.l, p.k) ? clone(traitsDe(p.l, p.k)) : null });
+  remettre(p); sel.clear(); dessin = null;
+  if (p.l !== cur) ouvrir(p.l, false); apres(p.l);
+}
+function retablir() {
+  const p = refaire.pop(); if (!p) return;
+  pile.push({ l: p.l, k: p.k, t: retouchee(p.l, p.k) ? clone(traitsDe(p.l, p.k)) : null });
+  remettre(p); sel.clear(); dessin = null;
+  if (p.l !== cur) ouvrir(p.l, false); apres(p.l);
+}
+function retirerNoeud(tr, i) {
+  if (i === 0 || i === tr.length - 1) {
+    tr.splice(i, 1);
+    if (tr.length) { tr[0][2] = tr[0][3] = 0; const f = tr[tr.length - 1]; f[4] = f[5] = 0; }
+    return;
+  }
+  const A = tr[i - 1], B = tr[i], Cn = tr[i + 1];
+  const Q = [];
+  for (const [p, q] of [[A, B], [B, Cn]]) { const P = ctrl(p, q); for (let j = Q.length ? 1 : 0; j <= 16; j++) Q.push(bez(P[0], P[1], P[2], P[3], j / 16)); }
+  const u = [0]; for (let j = 1; j < Q.length; j++) u.push(u[j - 1] + hyp(Q[j][0] - Q[j - 1][0], Q[j][1] - Q[j - 1][1]));
+  const tot = u[u.length - 1] || 1;
+  const tA = unit(A[4], A[5]) || unit(B[0] - A[0], B[1] - A[1]) || [1, 0];
+  const tC = unit(Cn[2], Cn[3]) || unit(B[0] - Cn[0], B[1] - Cn[1]) || [-1, 0];
+  let c11 = 0, c12 = 0, c22 = 0, x1 = 0, x2 = 0;
+  for (let j = 0; j < Q.length; j++) {
+    const t = u[j] / tot, s = 1 - t, b0 = s * s * s, b1 = 3 * s * s * t, b2 = 3 * s * t * t, b3 = t * t * t;
+    const a1 = [tA[0] * b1, tA[1] * b1], a2 = [tC[0] * b2, tC[1] * b2];
+    const r = [Q[j][0] - (b0 + b1) * A[0] - (b2 + b3) * Cn[0], Q[j][1] - (b0 + b1) * A[1] - (b2 + b3) * Cn[1]];
+    c11 += a1[0] * a1[0] + a1[1] * a1[1]; c12 += a1[0] * a2[0] + a1[1] * a2[1]; c22 += a2[0] * a2[0] + a2[1] * a2[1];
+    x1 += a1[0] * r[0] + a1[1] * r[1]; x2 += a2[0] * r[0] + a2[1] * r[1];
+  }
+  const det = c11 * c22 - c12 * c12, ch = hyp(Cn[0] - A[0], Cn[1] - A[1]);
+  let al = det ? (x1 * c22 - x2 * c12) / det : 0, be = det ? (c11 * x2 - c12 * x1) / det : 0;
+  if (!(al > ch * 0.02) || !(be > ch * 0.02) || al > ch * 3 || be > ch * 3) { al = be = ch / 3; }
+  A[4] = tA[0] * al; A[5] = tA[1] * al; Cn[2] = tC[0] * be; Cn[3] = tC[1] * be;
+  tr.splice(i, 1);
+}
+function insererNoeud(tr, i, t) {
+  const A = tr[i], B = tr[i + 1], P = ctrl(A, B);
+  const P01 = lerp(P[0], P[1], t), P12 = lerp(P[1], P[2], t), P23 = lerp(P[2], P[3], t);
+  const P012 = lerp(P01, P12, t), P123 = lerp(P12, P23, t), M = lerp(P012, P123, t);
+  A[4] = P01[0] - P[0][0]; A[5] = P01[1] - P[0][1]; B[2] = P23[0] - P[3][0]; B[3] = P23[1] - P[3][1];
+  tr.splice(i + 1, 0, [M[0], M[1], P012[0] - M[0], P012[1] - M[1], P123[0] - M[0], P123[1] - M[1], 1]);
+  return i + 1;
+}
+function plusProche(tr, i, p) {
+  const P = ctrl(tr[i], tr[i + 1]); let best = 0, bd = Infinity;
+  for (let j = 0; j <= 60; j++) { const q = bez(P[0], P[1], P[2], P[3], j / 60), d = hyp(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; best = j / 60; } }
+  let h = 1 / 120;
+  for (let it = 0; it < 12; it++) {
+    for (const t of [best - h, best + h]) { if (t <= 0 || t >= 1) continue; const q = bez(P[0], P[1], P[2], P[3], t), d = hyp(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; best = t; } }
+    h /= 2;
+  }
+  return Math.min(0.98, Math.max(0.02, best));
+}
+function basculer(tr, i) {
+  const n = tr[i], prev = tr[i - 1], next = tr[i + 1];
+  if (!prev || !next) {                     // un bout : sortir ou rentrer sa poignée
+    const h = i === 0 ? 4 : 2, o = i === 0 ? next : prev;
+    if (hyp(n[h], n[h + 1]) > 1e-6 || !o) { n[h] = n[h + 1] = 0; }
+    else { n[h] = (o[0] - n[0]) / 3; n[h + 1] = (o[1] - n[1]) / 3; }
+    return;
+  }
+  if (n[6]) { n[6] = 0; return; }
+  const le = hyp(n[2], n[3]), ls = hyp(n[4], n[5]);
+  let d, a, b;
+  if (le < 1e-6 && ls < 1e-6) {
+    d = unit(next[0] - prev[0], next[1] - prev[1]) || [1, 0];
+    a = hyp(n[0] - prev[0], n[1] - prev[1]) / 3; b = hyp(next[0] - n[0], next[1] - n[1]) / 3;
+  } else {
+    d = unit(n[4] - n[2], n[5] - n[3]) || [1, 0]; a = le || ls; b = ls || le;
+  }
+  n[2] = -d[0] * a; n[3] = -d[1] * a; n[4] = d[0] * b; n[5] = d[1] * b; n[6] = 1;
+}
+function inverser(tr) { tr.reverse(); for (const n of tr) { const e = [n[2], n[3]]; n[2] = n[4]; n[3] = n[5]; n[4] = e[0]; n[5] = e[1]; } }
+function cles() { return [...sel].map((c) => c.split(":").map(Number)); }
+function supprimer() {
+  if (!sel.size) return;
+  avant(); const T = editables(), par = {};
+  for (const [s, n] of cles()) (par[s] = par[s] || []).push(n);
+  const vides = [];
+  for (const s of Object.keys(par).map(Number)) {
+    const tr = T[s]; if (!tr) continue;
+    if (par[s].length >= tr.length) { vides.push(s); continue; }
+    par[s].sort((a, b) => b - a).forEach((n) => retirerNoeud(tr, n));
+    if (!tr.length) vides.push(s);
+  }
+  vides.sort((a, b) => b - a).forEach((s) => T.splice(s, 1));
+  sel.clear(); dessin = null; apres();
+}
+
+/* ---------- dessin de l'éditeur ---------- */
+function couleurs() {
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ["ink", "muted", "line", "accent", "sketch", "ink-edit", "guide", "surface"]) C[k] = cs.getPropertyValue("--" + k).trim();
+}
+function preparerCanvas(cv, W, H) {
+  const r = window.devicePixelRatio || 1;
+  cv.width = Math.round(W * r); cv.height = Math.round(H * r); cv.style.width = W + "px"; cv.style.height = H + "px";
+  const ctx = cv.getContext("2d"); ctx.setTransform(r, 0, 0, r, 0, 0); return ctx;
+}
+function cadrer() {
+  const pl = $("planche"), W = pl.clientWidth;
+  const H = Math.round(Math.max(320, Math.min(640, window.innerHeight * 0.72, W * 1.05)));
+  pl.style.height = H + "px";
+  let x0 = Infinity, x1 = -Infinity;
+  for (const k of [choixDe(cur)]) for (const tr of traitsDe(cur, k)) for (const n of tr) { x0 = Math.min(x0, n[0]); x1 = Math.max(x1, n[0]); }
+  if (!isFinite(x0)) { x0 = 0; x1 = 400; }
+  const y0 = U.dsc - 110, y1 = U.asc + 90, mx = 170;
+  const uw = Math.max(640, x1 - x0 + 2 * mx), uh = y1 - y0;
+  const k = Math.min(W / uw, H / uh);
+  vue = { W, H, k, ox: W / 2 - k * (x0 + x1) / 2, oy: H / 2 + k * (y0 + y1) / 2 };
+}
+const X = (x) => vue.ox + vue.k * x, Y = (y) => vue.oy - vue.k * y;
+function rendreEditeur() {
+  if (!vue) cadrer();
+  const { W, H, k } = vue;
+  const ctx = preparerCanvas($("ed-cv"), W, H);
+  ctx.clearRect(0, 0, W, H);
+  ctx.font = "11px " + getComputedStyle(document.body).getPropertyValue("--mono");
+  ctx.textBaseline = "bottom";
+  for (const [y, nom] of [[U.asc, "hampe"], [U.xh, "x"], [0, "ligne"], [U.dsc, "jambage"]]) {
+    ctx.strokeStyle = C.guide; ctx.lineWidth = y === 0 ? 1.5 : 1; ctx.setLineDash(y === 0 || y === U.xh ? [] : [4, 4]);
+    ctx.beginPath(); ctx.moveTo(0, Math.round(Y(y)) + .5); ctx.lineTo(W, Math.round(Y(y)) + .5); ctx.stroke();
+    ctx.fillStyle = C.muted; ctx.fillText(nom + " " + Math.round(y), 8, Y(y) - 3);
+  }
+  ctx.setLineDash([]);
+  const k0 = choixDe(cur), T = traitsDe(cur, k0);
+  if (montrer.encre) {
+    ctx.fillStyle = montrer.squelette ? C["ink-edit"] : C.ink;
+    encrer(ctx, formesDe(cur, k0, 0).fs, (x, y) => [X(x), Y(y)], k);
+  }
+  if (montrer.croquis) {
+    ctx.strokeStyle = C.sketch; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (const pl of L[cur].variantes[k0].croquis) {
+      ctx.beginPath();
+      for (let i = 0; i < pl.length; i += 2) (i ? ctx.lineTo : ctx.moveTo).call(ctx, X(pl[i]), Y(pl[i + 1]));
+      ctx.stroke();
+    }
+  }
+  const svg = $("ed-svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+  svg.style.display = montrer.squelette ? "" : "none";
+  if (!montrer.squelette) return;
+  const f = (v) => v.toFixed(1);
+  let h = "";
+  const actifs = new Set(cles().map(([s]) => s));
+  T.forEach((tr, s) => {
+    if (tr.length > 1) {
+      let d = `M${f(X(tr[0][0]))} ${f(Y(tr[0][1]))}`;
+      for (let i = 0; i < tr.length - 1; i++) {
+        const P = ctrl(tr[i], tr[i + 1]);
+        const seg = `C${f(X(P[1][0]))} ${f(Y(P[1][1]))} ${f(X(P[2][0]))} ${f(Y(P[2][1]))} ${f(X(P[3][0]))} ${f(Y(P[3][1]))}`;
+        d += seg;
+        h += `<path class="seg" data-s="${s}" data-i="${i}" d="M${f(X(P[0][0]))} ${f(Y(P[0][1]))}${seg}"/>`;
+      }
+      h += `<path class="squelette${actifs.has(s) ? " actif" : ""}" d="${d}"/>`;
+      // le sens : une flèche un peu après le départ
+      const pts = echantillons(tr.slice(0, 2), 2); let j = 0, acc = 0;
+      while (j < pts.length - 1 && acc < 22 / k) { acc += hyp(pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1]); j++; }
+      const a = pts[Math.max(0, j - 1)], b = pts[j];
+      const t = unit(X(b[0]) - X(a[0]), Y(b[1]) - Y(a[1]));
+      if (t) {
+        const cx = X(b[0]), cy = Y(b[1]), m = [-t[1], t[0]];
+        h += `<path class="sens" d="M${f(cx + t[0] * 6)} ${f(cy + t[1] * 6)}L${f(cx - t[0] * 4 + m[0] * 4.5)} ${f(cy - t[1] * 4 + m[1] * 4.5)}L${f(cx - t[0] * 4 - m[0] * 4.5)} ${f(cy - t[1] * 4 - m[1] * 4.5)}Z"/>`;
+      }
+    }
+    h += `<text class="ordre" x="${f(X(tr[0][0]) - 16)}" y="${f(Y(tr[0][1]) - 8)}">${s + 1}</text>`;
+  });
+  const vis = (s, n, cote) => montrer.toutes || sel.has(s + ":" + n) || sel.has(s + ":" + (cote === "e" ? n - 1 : n + 1));
+  T.forEach((tr, s) => tr.forEach((n, i) => {
+    for (const [cote, hx, hy] of [["e", 2, 3], ["s", 4, 5]]) {
+      if (tr.length === 1 || (cote === "e" && i === 0) || (cote === "s" && i === tr.length - 1)) continue;
+      if (hyp(n[hx], n[hy]) < 0.5 || !vis(s, i, cote)) continue;
+      const ax = X(n[0]), ay = Y(n[1]), bx = X(n[0] + n[hx]), by = Y(n[1] + n[hy]);
+      h += `<line class="bras" x1="${f(ax)}" y1="${f(ay)}" x2="${f(bx)}" y2="${f(by)}"/>`;
+      h += `<circle class="poignee" data-s="${s}" data-n="${i}" data-h="${cote}" cx="${f(bx)}" cy="${f(by)}" r="4.5"/>`;
+    }
+  }));
+  T.forEach((tr, s) => tr.forEach((n, i) => {
+    const x = X(n[0]), y = Y(n[1]), ch = sel.has(s + ":" + i) ? " choisie" : "";
+    const bout = i === 0 || i === tr.length - 1;
+    if (n[6] || bout) h += `<circle class="ancre${ch}" cx="${f(x)}" cy="${f(y)}" r="${bout ? 5.5 : 5}"/>`;
+    else h += `<rect class="ancre${ch}" x="${f(x - 4.5)}" y="${f(y - 4.5)}" width="9" height="9"/>`;
+    h += `<circle class="zone ${bout ? "bout" : "milieu"}" data-s="${s}" data-n="${i}" cx="${f(x)}" cy="${f(y)}" r="13"/>`;
+  }));
+  if (outil === "plume" && dessin && survol && T[dessin.s]) {
+    const tr = T[dessin.s], n = dessin.bout === "fin" ? tr[tr.length - 1] : tr[0];
+    h += `<line class="apercu-plume" x1="${f(X(n[0]))}" y1="${f(Y(n[1]))}" x2="${f(X(survol[0]))}" y2="${f(Y(survol[1]))}"/>`;
+  }
+  if (drag && drag.type === "cadre") {
+    const [a, b] = [drag.p0, drag.p1];
+    h += `<rect class="cadre" x="${f(Math.min(X(a[0]), X(b[0])))}" y="${f(Math.min(Y(a[1]), Y(b[1])))}" width="${f(Math.abs(X(b[0]) - X(a[0])))}" height="${f(Math.abs(Y(b[1]) - Y(a[1])))}"/>`;
+  }
+  svg.innerHTML = h;
+  majCoord();
+}
+function majCoord() {
+  const c = cles(), box = $("coord");
+  if (c.length !== 1 || !montrer.squelette) { box.hidden = true; return; }
+  const [s, n] = c[0], nd = (traitsDe(cur)[s] || [])[n];
+  if (!nd) { box.hidden = true; return; }
+  box.hidden = false;
+  if (document.activeElement !== $("c-x")) $("c-x").value = Math.round(nd[0]);
+  if (document.activeElement !== $("c-y")) $("c-y").value = Math.round(nd[1]);
+}
+
+/* ---------- la bande des lettres, les versions, le texte ---------- */
+function vignette(cv, l, k, Wc, Hc) {
+  const ctx = preparerCanvas(cv, Wc, Hc);
+  ctx.clearRect(0, 0, Wc, Hc);
+  const v = formesDe(l, k, 0), kk = Hc / (U.asc - U.dsc + 140);
+  const cx = (v.bx[0] + v.bx[1]) / 2, oy = kk * (U.asc + 70);
+  ctx.fillStyle = C.ink;
+  encrer(ctx, v.fs, (x, y) => [Wc / 2 + kk * (x - cx), oy - kk * y], kk);
+}
+function construireBande() {
+  const b = $("bande"); b.innerHTML = "";
+  for (const l of ORDRE) {
+    const bt = document.createElement("button");
+    bt.type = "button"; bt.dataset.l = l; bt.setAttribute("aria-label", "Lettre " + l);
+    bt.appendChild(document.createElement("canvas"));
+    const m = document.createElement("span"); m.className = "marque"; m.hidden = true; bt.appendChild(m);
+    bt.addEventListener("click", () => ouvrir(l, true));
+    b.appendChild(bt);
+  }
+}
+function majBande(seule) {
+  for (const bt of $("bande").children) {
+    const l = bt.dataset.l;
+    bt.setAttribute("aria-pressed", l === cur ? "true" : "false");
+    bt.querySelector(".marque").hidden = !retouchee(l, choixDe(l));
+    if (!seule || seule === l) vignette(bt.querySelector("canvas"), l, undefined, 40, 54);
+  }
+}
+function majVersions() {
+  const v = $("versions"); v.innerHTML = "";
+  $("nom-lettre").textContent = cur;
+  const t = document.createElement("span"); t.className = "titre"; t.textContent = L[cur].variantes.length > 1 ? "Versions" : "Une version"; v.appendChild(t);
+  L[cur].variantes.forEach((_, k) => {
+    const bt = document.createElement("button");
+    bt.type = "button"; bt.setAttribute("aria-pressed", k === choixDe(cur) ? "true" : "false");
+    bt.setAttribute("aria-label", "Version " + (k + 1) + (retouchee(cur, k) ? ", retouchée" : ""));
+    const cv = document.createElement("canvas"); bt.appendChild(cv);
+    const sp = document.createElement("span"); sp.textContent = (k + 1) + (retouchee(cur, k) ? "•" : ""); bt.appendChild(sp);
+    bt.addEventListener("click", () => {
+      if (k === choixDe(cur)) return;
+      ret[cur] = ret[cur] || { variantes: {} }; ret[cur].choix = k;
+      sel.clear(); dessin = null; vue = null; apres();
+    });
+    v.appendChild(bt);
+    vignette(cv, cur, k, 46, 42);
+  });
+  $("b-revenir").disabled = !retouchee(cur, choixDe(cur));
+}
+function normaliser(s) {
+  return s.replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/Œ/g, "oe").replace(/Æ/g, "ae").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+let boites = [];
+function rendreEssai() {
+  const cv = $("essai-cv"), W = cv.parentElement.clientWidth - 24;
+  const pente = R.pente, k = R.taille / U.xh, maxU = W / k;
+  const esp = U.xh * 0.62, inconnu = U.xh * 0.3;
+  const lignes = [[]]; let x = 0;
+  const texte = normaliser($("texte").value);
+  for (const para of texte.split("\n")) {
+    if (lignes[lignes.length - 1].length) { lignes.push([]); x = 0; }
+    for (const mot of para.split(/ +/)) {
+      if (!mot) continue;
+      const g = []; let w = 0;
+      for (const ch of mot) {
+        if (L[ch]) { const v = formesDe(ch, undefined, pente); const a = v.bx[1] - v.bx[0] + 2 * R.approche; g.push({ l: ch, v, dx: w + R.approche - v.bx[0], a }); w += a; }
+        else w += inconnu;
+      }
+      if (x > 0 && x + esp + w > maxU) { lignes.push([]); x = 0; }
+      if (x > 0) x += esp;
+      let x0 = x, deb = 0;
+      for (const it of g) {
+        const cel = it.dx - R.approche + it.v.bx[0];          // le début de la case de la lettre dans le mot
+        if (w > maxU && x0 + cel - deb > 0 && x0 + cel - deb + it.a > maxU) { lignes.push([]); x0 = 0; deb = cel; }
+        lignes[lignes.length - 1].push({ ...it, x: x0 + it.dx - deb, x0: x0 + cel - deb });
+        x = x0 + cel - deb + it.a;
+      }
+      if (!g.length) x += w;
+    }
+  }
+  const lh = (U.asc - U.dsc + 120) * k, H = Math.max(lh, lignes.length * lh) + 8;
+  const ctx = preparerCanvas(cv, W, H);
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = C.ink; boites = [];
+  lignes.forEach((li, i) => {
+    const base = 4 + i * lh + (U.asc + 60) * k;
+    for (const it of li) {
+      encrer(ctx, it.v.fs, (xx, yy) => [k * (it.x + xx - 0) , base - k * yy], k);
+      boites.push({ l: it.l, x0: k * it.x0, x1: k * (it.x0 + it.a), y0: base - k * U.asc, y1: base - k * U.dsc });
+    }
+  });
+}
+let rafEssai = 0;
+function planifierEssai() { if (!rafEssai) rafEssai = requestAnimationFrame(() => { rafEssai = 0; rendreEssai(); }); }
+
+/* ---------- enregistrement ---------- */
+function etat(t, err) { const e = $("etat"); e.textContent = t; e.classList.toggle("erreur", !!err); }
+function local() {
+  try { localStorage.setItem("plume-" + CLE, JSON.stringify(ret)); return true; } catch (e) { return false; }
+}
+const minuteurs = {}, files = {};
+function corps(l) {
+  const r = ret[l] || {}, v = {};
+  for (const [k, t] of Object.entries(r.variantes || {})) v[k] = t.map((tr) => tr.map((n) => n.map((x, i) => i < 6 ? Math.round(x * 10) / 10 : (x ? 1 : 0))));
+  return { choix: choixDe(l), variantes: v, maj: Date.now() };
+}
+function enregistrer(l) {
+  if (!db) { etat(local() ? "Gardé dans ce navigateur (la base de la page n'est pas disponible ici)" : "Pas enregistré : ni base ni stockage local", !local()); return; }
+  const data = corps(l);
+  files[l] = (files[l] || Promise.resolve()).then(() => db.doc("lettres/" + l).set(data))
+    .then(() => etat("Enregistré · " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })),
+          (e) => { local(); etat("Pas enregistré dans la page (" + ((e && (e.code || e.message)) || "erreur") + ") : gardé dans ce navigateur", true); });
+}
+function planifierEnregistrement(l) {
+  local(); etat("Modifié…");
+  clearTimeout(minuteurs[l]); minuteurs[l] = setTimeout(() => enregistrer(l), 700);
+}
+function apres(l) {
+  l = l || cur;
+  ver[l] = (ver[l] || 0) + 1;
+  rendreEditeur(); majBande(l); majVersions(); majBoutons(); planifierEssai(); planifierEnregistrement(l);
+}
+function majBoutons() {
+  $("b-annuler").disabled = !pile.length; $("b-retablir").disabled = !refaire.length;
+  $("b-suppr").disabled = !sel.size; $("b-lisse").disabled = !sel.size;
+  $("b-sens").disabled = !cles().length;
+}
+function charger() {
+  try { const d = JSON.parse(localStorage.getItem("plume-" + CLE) || "null"); if (d && typeof d === "object") for (const l of Object.keys(d)) { if (L[l]) { const c = nettoyerLettre(l, d[l]); if (c) ret[l] = c; } } } catch (e) {}
+  toutRendre();
+  const cl = window.claude;
+  if (!cl || !cl.use) { etat("Page ouverte hors de Claude : tes retouches restent dans ce navigateur"); return; }
+  etat("Lecture de tes retouches…");
+  const delai = setTimeout(() => etat("La base de la page ne répond pas : tes retouches restent dans ce navigateur"), 10000);
+  cl.use("db").then((d) => {
+    if (!d) { clearTimeout(delai); etat("Base indisponible ici : tes retouches restent dans ce navigateur"); return; }
+    db = d;
+    return db.collection("lettres").get().then((snap) => {
+      clearTimeout(delai);
+      const recu = new Set();
+      snap.docs.forEach((doc) => { if (!L[doc.id]) return; const c = nettoyerLettre(doc.id, doc.data()); if (c) { ret[doc.id] = c; recu.add(doc.id); ver[doc.id] = (ver[doc.id] || 0) + 1; } });
+      for (const l of Object.keys(ret)) if (!recu.has(l)) enregistrer(l);
+      local(); vue = null; toutRendre();
+      const n = ORDRE.filter((l) => Object.keys((ret[l] && ret[l].variantes) || {}).length).length;
+      etat(n ? n + (n > 1 ? " lettres retouchées, enregistrées dans la page" : " lettre retouchée, enregistrée dans la page") : "Prêt : tes retouches seront enregistrées dans la page");
+    });
+  }).catch((e) => { clearTimeout(delai); etat("Base illisible (" + ((e && (e.code || e.message)) || "erreur") + ") : tes retouches restent dans ce navigateur", true); });
+}
+function toutRendre() { couleurs(); cadrer(); rendreEditeur(); majBande(); majVersions(); majBoutons(); rendreEssai(); }
+
+/* ---------- interactions de la planche ---------- */
+const svg = $("ed-svg");
+function pos(e) { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left - vue.ox) / vue.k, (vue.oy - (e.clientY - r.top)) / vue.k]; }
+function cible(e) {
+  const t = e.target.closest && e.target.closest("[data-s]");
+  if (!t) return null;
+  return { s: +t.dataset.s, n: t.dataset.n != null ? +t.dataset.n : null, i: t.dataset.i != null ? +t.dataset.i : null, h: t.dataset.h || null };
+}
+function contraindre(dx, dy, e) { if (!e.shiftKey) return [dx, dy]; return Math.abs(dx) >= Math.abs(dy) ? [dx, 0] : [0, dy]; }
+function ouvrir(l, defiler) {
+  cur = l; sel.clear(); dessin = null; vue = null; cadrer(); rendreEditeur(); majBande(); majVersions(); majBoutons();
+  if (defiler) $("editeur").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function choisirOutil(o) {
+  outil = o; dessin = null; svg.dataset.outil = o;
+  $("o-sel").setAttribute("aria-pressed", o === "sel" ? "true" : "false");
+  $("o-plume").setAttribute("aria-pressed", o === "plume" ? "true" : "false");
+  rendreEditeur();
+}
+svg.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0 || !vue) return;
+  e.preventDefault();
+  svg.setPointerCapture(e.pointerId);
+  const p = pos(e), c = cible(e), T = traitsDe(cur);
+  // double-clic fait à la main : la planche est redessinée entre les deux clics
+  const maintenant = performance.now(), cleN = c && c.n != null && !c.h ? c.s + ":" + c.n : null;
+  if (outil === "sel" && cleN && dernier && dernier.cle === cleN && maintenant - dernier.t < 380) {
+    dernier = null; avant(); basculer(editables()[c.s], c.n); sel = new Set([cleN]); apres(); return;
+  }
+  dernier = cleN ? { cle: cleN, t: maintenant } : null;
+  if (c && c.h) { drag = { type: "poignee", s: c.s, n: c.n, h: c.h, snap: photo(), bouge: false }; return; }
+  if (outil === "plume") {
+    if (c && c.n != null) {
+      const tr = T[c.s], bout = c.n === 0 || c.n === tr.length - 1;
+      if (!bout) { avant(); retirerNoeud(editables()[c.s], c.n); sel.clear(); apres(); return; }
+      const mien = dessin && dessin.s === c.s && ((dessin.bout === "fin" && c.n === tr.length - 1) || (dessin.bout === "debut" && c.n === 0));
+      dessin = mien ? null : { s: c.s, bout: c.n === 0 && tr.length > 1 ? "debut" : "fin" };
+      sel = new Set([c.s + ":" + c.n]); rendreEditeur(); majBoutons(); return;
+    }
+    if (c && c.i != null) {
+      avant(); const ni = insererNoeud(editables()[c.s], c.i, plusProche(T[c.s], c.i, p));
+      sel = new Set([c.s + ":" + ni]); if (dessin && dessin.s === c.s) dessin = null; apres(); return;
+    }
+    avant(); const E = editables(), N = [p[0], p[1], 0, 0, 0, 0, 0];
+    let s, n, bout;
+    if (dessin && E[dessin.s]) { s = dessin.s; bout = dessin.bout; if (bout === "fin") { E[s].push(N); n = E[s].length - 1; } else { E[s].unshift(N); n = 0; } }
+    else { E.push([N]); s = E.length - 1; n = 0; bout = "fin"; dessin = { s, bout }; }
+    sel = new Set([s + ":" + n]);
+    drag = { type: "tirer", s, n, bout, p0: p };
+    ver[cur] = (ver[cur] || 0) + 1; rendreEditeur(); return;
+  }
+  if (c && c.n != null) {
+    const key = c.s + ":" + c.n;
+    if (e.shiftKey) { if (sel.has(key)) { sel.delete(key); rendreEditeur(); majBoutons(); return; } sel.add(key); }
+    else if (!sel.has(key)) sel = new Set([key]);
+  } else if (c && c.i != null) {
+    const tous = T[c.s].map((_, i) => c.s + ":" + i);
+    if (!e.shiftKey) sel = new Set();
+    tous.forEach((k) => sel.add(k));
+  } else {
+    if (!e.shiftKey) sel.clear();
+    drag = { type: "cadre", p0: p, p1: p, avant: new Set(sel) }; rendreEditeur(); majBoutons(); return;
+  }
+  drag = { type: "noeuds", p0: p, orig: cles().map(([s, n]) => ({ s, n, x: T[s][n][0], y: T[s][n][1] })), snap: photo(), bouge: false };
+  rendreEditeur(); majBoutons();
+});
+svg.addEventListener("pointermove", (e) => {
+  if (!vue) return;
+  const p = pos(e);
+  if (!drag) { if (outil === "plume" && dessin) { survol = p; rendreEditeur(); } return; }
+  if (drag.type === "cadre") { drag.p1 = p; rendreEditeur(); return; }
+  if (drag.type === "tirer") {
+    const E = editables(), nd = E[drag.s] && E[drag.s][drag.n]; if (!nd) return;
+    const dx = p[0] - drag.p0[0], dy = p[1] - drag.p0[1];
+    if (hyp(dx, dy) * vue.k < 3) return;
+    const [ux, uy] = contraindre(dx, dy, e);
+    if (drag.bout === "fin") { nd[4] = ux; nd[5] = uy; nd[2] = -ux; nd[3] = -uy; } else { nd[2] = ux; nd[3] = uy; nd[4] = -ux; nd[5] = -uy; }
+    nd[6] = 1; ver[cur] = (ver[cur] || 0) + 1; rendreEditeur(); return;
+  }
+  if (!drag.bouge) {
+    const d0 = drag.type === "noeuds" ? hyp(p[0] - drag.p0[0], p[1] - drag.p0[1]) * vue.k : 99;
+    if (d0 < 2) return;
+    avant(drag.snap); drag.bouge = true;
+  }
+  const E = editables();
+  if (drag.type === "noeuds") {
+    const [dx, dy] = contraindre(p[0] - drag.p0[0], p[1] - drag.p0[1], e);
+    for (const o of drag.orig) { const nd = E[o.s] && E[o.s][o.n]; if (nd) { nd[0] = o.x + dx; nd[1] = o.y + dy; } }
+  } else if (drag.type === "poignee") {
+    const nd = E[drag.s][drag.n]; if (!nd) return;
+    let [rx, ry] = contraindre(p[0] - nd[0], p[1] - nd[1], e);
+    const [a, b, oa, ob] = drag.h === "e" ? [2, 3, 4, 5] : [4, 5, 2, 3];
+    nd[a] = rx; nd[b] = ry;
+    if (e.altKey) nd[6] = 0;
+    else if (nd[6]) { const lo = hyp(nd[oa], nd[ob]), u = unit(rx, ry); if (lo > 1e-6 && u) { nd[oa] = -u[0] * lo; nd[ob] = -u[1] * lo; } }
+  }
+  ver[cur] = (ver[cur] || 0) + 1;
+  rendreEditeur(); planifierEssai();
+});
+function fin(e) {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.type === "cadre") {
+    const x0 = Math.min(d.p0[0], d.p1[0]), x1 = Math.max(d.p0[0], d.p1[0]), y0 = Math.min(d.p0[1], d.p1[1]), y1 = Math.max(d.p0[1], d.p1[1]);
+    if ((x1 - x0) * vue.k > 3 || (y1 - y0) * vue.k > 3) {
+      traitsDe(cur).forEach((tr, s) => tr.forEach((n, i) => { if (n[0] >= x0 && n[0] <= x1 && n[1] >= y0 && n[1] <= y1) sel.add(s + ":" + i); }));
+    }
+    rendreEditeur(); majBoutons(); return;
+  }
+  if (d.type === "tirer" || d.bouge) apres(); else { rendreEditeur(); majBoutons(); }
+}
+svg.addEventListener("pointerup", fin);
+svg.addEventListener("pointercancel", fin);
+svg.addEventListener("pointerleave", () => { if (survol) { survol = null; rendreEditeur(); } });
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest && e.target.closest("input, textarea, select")) return;
+  const mod = e.metaKey || e.ctrlKey, k = e.key;
+  if (mod && k.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? retablir() : annuler(); return; }
+  if (mod && k.toLowerCase() === "y") { e.preventDefault(); retablir(); return; }
+  if (mod || e.altKey) return;
+  if (k === "v" || k === "V") choisirOutil("sel");
+  else if (k === "p" || k === "P") choisirOutil("plume");
+  else if (k === "Escape") { if (dessin) dessin = null; else sel.clear(); survol = null; rendreEditeur(); majBoutons(); }
+  else if ((k === "Delete" || k === "Backspace") && sel.size) { e.preventDefault(); supprimer(); }
+  else if (k.startsWith("Arrow") && sel.size) {
+    e.preventDefault();
+    const d = e.shiftKey ? 10 : 1, dx = k === "ArrowLeft" ? -d : k === "ArrowRight" ? d : 0, dy = k === "ArrowUp" ? d : k === "ArrowDown" ? -d : 0;
+    avant(); const E = editables(); for (const [s, n] of cles()) { const nd = E[s] && E[s][n]; if (nd) { nd[0] += dx; nd[1] += dy; } } apres();
+  }
+});
+
+/* ---------- boutons et réglages ---------- */
+$("o-sel").addEventListener("click", () => choisirOutil("sel"));
+$("o-plume").addEventListener("click", () => choisirOutil("plume"));
+$("b-annuler").addEventListener("click", annuler);
+$("b-retablir").addEventListener("click", retablir);
+$("b-suppr").addEventListener("click", supprimer);
+$("b-lisse").addEventListener("click", () => { if (!sel.size) return; avant(); const E = editables(); for (const [s, n] of cles()) if (E[s] && E[s][n]) basculer(E[s], n); apres(); });
+$("b-sens").addEventListener("click", () => {
+  const ss = [...new Set(cles().map(([s]) => s))]; if (!ss.length) return;
+  avant(); const E = editables(); ss.forEach((s) => E[s] && inverser(E[s])); sel.clear(); dessin = null; apres();
+});
+$("b-revenir").addEventListener("click", () => {
+  const k = choixDe(cur); if (!retouchee(cur, k)) return;
+  avant(); delete ret[cur].variantes[k]; sel.clear(); dessin = null; vue = null; apres();
+});
+for (const ax of ["x", "y"]) {
+  $("c-" + ax).addEventListener("change", (e) => {
+    const c = cles(); if (c.length !== 1) return; const v = Number(e.target.value); if (!isFinite(v)) return;
+    avant(); const nd = editables()[c[0][0]][c[0][1]]; nd[ax === "x" ? 0 : 1] = v; apres();
+  });
+}
+for (const [id, cle] of [["m-squelette", "squelette"], ["m-encre", "encre"], ["m-croquis", "croquis"], ["m-toutes", "toutes"]]) {
+  $(id).addEventListener("change", (e) => { montrer[cle] = e.target.checked; if (cle === "squelette") { sel.clear(); dessin = null; } rendreEditeur(); majBoutons(); });
+}
+const AFF = {
+  plein: (v) => Math.round(v) + "", contraste: (v) => Math.round(v * 100) + " %", pente: (v) => (+v).toFixed(1).replace(".0", "") + "°",
+  approche: (v) => Math.round(v) + "", taille: (v) => Math.round(v) + " px",
+};
+if (document.querySelector(".wrap").clientWidth < 620) $("r-taille").value = 28;
+for (const cle of Object.keys(AFF)) {
+  const inp = $("r-" + cle);
+  const lire = () => { R[cle] = cle === "contraste" ? inp.value / 100 : +inp.value; $("v-" + cle).textContent = AFF[cle](R[cle]); };
+  lire();
+  inp.addEventListener("input", () => {
+    lire();
+    if (cle === "plein" || cle === "contraste") { rendreEditeur(); majBande(); majVersions(); }
+    planifierEssai();
+  });
+}
+$("texte").addEventListener("input", planifierEssai);
+document.querySelectorAll(".puce").forEach((b) => b.addEventListener("click", () => { $("texte").value = b.dataset.ex; planifierEssai(); }));
+$("essai-cv").addEventListener("click", (e) => {
+  const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const b = boites.find((b) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1);
+  if (b) ouvrir(b.l, true);
+});
+let rz = 0, largeur = 0;
+new ResizeObserver((es) => {
+  const w = Math.round(es[0].contentRect.width); if (w === largeur) return; largeur = w;
+  cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { vue = null; cadrer(); rendreEditeur(); rendreEssai(); });
+}).observe(document.querySelector(".wrap"));
+const mq = window.matchMedia("(prefers-color-scheme: dark)");
+const recolorer = () => { couleurs(); rendreEditeur(); majBande(); majVersions(); rendreEssai(); };
+if (mq.addEventListener) mq.addEventListener("change", recolorer);
+new MutationObserver(recolorer).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+construireBande();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { couleurs(); rendreEditeur(); });
+charger();
+</script>

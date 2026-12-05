@@ -1466,7 +1466,9 @@ def test_gabarit_ecriture_se_relit():
     g = GE.construire(P)
     GE.ecrire_pdf(g.pages, os.path.join(d, 'g.pdf'))
     assert open(os.path.join(d, 'g.pdf'), 'rb').read(5) == b'%PDF-' and len(g.pages) == 9
-    assert GE.page_capture(g, os.path.join(d, 'c.html')) >= 140
+    assert GE.page_capture(g, os.path.join(d, 'c.html')) >= 80
+    cap = open(os.path.join(d, 'c.html'), encoding='utf-8').read()          # des lettres détachées seulement
+    assert '"n-a"' not in cap and '"o-a"' not in cap and '"mots-01"' not in cap and '"cap-A", "section": "cap", "taille": "case", "lire": "A"' in cap
     c0 = g.plan[2]['cases'][0]; u = c0['hauteur_x_mm']/P['xh']
     assert abs((c0['lignes']['base']-c0['lignes']['xh'])-P['xh']*u) < 1e-6
     plan = {'page_mm': [GE.LARGEUR, GE.HAUTEUR], 'reperes_mm': GE.REPERES, 'cote_repere_mm': GE.COTE_REPERE,
@@ -1500,6 +1502,56 @@ def test_gabarit_ecriture_se_relit():
     autre = [c for c in g.plan[2]['cases'] if c['id'] == 'n-q'][0]['cadre']
     assert not m[int(autre[1]*10):int((autre[1]+autre[3])*10), int(autre[0]*10):int((autre[0]+autre[2])*10)].any(), "encre fantôme"
 
+
+
+def test_croquis_au_propre():
+    """croquis.py : un rond tracé à la main (tremblé de ±3 u) devient quelques cubiques fidèles à moins de 8 u ; la
+    pointe d'un v est un coin ; deux lettres écartées dans une case font deux essais, et le point du i rejoint la
+    sienne."""
+    import numpy as np, croquis as CR
+    rng = np.random.default_rng(7)
+    a = np.linspace(0.0, 2*np.pi, 260)
+    P = np.stack([200+180*np.cos(a), 225+215*np.sin(a)], 1)+rng.normal(0, 1.5, (260, 2))
+    ms = CR.morceaux(P)
+    assert len(ms) == 1, len(ms)
+    segs = CR.au_propre(ms[0][0])
+    assert 3 <= len(segs) <= 8, len(segs)
+    Q = np.concatenate([CR._bezier(s, np.linspace(0, 1, 30)) for s in segs])
+    vrai = np.stack([200+180*np.cos(a), 225+215*np.sin(a)], 1)
+    ecart = max(float(np.min(np.hypot(*(vrai-q).T))) for q in Q)
+    assert ecart < 8.0, ecart
+    v = CR.reechantillonner(np.array([[0.0, 450.0], [120.0, 0.0], [240.0, 450.0]]))
+    assert len(CR.coins(v)) == 1 and abs(v[CR.coins(v)[0]][1]) < 15
+    tr = lambda xs, ys: {'x': list(xs), 'y': list(ys)}
+    case = [tr([0, 0, 0, 0], [0, 150, 300, 450]), tr([600, 600, 600, 600], [0, 150, 300, 450]),
+            tr([601, 602], [700, 702])]
+    assert CR.essais(case) == [[0], [1, 2]]
+
+
+def test_plume_page_et_retouches():
+    """mk_plume.py : la page des lettres détachées se fabrique sans les traits de liaison (la vague tirée à part du q,
+    la sortie du v), garde ses versions et son éditeur ; une lettre retouchée dans la page se relit, une lettre non
+    retouchée garde la version choisie."""
+    import mk_plume as MP
+    seg = lambda a, b: [a, [a[0]+(b[0]-a[0])/3, a[1]+(b[1]-a[1])/3], [a[0]+2*(b[0]-a[0])/3, a[1]+2*(b[1]-a[1])/3], b]
+    trait = lambda *pts: {'trait': 1, 'morceaux': [[seg(p, q) for p, q in zip(pts, pts[1:])]]}
+    S = {'unites': {'xh': 450, 'asc': 760, 'dsc': -250}, 'cases': {
+        'min-q': {'lire': 'q', 'essais': [{'traits': [trait([300, 450], [0, 200], [300, 0], [300, -250]),
+                                                      trait([200, 470], [560, 400])], 'croquis': [[[0, 0], [1, 1]], [[0, 0]]]}]},
+        'min-v': {'lire': 'v', 'essais': [{'traits': [trait([0, 450], [100, 0], [250, 450], [400, 380])], 'croquis': []},
+                                          {'traits': [trait([0, 450], [50, 200], [100, 0], [170, 200], [250, 450], [400, 380])], 'croquis': []}]},
+        'n-a': {'lire': 'nan', 'essais': [{'traits': [trait([0, 0], [10, 10])], 'croquis': []}]}}}
+    L = MP.lettres(S)
+    assert sorted(L) == ['q', 'v'] and len(L['q']['variantes'][0]['traits']) == 1
+    v1 = L['v']['variantes'][1]['traits'][0]                               # la sortie à plat retirée
+    assert len(L['v']['variantes'][0]['traits'][0]) == 4 and len(v1) == 5 and v1[-1][:2] == [250, 450]
+    assert L['v']['choix'] == 1 and L['q']['variantes'][0]['croquis'] == [[0, 0, 1, 1]]
+    n = L['q']['variantes'][0]['traits'][0]
+    assert n[0][:2] == [300, 450] and len(n[0]) == 7 and n[1][6] == 0       # un coin entre deux droites
+    html = MP.page(S, 'Essai', 'Glycine')
+    assert '/*DONNEES*/' not in html and '__TITRE__' not in html and 'db.doc("lettres/"' in html
+    R = MP.lire_retouches(L, {'q': {'choix': 0, 'variantes': {'0': [[[1, 2, 0, 0, 0, 0, 0]]]}}})
+    assert R['q'] == [[[1, 2, 0, 0, 0, 0, 0]]] and R['v'] == L['v']['variantes'][1]['traits']
 
 if __name__ == '__main__':
     mots = sys.argv[1:]; tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith('test_') and callable(f)]
