@@ -20,9 +20,9 @@ def _uni(u):
     return u if isinstance(u, int) else ord(u)
 
 
-def ufo(wght):
+def ufo(wght, arrondi=True):
     f = ufoLib2.Font()
-    st = GRAISSES[wght]
+    st = GRAISSES.get(wght, f'W{wght}')
     i = f.info
     i.familyName = FAMILLE; i.styleName = st; i.unitsPerEm = UPM
     i.versionMajor, i.versionMinor = 0, 100

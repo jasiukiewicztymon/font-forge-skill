@@ -11,12 +11,16 @@ Ce moteur est indépendant de la forge à squelettes (il ne touche à aucune bas
 | `geo.py` | primitives (rect, ellipse, polygone, barre) et opérations booléennes (Skia pathops) |
 | `recettes.py` | l'alphabet : une recette par glyphe, appelée deux fois (passe 1 formes, passe 2 tracés) |
 | `dessin.py` | graisse → épaisseur T, approche, contours normalisés |
-| `construire.py` | les 9 graisses en `.ttf`, `.otf`, `.woff2` (dans `out_gabarit/`) |
+| `lisse.py` | lissage, rejeu à chaque graisse, contrôle des graisses intermédiaires |
+| `construire.py` | les 9 graisses statiques en `.ttf`, `.otf`, `.woff2` (dans `out_gabarit/`) |
+| `variable.py` | choix des masters (écart ≤ 2 u) et police variable `Gabarit[wght]` |
 | `epreuve.py` | l'épreuve en couches (HTML, tout en SVG) |
 
 ```bash
 cd forge/gabarit
-python3 construire.py          # 9 graisses, Thin 100 → Black 900
+python3 lisse.py               # contrôle : chaque lettre rejouée de 25 en 25, « ok » ou « casse à … »
+python3 variable.py            # police variable (masters choisis automatiquement)
+python3 construire.py          # 9 graisses statiques, Thin 100 → Black 900
 python3 epreuve.py             # out_gabarit/epreuve-couches.html
 ```
 
@@ -30,7 +34,24 @@ python3 epreuve.py             # out_gabarit/epreuve-couches.html
 - **Graisse** : la seule variable est T (20 → 166 sur 1000). Les largeurs s'élargissent avec T, les coins
   triangulaires grandissent avec T (invisibles en Thin, nets en Black).
 
-## Limites (v0.1)
-Pas de police variable : entre Thin et Black la topologie de certains contours change (coins triangulaires qui
-mangent un segment, formes qui se soudent), les masters ne sont pas compatibles. Pas de crénage. Jeu de caractères :
+## Lissage et police variable (v0.2)
+Retour de Tymon sur la v0.1 : jonctions entre formes pas lissées, encoches qui cassent les courbes, pas de police
+variable. Ce qui a changé :
+- Les encoches découpées par booléen sont supprimées. `lisse.py` traite chaque nœud du contour fusionné selon une
+  règle explicite : **coin** (angle saillant, ou angle rentrant entre deux droites : voulu, gardé net),
+  **raccord** (angle rentrant où une courbe touche un autre bord : courbe tangente aux deux bords),
+  **piège** (creux très fermé entre deux obliques, v A W M k : encoche arrondie, tangente aux deux bords),
+  **coude** (petit angle < 35° : adouci). Dans l'épreuve : ■ coin voulu, ● point lisse, vert = raccord/piège.
+- **Soudure rejouée** (reprise de l'ancien moteur) : à 400, on reconnaît sur quel bord de quelle primitive passe
+  chaque morceau du contour ; à chaque autre graisse, on recalcule les croisements de ces mêmes bords et on retrace
+  les arcs avec le même nombre de courbes. Toutes les graisses ont les mêmes points : la police est variable.
+- **Contrôle des graisses intermédiaires** : de 25 en 25, on compare le contour rejoué à la vraie fusion des formes ;
+  un écart, ou un côté qui change de sens, = la lettre casse à cette graisse. Les 16 lettres qui cassaient ont été
+  réparées dans leur recette (le coin d'une coupe doit rester dans la contre-forme à toute graisse, le pied d'un
+  trait doit rester caché dans l'anneau, etc.).
+- **Masters** : on part de 100 et 900 et on ajoute un master là où la police interpolée s'écarte de plus de 2 unités
+  du dessin exact (16 masters).
+
+## Limites
+Q : écart minime (sous 0,6 % de surface) à 100, sans effet visible. Pas de crénage. Jeu de caractères :
 a–z, A–Z, 0–9, ponctuation de base, tirets, guillemets, accents français courants (pas œ, æ, ÿ, & @ % #).

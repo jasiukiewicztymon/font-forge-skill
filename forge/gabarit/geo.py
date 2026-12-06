@@ -18,6 +18,33 @@ from pathops import PathOp
 KAPPA = 0.5522847498          # la tangente exacte d'un quart de cercle en Bézier cubique
 
 
+# ----------------------------------------------------------------------------- registre des bords
+# Chaque primitive posée inscrit ses BORDS : ('L', p0, p1) pour un côté droit, ('E', [4 cubiques]) pour une
+# ellipse. Le lissage (lisse.py) reconnaît sur quels bords passe chaque morceau du contour fusionné, puis REJOUE
+# la même suite de bords à chaque graisse : les contours ont alors les mêmes points à toutes les graisses.
+REG = None
+
+
+def reg_debut():
+    global REG
+    REG = []
+    return REG
+
+
+def reg_transforme(depuis, m, jusqua=None):
+    a, b, c, d, e, f = m
+    tp = lambda p: (a*p[0]+c*p[1]+e, b*p[0]+d*p[1]+f)
+    if REG is None: return
+    for i in range(depuis, len(REG) if jusqua is None else jusqua):
+        el = REG[i]
+        if el[0] == 'L': REG[i] = ('L', tp(el[1]), tp(el[2]))
+        else: REG[i] = ('E', [tuple(tp(p) for p in q) for q in el[1]])
+
+
+def reg_marque():
+    return len(REG) if REG is not None else 0
+
+
 # ----------------------------------------------------------------------------- chemins élémentaires
 def _path():
     p = pathops.Path()
@@ -28,6 +55,8 @@ def poly(pts):
     p, pen = _path()
     pts = list(pts)
     if _aire(pts) < 0: pts = pts[::-1]           # toujours dans le sens trigonométrique
+    if REG is not None:
+        for i in range(len(pts)): REG.append(('L', tuple(pts[i]), tuple(pts[(i+1) % len(pts)])))
     pen.moveTo(pts[0])
     for q in pts[1:]: pen.lineTo(q)
     pen.closePath()
@@ -47,6 +76,11 @@ def ellipse(cx, cy, rx, ry, k=KAPPA):
     """Ellipse en 4 quarts ; k = longueur relative des poignées (KAPPA = cercle exact, plus grand = galbe tendu)."""
     p, pen = _path()
     hx, hy = rx*k, ry*k
+    if REG is not None:
+        REG.append(('E', [((cx+rx, cy), (cx+rx, cy+hy), (cx+hx, cy+ry), (cx, cy+ry)),
+                          ((cx, cy+ry), (cx-hx, cy+ry), (cx-rx, cy+hy), (cx-rx, cy)),
+                          ((cx-rx, cy), (cx-rx, cy-hy), (cx-hx, cy-ry), (cx, cy-ry)),
+                          ((cx, cy-ry), (cx+hx, cy-ry), (cx+rx, cy-hy), (cx+rx, cy))]))
     pen.moveTo((cx+rx, cy))
     pen.curveTo((cx+rx, cy+hy), (cx+hx, cy+ry), (cx, cy+ry))
     pen.curveTo((cx-hx, cy+ry), (cx-rx, cy+hy), (cx-rx, cy))

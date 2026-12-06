@@ -8,6 +8,7 @@ diagonales un peu plus fines (Dg), galbe tendu des courbes (k), points plus gros
 et les coins triangulaires aux angles rentrants (K.encoche), qui n'existent qu'en passe 2.
 """
 import math
+import geo
 from geo import (KAPPA, rect, poly, ellipse, U, D, I, demi_plan, GRAND, _transforme, _reoriente,
                  x_sur_ellipse, y_sur_ellipse)
 
@@ -105,8 +106,10 @@ class K:
 
     def encoche(s, C, e1, e2, f=1.0):
         """Coin triangulaire (piège à encre) dans un angle rentrant C ; e1, e2 : directions des deux bords qui en
-        partent, côté blanc. N'existe qu'en passe 2 ; sa taille suit l'épaisseur."""
-        if not s.P.fin: return None
+        partent, côté blanc. N'existe qu'en passe 2 ; sa taille suit l'épaisseur.
+        DÉSACTIVÉ (v0.2) : une encoche découpée par booléen cassait les courbes. Les angles rentrants sont
+        maintenant traités après coup par lisse.py (raccords et pièges arrondis, tangents aux deux bords)."""
+        if True: return None
         T = s.P.T*f
         e1 = _unit(e1); e2 = _unit(e2)
         b = _unit((e1[0]+e2[0], e1[1]+e2[1]))
@@ -128,6 +131,7 @@ class K:
                 else: out.append((kind, [tp(p) for p in data]))
             return out
         s.cons = tr(s.cons); s.aides = tr(s.aides)
+        geo.reg_transforme(0, m)
         return _reoriente(_transforme(path, a, b, c, d, e, f))
 
     def rot180(s, path, cx, cy): return s.transforme(path, (-1, 0, 0, -1, 2*cx, 2*cy))
@@ -150,6 +154,30 @@ def tangente(cx, cy, rx, ry, pt, vers):
 def bande(y0, y1): return rect(-GRAND, y0, GRAND, y1)
 
 
+def _demi_largeur(a, b, ep):
+    """Demi-largeur horizontale d'une barre d'épaisseur ep d'axe a-b."""
+    return ep*math.hypot(b[0]-a[0], b[1]-a[1])/(2*abs(b[1]-a[1]))
+
+
+def tangente_depuis(p, cx, cy, rx, ry, k):
+    """Point de la courbe d'ellipse (tension k, quart haut gauche) où la droite issue de p lui est tangente."""
+    from geo import KAPPA
+    hx, hy = rx*k, ry*k
+    Q = ((cx, cy+ry), (cx-hx, cy+ry), (cx-rx, cy+hy), (cx-rx, cy))
+    def B(t):
+        u = 1-t; return tuple(u**3*Q[0][i]+3*u*u*t*Q[1][i]+3*u*t*t*Q[2][i]+t**3*Q[3][i] for i in range(2))
+    def dB(t):
+        u = 1-t; return tuple(3*u*u*(Q[1][i]-Q[0][i])+6*u*t*(Q[2][i]-Q[1][i])+3*t*t*(Q[3][i]-Q[2][i]) for i in range(2))
+    f = lambda t: (B(t)[0]-p[0])*dB(t)[1]-(B(t)[1]-p[1])*dB(t)[0]
+    lo, hi = 0.01, 0.99
+    if f(lo)*f(hi) > 0: return B(0.6)
+    for _ in range(60):
+        m = (lo+hi)/2
+        if f(lo)*f(m) <= 0: hi = m
+        else: lo = m
+    return B((lo+hi)/2)
+
+
 def pro(apex, p, m=3.0):
     """Point p repoussé loin de l'apex sur la même droite (pour que les côtés du triangle débordent la bande)."""
     return (apex[0]+m*(p[0]-apex[0]), apex[1]+m*(p[1]-apex[1]))
@@ -167,7 +195,7 @@ def G(nom, uni, g='d', d='d'):
 
 # ----------------------------------------------------------------------------- blocs communs
 def R_o(P): return 252+46*P.g                                       # rayon horizontal de l'o
-def W_n(P): return 404+92*P.g                                       # largeur d'encre du n
+def W_n(P): return 404+140*P.g                      # l'arche doit croiser le fût sous la hauteur d'x                                       # largeur d'encre du n
 
 
 def bol(k, P, cx, cy, rx, ry, os):
@@ -217,12 +245,14 @@ def arche(k, P, x0, x1, ybord, h_fut_g, hauteur_droite=0.0, coupe=None):
     return D(U(*parts), cr)
 
 
-def crochet_bas(k, P, xd, yc, rx, ry, coupe_y):
+def crochet_bas(k, P, xd, yc, rx, ry, frac):
     """Crochet du g, du j, du J : demi-anneau du bas dont le bord droit est en xd ; bout gauche coupé à l'horizontale."""
     cx = xd-rx
     ring = k.anneau(cx, yc, rx, ry)
     h = I(ring, demi_plan('bas', yc))
-    return D(h, rect(-GRAND, coupe_y, cx-rx*0.05, GRAND))
+    # bout coupé à l'horizontale : le coin de la coupe reste dans la contre-forme à toutes les graisses
+    coupe_y = yc-frac*(ry-P.H)
+    return D(h, rect(-GRAND, coupe_y, cx, GRAND))
 
 
 # ============================================================================= bas de casse
@@ -236,7 +266,7 @@ def g_o(k, P):
 def g_c(k, P):
     R = R_o(P)*0.94; cy = P.xh/2
     ring = bol(k, P, R, cy, R, P.xh/2, P.os)
-    a = 0.50*P.xh/2
+    a = 0.55*P.xh/2-0.25*P.H                        # le coin de la coupe reste dans la contre-forme
     return D(ring, k.rect(R, cy-a, 2*R+50, cy+a))
 
 
@@ -275,7 +305,7 @@ def g_g(k, P):
     ryh = (P.xh/2)*0.62
     yc = P.desc+ryh
     b = panse_fut(k, P, +1, yc, P.xh, R)
-    h = crochet_bas(k, P, 2*R, yc, R, ryh+P.os, yc-0.30*ryh)
+    h = crochet_bas(k, P, 2*R, yc, R, ryh+P.os, 0.55)
     return U(b, h)
 
 
@@ -289,7 +319,7 @@ def g_h(k, P): return arche(k, P, 0, W_n(P), P.xh, P.asc)
 
 @G('m', 'm', 'd', 'd')
 def g_m(k, P):
-    a = W_n(P)*0.86; T = P.T
+    a = W_n(P)*0.82+110*P.g; T = P.T
     g1 = arche(k, P, 0, a, P.xh, P.xh)
     g2 = arche(k, P, a-T, 2*a-T, P.xh, 0)
     return U(g1, g2)
@@ -303,8 +333,8 @@ def g_u(k, P):
 
 @G('r', 'r', 'd', 'o')
 def g_r(k, P):
-    W = W_n(P)*0.86
-    return arche(k, P, 0, W, P.xh, P.xh, coupe=W*0.5+W*0.5*0.62)
+    W = W_n(P)*0.86+70*P.g
+    return arche(k, P, 0, W, P.xh, P.xh, coupe=W*0.5+(W*0.5-P.T)*0.80)
 
 
 @G('l', 'l', 'd', 'd')
@@ -333,7 +363,7 @@ def g_j(k, P):
     yc = P.desc+ry
     x1 = T
     f = k.rect(0, yc, T, P.xh)
-    h = crochet_bas(k, P, x1, yc, rx, ry+P.os, yc-0.10*ry)
+    h = crochet_bas(k, P, x1, yc, rx, ry+P.os, 0.20)
     return U(f, h, point(k, P, T/2, y_point(P, P.xh)))
 
 
@@ -347,11 +377,11 @@ def g_t(k, P):
 
 @G('f', 'f', 'o', 'o')
 def g_f(k, P):
-    T = P.T; rf = 120+34*P.g; c = 95+26*P.g
+    T = P.T; rf = 105+0.7*P.T; c = 95+26*P.g
     x0 = c
     cx = x0+rf; cy = P.asc-rf
     ring = k.anneau(cx, cy, rf, rf+P.os)
-    arc = I(I(ring, demi_plan('haut', cy)), demi_plan('gauche', cx+rf*0.62))
+    arc = I(I(ring, demi_plan('haut', cy)), demi_plan('gauche', cx+(rf-P.T)*0.80))
     f = k.rect(x0, 0, x0+T, cy)
     b = k.rect(0, P.xh-P.H, x0+T+c*1.05, P.xh)
     return U(arc, f, b)
@@ -364,9 +394,11 @@ def g_s(k, P):
     ry = (P.xh+2*P.os+H)/4
     cy1 = P.xh+P.os-ry; cy2 = -P.os+ry
     a = 0.14*ry
+    mq = geo.reg_marque()
     r1 = D(k.anneau(cx, cy1, rx*0.96, ry, eh=H), rect(cx, -GRAND, GRAND, cy1+a))
+    mq2 = geo.reg_marque()
     r2 = D(k.anneau(cx, cy2, rx, ry, eh=H), rect(-GRAND, cy2-a, cx, GRAND))
-    if P.fin: r1 = _transforme(r1, 1, 0, 0, 1, rx*0.04, 0)
+    if P.fin: r1 = _transforme(r1, 1, 0, 0, 1, rx*0.04, 0); geo.reg_transforme(mq, (1, 0, 0, 1, rx*0.04, 0), mq2)
     return U(r1, r2)
 
 
@@ -412,10 +444,14 @@ def g_y(k, P):
 def g_k(k, P):
     T = P.T; W = 420+80*P.g
     f = k.rect(0, 0, T, P.asc)
-    yj = P.xh*0.36
-    bras = k.diag(W, P.xh, T, yj-P.T*0.2, haut='d', bas='g')
-    jambe = k.diag(T+0.30*(W-T), P.xh*0.52, W, 0, haut='g', bas='d')
-    return U(f, bras, jambe)
+    return U(f, chevron_k(k, P, T, W, P.xh, 0.36))
+
+
+def chevron_k(k, P, T, W, h, fy):
+    """Bras et jambe du k et du K : un triangle évidé couché, pointe cachée dans le fût."""
+    ap = (T*0.35, h*fy)
+    f, ia, u1, u2 = k.tri_creux(ap, pro(ap, (W, h)), pro(ap, (W, 0)))
+    return I(f, rect(T*0.2, 0, GRAND, h))
 
 
 @G('z', 'z', 'o', 'o')
@@ -441,8 +477,10 @@ def g_O(k, P):
 def g_Q(k, P):
     R = R_O(P)
     o = k.anneau(R, P.cap/2, R, P.cap/2+P.osc)
-    q = k.diag(R*1.05, P.cap*0.30, 2*R+20, -90-0.1*P.T, haut='g', bas='d')
-    return U(o, q)
+    # la queue part du centre ; la contre-forme la recoupe, si bien qu'elle sort de l'anneau à toute graisse
+    q = k.diag(R*0.95, P.cap*0.5, 2*R+20, -90-0.1*P.T, haut='g', bas='d')
+    creux = ellipse(R, P.cap/2, R-P.T, P.cap/2+P.osc-P.H, P.k)
+    return U(o, D(q, creux))
 
 
 @G('C', 'C', 'r', 'o')
@@ -460,8 +498,7 @@ def g_G(k, P):
     a = 0.46*P.cap/2
     ring = D(ring, k.rect(R, cy, 2*R+50, cy+a))
     barre = k.rect(R*1.08, cy-P.H, 2*R, cy)
-    fut = k.rect(2*R-T, P.cap*0.18, 2*R, cy)
-    return U(ring, barre, fut)
+    return U(ring, barre)
 
 
 @G('D', 'D', 'd', 'r')
@@ -549,7 +586,7 @@ def g_J(k, P):
     T = P.T; W = 400+70*P.g; rx = W/2; ry = rx*0.95
     yc = ry
     f = k.rect(W-T, yc, W, P.cap)
-    h = crochet_bas(k, P, W, yc, rx, ry+P.osc, yc-0.05*ry)
+    h = crochet_bas(k, P, W, yc, rx, ry+P.osc, 0.10)
     return U(f, h)
 
 
@@ -563,9 +600,7 @@ def g_U(k, P):
 def g_K(k, P):
     T = P.T; W = 540+80*P.g
     f = k.rect(0, 0, T, P.cap)
-    bras = k.diag(W, P.cap, T, P.cap*0.30, haut='d', bas='g')
-    jambe = k.diag(T+0.30*(W-T), P.cap*0.55, W, 0, haut='g', bas='d')
-    return U(f, bras, jambe)
+    return U(f, chevron_k(k, P, T, W, P.cap, 0.38))
 
 
 @G('A', 'A', 'v', 'v')
@@ -645,9 +680,11 @@ def g_S(k, P):
     ry = (P.cap+2*P.osc+H)/4
     cy1 = P.cap+P.osc-ry; cy2 = -P.osc+ry
     a = 0.14*ry
+    mq = geo.reg_marque()
     r1 = D(k.anneau(cx, cy1, rx*0.95, ry, eh=H), rect(cx, -GRAND, GRAND, cy1+a))
+    mq2 = geo.reg_marque()
     r2 = D(k.anneau(cx, cy2, rx, ry, eh=H), rect(-GRAND, cy2-a, cx, GRAND))
-    if P.fin: r1 = _transforme(r1, 1, 0, 0, 1, rx*0.05, 0)
+    if P.fin: r1 = _transforme(r1, 1, 0, 0, 1, rx*0.05, 0); geo.reg_transforme(mq, (1, 0, 0, 1, rx*0.05, 0), mq2)
     return U(r1, r2)
 
 
@@ -662,7 +699,9 @@ def g_0(k, P):
 def g_1(k, P):
     T = P.T; s0 = 150+20*P.g
     f = k.rect(s0, 0, s0+T, P.cap)
-    dr = k.diag(s0+T, P.cap, 0, P.cap*0.70, haut='d', bas='g')
+    # le drapeau : un triangle accroché au fût (ses deux sommets de droite sont cachés dans le fût)
+    fw = 120+40*P.g; fh = 170+40*P.g
+    dr = k.tri((s0+T*0.5, P.cap), (s0-fw, P.cap-fh), (s0+T*0.5, P.cap-fh*0.45-P.Dg*1.3))
     return U(f, dr)
 
 
@@ -701,9 +740,9 @@ def g_4(k, P):
 def g_5(k, P):
     T = P.T; W = 480+80*P.g
     rx = W/2*1.0; ry = P.cap*0.31; cx = rx; cy = ry-P.osc
-    xs = cx-rx*0.62
+    xs = cx-(rx-T)*0.55                             # le fût tombe dans la contre-forme
     ring = k.anneau(cx, cy, rx, ry+P.osc*0)
-    ring = D(ring, rect(-GRAND, cy-0.45*ry, xs, GRAND))
+    ring = D(ring, rect(-GRAND, cy-0.45*(ry-P.H), xs, GRAND))
     yt = y_sur_ellipse(cx, cy, rx, ry, xs+T/2, 1)
     f = k.rect(xs, yt-T*0.6, xs+T, P.cap)
     h = k.rect(xs, P.cap-P.H, W*0.96, P.cap)
@@ -714,8 +753,14 @@ def g_5(k, P):
 def g_6(k, P):
     W = 500+80*P.g; rx = W/2; ry = P.cap*0.32+P.osc; cy = ry-P.osc
     ring = k.anneau(rx, cy, rx, ry)
-    d = k.diag(rx*1.15, P.cap, 0, cy, haut='d', bas='g')
-    return U(ring, d)
+    # le trait du 6 : son bord gauche est TANGENT à la panse (jonction lisse), son pied est caché dans l'anneau
+    xt = rx*1.15; q = (rx-rx*0.8, cy+ry*0.6)
+    for _ in range(6):
+        top_g = xt-_demi_largeur(q, (xt, P.cap), P.Dg)*2
+        q = tangente_depuis((top_g, P.cap), rx, cy, rx, ry, P.k)
+    d = k.diag(xt, P.cap, q[0], q[1], haut='d', bas='g')
+    creux = ellipse(rx, cy, rx-P.T, ry-P.H, P.k)
+    return U(ring, D(d, creux))
 
 
 @G('nine', '9', 'r', 'r')
@@ -782,12 +827,12 @@ def g_exclam(k, P):
 
 @G('question', '?', 'o', 'o')
 def g_question(k, P):
-    T = P.T; W = 400+70*P.g; rx = W/2; ry = rx*0.92; cy = P.cap+P.osc-ry
+    T = P.T; W = 400+120*P.g; rx = W/2; ry = rx*(0.92-0.25*P.g); cy = P.cap+P.osc-ry
     ring = k.anneau(rx, cy, rx, ry)
-    haut = D(ring, rect(-GRAND, -GRAND, rx, cy))           # on garde le haut et le quart bas droit
+    haut = D(ring, rect(-GRAND, -GRAND, rx-T/2, cy))       # le haut et le quart bas droit, coupé sur le fût
     c = P.pt
     yb = c+120+0.3*P.T
-    f = k.rect(rx-T/2, yb, rx+T/2, cy-ry+P.H)
+    f = k.rect(rx-T/2, yb, rx+T/2, cy-ry+P.H*0.6)
     return U(haut, f, k.rect(rx-c/2, 0, rx+c/2, c))
 
 
@@ -814,7 +859,7 @@ def g_quoteright(k, P):
 
 @G('parenleft', '(', 'r', 'o')
 def g_parenleft(k, P):
-    rx = 230+40*P.g; y0, y1 = -170, 780; ym = (y0+y1)/2; ry = (y1-y0)/2*1.28
+    rx = 230+40*P.g; y0, y1 = -170, 780; ym = (y0+y1)/2; ry = (y1-y0)/2+190
     ring = k.anneau(rx, ym, rx, ry, eh=P.T)
     return I(I(ring, demi_plan('gauche', rx)), bande(y0, y1))
 
@@ -845,8 +890,8 @@ def acc_grave(k, P, x, y):
 
 
 def acc_circ(k, P, x, y):
-    w = 260+50*P.g; h = 150+0.15*P.T
-    f, ia, u1, u2 = k.tri_creux((x, y+h+P.osa*0.5), (x-w/2*3, y+h-3*h), (x+w/2*3, y+h-3*h), ep=P.Dg*0.9)
+    w = 260+130*P.g; h = 150+0.15*P.T
+    f, ia, u1, u2 = k.tri_creux((x, y+h+P.osa*0.5), (x-w/2*3, y+h-3*h), (x+w/2*3, y+h-3*h), ep=P.Dg*(0.88-0.28*P.g))
     return I(f, bande(y, y+h+P.osa))
 
 
@@ -921,10 +966,10 @@ def g_emdash(k, P):
 
 def chevron(k, P, x0, sens):
     """Chevron = triangle évidé couché ; sens -1 : pointe à gauche."""
-    w = 150+40*P.g; ym = P.xh*0.50; h = 140+20*P.g
+    w = 160+70*P.g; ym = P.xh*0.50; h = 140+60*P.g
     if sens < 0: ap, a, b = (x0-P.osa*0.3, ym), (x0+w, ym+h), (x0+w, ym-h)
     else: ap, a, b = (x0+w+P.osa*0.3, ym), (x0, ym+h), (x0, ym-h)
-    f, ia, u1, u2 = k.tri_creux(ap, pro(ap, a), pro(ap, b), ep=P.Dg*1.02)
+    f, ia, u1, u2 = k.tri_creux(ap, pro(ap, a), pro(ap, b), ep=P.Dg*(1.0-0.25*P.g))
     return I(f, rect(x0, -GRAND, x0+w, GRAND))
 
 
